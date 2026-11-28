@@ -1,6 +1,8 @@
 # 当前目录职责
 
 - `site/index.html`：现有 Canvas 2D 游戏与客户端账号／存档界面；唯一游戏页面。公开静态目录仅为 `site/`。
+- `site/journey.js`：确定性路线、经验上限与合成边界；不读 DOM 或存储。
+- `site/trials.js`：波次与突破区域参数；客户端训练隔离由主页面编排。
 - `site/_headers`：Cloudflare 静态安全与缓存响应头。
 - `functions/api/[[path]].js`：Cloudflare 服务器账号、会话、恢复码、限流、存档与受验证的旧云角色迁移。
 - `database/cloudflare/`：本游戏专用 D1 结构迁移。
@@ -16,4 +18,5 @@
 - `site/Petal_Realms_{Handbook,Player_Guide}.pdf`：公开完整手册与玩家手册；帮助面板可直接下载。
 - `scripts/build-release-handbook.py`、`docs/manual/`：手册生成源、固定工具链与运行时哈希清单。
 - `docs/history/Petal_Realms_Manual_V5.19_Pages.pdf`：仅供复现的历史 354 页，不是当前上线状态。
-- `scripts/audit-release-files.py`、`docs/qa/V5.21_FILE_AUDIT.json`：全文件结构审计及摘要，排除自引用回执。
+- `scripts/build-runtime-catalog.cjs`、`docs/manual/RUNTIME_CATALOG.json`：当前可执行文件、参数与具名定位。
+- `scripts/audit-release-files.py`：全文件结构审计；默认输出到 `artifacts/qa/file-audit.json`。V5.21 历史回执独立保留。

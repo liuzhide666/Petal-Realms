@@ -1,5 +1,5 @@
 {
-  "version": "5.21.0",
+  "version": "5.22.0",
   "critical": {
     "perCopy": 0.15,
     "cap": 0.6,
@@ -28,6 +28,7 @@
     "windup": 1.1,
     "chargeWindup": 0.95,
     "chargeDuration": 0.52,
+    "chargeRecovery": 0.55,
     "chargeMultiplier": 3,
     "enrageSpeed": 1.33,
     "sniperSpeed": 340,

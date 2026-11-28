@@ -4,12 +4,12 @@ const start=html.indexOf('const TALENTS='),end=html.indexOf('const DEFAULT_SETTI
 const messages=[];
 const sandbox={Math,Number,Object,Date,console,
   game:{active:true,dead:false,time:0,boon:null,p:{level:11,hp:70,x:500,y:500},talents:{},equipped:[]},
-  pets:{basic:{cd:2.1}},saveGame:()=>{},syncHud:()=>{},renderModal:()=>{},
+  pets:{basic:{cd:2.1}},currentSaveSnapshot:()=>({p:{}}),commitSave:()=>true,syncHud:()=>{},renderModal:()=>{},
   toast:(text)=>messages.push(text),floating:()=>{},pulse:()=>{},dist:(a,b,c,d)=>Math.hypot(a-c,b-d),
   window:{confirm:()=>true}
 };vm.createContext(sandbox);
 vm.runInContext(html.slice(start,end),sandbox);
-vm.runInContext("function maxHP(){return Math.round(100*talentModifier('vitality'))}",sandbox);
+vm.runInContext("function maxHP(level,slots,vitality=talentModifier('vitality')){return Math.round(100*vitality)}",sandbox);
 vm.runInContext('game.talents=sanitizeTalents({},game.p.level)',sandbox);
 const run=(code)=>vm.runInContext(code,sandbox);
 let passed=0;function check(condition,label){assert.ok(condition,label);passed++}

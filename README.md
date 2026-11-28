@@ -1,6 +1,12 @@
 # Petal Realms · 花瓣之境
 
-当前源码版本：**V5.21 · 存档守护与合成工作台**。正式入口：[petal-realms.pages.dev](https://petal-realms.pages.dev/)。源码：[liuzhide666/Petal-Realms](https://github.com/liuzhide666/Petal-Realms)。源码与部署分开核验，见 [V5.21 发布审核](docs/qa/V5.21_RELEASE_AUDIT.md)。
+当前源码版本：**V5.22 · 循迹与演练（候选）**。正式入口：[petal-realms.pages.dev](https://petal-realms.pages.dev/)。源码：[liuzhide666/Petal-Realms](https://github.com/liuzhide666/Petal-Realms)。源码与部署分开核验，见 [V5.21 发布审核](docs/qa/V5.21_RELEASE_AUDIT.md)。
+
+## V5.22 循迹与演练
+
+远征日志可按任务追踪区域，并显示下一花瓣槽。地图、局部图和战场使用同一条最少传送门路线。任务奖励、天赋和配装先提交本机存档再生效；满级仍可领花瓣。单合、批量和全合分别显示可能消耗的上限。冲锋怪锁定预警方向，出招后短暂露出反击窗口；凋零页说明最后一次有效扣血。两种战术试炼都支持同场对照 A/B 构筑，结果不影响主线。
+
+见 [机制与公式](docs/standard/V5.22_JOURNEY.md)、[全系统复查与验收路线](docs/design/V5.22_SYSTEM_REVIEW.md) 和 [手册复现](docs/manual/README.md)。候选源代码、云端预览与正式站分别验收。
 
 ## V5.21 存档守护与合成工作台
 
@@ -10,7 +16,7 @@
 
 规则与边界见 [V5.21 规范](docs/standard/V5.21_SAVE_CRAFT_WORKBENCH.md)。当前审核与发布门禁见 [发布审核](docs/qa/V5.21_RELEASE_AUDIT.md)，早期候选记录保留在 [QA](docs/qa/V5.21_QA.md)。
 
-修复眩晕未中断冲锋、特殊攻击前摇的问题；统一云端存档时间与完整版本标识。帮助页提供 [六页玩家手册](site/Petal_Realms_Player_Guide.pdf) 和 [365 页完整手册](site/Petal_Realms_Handbook.pdf)，保留历史 354 页并补充现行规则。复现方法与证据边界见 [手册说明](docs/manual/README.md)。
+修复眩晕未中断冲锋、特殊攻击前摇的问题；统一云端存档时间与完整版本标识。V5.21 发布时的完整手册为 365 页，保留历史 354 页；当前候选的 PDF 见上节。复现方法与证据边界见 [手册说明](docs/manual/README.md)。
 
 ## V5.20 绽放与战术
 

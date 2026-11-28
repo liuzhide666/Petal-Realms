@@ -5,13 +5,14 @@ function setup(){
  assert.ok(start>=0,'crafting needs a single guarded acceptance path');
  let stored=null,release,confirm,reads=0;
  const c={game:{active:true,dead:false,user:'A',guest:false,bags:{'basic@7':20},random:{craft:()=>{reads++;return .9}}},modal:'craft',
-  itemOf:key=>/^basic@[0-9]$/.test(key)?['basic',Number(key.split('@')[1])]:null,isPetalProtected:()=>false,
+  itemOf:key=>/^basic@[0-9]$/.test(key)?['basic',Number(key.split('@')[1])]:null,isPetalProtected:()=>false,inventoryKey:(t,r)=>t+'@'+r,
   rarity:Array.from({length:10},(_,i)=>({chance:i===7?1:.5,en:'tier'+i})),pets:{basic:{name:'基础花瓣'}},
   takeBag:(t,r,n)=>{const k=t+'@'+r;if((c.game.bags[k]||0)<n)return false;c.game.bags[k]-=n;return true},
   addBag:(t,r)=>{const k=t+'@'+r;c.game.bags[k]=(c.game.bags[k]||0)+1},
   saveGame:()=>{stored=JSON.stringify(c.game.bags);return true},renderModal:()=>{},motionReduced:()=>false,
   askGame:()=>new Promise(r=>confirm=r),$:()=>({}),toast:()=>{},document:{activeElement:null},
   PetalFeedback:{animateCraft:()=>{assert.equal(stored,JSON.stringify(c.game.bags),'persist before presentation');return {finished:new Promise(r=>release=r),finish:()=>release?.()}}}};
+ vm.runInNewContext(fs.readFileSync('site/journey.js','utf8'),c);
  vm.runInNewContext(html.slice(start,end)+'\nglobalThis.craftState=()=>({busy:!!craftOperation,receipt:lastCraftReceipt});globalThis.newSession=()=>{craftSession++};',c);
  return{c,stored:()=>stored,release:()=>release(),accept:()=>confirm(true),reads:()=>reads};
 }

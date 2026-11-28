@@ -39,7 +39,7 @@ ok(cards.filter(x=>!x.hidden).length===1&&!cards[1].hidden,'tier filter exact');
 vm.runInContext("craftRarity='all';craftSearch='玻璃';inventoryFilterCards('craft',root)",c);
 ok(cards.filter(x=>!x.hidden).length===1&&!cards[2].hidden,'search filters item name');
 ok(html.includes('aria-pressed=')&&html.includes('inventory-slot-list'),'accessible active equipment slots');
-ok(html.includes('craft-risk')&&html.includes('损失 1–4 张'),'crafting risk is explicit');
+ok(html.includes('craft-risk')&&/失败(?:扣|损失) 1–4 张/.test(html),'crafting risk is explicit');
 ok(html.includes('data-equip=')&&html.includes('data-craft='),'existing drag and item selection preserved');
 ok(html.includes('cloudVerifiedSignupReady()'),'verified signup gate called');
 ok(html.includes("'/auth/v1/signup?redirect_to='+encodeURIComponent(CLOUD_SITE_URL)"),'signup uses verified email callback');
