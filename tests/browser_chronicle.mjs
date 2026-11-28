@@ -117,12 +117,28 @@ try {
  await mobile.locator('#chronicleSearch').fill(arrival);
  await mobile.locator('button[data-action="accept"]').tap();await mobile.locator('#panelClose').tap();
  assert.equal(await mobile.locator('#chronicleAct').isVisible(),true);
+ for(const height of [844,600,510]){
+ await mobile.setViewportSize({width:390,height});
+ const warningBoxes=await mobile.evaluate(()=>{
+  const boss=document.getElementById('bossHud'),event=document.getElementById('eventRibbon'),quest=document.getElementById('chronicleHud');
+  document.getElementById('bossTitle').textContent='黑潮戍卫 · 阶段 2：压制双节点';
+  document.getElementById('bossStat').textContent='LV 760 · 100000 / 126947 HP';
+  event.textContent='黑潮来临 · 两段脉冲即将抵达。退出蓝色潮区，再观察守卫护罩和停驻节点。';
+  boss.classList.remove('hidden');event.classList.remove('hidden');
+  const overlap=(a,b)=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();
+   return x.right>y.left&&x.left<y.right&&x.bottom>y.top&&x.top<y.bottom;};
+  const result=[boss,event,document.getElementById('joystick'),document.getElementById('touchAtk')].map(x=>overlap(quest,x));
+  boss.classList.add('hidden');event.classList.add('hidden');return result;
+ });
+ assert.deepEqual(warningBoxes,[false,false,false,false],height+'px: tracked objective obscures an encounter alert or touch input');
+ }
+ await mobile.setViewportSize({width:390,height:844});
  await mobile.locator('#chronicleAct').tap();await mobile.locator('#chronicleTrack').tap();
  assert.equal(await mobile.locator('button[data-action="claim"]').isVisible(),true);
  const sizes=await mobile.locator('.chronicle-book').evaluate(e=>[e.clientWidth,e.scrollWidth]);
  assert.equal(sizes[0],sizes[1],'filters/card overflow mobile width');
  await mobile.screenshot({path:artifacts+'/v524_chronicle_touch.png',animations:'disabled'});
- checks.push('390px touch: actual tap interaction, filters and no horizontal overflow');
+ checks.push('390px touch: tap interaction, no horizontal overflow or encounter-alert overlap');
  assert.deepEqual(errors,[]);
  console.log(checks.map(x=>'PASS '+x).join('\n'));
 }finally{
