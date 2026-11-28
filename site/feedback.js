@@ -6,7 +6,13 @@ function renderCraft(host,receipt,{color,motion='auto'}={}){
  const label=document.createElement('p');label.className='craft-eyebrow';label.textContent=(receipt.mode==='all'?'此组全合':receipt.mode==='batch'?'批量合成':'单次合成')+' · '+(receipt.rank===7?'花瓣锻造':'花瓣合成');
  const stage=document.createElement('div');stage.className='craft-stage';stage.setAttribute('aria-hidden','true');
  for(let i=0;i<5;i++){const part=document.createElement('span');part.className='craft-material';const angle=i*Math.PI*2/5-Math.PI/2;part.style.setProperty('--dx',Math.cos(angle)*62+'px');part.style.setProperty('--dy',Math.sin(angle)*62+'px');part.style.setProperty('--turn',i*72+'deg');const icon=document.createElement('canvas');icon.dataset.petalIcon=receipt.key;part.append(icon);stage.append(part)}
- const center=document.createElement('span');center.className='craft-product';const icon=document.createElement('canvas');icon.dataset.petalIcon=receipt.type+'@'+(receipt.rank+(receipt.success?1:0));center.append(icon);stage.append(center);
+ const center=document.createElement('span');center.className='craft-product';
+ if(receipt.success){
+  const icon=document.createElement('canvas');icon.dataset.petalIcon=receipt.type+'@'+(receipt.rank+1);center.append(icon);
+ }else center.classList.add('craft-no-product');
+ const badge=document.createElement('b');badge.className='craft-outcome-count';
+ badge.textContent=receipt.success?'× '+receipt.success:'−'+receipt.spent;
+ center.append(badge);stage.append(center);
  const title=document.createElement('h3');title.textContent=receipt.success?(receipt.failed?'合成完成 · 部分成功':'合成成功'):'合成未成功';
  const summary=document.createElement('p');summary.className='craft-receipt-summary';summary.setAttribute('role','status');summary.textContent='尝试 '+receipt.attempts+' 次 · 成功 '+receipt.success+' · 失败 '+receipt.failed+' · 消耗 '+receipt.spent+' 片 · 材料剩余 '+receipt.remaining+' 片';
  const output=document.createElement('p');output.textContent=receipt.success?'获得 '+receipt.success+' 片 '+receipt.rarity+' '+receipt.name:'未生成新花瓣；保留未消耗的材料。';

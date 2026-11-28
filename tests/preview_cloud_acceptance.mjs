@@ -39,6 +39,25 @@ try{
  check('craft consumption committed to real cloud',crafted['basic@0']<20&&crafted['basic@0']>=15);
  await pa.reload();await pa.locator('#welcomeContinue').click();await pa.waitForFunction(()=>PetalRealmsInfo.snapshot()!==null);await pa.locator('#pauseBtn').click();await pa.waitForFunction(()=>document.querySelector('#saveText').textContent==='云端已同步');
  check('reload retained settled inventory',JSON.stringify((await (await call(a,'save','GET',null,account.id)).json()).payload.bag)===JSON.stringify(crafted));
+ const oldBackup=(await (await call(a,'save','GET',null,account.id)).json()).payload;
+ await pa.evaluate(()=>{const clock=Date.now;Date.now=()=>clock()+14*86400000});
+ await pa.locator('#resumeBtn').click();
+ await pa.locator('#questBtn').click();await pa.locator('#chronicleOpen').click();
+ await pa.locator('#chronicleSearch').fill('m.garden.arrival');await pa.locator('[data-action="accept"]').click();
+ await pa.locator('#panelClose').click();await pa.locator('#chronicleAct').click();
+ await pa.locator('#chronicleTrack').click();await pa.locator('[data-action="claim"]').click();
+ await pa.waitForFunction(()=>document.querySelector('#saveText').textContent==='云端已同步');
+ const archived=await (await call(a,'save','GET',null,account.id)).json();
+ const currentDay=Math.floor(archived.serverTime/86400000);
+ check('future device clock cannot date a cloud journal in the future',archived.payload.chronicle.done.includes('m.garden.arrival')&&
+  [currentDay-1,currentDay].includes(archived.payload.chronicle.budget.day));
+ await pa.locator('#panelClose').click();await pa.locator('#pauseBtn').click();
+ await pa.locator('#cfImportProgress').setInputFiles({name:'older-save.json',mimeType:'application/json',
+  buffer:Buffer.from(JSON.stringify({kind:'petal-realms-local-save',format:1,payload:oldBackup}))});
+ await pa.locator('#confirmAccept').click();
+ await pa.waitForFunction(()=>document.querySelector('#toast').textContent.includes('会覆盖较新的'));
+ check('inadmissible backup leaves the live cloud role intact',await pa.evaluate(id=>JSON.parse(localStorage.getItem('petal_realms_save_cf-'+id))
+  .chronicle.done.includes('m.garden.arrival'),account.id));
  const pb=await enter(b);check('phone context sees saved level',(await pb.evaluate(()=>PetalRealmsInfo.snapshot())).level===8);
  await pb.locator('#resumeBtn').click();await pb.locator('#toolsMenuBtn').click();await pb.locator('#craftBtn').click();check('phone cloud stock matches desktop',await pb.locator('[data-craft="basic@0"]').innerText().then(t=>t.includes(String(crafted['basic@0']))));
  // The phone's resume save advances the revision. The older desktop must retain an outbox.

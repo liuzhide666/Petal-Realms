@@ -1,22 +1,28 @@
-# V5.21 手册源与复现
+# 现行手册源与复现
 
-网站帮助面板提供 [完整手册](../../site/Petal_Realms_Handbook.pdf) 和 [玩家手册](../../site/Petal_Realms_Player_Guide.pdf)。完整手册 365 页：当前说明 1 页、保留历史 354 页、玩家版 6 页、工程补编 4 页。旧封面、旧源码计数和旧部署状态仅适用于相应历史版本。
+正式版 V1.0.0「回声纪事」使用 [V1.0_MANUAL_MANIFEST.json](V1.0_MANUAL_MANIFEST.json)。旧候选清单保留作历史见证。
 
-`scripts/build-release-handbook.py` 从现行配置读取 29 类花瓣、43 种生物、8 个区域、品质、天赋及槽位，结合脚本中的说明生成 PDF。历史页副本见 `docs/history/Petal_Realms_Manual_V5.19_Pages.pdf`；它去除了原文档整体 Content Credentials 附件，不能冒用旧凭据证明新组合文件。
+帮助页提供 [完整手册](../../site/Petal_Realms_Handbook.pdf) 和 [玩家手册](../../site/Petal_Realms_Player_Guide.pdf)。V1.0.0 完整手册 370 页：现行封面 1 页、历史正文 354 页、玩家版 8 页、工程补编 7 页。旧封面、源码计数、设计状态和部署记录属于对应历史版本。
 
-复现环境：Python 3、PyMuPDF **1.26.6**、Node **24.22.1**、XeLaTeX **TeX Live 2023**，以及 fontspec、geometry、longtable、array、booktabs、fancyhdr、hyperref、needspace。字体使用 Noto Sans CJK SC、Noto Serif CJK SC、DejaVu Sans；CJK 原始字体 SHA-256 固定在构建脚本中，缺失或不同会停止，不能静默替换。
+`site/index.html` 和 `site/rules.js` 持有现行公式及实现；`docs/standard/` 记录配置与稳定的机制编号。当前 `RUNTIME_CATALOG.json` 绑定现行代码的摘要、具名声明、参数和数据。具名声明是词法定位，不包括全部匿名函数，不是完整调用图。历史 V5.21 目录继续独立查验。
+
+## 复现
+
+需要 Node 24、Python 3、PyMuPDF 1.26.6、Playwright Chromium、Fontconfig。可使用 Playwright 自带浏览器，也可通过 `PETAL_CHROMIUM` 指定已核验的 Chromium 可执行文件。本次使用 Chromium 158 与系统的简体中文 Noto CJK TTC 字体；构建脚本接受两套明确摘要之一，并记录所选字库与索引。不能静默替换字体。
 
 ```sh
-python3 scripts/build-release-handbook.py
+node scripts/build-rules.cjs --check
+node scripts/build-runtime-catalog.cjs --check
+python scripts/build-release-handbook.py
 node tests/manual_integrity.cjs
 ```
 
-生成清单记录运行时全部来源哈希、字体和两个 PDF 的摘要。完整手册逐页比对历史正文的提取文本与解码绘制流；新增页检查字体映射、文字边界和 TeX 溢出。表格续页重复表头，第二张花瓣目录从新页开始。相同已验证工具链连续两次构建得到完全相同字节；不承诺不同 TeX / 字体 / PyMuPDF 版本之间的字节一致。
+有意修改现行源文件时，先核对数据与机制变化，再运行 `node scripts/build-runtime-catalog.cjs` 更新目录。重新构建 PDF 后跑手册与目录门禁。用 `--output-dir artifacts/manual/rebuild` 在独立路径复现；该模式不覆盖发布 PDF 或正式清单。不同浏览器、字体、驱动或 PyMuPDF 版本不承诺字节完全相同。
 
-`--output-dir artifacts/manual/rebuild` 可输出第二份用于复核。新增页仍须渲染后人工检查，结构检查不能替代排版验收。CI 检查成品与代码的哈希一致性，不安装整个文档工具链。
+生成清单记录 PDF、当前运行时来源及字体摘要。重建时逐页比对历史正文的提取文本与解码绘制流，校验新页正文、文字边界及字符。新的印刷页仍需要视觉检查。
 
-## 2026-10-28 数学审计版
+## 历史审计版
 
-`PROBABILITY_FOUNDATIONS.md` 记录概率契约与推导；`PROBABILITY_AUDIT_CATALOG.json` 固定143个基线文件、337个具名函数锚点、全部核心数据定义及机制契约。词法锚点不是完整调用图。生成器 `scripts/build-probability-audit.py --manual <固定基线或已核实Library版本8手册> --output <新路径>` 保留365页，再追加3页，并把目录嵌入PDF附件。生成前拒绝来源漂移及未知手册摘要；输入与输出不能同一路径。
+`PROBABILITY_FOUNDATIONS.md` 包含高阶概率推导。V5.21 的 `PROBABILITY_AUDIT_CATALOG.json` 固定143个基线文件、337个具名锚点，不随 V5.22 改动。原 365 页公开版及 368 页数学审计版仍以相应归档和固定提交为准。复现历史补编请切到该脚本声明的固定基线，使用当时的生成器、TeX/字体及核实过的原输入，不要用现行 PDF 冒充历史输入。
 
-Library审计手册为368页，网站已发布的365页PDF不因本PR自动替换。具体执行与未验证边界见 `docs/qa/PROBABILITY_REVIEW_2026-10-28.md`。本轮不改变概率、掉落、属性或存档结构。
+当前部署状态与手册生成是两项独立验证。回执与生产入口需另外核对。

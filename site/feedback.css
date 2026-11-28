@@ -34,6 +34,10 @@
 .craft-library .inventory-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.craft-library .inventory-toolbar label:first-child{grid-column:1/-1}.craft-library .inventory-toolbar label{min-width:0}.craft-library .inventory-toolbar input:not([type="checkbox"]),.craft-library .inventory-toolbar select{width:100%;box-sizing:border-box;min-width:0}.craft-library .inventory-toggle{grid-column:1/-1}.craft-library .inventory-filter-count{grid-column:1/-1}
 .craft-workbench .craft-summary{margin:0 0 12px;padding:14px;gap:10px}.craft-workbench .craft-summary>div{min-width:0}.craft-recipe{display:flex;gap:9px;align-items:center;margin:12px 0}.craft-recipe canvas{width:42px;height:42px}.craft-recipe b{font-size:12px;color:var(--gold)}
 .craft-actions{display:grid;grid-template-columns:1fr;gap:8px;width:100%}.craft-actions button{width:100%;min-height:44px;padding:10px 8px}.craft-actions #allCraft{background:#ead5a2}.craft-all-note{font-size:11px;line-height:1.7;color:var(--ink-soft)}
+.craft-actions button small{display:block;margin-top:3px;font-size:.8em;font-weight:650}
+.craft-outcome-count{position:absolute;right:-10px;bottom:-6px;padding:2px 7px;background:#172f25;color:#f2ecc8;border:1px solid currentColor;border-radius:12px;white-space:nowrap}
+.craft-receipt[data-outcome="failure"] .craft-product.craft-no-product{background:#4c302b;color:#ffcfb9;border-color:#e3a893;box-shadow:none;opacity:1;filter:none}
+.craft-no-product .craft-outcome-count{position:static;background:none;border:0;color:inherit;font-size:20px}
 .craft-workbench #toggleCraftLock{width:100%;min-height:40px;border:1px solid var(--line);border-radius:10px;background:#17392d;color:var(--ink)}
 .craft-workbench .craft-receipt{margin:0 0 12px;padding:12px}.craft-workbench .craft-stage{transform:scale(.8);height:130px;margin-top:-8px;margin-bottom:-8px}.craft-probability-details .probability-grid{grid-template-columns:1fr}.craft-probability-details .distribution-bin small{font-size:9px}
 @media(max-width:590px){
@@ -46,9 +50,23 @@
  .craft-workbench .craft-receipt{padding:8px}.craft-workbench .craft-stage{width:150px;height:112px;transform:scale(.65);transform-origin:center center;margin:0 calc((100% - 150px)/2)}.craft-workbench .craft-receipt h3{font-size:16px}.craft-receipt p{font-size:11px}.craft-eyebrow{letter-spacing:.02em}.craft-actions button{font-size:12px}
 }
 @media(max-width:590px){
+ #panelLayer[data-panel="craft"] .panel-caption,.craft-intro{display:none}
+ .craft-layout h3{margin-bottom:6px}.craft-workbench .craft-recipe{margin:6px 0}
+ .craft-actions{gap:6px}.craft-actions button{padding:5px 4px}
  .craft-library .craft-sort-note{display:none}.craft-library .inventory-toolbar{gap:4px;margin-bottom:8px}
  .craft-library .inventory-toolbar>label:not(.inventory-toggle){font-size:0;gap:0}.craft-library .inventory-toolbar input:not([type="checkbox"]),.craft-library .inventory-toolbar select{min-height:38px;padding:7px 5px;font-size:16px}
  .craft-library .inventory-filter-count{font-size:10px;margin:0}.craft-catalog .item-card{min-height:100px;padding:8px}.craft-catalog .itemicon{width:40px;height:40px;line-height:40px}.craft-catalog .itemicon canvas{width:32px;height:32px}.craft-catalog .item-card strong{margin:3px 0}.craft-catalog .item-card small{font-size:10px;line-height:1.4}
 }
 
 .manual-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#17392f;color:var(--ink);font-size:12px;text-decoration:none}.manual-links a:hover,.manual-links a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Keep the expedition summary and its next actions together on narrow screens. */
+.journey-notice{margin:0 0 14px;padding:12px 14px;background:#294637;border:1px solid #aac7a35e;border-radius:12px;line-height:1.6;color:#e3ebda;overflow-wrap:anywhere}
+.journey-notice strong{color:#f4e3a8}
+.journey-quests{margin-top:14px}
+.journey-quests article>p{margin:5px 0}
+.journey-quests progress{width:100%;height:8px;accent-color:#bdd994}
+.journey-quests button,.journey-notice button{min-height:44px}
+.panel-nav[hidden]{display:none}
+.death-cause{font-weight:700;color:#ffccaf}.death-cause:empty{display:none}
+#trialComparison{margin-top:15px}

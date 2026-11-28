@@ -73,8 +73,12 @@ jobs:
           node tests/probability_independent.cjs
           node tests/probability_catalog.cjs
           node tests/probability_catalog_negative.cjs
+          node tests/journey_math.cjs
+          node tests/frontier.cjs
+          node tests/chronicle.cjs
   browser-v59:
-    runs-on: ubuntu-latest
+    # Playwright 1.58.0 supports this image; ubuntu-latest moved to 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     permissions:
       contents: read
@@ -112,6 +116,9 @@ jobs:
           node tests/browser_v520.mjs
           node tests/browser_v520_trials.mjs
           node tests/browser_save_craft.mjs
+          node tests/browser_journey.mjs
+          node tests/browser_frontier.mjs
+          node tests/browser_chronicle.mjs
       - name: Upload browser screenshots and assertion results
         if: always()
         uses: actions/upload-artifact@v4
@@ -121,5 +128,6 @@ jobs:
             artifacts/qa/*.png
             artifacts/qa/*_results.json
             artifacts/qa/*_browser.json
+            artifacts/qa/v524_browser_chronicle.json
             artifacts/qa/input_continuity.json
           if-no-files-found: ignore

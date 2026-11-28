@@ -1,12 +1,14 @@
-// Fault-inject only the in-memory catalog; never edit the actual game or saved files.
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const source=fs.readFileSync('tests/probability_catalog.cjs','utf8'),path='docs/manual/PROBABILITY_AUDIT_CATALOG.json';
-for(const [name,mutate,expected]of [
- ['petal damage',c=>{c.definitions.pets.basic.dmg++},/Catalog definitions differ/],
- ['missing function anchor',c=>{c.namedFunctionAnchors.pop()},/Catalog function inventory is incomplete/],
+// Fault-inject in memory; no actual source or save writes.
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const {buildCatalog,assertCatalog,catalogPath}=require('../scripts/build-runtime-catalog.cjs');
+const expected=buildCatalog();
+for(const [label,mutate,pattern] of [
+ ['petal damage',c=>c.definitions.pets.basic.dmg++,/Catalog definitions differ/],
+ ['missing function anchor',c=>c.namedFunctionAnchors.pop(),/Catalog function inventory is incomplete/],
+ ['dropped current runtime file',c=>c.files.pop(),/Runtime catalog changed/],
+ ['wrong trial budget',c=>c.journey.trials.modes.laststand.skills++,/Runtime catalog changed/]
 ]){
- const catalog=JSON.parse(fs.readFileSync(path,'utf8'));mutate(catalog);
- const reader={readFileSync:(p,...args)=>p===path?JSON.stringify(catalog):fs.readFileSync(p,...args)};
- assert.throws(()=>vm.runInNewContext(source,{require:n=>n==='node:fs'?reader:require(n),console:{log(){}}}),expected,name);
- console.log('Rejected in-memory catalog corruption:',name);
+ const catalog=JSON.parse(fs.readFileSync(catalogPath,'utf8'));mutate(catalog);
+ assert.throws(()=>assertCatalog(catalog,expected),pattern,label);
 }
+console.log('Catalog rejected all four in-memory defects');

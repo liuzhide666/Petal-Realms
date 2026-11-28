@@ -1,4 +1,9 @@
 import { pbkdf2, scrypt, randomBytes, randomUUID, createHash, timingSafeEqual } from 'node:crypto';
+import '../../site/frontier.js';
+import '../../site/frontier-world.js';
+import '../../site/chronicle-content.js';
+import '../../site/chronicle.js';
+const CH=globalThis.PetalChronicle;
 
 // Secrets are never accepted as player IDs or put into a save/export.
 const COOKIE = '__Host-petal_session';
@@ -9,6 +14,8 @@ const LEGACY_URL = 'https://bfipozjqhzsbdvmisoct.supabase.co';
 const LEGACY_PUBLIC_KEY = 'sb_publishable_wfyMqIqPAZPjH-Q7sHl5ug_8m92bpX0';
 const PETALS = new Set(['basic','rose','leaf','stinger','cactus','bubble','sand','claw','iris','lightning','gear','fang','magma','shell','antenna','poison','starpetal','nectar','missile','grape','puff','bloom','glass','root','soil','wing','magnet','prism','frost']);
 const ZONES = new Set(['garden','desert','ant','ocean','sewer','jungle','hel','factory']);
+const FRONTIER_PETALS=new Set(Object.keys(globalThis.PetalFrontierWorld.petals));
+for(const key of FRONTIER_PETALS)PETALS.add(key);
 const hash = value => createHash('sha256').update(value).digest('hex');
 const now = () => Math.floor(Date.now()/1000);
 class APIError extends Error {
@@ -107,16 +114,37 @@ function validateSave(payload) {
   if(!bag||typeof bag!=='object'||Array.isArray(bag)||Object.keys(bag).length>PETALS.size*10) fail(400,'背包数据无效。');
   for(const [k,n]of Object.entries(bag)){const m=/^([a-zA-Z]+)@(0|[1-9])$/.exec(k);if(!m||!PETALS.has(m[1])||!Number.isInteger(n)||n<0||n>99999)fail(400,'背包物品无效。')}
   if(payload.goal!=null&&(!PETALS.has(payload.goal.t)||!Number.isInteger(payload.goal.r)||payload.goal.r<0||payload.goal.r>9))fail(400,'收集目标无效。');
+  if(payload.chronicle!==undefined&&!CH.valid(payload.chronicle,CH.day(Date.now())+1))fail(400,'任务簿存档格式或进度无效。');
+  const frontier=payload.frontier;
+  if(frontier!==undefined&&!globalThis.PetalFrontier.validRecord(payload))fail(400,'边境存档无效：请检查版本、专精点数与安全落点。');
+  if(frontier===undefined&&([...(payload.backupSlots||[]),...payload.slots].some(o=>FRONTIER_PETALS.has(o.t))||
+    Object.keys(bag).some(k=>FRONTIER_PETALS.has(k.split('@')[0]))))fail(400,'新花瓣需要边境存档。');
   const text=JSON.stringify(payload);
   if(new TextEncoder().encode(text).length>MAX_BODY) fail(413,'存档超过大小限制。');
   return text;
 }
 async function putSave(db,id,expected,payload) {
   if(expected!==null&&(!Number.isSafeInteger(expected)||expected<1||expected>=Number.MAX_SAFE_INTEGER)) fail(400,'存档版本号无效。');
-  const text=validateSave(payload),t=now();
+  const text=validateSave(payload),t=now(),f=payload.frontier,c=f?.cooldowns;
+  // Read only the exact revision that the conditional UPDATE would replace.
+  // A concurrent write cannot pass that UPDATE with the previous revision.
+  if(expected!==null&&payload.chronicle){
+    const before=await statement(db,"SELECT json_extract(payload,'$.chronicle') AS chronicle FROM saves WHERE player_id=? AND revision=?",id,expected).first();
+    if(before?.chronicle&&!CH.preserves(JSON.parse(before.chronicle),payload.chronicle))fail(409,'任务簿已有较新的剧情或奖励记录；已保留本机备份。');
+  }
+  // The same CAS blocks old clients without a Chronicle payload.
+
   const row=expected===null
     ?await statement(db,'INSERT INTO saves(player_id,schema_version,revision,payload,updated_at) VALUES(?,5,1,?,?) ON CONFLICT(player_id) DO NOTHING RETURNING revision',id,text,t).first()
-    :await statement(db,'UPDATE saves SET revision=revision+1,payload=?,updated_at=? WHERE player_id=? AND revision=? RETURNING revision',text,t,id,expected).first();
+    :await statement(db,`UPDATE saves SET revision=revision+1,payload=?,updated_at=?
+     WHERE player_id=? AND revision=? AND (json_extract(payload,'$.frontier.ruleset') IS NULL OR
+      (?=1 AND COALESCE(json_extract(payload,'$.frontier.growth'),0)<=?
+       AND COALESCE(json_extract(payload,'$.frontier.eventSlot'),0)<=?
+       AND COALESCE(json_extract(payload,'$.frontier.cooldowns.canopy'),0)<=?
+       AND COALESCE(json_extract(payload,'$.frontier.cooldowns.blacktide'),0)<=?
+       AND COALESCE(json_extract(payload,'$.frontier.cooldowns.eclipse'),0)<=?))
+       AND (json_extract(payload,'$.chronicle.format') IS NULL OR ?=1)
+     RETURNING revision`,text,t,id,expected,f?1:0,f?.growth?1:0,f?.eventSlot||0,c?.canopy||0,c?.blacktide||0,c?.eclipse||0,payload.chronicle?1:0).first();
   if(!row) fail(409,'云存档已经更新。已保留本机进度，请先导出备份并核对版本。');
   return row;
 }
@@ -150,20 +178,23 @@ export async function onRequest({request,env}) {
     if(!['GET','POST','PUT'].includes(method)) return reply({error:'请求方法不支持。'},405,{Allow:'GET, POST, PUT'});
     if(method!=='GET'&&request.headers.get('Origin')!==url.origin) fail(403,'请求来源不匹配。请从游戏主站重新操作。');
     if(method==='GET'&&path==='session') {const a=await accountFor(db,request);return reply({account:a?publicAccount(a):null});}
-    if(method==='GET'&&path==='health') {await db.prepare('SELECT id FROM players LIMIT 1').first();await verifyPasswordRuntime();return reply({ok:true,version:'5.21.0',provider:'cloudflare',passwordHash:'scrypt'});}
+    if(method==='GET'&&path==='health') {await db.prepare('SELECT id FROM players LIMIT 1').first();await verifyPasswordRuntime();return reply({ok:true,version:'1.0.0',provider:'cloudflare',passwordHash:'scrypt'});}
     const account=await accountFor(db,request);
     if(account&&['save','auth/password','auth/logout','migrate'].includes(path)&&request.headers.get('X-Petal-Account')!==account.id)
       fail(409,'此浏览器已切换到其他账号。已停止操作，请在当前标签页重新登录。');
     if(path==='save'&&method==='GET') {
       if(!account)fail(401,'请重新登录游戏账号。');
       const row=await statement(db,'SELECT revision,payload,updated_at FROM saves WHERE player_id=?',account.id).first();
-      return reply(row?{accountId:account.id,revision:row.revision,payload:JSON.parse(row.payload),updatedAt:row.updated_at}:{accountId:account.id,revision:null,payload:null});
+      const saved=row?{revision:row.revision,payload:JSON.parse(row.payload),updatedAt:row.updated_at}:{revision:null,payload:null};
+      return reply({accountId:account.id,...saved,serverTime:Date.now()});
     }
     if(method==='GET')fail(404,'接口不存在。');
     const body=await bodyOf(request),ip=request.headers.get('CF-Connecting-IP')||'unknown';
     if(path==='save'&&method==='PUT') {
       if(!account)fail(401,'请重新登录游戏账号。');
-      await limit(db,'save:'+account.id,120,60);return reply(await putSave(db,account.id,body.expectedRevision,body.payload));
+      await limit(db,'save:'+account.id,120,60);
+      const saved=await putSave(db,account.id,body.expectedRevision,body.payload);
+      return reply({...saved,serverTime:Date.now()});
     }
     if(method!=='POST')fail(405,'请求方法不支持。');
     if(path==='auth/logout') {

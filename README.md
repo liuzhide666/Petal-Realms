@@ -1,6 +1,24 @@
 # Petal Realms · 花瓣之境
 
-当前源码版本：**V5.21 · 存档守护与合成工作台**。正式入口：[petal-realms.pages.dev](https://petal-realms.pages.dev/)。源码：[liuzhide666/Petal-Realms](https://github.com/liuzhide666/Petal-Realms)。源码与部署分开核验，见 [V5.21 发布审核](docs/qa/V5.21_RELEASE_AUDIT.md)。
+当前源码版本：**V1.0.0 · 回声纪事**。正式入口：[petal-realms.pages.dev](https://petal-realms.pages.dev/)。源码：[liuzhide666/Petal-Realms](https://github.com/liuzhide666/Petal-Realms)。源码与部署分开核验，见 [V1.0.0 审核](docs/qa/V1.0.0_PRODUCTION_AUDIT.md)。
+
+## V1.0.0 回声纪事
+
+从 [游戏首页](https://petal-realms.pages.dev/) 进入。键盘或触屏均可游玩；可选择本机或云角色。
+
+从 **任务 → 打开剧情任务簿** 接取线索。11 个区域含 44 个主线节点与 990 个支线节点，查勘证据、援护回执和邻区来信可参与主线。到地图金色信标按 Y 或触屏交互；两条剧情走向都可完成章节。支线经验有单日总量限制，旧远征和原有掉落保留。详见 [机制、公式与文件](docs/standard/V5.24_CHRONICLE.md)。 玩家可阅读[游戏指引](https://petal-realms.pages.dev/Petal_Realms_Player_Guide.pdf)。
+
+本版统一云角色的任务和边境计时，备份兼容性检查失败时保留当前角色和记录。 [正式版发布说明](docs/RELEASE_V1.0.0.md)。
+
+## V5.23 边境远征
+
+从游戏面板的 **边境** 进入黑潮独立演练，两套标准构筑可用同配置完成 LV620 与 LV760 两轮。旧档可选择开启扩图与新版经验，前者保留经典锚点，后者保留角色等级与本级经验比例。边境地区新增十二个怪物类型、三种花瓣、六类灾害或奇遇和六条专精。旧有合成上限与概率保留，主线直掉不高于 Super。详见[当前交付与规则](docs/standard/V5.23_FRONTIER.md)。
+
+## V5.22 循迹与演练
+
+远征日志可按任务追踪区域，并显示下一花瓣槽。地图、局部图和战场使用同一条最少传送门路线。任务奖励、天赋和配装先提交本机存档再生效；满级仍可领花瓣。单合、批量和全合分别显示可能消耗的上限。冲锋怪锁定预警方向，出招后短暂露出反击窗口；凋零页说明最后一次有效扣血。两种战术试炼都支持同场对照 A/B 构筑，结果不影响主线。
+
+见 [机制与公式](docs/standard/V5.22_JOURNEY.md)、[全系统复查与验收路线](docs/design/V5.22_SYSTEM_REVIEW.md) 和 [手册复现](docs/manual/README.md)。候选源代码、云端预览与正式站分别验收。
 
 ## V5.21 存档守护与合成工作台
 
@@ -10,7 +28,7 @@
 
 规则与边界见 [V5.21 规范](docs/standard/V5.21_SAVE_CRAFT_WORKBENCH.md)。当前审核与发布门禁见 [发布审核](docs/qa/V5.21_RELEASE_AUDIT.md)，早期候选记录保留在 [QA](docs/qa/V5.21_QA.md)。
 
-修复眩晕未中断冲锋、特殊攻击前摇的问题；统一云端存档时间与完整版本标识。帮助页提供 [六页玩家手册](site/Petal_Realms_Player_Guide.pdf) 和 [365 页完整手册](site/Petal_Realms_Handbook.pdf)，保留历史 354 页并补充现行规则。复现方法与证据边界见 [手册说明](docs/manual/README.md)。
+修复眩晕未中断冲锋、特殊攻击前摇的问题；统一云端存档时间与完整版本标识。V5.21 发布时的完整手册为 365 页，保留历史 354 页；当前候选的 PDF 见上节。复现方法与证据边界见 [手册说明](docs/manual/README.md)。
 
 ## V5.20 绽放与战术
 

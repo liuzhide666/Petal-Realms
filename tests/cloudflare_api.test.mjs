@@ -94,6 +94,30 @@ test('password rotation and one-use recovery revoke every older session',async()
   assert.equal((await (await f.call('session',{cookie:fresh})).json()).account,null);
   assert.equal((await f.call('auth/recover',{method:'POST',body:{username:'flower@example.com',recoveryCode:a.recoveryCode,newPassword:password+'again'}})).status,401);
 });
+test('frontier cloud progress validates budgets and survives old clients and retries',async()=>{
+  const f=fixture(),a=await register(f);
+  const set=(expectedRevision,payload)=>f.call('save',{method:'PUT',cookie:a.cookie,body:{expectedRevision,payload}});
+  assert.equal((await set(null,save())).status,200);
+  const next=save();
+  next.zone='ocean';next.p.level=760;next.p.xp=100;
+  next.settings={expeditions:true,projection:'depth'};next.guardians={ocean:1};
+  next.bag['tideNeedle@3']=2;
+  next.frontier={ruleset:'frontier-1',growth:true,ranks:{ring:120,ward:100,arcane:0,wind:0,bloom:0,trace:0},
+    site:'blacktide',honor:0,eventSlot:3200000,cooldowns:{}};
+  const overspent=structuredClone(next);overspent.frontier.ranks.arcane=50;
+  assert.equal((await set(1,overspent)).status,400);
+  const wrongAnchor=structuredClone(next);wrongAnchor.zone='garden';
+  assert.equal((await set(1,wrongAnchor)).status,400);
+  assert.equal((await set(1,next)).status,200);
+  assert.equal((await set(2,save())).status,409);
+  const replay=structuredClone(next);replay.frontier.eventSlot--;
+  assert.equal((await set(2,replay)).status,409);
+  assert.equal((await set(2,{...next,p:{...next.p,hp:80}})).status,200);
+  assert.equal((await set(2,next)).status,409);
+  const read=await (await f.call('save',{cookie:a.cookie})).json();
+  assert.equal(read.revision,3);assert.deepEqual(read.payload.frontier,next.frontier);
+  assert.equal(read.payload.p.hp,80);
+});
 test('rate limits persist in database; failures do not grant a session',async()=>{
   const f=fixture(); let r;
   for(let i=0;i<31;i++) r=await f.call('auth/login',{method:'POST',body:{username:'absent'+i,password:'wrong'}});
@@ -197,4 +221,46 @@ test('capped legacy password records retain recovery-code access',async()=>{
     assert.equal((await f.call('auth/recover',{method:'POST',body:{username:a.account.username,recoveryCode:a.recoveryCode,newPassword:password+'new'}})).status,200);
     assert.equal(JSON.parse(f.db.prepare('SELECT password_record FROM players').get().password_record).algorithm,'scrypt');
   }finally{crypto.pbkdf2=original;syncBuiltinESMExports()}
+});
+
+test('chronicle cloud save preserves claimed tasks, choices and daily budget under CAS',async()=>{
+  const f=fixture(),a=await register(f);
+  const set=(expectedRevision,payload)=>f.call('save',{method:'PUT',cookie:a.cookie,body:{expectedRevision,payload}});
+  const normal=save(),extended=structuredClone(normal);
+  const day=Math.floor(Date.now()/86400000);
+  extended.chronicle={format:1,done:['m.garden.arrival','m.garden.clue','m.garden.decision'],active:{},
+    branches:{garden:'shelter'},pin:null,budget:{day,xp:19}};
+  assert.equal((await set(null,normal)).status,200);
+  const unknown=structuredClone(extended);unknown.chronicle.done.push('s.fake');
+  assert.equal((await set(1,unknown)).status,400);
+  const future=structuredClone(extended);future.chronicle.budget.day+=30;
+  assert.equal((await set(1,future)).status,400);
+  assert.equal((await set(1,extended)).status,200);
+  const changed=structuredClone(extended);changed.chronicle.branches.garden='stand';
+  assert.equal((await set(2,changed)).status,409);
+  const replay=structuredClone(extended);replay.chronicle.budget.xp--;
+  assert.equal((await set(2,replay)).status,409);
+  const rewind=structuredClone(extended);rewind.chronicle.done.pop();rewind.chronicle.branches={};
+  assert.equal((await set(2,rewind)).status,409);
+  assert.equal((await set(2,normal)).status,409);
+  assert.equal((await set(1,extended)).status,409);
+  const updated=structuredClone(extended);updated.chronicle.budget.day++;updated.chronicle.budget.xp=0;
+  assert.equal((await set(2,updated)).status,200);
+  const stored=await (await f.call('save',{cookie:a.cookie})).json();
+  assert.equal(stored.revision,3);assert.deepEqual(stored.payload.chronicle,updated.chronicle);
+});
+
+test('cloud save clock is fresh for empty and existing roles and follows the Worker clock',async()=>{
+  const f=fixture(),a=await register(f);
+  const start=Date.now(),get=()=>f.call('save',{cookie:a.cookie});
+  const clock=async response=>{
+    assert.equal(response.status,200);
+    assert.match(response.headers.get('Cache-Control'),/no-store/);
+    const data=await response.json();
+    assert.ok(Number.isSafeInteger(data.serverTime)&&data.serverTime>=start&&data.serverTime<=Date.now(),'server time is milliseconds at the request');
+    return data;
+  };
+  assert.equal((await clock(await get())).revision,null);
+  assert.equal((await clock(await f.call('save',{method:'PUT',cookie:a.cookie,body:{expectedRevision:null,payload:save()}}))).revision,1);
+  assert.equal((await clock(await get())).revision,1);
 });
