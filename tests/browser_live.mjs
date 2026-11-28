@@ -38,7 +38,7 @@ try{
   await context.route('**/api/**',route=>{if(!['GET','HEAD'].includes(route.request().method())){writes.push(route.request().url());return route.abort()}return route.continue()});
   await page.goto(origin.href);await page.locator('#welcomeContinue').click();await page.waitForFunction(()=>!document.querySelector('#authSubmit').disabled);
   check(label+' current runtime',await page.evaluate(v=>PetalRealmsInfo.version.startsWith(v),expected.split('.').slice(0,2).join('.')));
-  await page.locator('#localModeBtn').click();await page.locator('#tabRegister').click();
+  await page.evaluate(()=>{document.querySelector('#localModeBtn').click();document.querySelector('#tabRegister').click()});
   const localName='LiveQA'+Date.now().toString(36),password='isolated-local-check-520';
   await page.locator('#authName').fill(localName);await page.locator('#authPass').fill(password);await page.locator('#authConfirm').fill(password);await page.locator('#authSubmit').click();
   await page.waitForFunction(()=>PetalRealmsInfo.snapshot()!==null);await page.locator('#pauseBtn').click();

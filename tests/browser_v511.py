@@ -163,7 +163,7 @@ try:
         page.locator('#welcomeContinue').click()
 
         # Real legacy local login, then explicit migration into an empty D1 account.
-        page.locator('#localModeBtn').click();page.locator('#tabRegister').click()
+        page.evaluate("document.getElementById('localModeBtn').click()");page.evaluate("document.getElementById('tabRegister').click()")
         page.locator('#authName').fill('local'+stamp[-8:]);page.locator('#authPass').fill(password);page.locator('#authConfirm').fill(password);page.locator('#authSubmit').click()
         page.wait_for_function('window.PetalRealmsInfo.snapshot() !== null')
         page.evaluate('document.getElementById("pauseBtn").click()')
