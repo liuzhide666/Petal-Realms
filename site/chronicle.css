@@ -1,0 +1,26 @@
+/* Quiet field annotations; keep movement and combat controls unobstructed. */
+#chronicleHud{align-self:stretch;display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:5px;min-width:0;background:#19392eef;font-size:12px}
+#chronicleHud button,.chronicle-book button,.chronicle-book select,.chronicle-book input{border:1px solid #a6ccb155;border-radius:7px;background:#254b3a;color:#f5efda;min-height:33px;padding:5px 9px;font:inherit}
+#chronicleTrack{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+#chronicleAct,.chronicle-book button[data-action="claim"],.chronicle-book button[data-action="follow"]{background:#e7cc86;color:#22382f;border-color:#e7cc86;font-weight:750}
+#chronicleHud button:focus-visible,.chronicle-book :is(button,select,input):focus-visible{outline:2px solid #ffeba8;outline-offset:2px}
+.chronicle-book{max-width:920px;margin-inline:auto}
+.chronicle-book :is(p,h3){margin:0}
+.chronicle-book .journey-notice{margin-bottom:12px}
+.chronicle-book button:disabled{opacity:.5;cursor:default}
+.chronicle-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:8px}
+.chronicle-filters label{display:grid;gap:4px;font-size:12px;color:#d1e6d6}
+.chronicle-filters :is(select,input){width:100%;min-width:0}
+.chronicle-pages{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block:9px;color:#e9d9aa;font-size:12px}
+#chronicleCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chronicle-card{background:#13352bec;border:1px solid #9cce9b44;border-radius:11px;padding:12px;color:#e2eedb;display:flex;flex-direction:column;gap:7px;min-width:0}
+.chronicle-card small,.chronicle-step{color:#e4c683;font-size:11px}
+.chronicle-card h3{color:#fff3cd;line-height:1.35;font-size:14px}
+.chronicle-card p,.chronicle-card ul{line-height:1.5;font-size:12px;overflow-wrap:break-word}
+.chronicle-card ul{margin:0;padding-left:19px}
+.chronicle-ending{border-inline-start:2px solid #e4c683;padding-inline-start:8px}
+.chronicle-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto;font-size:12px}
+@media(max-width:590px){
+ #chronicleHud button,.chronicle-book button,.chronicle-book select,.chronicle-book input{min-height:40px}
+ #chronicleCards{grid-template-columns:1fr}.chronicle-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

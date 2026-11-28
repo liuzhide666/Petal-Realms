@@ -21,18 +21,21 @@
   return {attempts,spent,products};
  }
 
- function shortestRoute(zones,from,to) {
-  if(!Object.hasOwn(zones,from)||!Object.hasOwn(zones,to))return [];
+ function shortestRoutes(zones,from) {
+  if(!Object.hasOwn(zones,from))return ()=>[];
   const parents=new Map([[from,null]]),queue=[from];
-  for(let i=0;i<queue.length&&!parents.has(to);i++){
+  for(let i=0;i<queue.length;i++){
    for(const [next] of zones[queue[i]].ports){
     if(!parents.has(next)&&Object.hasOwn(zones,next)){parents.set(next,queue[i]);queue.push(next)}
    }
   }
-  if(!parents.has(to))return [];
-  const path=[];
-  for(let node=to;node!==null;node=parents.get(node))path.push(node);
-  return path.reverse();
+  return to=>{
+   if(!parents.has(to))return [];
+   const path=[];
+   for(let node=to;node!==null;node=parents.get(node))path.push(node);
+   return path.reverse();
+  };
  }
- globalThis.PetalJourney=Object.freeze({maxLevel,stackLimit,batchLimit,awardExperience,craftBounds,shortestRoute});
+ const shortestRoute=(zones,from,to)=>shortestRoutes(zones,from)(to);
+ globalThis.PetalJourney=Object.freeze({maxLevel,stackLimit,batchLimit,awardExperience,craftBounds,shortestRoute,shortestRoutes});
 })();

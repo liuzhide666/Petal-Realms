@@ -1,0 +1,81 @@
+/* Chronicle journal presentation. All mutations and world access go through the game adapter. */
+(() => {
+ 'use strict';
+ const CH=globalThis.PetalChronicle,arcs=globalThis.PetalChronicleContent.arcs,PAGE_SIZE=9;
+ const groups={all:'全部类型',story:'主线',...Object.fromEntries(Object.entries(arcs).map(([id,a])=>[id,a[0]]))};
+ const statuses={all:'全部状态',available:'可接取',active:'进行中',ready:'可结算',done:'已完成'};
+ let filters;
+ const reset=()=>{filters={zone:null,kind:'all',status:'all',search:'',page:1}};
+ reset();
+ const options=rows=>Object.entries(rows).map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');
+ const button=(id,action,text,extra='')=>'<button type="button" data-task="'+id+'" data-action="'+action+'" '+extra+'>'+text+'</button>';
+ function describe(o,ctx){
+  const text=CH.label(o).replace('目标物种',o.actor?ctx.actor(o.actor):'目标物种').replace('指定目标',o.actor?ctx.actor(o.actor):'指定目标');
+  return o.type==='hold'?text+'（按住右键 / Shift / 防御）':text;
+ }
+ function render(root,ctx){
+  const {state,zone}=ctx,{regions,list,byRegion,replies,get}=CH.catalog();
+  filters.zone??=state.pin?get(state.pin).region:zone;
+  const n=Object.keys(state.active).length;
+  if(!ctx.enabled){root.innerHTML='<p class="journey-notice">旧邮箱云角色的同步通道暂不支持剧情任务簿。请使用本机角色，或迁移到当前的云端角色。原有远征任务仍可游玩。</p>';return}
+  root.innerHTML='<div class="chronicle-book"><p class="journey-notice"><strong>'+state.done.length+' / '+list.length+' 项归档 · '+n+' / '+CH.LIMIT+' 项追踪栏</strong><br>先去当地营地访问联络人，也可以从任意支线开始。每一步完成其中一个方法即可。新任务只给经验与剧情记录，原来的远征花瓣奖励在「任务」。</p>'+
+   '<div class="chronicle-filters"><label>区域<select id="chronicleZone">'+options({all:'全部区域',...Object.fromEntries(Object.values(regions).map(z=>[z.id,z.name+(ctx.access(z.id)?'':' · 未解锁')]))})+'</select></label>'+
+   '<label>类型<select id="chronicleKind">'+options(groups)+'</select></label><label>状态<select id="chronicleStatus">'+options(statuses)+'</select></label>'+
+   '<label>搜索<input id="chronicleSearch" type="search" placeholder="地点、剧情、编号" maxlength="60"></label></div>'+
+   '<div class="chronicle-pages" aria-label="任务翻页"><button type="button" id="chroniclePrev">上一页</button><span id="chroniclePage" role="status"></span><button type="button" id="chronicleNext">下一页</button></div><div id="chronicleCards"></div></div>';
+  const el=id=>root.querySelector('#chronicle'+id),cards=el('Cards');
+  const controls={zone:el('Zone'),kind:el('Kind'),status:el('Status'),search:el('Search')};
+  for(const [key,control] of Object.entries(controls)){
+   control.value=filters[key];control.addEventListener(key==='search'?'input':'change',()=>{filters[key]=control.value;filters.page=1;update()});
+  }
+  el('Prev').onclick=()=>{filters.page--;update()};el('Next').onclick=()=>{filters.page++;update()};
+  cards.onclick=e=>{
+   const b=e.target.closest('button[data-task]');if(!b||!cards.contains(b))return;
+   const {task,action}=b.dataset;
+   if(action==='follow')ctx.follow(task);else ctx.action(task,action);
+  };
+  function status(q){
+   const r=state.active[q.id];
+   return r?r.step===q.stages.length?'ready':'active':CH.completed(state,q.id)?'done':CH.canAccept(state,q.id,ctx.access)?'available':'locked';
+  }
+  function card(q,s){
+   const pin=state.pin===q.id,r=state.active[q.id],opts=r?CH.currentOptions(state,q.id):[];
+   const type=q.kind==='story'?'主线':arcs[q.arc][0]+' · '+q.id.split('.').at(-1)+'/3';
+   const objectives=(r?opts:q.stages[0].map(o=>({o,progress:0}))).map(({o,progress})=>'<li>'+describe(o,ctx)+(o.count>1&&r?' <b>('+progress+'/'+o.count+')</b>':'')+'</li>').join('');
+   let actions='',hint='';
+   if(s==='available')actions=button(q.id,'accept','接取'+(n?'':'并追踪'),n>=CH.LIMIT?'disabled':'');
+   if(s==='active'){
+    actions=button(q.id,'follow','前往目标')+(pin?button(q.id,'pin','已追踪','disabled'):button(q.id,'pin','设为追踪'))+button(q.id,'cancel','放弃本项');
+    const choices=opts.filter(({o})=>o.type==='choose');
+    if(choices.length)hint='<p>抵达营地再选择。撤护与固守都可继续主线；确认后记入本章。</p>';
+    for(const {o} of choices)actions+=button(q.id,o.choice,CH.signals[o.choice],ctx.canChoose(o)?'':'disabled');
+   }
+   if(s==='ready'){
+    const {gain}=CH.previewXP(q,state.budget,ctx.currentNeed,ctx.day);
+    actions=button(q.id,'claim',gain?'归档并领取 '+gain+' XP':'归档任务');
+    if(!gain)hint='<p>'+(ctx.currentNeed>0?'今日支线经验额度已满。现在仍可归档；也可留待额度重置。':'已达最高等级，任务仍可归档。')+'</p>';
+   }
+   if(s==='locked')hint='<p>'+(!ctx.access(q.region)?'先在「边境」解锁该区域。':'前置：'+q.requires.filter(id=>!CH.completed(state,id)).map(id=>get(id).title).join('、'))+'</p>';
+   if(s==='done'&&q.kind==='story'&&q.arc==='reply')hint='<p class="chronicle-ending">'+replies[q.region][state.branches[q.region]]+'</p>';
+   return '<article class="chronicle-card" data-quest="'+q.id+'"><header><div><small>'+type+' · '+(statuses[s]||'未解锁')+(pin?' · 正在追踪':'')+'</small><h3>'+q.title+'</h3></div></header><p>'+q.text+'</p>'+
+    (s==='active'?'<p class="chronicle-step">步骤 '+(r.step+1)+' / '+q.stages.length+' · 以下任选其一</p>':'')+
+    (objectives&&!['done','ready'].includes(s)?'<ul>'+objectives+'</ul>':'')+hint+
+    (actions?'<div class="chronicle-actions">'+actions+'</div>':'')+'</article>';
+  }
+  function update(){
+   const term=filters.search.trim().toLocaleLowerCase();
+   const rows=(filters.zone==='all'?list:byRegion[filters.zone]||[]).filter(q=>
+    (filters.kind==='all'||q.kind===filters.kind||q.arc===filters.kind)&&(!term||(q.id+' '+q.title+' '+q.text).toLocaleLowerCase().includes(term)))
+    .map(q=>({q,s:status(q)})).filter(({s})=>filters.status==='all'||filters.status===s);
+   const order={ready:0,active:1,available:2,locked:3,done:4};
+   rows.sort((a,b)=>order[a.s]-order[b.s]||Number(b.q.kind==='story')-Number(a.q.kind==='story'));
+   const max=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));
+   filters.page=Math.min(max,Math.max(1,filters.page));const offset=(filters.page-1)*PAGE_SIZE;
+   el('Page').textContent='第 '+filters.page+' / '+max+' 页 · '+rows.length+' 项';
+   el('Prev').disabled=filters.page===1;el('Next').disabled=filters.page===max;
+   cards.innerHTML=rows.length?rows.slice(offset,offset+PAGE_SIZE).map(({q,s})=>card(q,s)).join(''):'<p class="journey-notice">没有匹配的任务，试试其他区域、状态或关键词。</p>';
+  }
+  update();
+ }
+ globalThis.PetalChronicleUI=Object.freeze({render,reset});
+})();

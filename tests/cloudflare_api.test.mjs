@@ -222,3 +222,30 @@ test('capped legacy password records retain recovery-code access',async()=>{
     assert.equal(JSON.parse(f.db.prepare('SELECT password_record FROM players').get().password_record).algorithm,'scrypt');
   }finally{crypto.pbkdf2=original;syncBuiltinESMExports()}
 });
+
+test('chronicle cloud save preserves claimed tasks, choices and daily budget under CAS',async()=>{
+  const f=fixture(),a=await register(f);
+  const set=(expectedRevision,payload)=>f.call('save',{method:'PUT',cookie:a.cookie,body:{expectedRevision,payload}});
+  const normal=save(),extended=structuredClone(normal);
+  const day=Math.floor(Date.now()/86400000);
+  extended.chronicle={format:1,done:['m.garden.arrival','m.garden.clue','m.garden.decision'],active:{},
+    branches:{garden:'shelter'},pin:null,budget:{day,xp:19}};
+  assert.equal((await set(null,normal)).status,200);
+  const unknown=structuredClone(extended);unknown.chronicle.done.push('s.fake');
+  assert.equal((await set(1,unknown)).status,400);
+  const future=structuredClone(extended);future.chronicle.budget.day+=30;
+  assert.equal((await set(1,future)).status,400);
+  assert.equal((await set(1,extended)).status,200);
+  const changed=structuredClone(extended);changed.chronicle.branches.garden='stand';
+  assert.equal((await set(2,changed)).status,409);
+  const replay=structuredClone(extended);replay.chronicle.budget.xp--;
+  assert.equal((await set(2,replay)).status,409);
+  const rewind=structuredClone(extended);rewind.chronicle.done.pop();rewind.chronicle.branches={};
+  assert.equal((await set(2,rewind)).status,409);
+  assert.equal((await set(2,normal)).status,409);
+  assert.equal((await set(1,extended)).status,409);
+  const updated=structuredClone(extended);updated.chronicle.budget.day++;updated.chronicle.budget.xp=0;
+  assert.equal((await set(2,updated)).status,200);
+  const stored=await (await f.call('save',{cookie:a.cookie})).json();
+  assert.equal(stored.revision,3);assert.deepEqual(stored.payload.chronicle,updated.chronicle);
+});
