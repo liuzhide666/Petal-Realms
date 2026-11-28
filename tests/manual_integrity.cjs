@@ -1,9 +1,10 @@
 // Validate the shipped documents against the exact runtime they describe.
 const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
-const m=JSON.parse(fs.readFileSync('docs/manual/V5.22_MANUAL_MANIFEST.json','utf8'));
+const version=JSON.parse(fs.readFileSync('package.json','utf8')).version;
+const m=JSON.parse(fs.readFileSync('docs/manual/V'+version.split('.').slice(0,2).join('.')+'_MANUAL_MANIFEST.json','utf8'));
 const catalogBytes=fs.readFileSync('docs/manual/RUNTIME_CATALOG.json'),catalog=JSON.parse(catalogBytes);
-assert.equal(m.version,JSON.parse(fs.readFileSync('package.json','utf8')).version);
+assert.equal(m.version,version);
 assert.equal(m.catalogSha256,sha(catalogBytes));
 assert.equal(m.version,catalog.version);
 assert.deepEqual(m.runtimeFiles,Object.fromEntries(catalog.files.map(row=>[row.path,row.sha256])));

@@ -1,6 +1,10 @@
 # Petal Realms · 花瓣之境
 
-当前源码版本：**V5.22 · 循迹与演练（候选）**。正式入口：[petal-realms.pages.dev](https://petal-realms.pages.dev/)。源码：[liuzhide666/Petal-Realms](https://github.com/liuzhide666/Petal-Realms)。源码与部署分开核验，见 [V5.21 发布审核](docs/qa/V5.21_RELEASE_AUDIT.md)。
+当前源码版本：**V5.23 · 边境远征（候选）**。正式入口：[petal-realms.pages.dev](https://petal-realms.pages.dev/)。源码：[liuzhide666/Petal-Realms](https://github.com/liuzhide666/Petal-Realms)。源码与部署分开核验，见 [V5.21 发布审核](docs/qa/V5.21_RELEASE_AUDIT.md)。
+
+## V5.23 边境远征
+
+从游戏面板的 **边境** 进入黑潮独立演练，两套标准构筑可用同配置完成 LV620 与 LV760 两轮。旧档可选择开启扩图与新版经验，前者保留经典锚点，后者保留角色等级与本级经验比例。边境地区新增十二个怪物类型、三种花瓣、六类灾害或奇遇和六条专精。旧有合成上限与概率保留，主线直掉不高于 Super。详见[当前交付与规则](docs/standard/V5.23_FRONTIER.md)。
 
 ## V5.22 循迹与演练
 
