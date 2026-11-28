@@ -26,15 +26,28 @@ const probe=`window.__chronicleQA={
  loot(){game.drops.push({x:game.p.x,y:game.p.y,t:'basic',r:0,life:10,ang:0});this.step(1)},
  trial(){showModal('trials');return startTraining('surround',15,1,0)},
  failTrial(){finishTraining('failed','任务隔离测试');exitTraining()},
+ async initCloud(){await cfEnter({id:'audit-cloud',username:'audit@example.invalid'});this.quiet()},
+ importCloud(payload){return cfImportProgress(new File([JSON.stringify({kind:'petal-realms-local-save',format:1,payload})],'progress.json'))},
+ restoreCloud(){return cfRestoreProgress()},
  show(type){showModal(type)}
 };`;
 const html=fs.readFileSync('site/index.html','utf8').replaceAll('requestAnimationFrame(loop);','')
  .replace('})();</script>',probe+'\n})();</script>');
 assert.ok(html.includes(probe));
 const mime={js:'text/javascript',css:'text/css',json:'application/json'};
+const wallTime=Date.now(),serverDay=Math.floor(wallTime/86400000);
 const server=http.createServer((req,res)=>{
  const path=new URL(req.url,'http://127.0.0.1').pathname;
  if(path==='/'){res.setHeader('Content-Type','text/html;charset=utf-8');return res.end(html)}
+ if(path==='/api/save'&&req.headers['x-petal-account']==='audit-cloud'){
+  res.setHeader('Content-Type','application/json');
+  if(req.method==='GET')return res.end(JSON.stringify({accountId:'audit-cloud',revision:null,payload:null,serverTime:wallTime}));
+  let body='';req.on('data',chunk=>body+=chunk);req.on('end',()=>{
+   const chronicle=JSON.parse(body).payload.chronicle;
+   if(chronicle?.budget.day>serverDay+1){res.writeHead(400);res.end('{"error":"任务簿存档日期超出云端范围"}');return}
+   res.end(JSON.stringify({revision:1,serverTime:wallTime}));
+  });return;
+ }
  if(path.startsWith('/api/')){res.setHeader('Content-Type','application/json');return res.end('{"account":null}')}
  if(!/^\/[\w.-]+$/.test(path)||!fs.existsSync('site'+path)){res.writeHead(404);return res.end()}
  res.setHeader('Content-Type',mime[path.split('.').pop()]||'application/octet-stream');res.end(fs.readFileSync('site'+path));
@@ -139,6 +152,33 @@ try {
  assert.equal(sizes[0],sizes[1],'filters/card overflow mobile width');
  await mobile.screenshot({path:artifacts+'/v524_chronicle_touch.png',animations:'disabled'});
  checks.push('390px touch: tap interaction, no horizontal overflow or encounter-alert overlap');
+ const cloud=await browser.newPage({viewport:{width:1280,height:800}});
+ cloud.setDefaultTimeout(8000);cloud.on('pageerror',e=>errors.push(e.message));
+ const cloudCall=(name,...args)=>cloud.evaluate(([n,a])=>window.__chronicleQA[n](...a),[name,args]);
+ await cloud.addInitScript(()=>{const original=Date.now;Date.now=()=>original()+14*86400000});
+ await cloud.goto(url);await cloud.locator('#welcomeContinue').click();await cloudCall('initCloud');
+ const oldBackup=(await cloudCall('get')).disk;
+ await cloudCall('show','chronicle');await cloud.locator('#chronicleSearch').fill(arrival);
+ await cloud.locator('[data-action="accept"]').click();await cloud.locator('#panelClose').click();
+ await cloudCall('site','garden','a');await cloud.keyboard.press('y');await cloud.locator('#chronicleTrack').click();
+ await cloud.locator('[data-action="claim"]').click();
+ const awarded=await cloudCall('get'), regressions=[];
+ if(awarded.state.budget.day!==serverDay)regressions.push('device clock +14 days stamped a future ledger and made cloud saving reject it');
+ const importing=cloudCall('importCloud',oldBackup);await cloud.locator('#confirmAccept').click();await importing;
+ const after=await cloudCall('get');
+ if(JSON.stringify(after)!==JSON.stringify(awarded))regressions.push('refused import replaced the live role while the disk kept new progress');
+ assert.deepEqual(regressions,[]);
+ const dated=structuredClone(awarded.disk);
+ dated.chronicle.budget.day=serverDay+14;
+ const refused=cloudCall('importCloud',dated);await cloud.locator('#confirmAccept').click();await refused;
+ assert.deepEqual(await cloudCall('get'),awarded,'a future-dated backup must not replace the current role');
+ const compatible=structuredClone(awarded.disk);
+ compatible.bag['basic@0']=(compatible.bag['basic@0']||0)+3;
+ const valid=cloudCall('importCloud',compatible);await cloud.locator('#confirmAccept').click();await valid;
+ assert.equal((await cloudCall('get')).disk.bag['basic@0'],compatible.bag['basic@0']);
+ const restoring=cloudCall('restoreCloud');await cloud.locator('#confirmAccept').click();await restoring;
+ assert.deepEqual((await cloudCall('get')).disk,awarded.disk);
+ checks.push('cloud time beats a wrong device date; invalid import preserves live and disk progress; compatible import/restore commits');
  assert.deepEqual(errors,[]);
  console.log(checks.map(x=>'PASS '+x).join('\n'));
 }finally{

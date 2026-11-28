@@ -178,20 +178,23 @@ export async function onRequest({request,env}) {
     if(!['GET','POST','PUT'].includes(method)) return reply({error:'请求方法不支持。'},405,{Allow:'GET, POST, PUT'});
     if(method!=='GET'&&request.headers.get('Origin')!==url.origin) fail(403,'请求来源不匹配。请从游戏主站重新操作。');
     if(method==='GET'&&path==='session') {const a=await accountFor(db,request);return reply({account:a?publicAccount(a):null});}
-    if(method==='GET'&&path==='health') {await db.prepare('SELECT id FROM players LIMIT 1').first();await verifyPasswordRuntime();return reply({ok:true,version:'5.24.0',provider:'cloudflare',passwordHash:'scrypt'});}
+    if(method==='GET'&&path==='health') {await db.prepare('SELECT id FROM players LIMIT 1').first();await verifyPasswordRuntime();return reply({ok:true,version:'1.0.0',provider:'cloudflare',passwordHash:'scrypt'});}
     const account=await accountFor(db,request);
     if(account&&['save','auth/password','auth/logout','migrate'].includes(path)&&request.headers.get('X-Petal-Account')!==account.id)
       fail(409,'此浏览器已切换到其他账号。已停止操作，请在当前标签页重新登录。');
     if(path==='save'&&method==='GET') {
       if(!account)fail(401,'请重新登录游戏账号。');
       const row=await statement(db,'SELECT revision,payload,updated_at FROM saves WHERE player_id=?',account.id).first();
-      return reply(row?{accountId:account.id,revision:row.revision,payload:JSON.parse(row.payload),updatedAt:row.updated_at}:{accountId:account.id,revision:null,payload:null});
+      const saved=row?{revision:row.revision,payload:JSON.parse(row.payload),updatedAt:row.updated_at}:{revision:null,payload:null};
+      return reply({accountId:account.id,...saved,serverTime:Date.now()});
     }
     if(method==='GET')fail(404,'接口不存在。');
     const body=await bodyOf(request),ip=request.headers.get('CF-Connecting-IP')||'unknown';
     if(path==='save'&&method==='PUT') {
       if(!account)fail(401,'请重新登录游戏账号。');
-      await limit(db,'save:'+account.id,120,60);return reply(await putSave(db,account.id,body.expectedRevision,body.payload));
+      await limit(db,'save:'+account.id,120,60);
+      const saved=await putSave(db,account.id,body.expectedRevision,body.payload);
+      return reply({...saved,serverTime:Date.now()});
     }
     if(method!=='POST')fail(405,'请求方法不支持。');
     if(path==='auth/logout') {

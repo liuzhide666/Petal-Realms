@@ -71,3 +71,7 @@ assert.equal(F.migrateXP(999,Infinity,0),0);
 assert.ok(F.xpAward(999,999,'apex')===0);
 assert.ok(F.xpAward(850,900,'elite')>F.xpAward(850,50,'elite')*4);
 console.log('Frontier rules PASS: '+checked+' rarity boundary cases plus progression, geometry, cast and shield checks');
+
+const keptFrontier=F.progress({growth:true,eventSlot:100,cooldowns:{canopy:240000}},100);
+assert.ok(F.preserves(keptFrontier,F.progress({growth:true,eventSlot:101,cooldowns:{canopy:250000}},100)));
+for(const backup of [undefined,{...keptFrontier,growth:false},{...keptFrontier,eventSlot:99},{...keptFrontier,cooldowns:{}}])assert.equal(F.preserves(keptFrontier,backup),false);

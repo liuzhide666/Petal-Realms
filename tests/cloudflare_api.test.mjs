@@ -249,3 +249,18 @@ test('chronicle cloud save preserves claimed tasks, choices and daily budget und
   const stored=await (await f.call('save',{cookie:a.cookie})).json();
   assert.equal(stored.revision,3);assert.deepEqual(stored.payload.chronicle,updated.chronicle);
 });
+
+test('cloud save clock is fresh for empty and existing roles and follows the Worker clock',async()=>{
+  const f=fixture(),a=await register(f);
+  const start=Date.now(),get=()=>f.call('save',{cookie:a.cookie});
+  const clock=async response=>{
+    assert.equal(response.status,200);
+    assert.match(response.headers.get('Cache-Control'),/no-store/);
+    const data=await response.json();
+    assert.ok(Number.isSafeInteger(data.serverTime)&&data.serverTime>=start&&data.serverTime<=Date.now(),'server time is milliseconds at the request');
+    return data;
+  };
+  assert.equal((await clock(await get())).revision,null);
+  assert.equal((await clock(await f.call('save',{method:'PUT',cookie:a.cookie,body:{expectedRevision:null,payload:save()}}))).revision,1);
+  assert.equal((await clock(await get())).revision,1);
+});

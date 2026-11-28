@@ -87,6 +87,11 @@
    validXP&&
    (raw.site===null||resumeSite(payload.zone,raw,payload.guardians,payload.settings?.expeditions===true)===raw.site);
  }
+ function preserves(before,after) {
+  if(!before)return true;
+  return !!after&&(!before.growth||after.growth===true)&&after.eventSlot>=before.eventSlot&&
+   Object.keys(regions).every(id=>(after.cooldowns?.[id]||0)>=(before.cooldowns?.[id]||0));
+ }
  function geometry(id,enabled) {
   if(!enabled||!Object.hasOwn(sizes,id))return base;
   const [width,height]=sizes[id];
@@ -186,6 +191,6 @@
   return true;
  }
  globalThis.PetalFrontier=Object.freeze({RULESET,CHUNK,LIMIT,SUPER,kinds,regions,wings,lines,anomalies,reference,points,gain,
-  xpNeed,xpAward,migrateXP,progress,validRecord,enterable,resumeSite,anchor,geometry,routeLevel,monsterStats,dropCap,lootTails,liveDrop,previewDrop,
+  xpNeed,xpAward,migrateXP,progress,validRecord,enterable,resumeSite,anchor,preserves,geometry,routeLevel,monsterStats,dropCap,lootTails,liveDrop,previewDrop,
   activeChunks,terrainChunk,zoneSeed,random,cast,hazardAt,encounter,encounterGuard,openNode});
 })();

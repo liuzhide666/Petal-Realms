@@ -1,8 +1,8 @@
 # 现行手册源与复现
 
-V5.24「回声纪事」使用 [V5.24_MANUAL_MANIFEST.json](V5.24_MANUAL_MANIFEST.json)。旧候选清单保留作历史见证。
+正式版 V1.0.0「回声纪事」使用 [V1.0_MANUAL_MANIFEST.json](V1.0_MANUAL_MANIFEST.json)。旧候选清单保留作历史见证。
 
-帮助页提供 [完整手册](../../site/Petal_Realms_Handbook.pdf) 和 [玩家手册](../../site/Petal_Realms_Player_Guide.pdf)。V5.24 完整手册 370 页：现行封面 1 页、历史正文 354 页、玩家版 8 页、工程补编 7 页。旧封面、源码计数、设计状态和部署记录属于对应历史版本。
+帮助页提供 [完整手册](../../site/Petal_Realms_Handbook.pdf) 和 [玩家手册](../../site/Petal_Realms_Player_Guide.pdf)。V1.0.0 完整手册 370 页：现行封面 1 页、历史正文 354 页、玩家版 8 页、工程补编 7 页。旧封面、源码计数、设计状态和部署记录属于对应历史版本。
 
 `site/index.html` 和 `site/rules.js` 持有现行公式及实现；`docs/standard/` 记录配置与稳定的机制编号。当前 `RUNTIME_CATALOG.json` 绑定现行代码的摘要、具名声明、参数和数据。具名声明是词法定位，不包括全部匿名函数，不是完整调用图。历史 V5.21 目录继续独立查验。
 

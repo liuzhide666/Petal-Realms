@@ -6,7 +6,7 @@ import argparse,hashlib,html,json,re,subprocess
 from pathlib import Path
 import fitz
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='5.24.0'; DATE='2026-11-28'
+VERSION=json.loads((ROOT/'package.json').read_text())['version']; DATE='2026-11-28'
 EXPECTED_BASE='d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4'
 FONT_HASHES={'NotoSansCJKsc-Regular.otf':'2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b','NotoSerifCJKsc-Regular.otf':'2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca'}
 COLLECTION_HASHES={'NotoSansCJK-Regular.ttc':'b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a','NotoSerifCJK-Regular.ttc':'5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d'}
@@ -79,7 +79,7 @@ def render(body,label):
 
 def write(d,path,title):
  stamp='D:'+DATE.replace('-','')+'000000Z'
- d.set_metadata({'title':title,'author':'Petal Realms','subject':'V5.24 source-bound rules, player operations and release boundaries','producer':'Petal Realms Handbook Builder','creationDate':stamp,'modDate':stamp});d.save(path,garbage=2,deflate=True,no_new_id=True)
+ d.set_metadata({'title':title,'author':'Petal Realms','subject':'V'+VERSION+' source-bound rules, player operations and release boundaries','producer':'Petal Realms Handbook Builder','creationDate':stamp,'modDate':stamp});d.save(path,garbage=2,deflate=True,no_new_id=True)
 
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--baseline',default='docs/history/Petal_Realms_Manual_V5.19_Pages.pdf');ap.add_argument('--output-dir',default='site');args=ap.parse_args();out=ROOT/args.output_dir;out.mkdir(parents=True,exist_ok=True)
@@ -90,7 +90,7 @@ def main():
  assert catalog['version']==VERSION
  source_hashes={row['path']:row['sha256'] for row in catalog['files']}
  bundle=sha(json.dumps(source_hashes,sort_keys=True,separators=(',',':')).encode())
- guide='<h1>'+tx('花瓣之境 · 玩家手册')+'</h1>'+para('V5.24 / 2026-11-28。本文说明当前实现，不把同类游戏的社区机制当作本游戏规则。数值均来自当前源代码；历史手册中的旧封面、候选状态与源码计数属于相应历史版本。','notice')
+ guide='<h1>'+tx('花瓣之境 · 玩家手册')+'</h1>'+para('V'+VERSION+' / 2026-11-28。本文说明当前实现，不把同类游戏的社区机制当作本游戏规则。数值均来自当前源代码；历史手册中的旧封面、候选状态与源码计数属于相应历史版本。','notice')
  guide+=section('01 上手与操作',para('先选择角色类型，再开始探索。建议第一次进入先使用键盘移动或手机摇杆，在花园中心熟悉攻击、防御和闪避。世界地图的连线代表传送门关系，不代表点击后直接传送。'),table(['设备 / 操作','方法'],[['电脑移动','WASD / 方向键；设置中可切换鼠标跟随或仅键盘'],['攻击 / 防御','左键或空格攻击；右键或 Shift 防御'],['手机','左侧摇杆移动；按住攻击 / 防御，点击闪避与技能'],['主要面板','B 背包，C 合成，M 地图，J 图鉴，T 任务，X 天赋'],['战斗快捷键','Q 闪避；H 反转环绕；R 切换构筑；Z / V / F / E / G 主动技能'],['暂停与返回','Esc 暂停 / 返回；手机使用暂停按钮；弹窗内先阅读确认内容']]),para('精简 HUD 下部分按钮放在“更多”和“技能”菜单中。屏幕较矮时可滚动面板，横向导航也可滑动。操作按钮被菜单隐藏，不代表对应功能不可用。'))
  guide+=section('02 攻防、技能与状态',para('花瓣同时承担输出与耐久消耗。攻击时轨道外扩，防御时收拢；破损花瓣等待自己的装填倒计时后恢复。防御姿态下，本体和该花瓣连续 1.2 秒未受伤后，完整花瓣每秒修复 6% 耐久；已经破损的花瓣不会因此跳过装填。'),table(['技能 / 按键','冷却','当前基础行为'],[['花瓣风暴 Z','14 秒','半径 170；伤害 (35 + 3×等级)；普通目标眩晕 0.75 秒，守卫 0.25 秒'],['螺旋散射 V','12 秒','10 枚弹体；单枚基础伤害 17 + 1.7×等级；射程 430'],['守护屏障 F','20 秒','基础持续 4.5 秒；受到的伤害乘以 0.58'],['生长治愈 E','25 秒','基础回复至多最大生命的 13%；满血不消耗冷却'],['花瓣超载 G','28 秒','持续 7 秒；接触花瓣伤害乘以 1.17']]),para('天赋与套装可以改变上述伤害、范围、治疗或持续时间，技能面板显示当前构筑数值。闪避持续 0.20 秒，基础无敌时间 0.27 秒，冷却 5.2 秒。'),para('本次修正：眩晕会停止正在执行的冲锋，取消特殊攻击前摇；恢复行动后，特殊攻击需要重新预警。已经离手的弹体和实体碰撞仍然存在，不能把眩晕理解为敌人消失或玩家完全无敌。冰霜花瓣提供减速，不等同于风暴的眩晕。'))
  entries=list(pets.items())
@@ -157,7 +157,7 @@ def main():
   table(['角色级','下一级经验','专精总点'],[[d['level'],d['need'],d['points']] for d in frontier['progression']]),
   para('需求是 ceil((55+18P+0.93P²) × (1+0.45u250,750+0.65u750,999))；u 是分段线性进度。用整数分数计算阈值。保留等级、按比例迁移一次；999 后荣誉不加战力。历史章节的 35 + floor(18P+0.9P²) 仍供未迁移角色使用。'),
   para('保存仍采用 v5 框架。追加可选 frontier-1：安全落点、专精、荣誉、事件槽和守卫冷却。服务器用原子比较和修订号阻止旧结构覆盖；本机写入先成功，才结算守卫和奇遇。未进行生产写入和自动回滚。'),
-  para('把浏览器演练、SQLite 与 Worker 的集成结果、已验证的预览，以及实体移动设备验收分开记录。新字段读写门禁见 docs/standard/V5.23_FRONTIER.md；边境规则保留原规范；当前文件哈希见 V5.24_MANUAL_MANIFEST.json。'))
+  para('把浏览器演练、SQLite 与 Worker 的集成结果、已验证的预览，以及实体移动设备验收分开记录。新字段读写门禁见 docs/standard/V5.23_FRONTIER.md；边境规则保留原规范；当前文件哈希见 V1.0_MANUAL_MANIFEST.json。'))
  chronicle=catalog['chronicle']
  guide+=section('11 回声纪事：主线与支线交错',
   para(f"任务 → 打开剧情任务簿。{len(chronicle['zones'])} 个区域，共 {chronicle['tasks']} 项：{chronicle['main']} 项主线和 {chronicle['side']} 项支线。每章六个命名站点。区域锁沿用边境既有条件，经典区域开篇可独立进行。"),
@@ -170,13 +170,14 @@ def main():
   para('支线第 j 段基数为 8 + 4T + 6j。实发为基数、120、max(1, floor(N / 50)) 与 max(0, min(2000, floor(0.30N)) - B) 四者的最小值。N 为 0 时一律不发经验。B 按 UTC 日累计；时钟回拨不重置日额度。'),
   table(['测试输入 N','星蚀章尾上限','星蚀守望单项样本','支线当天总上限'],[[d['need'],d['main'],d['side'],min(2000,d['need']*30//100)] for d in chronicle['awardExamples']]),
   para('归档、XP 与角色升级在同一份持久化快照中提交。新版读旧 v5；旧端覆盖已经归档的新版章节、分支和已用日额度会被拒绝。独立训练不触及任务簿。'),
+  para('V1.0.0：云角色依据 Worker 时间和本地单调计时计算日经验、边境事件与守卫冷却。备份导入和恢复先核对兼容性并保存，才更换当前角色；旧备份不可撤销已归档任务或推进过的边境计时。可在独立本机角色查看旧备份。'),
   para('导航保持最少传送门路线。固定地图拓扑下，每个出发点只做一次 BFS；界面按页渲染，世界循环不扫描 1,034 项目录。复现见 docs/standard/V5.24_CHRONICLE.md。'))
  guide_doc=render(guide,'G');eng_doc=render(eng,'S')
- cover='<h1>'+tx('Petal Realms 现行手册')+'</h1>'+para('V5.24 / S4 + S5 + S6 + S7 + S8 / 2026-11-28','notice')+para('本卷保留历史 354 页，并增加现行玩家操作和工程补编。先阅读文末的中文玩家手册，再按需要查阅历史数学推导和当前工程规则。旧封面的“候选”“阻断”和生产版本是当时记录，不代表今天的上线状态。')+table(['内容','本文件物理页码'],[['当前版本与阅读说明','1'],['历史规则正文，原编号保留','2-355'],['现行玩家手册','356-'+str(355+len(guide_doc))],['S4–S8 机制与工程补编',str(356+len(guide_doc))+'-'+str(355+len(guide_doc)+len(eng_doc))]])+para('当前补充重点：存档损坏停止静默重建、有效副本与备份恢复；单合 / 批量 / 此组全合；保存后短演出；风暴眩晕中断冲锋；版本与存档时间一致；远征导航、任务事务、锁向冲锋和对照试装；回声纪事任务网、经验额度与云存档保护。')+para('软件入口：https://petal-realms.pages.dev/ 。源代码：https://github.com/liuzhide666/Petal-Realms 。帮助面板提供玩家版与完整手册下载。实际发布以 GitHub、Cloudflare 部署和健康接口的相互核对为准。')+para('运行时文件集指纹：','small')+para(bundle[:32]+'\n'+bundle[32:],'hash')+para('历史 354 页不重新冒充当前源码的逐行计数。当前机制目录有 152 个稳定标识；已实现、设计提案和待验证内容的身份按目录及补编说明区分。物理手机长时间运行、全面多人战斗和后期经济平衡不在此文档中虚报为完成。','small')
+ cover='<h1>'+tx('Petal Realms 现行手册')+'</h1>'+para('V'+VERSION+' / S4 + S5 + S6 + S7 + S8 / 2026-11-28','notice')+para('本卷保留历史 354 页，并增加现行玩家操作和工程补编。先阅读文末的中文玩家手册，再按需要查阅历史数学推导和当前工程规则。旧封面的“候选”“阻断”和生产版本是当时记录，不代表今天的上线状态。')+table(['内容','本文件物理页码'],[['当前版本与阅读说明','1'],['历史规则正文，原编号保留','2-355'],['现行玩家手册','356-'+str(355+len(guide_doc))],['S4–S8 机制与工程补编',str(356+len(guide_doc))+'-'+str(355+len(guide_doc)+len(eng_doc))]])+para('当前补充重点：存档损坏停止静默重建、有效副本与备份恢复；单合 / 批量 / 此组全合；保存后短演出；风暴眩晕中断冲锋；版本与存档时间一致；远征导航、任务事务、锁向冲锋和对照试装；回声纪事任务网、经验额度与云存档保护。')+para('软件入口：https://petal-realms.pages.dev/ 。源代码：https://github.com/liuzhide666/Petal-Realms 。帮助面板提供玩家版与完整手册下载。实际发布以 GitHub、Cloudflare 部署和健康接口的相互核对为准。')+para('运行时文件集指纹：','small')+para(bundle[:32]+'\n'+bundle[32:],'hash')+para('历史 354 页不重新冒充当前源码的逐行计数。当前机制目录有 152 个稳定标识；已实现、设计提案和待验证内容的身份按目录及补编说明区分。物理手机长时间运行、全面多人战斗和后期经济平衡不在此文档中虚报为完成。','small')
  cover_doc=render(cover,'CURRENT');assert len(cover_doc)==1
  full=fitz.open();full.insert_pdf(cover_doc);full.insert_pdf(old);full.insert_pdf(guide_doc);full.insert_pdf(eng_doc)
  full.set_toc([[1,'当前版本说明',1],[1,'历史正文（354 页）',2],[1,'现行玩家手册',356],[1,'S4–S8 现行机制与工程补编',356+len(guide_doc)]])
- fullpath=out/'Petal_Realms_Handbook.pdf';guidepath=out/'Petal_Realms_Player_Guide.pdf';write(full,fullpath,'Petal Realms V5.24 - Historical foundations and current rules');write(guide_doc,guidepath,'Petal Realms V5.24 - Player Guide')
+ fullpath=out/'Petal_Realms_Handbook.pdf';guidepath=out/'Petal_Realms_Player_Guide.pdf';write(full,fullpath,'Petal Realms V'+VERSION+' - Historical foundations and current rules');write(guide_doc,guidepath,'Petal Realms V'+VERSION+' - Player Guide')
  check=fitz.open(fullpath);assert len(check)==355+len(guide_doc)+len(eng_doc)
  for i,p in enumerate(old):
   q=check[i+1];assert p.rect==q.rect and p.get_text()==q.get_text(),f'historical text page {i+1}'
