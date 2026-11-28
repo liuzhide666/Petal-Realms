@@ -6,7 +6,7 @@ import argparse,hashlib,html,json,re,subprocess
 from pathlib import Path
 import fitz
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='5.23.0'; DATE='2026-11-28'
+VERSION='5.24.0'; DATE='2026-11-28'
 EXPECTED_BASE='d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4'
 FONT_HASHES={'NotoSansCJKsc-Regular.otf':'2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b','NotoSerifCJKsc-Regular.otf':'2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca'}
 COLLECTION_HASHES={'NotoSansCJK-Regular.ttc':'b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a','NotoSerifCJK-Regular.ttc':'5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d'}
@@ -17,7 +17,7 @@ def para(s,cls=''):return '<p class="'+cls+'">'+tx(s)+'</p>'
 def heading(s):return '<h2>'+tx(s)+'</h2>'
 def table(headers,rows):
  return '<table><thead><tr>'+''.join('<th>'+tx(h)+'</th>' for h in headers)+'</tr></thead><tbody>'+''.join('<tr>'+''.join('<td>'+tx(c)+'</td>' for c in row)+'</tr>' for row in rows)+'</tbody></table>'
-def section(title,*parts):return '<section'+(' style="page-break-before:always"' if title.startswith(('03 花瓣目录 2','10 边境','S7-02')) else '')+'>'+heading(title)+''.join(parts)+'</section>'
+def section(title,*parts):return '<section'+(' style="page-break-before:always"' if title.startswith(('03 花瓣目录 2','10 边境','S7-01','11 回声','S8-01')) else '')+'>'+heading(title)+''.join(parts)+'</section>'
 def load_source():
  js="""const fs=require('fs'),vm=require('vm'),h=fs.readFileSync('site/index.html','utf8'),c={};vm.runInNewContext(h.slice(h.indexOf('const rarity='),h.indexOf('const SHRINE_TYPES='))+h.match(/^const SLOT_MILESTONES=[^\\n]+/m)[0]+h.match(/^function xpNeed\\([^\\n]+/m)[0]+'\\nglobalThis.data={rarity,pets,mobs,zones,TALENTS,slots:SLOT_MILESTONES,progression:[1,5,12,20,30,60,61,120,999].map(level=>({level,xp:xpNeed(level),talents:talentEarned(level)}))};',c);process.stdout.write(JSON.stringify(c.data));"""
  d=json.loads(subprocess.check_output(['node','-e',js],cwd=ROOT,text=True));assert (len(d['pets']),len(d['mobs']),len(d['zones']))==(29,43,8);return d
@@ -79,7 +79,7 @@ def render(body,label):
 
 def write(d,path,title):
  stamp='D:'+DATE.replace('-','')+'000000Z'
- d.set_metadata({'title':title,'author':'Petal Realms','subject':'V5.23 source-bound rules, player operations and release boundaries','producer':'Petal Realms Handbook Builder','creationDate':stamp,'modDate':stamp});d.save(path,garbage=4,deflate=True,no_new_id=True)
+ d.set_metadata({'title':title,'author':'Petal Realms','subject':'V5.24 source-bound rules, player operations and release boundaries','producer':'Petal Realms Handbook Builder','creationDate':stamp,'modDate':stamp});d.save(path,garbage=2,deflate=True,no_new_id=True)
 
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--baseline',default='docs/history/Petal_Realms_Manual_V5.19_Pages.pdf');ap.add_argument('--output-dir',default='site');args=ap.parse_args();out=ROOT/args.output_dir;out.mkdir(parents=True,exist_ok=True)
@@ -90,7 +90,7 @@ def main():
  assert catalog['version']==VERSION
  source_hashes={row['path']:row['sha256'] for row in catalog['files']}
  bundle=sha(json.dumps(source_hashes,sort_keys=True,separators=(',',':')).encode())
- guide='<h1>'+tx('花瓣之境 · 玩家手册')+'</h1>'+para('V5.23 / 2026-11-28。本文说明当前实现，不把同类游戏的社区机制当作本游戏规则。数值均来自当前源代码；历史手册中的旧封面、候选状态与源码计数属于相应历史版本。','notice')
+ guide='<h1>'+tx('花瓣之境 · 玩家手册')+'</h1>'+para('V5.24 / 2026-11-28。本文说明当前实现，不把同类游戏的社区机制当作本游戏规则。数值均来自当前源代码；历史手册中的旧封面、候选状态与源码计数属于相应历史版本。','notice')
  guide+=section('01 上手与操作',para('先选择角色类型，再开始探索。建议第一次进入先使用键盘移动或手机摇杆，在花园中心熟悉攻击、防御和闪避。世界地图的连线代表传送门关系，不代表点击后直接传送。'),table(['设备 / 操作','方法'],[['电脑移动','WASD / 方向键；设置中可切换鼠标跟随或仅键盘'],['攻击 / 防御','左键或空格攻击；右键或 Shift 防御'],['手机','左侧摇杆移动；按住攻击 / 防御，点击闪避与技能'],['主要面板','B 背包，C 合成，M 地图，J 图鉴，T 任务，X 天赋'],['战斗快捷键','Q 闪避；H 反转环绕；R 切换构筑；Z / V / F / E / G 主动技能'],['暂停与返回','Esc 暂停 / 返回；手机使用暂停按钮；弹窗内先阅读确认内容']]),para('精简 HUD 下部分按钮放在“更多”和“技能”菜单中。屏幕较矮时可滚动面板，横向导航也可滑动。操作按钮被菜单隐藏，不代表对应功能不可用。'))
  guide+=section('02 攻防、技能与状态',para('花瓣同时承担输出与耐久消耗。攻击时轨道外扩，防御时收拢；破损花瓣等待自己的装填倒计时后恢复。防御姿态下，本体和该花瓣连续 1.2 秒未受伤后，完整花瓣每秒修复 6% 耐久；已经破损的花瓣不会因此跳过装填。'),table(['技能 / 按键','冷却','当前基础行为'],[['花瓣风暴 Z','14 秒','半径 170；伤害 (35 + 3×等级)；普通目标眩晕 0.75 秒，守卫 0.25 秒'],['螺旋散射 V','12 秒','10 枚弹体；单枚基础伤害 17 + 1.7×等级；射程 430'],['守护屏障 F','20 秒','基础持续 4.5 秒；受到的伤害乘以 0.58'],['生长治愈 E','25 秒','基础回复至多最大生命的 13%；满血不消耗冷却'],['花瓣超载 G','28 秒','持续 7 秒；接触花瓣伤害乘以 1.17']]),para('天赋与套装可以改变上述伤害、范围、治疗或持续时间，技能面板显示当前构筑数值。闪避持续 0.20 秒，基础无敌时间 0.27 秒，冷却 5.2 秒。'),para('本次修正：眩晕会停止正在执行的冲锋，取消特殊攻击前摇；恢复行动后，特殊攻击需要重新预警。已经离手的弹体和实体碰撞仍然存在，不能把眩晕理解为敌人消失或玩家完全无敌。冰霜花瓣提供减速，不等同于风暴的眩晕。'))
  entries=list(pets.items())
@@ -113,7 +113,7 @@ def main():
   para('合成按钮给出本次最多可以尝试多少次、最多可以消耗多少张，展开的概率仍只分析批量。若无产物，演出只显示实际损耗。'),
   para('甲虫类的锁向冲锋先显示方向。横向绕开，在出现“可反击”时接近；挤碰仍可伤人。凋零页显示最后实际扣血来源。'),
   para('构筑工作台可以比较两套最大生命与套装。选择对照试装，先用一套完成或结束试炼，再用另一套重复同一配置，比较波次、时间、承伤、剩余生命与实际技能次数。两轮只用于练习，成绩与奖励不写入主线。'))
- eng='<h1>'+tx('S4–S7 现行机制与工程补编')+'</h1>'+para('S4 对应 V5.20 的结算演出、技能反馈和独立训练；S5 对应 V5.21 的存档恢复和合成事务；S6 对应 V5.22 的远征、可读战斗和构筑对照。本补编仅覆盖明确更新的条款，其余历史数学说明按原有适用条件阅读。')
+ eng='<h1>'+tx('S4–S8 现行机制与工程补编')+'</h1>'+para('S4 对应 V5.20 的结算演出、技能反馈和独立训练；S5 对应 V5.21 的存档恢复和合成事务；S6 对应 V5.22 的远征、可读战斗和构筑对照。本补编仅覆盖明确更新的条款，其余历史数学说明按原有适用条件阅读。')
  eng+=section('S-01 概率与数值契约',para('合成成功概率为 p；成功消耗 5，失败损耗 C_f 均匀分布于 {1,2,3,4}。在持续补充同阶材料、独立固定概率且目标有产物空位的条件下，首次成功的期望材料成本为 E[C]=5+2.5(1-p)/p。它不是有限库存的成功保证。'),table(['来源阶','品质','持续补料的平均首次成功成本'],expected_rows),para('固定最多五次的有限库存分布必须逐步检查剩余材料；独立 Bernoulli 的 1-(1-p)^5 仅在五次尝试都能进行时才适用。全合终止条件不同，不使用五次分布冒充全合统计。'),para('伤害预测区分名义伤害、扣护甲后的实际伤害与剩余生命截断后的有效伤害。耐久、暴击、套装、护盾和无敌窗口须按真实调用顺序计算。单次期望伤害不能直接当作稳定 DPS；工作台效用权重也不是概率。'),para('等级上限、槽位里程碑和天赋预算保持现有规则；本轮没有调整掉落、经验、合成成功率或装备强度。后期天赋点闲置、部分构筑在护甲下落入最低伤害等问题属于已识别的后续平衡议题。'))
  eng+=section('S-02 状态、提交与动画',table(['路径','不变量'],[['合成','单个界面操作只接受一次；材料及产物在同一库存副本结算；本机提交成功后才呈现结果'],['写入失败','恢复原库存；不展示已获得产物；已消耗的会话随机抽样不会回退'],['云端排队失败','不能把已成功的本机提交改判失败；队列持有脱离游戏可变对象的快照'],['演出取消','跳过、关闭、降低动画或切到后台都不能再次结算、抽样或撤销已保存结果'],['眩晕','中断当前冲锋并取消特殊前摇；眩晕期间不能派发特殊攻击；恢复后需要新的特殊预警'],['版本冲突','以账号、界面、角色对象与版本共同绑定确认；不自动合并库存，不借用另一份待同步版本']]),para('Cloudflare API 使用 expectedRevision 条件写入。版本不符返回冲突，客户端保留待同步记录。服务器的 updatedAt 为 Unix 秒，本机记录为 ISO 时间；摘要分别按对应格式解析，避免有效时间显示为未知。健康接口返回完整版本 5.22.0，供部署验收与页面版本比较。'),para('服务端负责身份、会话、输入范围、版本和写入约束；当前客户端战斗没有被服务端重演，不把这套单机存档结构称作防作弊竞技经济。'))
  eng+=section('S-03 代码与验证边界',table(['模块','职责'],[['site/index.html','主循环、实体、输入、角色、各面板、账号与同步编排'],['site/rules.js / docs/standard','概率模型、条件预测、固定步长换算与可追溯契约'],['site/save-store.js','本机有效副本、损坏检测及原记录保留'],['site/interface.js / workshop.js','确认对话框、公告、构筑规划与库存守恒'],['site/art.js / effects.js / feedback.*','共享矢量美术、技能图形与已结算回执的演出'],['site/trials.js','无永久奖励的训练模式和确定性波次布局'],['functions/api/[[path]].js','Cloudflare 账号、Cookie 会话、限流、条件存档及显式迁移'],['database / wrangler.jsonc','既有存储结构与环境绑定；数据库名不等于环境身份']]),table(['验证层','能证明什么','不能代替什么'],[['Node + 内存 SQLite 适配器','API 状态、校验、并发条件与身份逻辑','不是 workerd，也不证明线上 CPU 和 D1 行为'],['Wrangler 编译 / 本地 runtime','可构建与对应运行时可执行性','不是线上真实部署和绑定'],['浏览器 fixture 回归','实际渲染、输入、布局、状态转换','不是跨设备服务或物理手机长稳测试'],['隔离预览站','真实 Workers/D1、会话、跨上下文保存与冲突','不能代替真实旧用户数据迁移验收'],['生产只读检查','提交、版本、函数、绑定、匿名健康、公开资源字节','不应为了测试而写入真实玩家账号']]),para('完整审核按文件角色记录：现行程序和高风险路径深查；测试与配置执行对应门禁；历史 HTML、ZIP、旧 QA 和旧手册保留归档身份。第三方依赖使用锁文件和漏洞扫描，不声称逐行审完全部依赖源码。'))
@@ -157,13 +157,26 @@ def main():
   table(['角色级','下一级经验','专精总点'],[[d['level'],d['need'],d['points']] for d in frontier['progression']]),
   para('需求是 ceil((55+18P+0.93P²) × (1+0.45u250,750+0.65u750,999))；u 是分段线性进度。用整数分数计算阈值。保留等级、按比例迁移一次；999 后荣誉不加战力。历史章节的 35 + floor(18P+0.9P²) 仍供未迁移角色使用。'),
   para('保存仍采用 v5 框架。追加可选 frontier-1：安全落点、专精、荣誉、事件槽和守卫冷却。服务器用原子比较和修订号阻止旧结构覆盖；本机写入先成功，才结算守卫和奇遇。未进行生产写入和自动回滚。'),
-  para('把浏览器演练、SQLite 与 Worker 的集成结果、已验证的预览，以及实体移动设备验收分开记录。新字段读写门禁见 docs/standard/V5.23_FRONTIER.md；当前源清单和文件哈希见 V5.23_MANUAL_MANIFEST.json。'))
+  para('把浏览器演练、SQLite 与 Worker 的集成结果、已验证的预览，以及实体移动设备验收分开记录。新字段读写门禁见 docs/standard/V5.23_FRONTIER.md；边境规则保留原规范；当前文件哈希见 V5.24_MANUAL_MANIFEST.json。'))
+ chronicle=catalog['chronicle']
+ guide+=section('11 回声纪事：主线与支线交错',
+  para(f"任务 → 打开剧情任务簿。{len(chronicle['zones'])} 个区域，共 {chronicle['tasks']} 项：{chronicle['main']} 项主线和 {chronicle['side']} 项支线。每章六个命名站点。区域锁沿用边境既有条件，经典区域开篇可独立进行。"),
+  table(['行动','如何完成'],[['实地交谈、调查或选择','接取并追踪。到金色信标时按 Y 或点击触屏按钮；观察怪物要求附近有存活目标。主线的撤护与固守必须到营地后选择。'],['相邻站点与驻守','踏入范围完成抵达。守势时留在金圈内并保持右键、Shift 或触屏防御。'],['采料与传令','拾取的是实际落地的花瓣。合成记录只在材料结算保存后写入；交标记能替代合成。传令必须经过对应传送门。'],['实地互认','调查、援护或邻区来信可替代对应主线步骤，不必重做。可同时接六项，世界只显示一条追踪。']]),
+  para('完成后返回任务簿归档并领取经验。日额度用尽或到 999 级仍可归档。回报不包含花瓣；原远征日志的花瓣奖励照常领取。'),
+  para('旧本机角色可直接打开；当前的 Cloudflare 角色可同步。旧邮箱通道需要迁移才能启用任务簿。备份、云端冲突和训练规则与“存档”章一致。'))
+ eng+=section('S8-01 剧情图、日经验与存档不变量',
+  para('可执行内容表是 site/chronicle-content.js。稳定编号分为 m.区域.阶段 和 s.区域.站点.支线.段。必做依赖和可选互认边合在一起检查无环。每一步从可用目标中任选一个；既有证据可直接推进，但不会触发同一个任务两次领奖。'),
+  para('N 是当前等级升一级的完整经验需求，B 是当天已经发放的支线经验。主线基数是 18 / 28 / 30 / 54 + 19T，T 为区域风险号。实际经验取基数、2,500 和 max(1, floor(0.12N)) 三者最小值。'),
+  para('支线第 j 段基数为 8 + 4T + 6j。实发为基数、120、max(1, floor(N / 50)) 与 max(0, min(2000, floor(0.30N)) - B) 四者的最小值。N 为 0 时一律不发经验。B 按 UTC 日累计；时钟回拨不重置日额度。'),
+  table(['测试输入 N','星蚀章尾上限','星蚀守望单项样本','支线当天总上限'],[[d['need'],d['main'],d['side'],min(2000,d['need']*30//100)] for d in chronicle['awardExamples']]),
+  para('归档、XP 与角色升级在同一份持久化快照中提交。新版读旧 v5；旧端覆盖已经归档的新版章节、分支和已用日额度会被拒绝。独立训练不触及任务簿。'),
+  para('导航保持最少传送门路线。固定地图拓扑下，每个出发点只做一次 BFS；界面按页渲染，世界循环不扫描 1,034 项目录。复现见 docs/standard/V5.24_CHRONICLE.md。'))
  guide_doc=render(guide,'G');eng_doc=render(eng,'S')
- cover='<h1>'+tx('Petal Realms 现行手册')+'</h1>'+para('V5.23 / S4 + S5 + S6 + S7 / 2026-11-28','notice')+para('本卷保留历史 354 页，并增加现行玩家操作和工程补编。先阅读文末的中文玩家手册，再按需要查阅历史数学推导和当前工程规则。旧封面的“候选”“阻断”和生产版本是当时记录，不代表今天的上线状态。')+table(['内容','本文件物理页码'],[['当前版本与阅读说明','1'],['历史规则正文，原编号保留','2-355'],['现行玩家手册','356-'+str(355+len(guide_doc))],['S4–S7 机制与工程补编',str(356+len(guide_doc))+'-'+str(355+len(guide_doc)+len(eng_doc))]])+para('当前补充重点：存档损坏停止静默重建、有效副本与备份恢复；单合 / 批量 / 此组全合；保存后短演出；风暴眩晕中断冲锋；版本与存档时间一致；远征导航、任务事务、锁向冲锋和对照试装。')+para('软件入口：https://petal-realms.pages.dev/ 。源代码：https://github.com/liuzhide666/Petal-Realms 。帮助面板提供玩家版与完整手册下载。实际发布以 GitHub、Cloudflare 部署和健康接口的相互核对为准。')+para('运行时文件集指纹：','small')+para(bundle[:32]+'\n'+bundle[32:],'hash')+para('历史 354 页不重新冒充当前源码的逐行计数。当前机制目录有 149 个稳定标识；已实现、设计提案和待验证内容的身份按目录及补编说明区分。物理手机长时间运行、全面多人战斗和后期经济平衡不在此文档中虚报为完成。','small')
+ cover='<h1>'+tx('Petal Realms 现行手册')+'</h1>'+para('V5.24 / S4 + S5 + S6 + S7 + S8 / 2026-11-28','notice')+para('本卷保留历史 354 页，并增加现行玩家操作和工程补编。先阅读文末的中文玩家手册，再按需要查阅历史数学推导和当前工程规则。旧封面的“候选”“阻断”和生产版本是当时记录，不代表今天的上线状态。')+table(['内容','本文件物理页码'],[['当前版本与阅读说明','1'],['历史规则正文，原编号保留','2-355'],['现行玩家手册','356-'+str(355+len(guide_doc))],['S4–S8 机制与工程补编',str(356+len(guide_doc))+'-'+str(355+len(guide_doc)+len(eng_doc))]])+para('当前补充重点：存档损坏停止静默重建、有效副本与备份恢复；单合 / 批量 / 此组全合；保存后短演出；风暴眩晕中断冲锋；版本与存档时间一致；远征导航、任务事务、锁向冲锋和对照试装；回声纪事任务网、经验额度与云存档保护。')+para('软件入口：https://petal-realms.pages.dev/ 。源代码：https://github.com/liuzhide666/Petal-Realms 。帮助面板提供玩家版与完整手册下载。实际发布以 GitHub、Cloudflare 部署和健康接口的相互核对为准。')+para('运行时文件集指纹：','small')+para(bundle[:32]+'\n'+bundle[32:],'hash')+para('历史 354 页不重新冒充当前源码的逐行计数。当前机制目录有 152 个稳定标识；已实现、设计提案和待验证内容的身份按目录及补编说明区分。物理手机长时间运行、全面多人战斗和后期经济平衡不在此文档中虚报为完成。','small')
  cover_doc=render(cover,'CURRENT');assert len(cover_doc)==1
  full=fitz.open();full.insert_pdf(cover_doc);full.insert_pdf(old);full.insert_pdf(guide_doc);full.insert_pdf(eng_doc)
- full.set_toc([[1,'当前版本说明',1],[1,'历史正文（354 页）',2],[1,'现行玩家手册',356],[1,'S4–S7 现行机制与工程补编',356+len(guide_doc)]])
- fullpath=out/'Petal_Realms_Handbook.pdf';guidepath=out/'Petal_Realms_Player_Guide.pdf';write(full,fullpath,'Petal Realms V5.23 - Historical foundations and current rules');write(guide_doc,guidepath,'Petal Realms V5.23 - Player Guide')
+ full.set_toc([[1,'当前版本说明',1],[1,'历史正文（354 页）',2],[1,'现行玩家手册',356],[1,'S4–S8 现行机制与工程补编',356+len(guide_doc)]])
+ fullpath=out/'Petal_Realms_Handbook.pdf';guidepath=out/'Petal_Realms_Player_Guide.pdf';write(full,fullpath,'Petal Realms V5.24 - Historical foundations and current rules');write(guide_doc,guidepath,'Petal Realms V5.24 - Player Guide')
  check=fitz.open(fullpath);assert len(check)==355+len(guide_doc)+len(eng_doc)
  for i,p in enumerate(old):
   q=check[i+1];assert p.rect==q.rect and p.get_text()==q.get_text(),f'historical text page {i+1}'
@@ -178,5 +191,5 @@ def main():
     assert block[0]>=35 and block[2]<=560 and block[1]>=20 and block[3]<=825,(i,block[:4])
  manifest={'version':VERSION,'date':DATE,'historicalPages':354,'guidePages':len(guide_doc),'engineeringPages':len(eng_doc),'completePages':len(check),'retainedHistoricalTextAndDrawingStreams':True,'baselineSha256':EXPECTED_BASE,'catalogSha256':sha(catalog_path.read_bytes()),'runtimeBundleSha256':bundle,'runtimeFiles':source_hashes,'fonts':{n:{'file':p.name,'sha256':sha(p.read_bytes()),'index':2 if p.suffix=='.ttc' else 0} for n,p in fontpaths.items()},'latinFontSha256':sha(latin.read_bytes()),'pdfs':{p.name:{'bytes':p.stat().st_size,'sha256':sha(p.read_bytes())} for p in [fullpath,guidepath]}}
  manifest_dir=ROOT/'docs/manual' if out==ROOT/'site' else out
- manifest_dir.mkdir(parents=True,exist_ok=True);(manifest_dir/'V5.23_MANUAL_MANIFEST.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');print(json.dumps({k:manifest[k] for k in ['version','guidePages','engineeringPages','completePages','runtimeBundleSha256','pdfs']},ensure_ascii=False))
+ manifest_dir.mkdir(parents=True,exist_ok=True);(manifest_dir/('V'+'.'.join(VERSION.split('.')[:2])+'_MANUAL_MANIFEST.json')).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');print(json.dumps({k:manifest[k] for k in ['version','guidePages','engineeringPages','completePages','runtimeBundleSha256','pdfs']},ensure_ascii=False))
 if __name__=='__main__':main()

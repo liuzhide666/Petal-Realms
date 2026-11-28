@@ -18,7 +18,7 @@ async function request(label,path,status,method='GET',body){
  }
  return response.json();
 }
-const version='5.23.0';
+const version=(await import('../package.json',{with:{type:'json'}})).default.version;
 assert.equal((await request('Worker health','/api/health',200)).version,version);
 assert.equal((await request('static announcement','/release.json',200)).version,version);
 assert.equal((await request('anonymous session','/api/session',200)).account,null);
@@ -37,6 +37,13 @@ await put('reject an old format with current revision',409,2,classic);
 await put('reject cooldown replay',409,2,{...frontier,frontier:{...frontier.frontier,cooldowns:{}}});
 const latest=await request('read back candidate','/api/save',200);
 assert.equal(latest.revision,2);assert.deepEqual(latest.payload,frontier);
+const trialDay=Math.floor(Date.now()/86400000);
+const chronicle={...frontier,chronicle:{format:1,done:['m.ocean.arrival'],active:{},branches:{},pin:null,budget:{day:trialDay,xp:12}}};
+assert.equal((await put('commit quest and frontier together',200,2,chronicle)).revision,3);
+await put('reject unknown Chronicle ID',400,3,{...chronicle,chronicle:{...chronicle.chronicle,done:['m.fake.arrival']}});
+await put('reject dropping Chronicle with current revision',409,3,frontier);
+await put('reject Chronicle budget replay',409,3,{...chronicle,chronicle:{...chronicle.chronicle,budget:{day:trialDay,xp:0}}});
+assert.deepEqual((await request('read back Chronicle with frontier', '/api/save',200)).payload,chronicle);
 await request('logout fixture','/api/auth/logout',200,'POST',{});
 cookie='';accountId='';
 assert.equal((await request('session revoked','/api/session',200)).account,null);

@@ -1,6 +1,10 @@
 # Petal Realms · 花瓣之境
 
-当前源码版本：**V5.23 · 边境远征（候选）**。正式入口：[petal-realms.pages.dev](https://petal-realms.pages.dev/)。源码：[liuzhide666/Petal-Realms](https://github.com/liuzhide666/Petal-Realms)。源码与部署分开核验，见 [V5.21 发布审核](docs/qa/V5.21_RELEASE_AUDIT.md)。
+当前源码版本：**V5.24 · 回声纪事（候选）**。正式入口：[petal-realms.pages.dev](https://petal-realms.pages.dev/)。源码：[liuzhide666/Petal-Realms](https://github.com/liuzhide666/Petal-Realms)。源码与部署分开核验，见 [V5.21 发布审核](docs/qa/V5.21_RELEASE_AUDIT.md)。
+
+## V5.24 回声纪事
+
+从 **任务 → 打开剧情任务簿** 接取线索。11 个区域含 44 个主线节点与 990 个支线节点，查勘证据、援护回执和邻区来信可参与主线。到地图金色信标按 Y 或触屏交互；两条剧情走向都可完成章节。支线经验有单日总量限制，旧远征和原有掉落保留。详见 [机制、公式与文件](docs/standard/V5.24_CHRONICLE.md)。
 
 ## V5.23 边境远征
 

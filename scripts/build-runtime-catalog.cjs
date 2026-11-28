@@ -12,7 +12,7 @@ function buildCatalog(){
   ...listFiles('site',n=>/\.(html|js|css|json)$/.test(n)||n==='_headers'),
   ...listFiles('functions',n=>n.endsWith('.js')),
   'wrangler.jsonc','package.json','package-lock.json',
-  'docs/standard/ruleset.json','docs/standard/mechanisms.json','docs/standard/V5.22_JOURNEY.md','docs/standard/V5.23_FRONTIER.md'
+  'docs/standard/ruleset.json','docs/standard/mechanisms.json','docs/standard/V5.22_JOURNEY.md','docs/standard/V5.23_FRONTIER.md','docs/standard/V5.24_CHRONICLE.md'
  ].sort();
  const files=names.map(file=>{const b=fs.readFileSync(path.join(root,file));return{path:file,bytes:b.length,sha256:hash(b)}});
  const namedFunctionAnchors=[];
@@ -23,7 +23,7 @@ function buildCatalog(){
   }
  }
  const html=read('site/index.html'),context={};
- for(const file of ['site/rules.js','site/journey.js','site/trials.js','site/frontier.js','site/frontier-world.js'])vm.runInNewContext(read(file),context,{filename:file});
+ for(const file of ['site/rules.js','site/journey.js','site/trials.js','site/frontier.js','site/frontier-world.js','site/chronicle-content.js','site/chronicle.js'])vm.runInNewContext(read(file),context,{filename:file});
  vm.runInNewContext(html.slice(html.indexOf('const rarity='),html.indexOf('const SHRINE_TYPES='))+
   html.match(/^const SLOT_MILESTONES=[^\n]+/m)[0]+html.match(/^function xpNeed\([^\n]+/m)[0]+
   '\nglobalThis.data={rarity,pets,mobs,zones,TALENTS,quests:QUESTS,guardians:GUARDIANS,slots:SLOT_MILESTONES,'+
@@ -36,6 +36,13 @@ function buildCatalog(){
   samples:[[620,'champion',.65],[760,'guardian',.7],[999,'apex',1]].map(([level,kind,affix])=>({
    level,kind,stats:f.monsterStats(level,kind,affix),trialTails:f.lootTails(level,kind,affix,true),liveTails:f.lootTails(level,kind,affix,false)
   }))}));
+ const C=context.PetalChronicle,book=C.catalog();
+ const chronicle=JSON.parse(JSON.stringify({format:C.FORMAT,activeLimit:C.LIMIT,
+  tasks:book.list.length,main:book.list.filter(q=>q.kind==='story').length,side:book.list.filter(q=>q.kind==='side').length,
+  zones:Object.keys(book.regions),sites:Object.values(book.regions).reduce((n,z)=>n+z.sites.length,0),objectiveTypes:Object.keys(C.verbs),
+  examples:[book.get('m.garden.clue'),book.get('s.garden.a.relay.2')],
+  awardExamples:[60,1000,1000000].map(need=>({need,main:C.previewXP(book.get('m.eclipse.reply'),{day:1,xp:0},need,1).gain,
+   side:C.previewXP(book.get('s.eclipse.a.watch.3'),{day:1,xp:0},need,1).gain}))}));
  assert.equal(version,rules.version);assert.equal(version,mechanismContracts.ruleset);
  assert.deepEqual(JSON.parse(JSON.stringify(context.PetalRules.config)),rules);
  return {schema:1,version,scope:'Active executable assets, versions, rules and named declarations; lexical anchors omit anonymous callbacks.',
@@ -43,7 +50,7 @@ function buildCatalog(){
   definitions:JSON.parse(JSON.stringify(context.data)),
   journey:{maxLevel:context.PetalJourney.maxLevel,stackLimit:context.PetalJourney.stackLimit,batchLimit:context.PetalJourney.batchLimit,
    trials:JSON.parse(JSON.stringify({limits:context.PetalTrials.limits,modes:context.PetalTrials.modes}))},
-  frontier,rules,mechanismContracts};
+  frontier,chronicle,rules,mechanismContracts};
 }
 function assertCatalog(actual,expected=buildCatalog()){
  assert.deepEqual(actual.definitions,expected.definitions,'Catalog definitions differ from executable source');

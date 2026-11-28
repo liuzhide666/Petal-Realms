@@ -1,8 +1,8 @@
 {
   "standard": "PR-STD-003",
-  "edition": "3.4",
-  "ruleset": "5.23.0",
-  "scope": "V5.22 accumulated runtime and expedition S6; original proposals retain P status",
+  "edition": "3.5",
+  "ruleset": "5.24.0",
+  "scope": "V5.24 Chronicle and accumulated rules; original proposals retain P status",
   "records": [
     {
       "id": "M001",
@@ -2386,6 +2386,54 @@
       "boundary": "Free battle swaps remain a separate action; guest edits remain transient.",
       "verification": "tests/browser_journey.mjs; tests/talents_v56.cjs",
       "anchor": "commitLoadout; applyTalents",
+      "conformance": "implemented"
+    },
+    {
+      "id": "M150",
+      "chapter": 24,
+      "status": "I",
+      "title": "Quest graph and evidence",
+      "equation": "1034=11*(4+6*5*3); every stage is an OR over permitted objectives.",
+      "meaning": "Ordered stages, yet regional narratives start independently and completed side evidence can satisfy main objectives.",
+      "inputs": "Validated task state and recorded in-game events.",
+      "outputs": "Accepted progress or refusal; XP only after a saved claim.",
+      "clock": "Fixed game time for objectives; UTC day for awards.",
+      "composition": "The task browser pages nine rows. The live loop visits only six active tasks.",
+      "boundary": "Regional locks remain. Choices change chapter closure, never permanently disable side tasks.",
+      "verification": "tests/chronicle.cjs; tests/browser_chronicle.mjs; tests/cloudflare_api.test.mjs",
+      "anchor": "site/chronicle.js: compile; currentOptions; advance",
+      "conformance": "implemented"
+    },
+    {
+      "id": "M151",
+      "chapter": 24,
+      "status": "I",
+      "title": "Chronicle daily XP cap",
+      "equation": "sideXP=min(base,120,max(1,floor(N/50)),max(0,min(2000,floor(0.30N))-B)).",
+      "meaning": "N is a full level XP requirement; B is spent XP in the current UTC day.",
+      "inputs": "Validated task state and recorded in-game events.",
+      "outputs": "Accepted progress or refusal; XP only after a saved claim.",
+      "clock": "Fixed game time for objectives; UTC day for awards.",
+      "composition": "Sharing same-world events avoids repeating identical travel; XP ledger is modified at successful save.",
+      "boundary": "Day rollback gives no refill. The task book grants no petals and no XP at level 999.",
+      "verification": "tests/chronicle.cjs; tests/browser_chronicle.mjs; tests/cloudflare_api.test.mjs",
+      "anchor": "site/chronicle.js: previewXP; site/index.html: updateChronicle",
+      "conformance": "implemented"
+    },
+    {
+      "id": "M152",
+      "chapter": 24,
+      "status": "I",
+      "title": "Revision-aware quest archive",
+      "equation": "done_old subset done_new; choices are retained; budget tuple is nondecreasing.",
+      "meaning": "Optional format 1 carries stable IDs, choices, active progress and XP budget.",
+      "inputs": "Validated task state and recorded in-game events.",
+      "outputs": "Accepted progress or refusal; XP only after a saved claim.",
+      "clock": "Fixed game time for objectives; UTC day for awards.",
+      "composition": "Cloudflare uses a revision CAS; local and cloud snapshots carry the same quest data.",
+      "boundary": "Old saves can open unchanged; older client updates cannot remove completed records. Legacy Supabase is read-only for this feature.",
+      "verification": "tests/chronicle.cjs; tests/browser_chronicle.mjs; tests/cloudflare_api.test.mjs",
+      "anchor": "functions/api/[[path]].js: validateSave; putSave; site/chronicle.js: preserves",
       "conformance": "implemented"
     }
   ]
