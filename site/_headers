@@ -24,3 +24,9 @@
 
 /release.json
   Cache-Control: no-cache, must-revalidate
+
+/frontier.js
+  Cache-Control: no-cache, must-revalidate
+
+/frontier-world.js
+  Cache-Control: no-cache, must-revalidate

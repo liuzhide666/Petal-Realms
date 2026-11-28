@@ -12,7 +12,7 @@ function buildCatalog(){
   ...listFiles('site',n=>/\.(html|js|css|json)$/.test(n)||n==='_headers'),
   ...listFiles('functions',n=>n.endsWith('.js')),
   'wrangler.jsonc','package.json','package-lock.json',
-  'docs/standard/ruleset.json','docs/standard/mechanisms.json','docs/standard/V5.22_JOURNEY.md'
+  'docs/standard/ruleset.json','docs/standard/mechanisms.json','docs/standard/V5.22_JOURNEY.md','docs/standard/V5.23_FRONTIER.md'
  ].sort();
  const files=names.map(file=>{const b=fs.readFileSync(path.join(root,file));return{path:file,bytes:b.length,sha256:hash(b)}});
  const namedFunctionAnchors=[];
@@ -23,12 +23,19 @@ function buildCatalog(){
   }
  }
  const html=read('site/index.html'),context={};
- for(const file of ['site/rules.js','site/journey.js','site/trials.js'])vm.runInNewContext(read(file),context,{filename:file});
+ for(const file of ['site/rules.js','site/journey.js','site/trials.js','site/frontier.js','site/frontier-world.js'])vm.runInNewContext(read(file),context,{filename:file});
  vm.runInNewContext(html.slice(html.indexOf('const rarity='),html.indexOf('const SHRINE_TYPES='))+
   html.match(/^const SLOT_MILESTONES=[^\n]+/m)[0]+html.match(/^function xpNeed\([^\n]+/m)[0]+
   '\nglobalThis.data={rarity,pets,mobs,zones,TALENTS,quests:QUESTS,guardians:GUARDIANS,slots:SLOT_MILESTONES,'+
   'progression:[1,5,12,20,30,60,61,120,998,999].map(level=>({level,xp:xpNeed(level),talents:talentEarned(level)}))};',context);
  const version=json('package.json').version,rules=json('docs/standard/ruleset.json'),mechanismContracts=json('docs/standard/mechanisms.json');
+ const f=context.PetalFrontier,world=context.PetalFrontierWorld;
+ const frontier=JSON.parse(JSON.stringify({ruleset:f.RULESET,regions:f.regions,wings:f.wings,
+  monsters:world.enemies,petals:world.petals,types:f.kinds,specializations:f.lines,events:f.anomalies,
+  progression:[1,30,61,120,600,900,999].map(level=>({level,need:f.xpNeed(level),points:f.points(level)})),
+  samples:[[620,'champion',.65],[760,'guardian',.7],[999,'apex',1]].map(([level,kind,affix])=>({
+   level,kind,stats:f.monsterStats(level,kind,affix),trialTails:f.lootTails(level,kind,affix,true),liveTails:f.lootTails(level,kind,affix,false)
+  }))}));
  assert.equal(version,rules.version);assert.equal(version,mechanismContracts.ruleset);
  assert.deepEqual(JSON.parse(JSON.stringify(context.PetalRules.config)),rules);
  return {schema:1,version,scope:'Active executable assets, versions, rules and named declarations; lexical anchors omit anonymous callbacks.',
@@ -36,7 +43,7 @@ function buildCatalog(){
   definitions:JSON.parse(JSON.stringify(context.data)),
   journey:{maxLevel:context.PetalJourney.maxLevel,stackLimit:context.PetalJourney.stackLimit,batchLimit:context.PetalJourney.batchLimit,
    trials:JSON.parse(JSON.stringify({limits:context.PetalTrials.limits,modes:context.PetalTrials.modes}))},
-  rules,mechanismContracts};
+  frontier,rules,mechanismContracts};
 }
 function assertCatalog(actual,expected=buildCatalog()){
  assert.deepEqual(actual.definitions,expected.definitions,'Catalog definitions differ from executable source');

@@ -94,6 +94,30 @@ test('password rotation and one-use recovery revoke every older session',async()
   assert.equal((await (await f.call('session',{cookie:fresh})).json()).account,null);
   assert.equal((await f.call('auth/recover',{method:'POST',body:{username:'flower@example.com',recoveryCode:a.recoveryCode,newPassword:password+'again'}})).status,401);
 });
+test('frontier cloud progress validates budgets and survives old clients and retries',async()=>{
+  const f=fixture(),a=await register(f);
+  const set=(expectedRevision,payload)=>f.call('save',{method:'PUT',cookie:a.cookie,body:{expectedRevision,payload}});
+  assert.equal((await set(null,save())).status,200);
+  const next=save();
+  next.zone='ocean';next.p.level=760;next.p.xp=100;
+  next.settings={expeditions:true,projection:'depth'};next.guardians={ocean:1};
+  next.bag['tideNeedle@3']=2;
+  next.frontier={ruleset:'frontier-1',growth:true,ranks:{ring:120,ward:100,arcane:0,wind:0,bloom:0,trace:0},
+    site:'blacktide',honor:0,eventSlot:3200000,cooldowns:{}};
+  const overspent=structuredClone(next);overspent.frontier.ranks.arcane=50;
+  assert.equal((await set(1,overspent)).status,400);
+  const wrongAnchor=structuredClone(next);wrongAnchor.zone='garden';
+  assert.equal((await set(1,wrongAnchor)).status,400);
+  assert.equal((await set(1,next)).status,200);
+  assert.equal((await set(2,save())).status,409);
+  const replay=structuredClone(next);replay.frontier.eventSlot--;
+  assert.equal((await set(2,replay)).status,409);
+  assert.equal((await set(2,{...next,p:{...next.p,hp:80}})).status,200);
+  assert.equal((await set(2,next)).status,409);
+  const read=await (await f.call('save',{cookie:a.cookie})).json();
+  assert.equal(read.revision,3);assert.deepEqual(read.payload.frontier,next.frontier);
+  assert.equal(read.payload.p.hp,80);
+});
 test('rate limits persist in database; failures do not grant a session',async()=>{
   const f=fixture(); let r;
   for(let i=0;i<31;i++) r=await f.call('auth/login',{method:'POST',body:{username:'absent'+i,password:'wrong'}});
