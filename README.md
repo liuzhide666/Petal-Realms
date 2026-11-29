@@ -1,6 +1,10 @@
 # Petal Realms · 花瓣之境
 
-当前源码版本：**V1.0.2 · 回声纪事**。正式入口：[petal-realms.pages.dev](https://petal-realms.pages.dev/)。源码：[liuzhide666/Petal-Realms](https://github.com/liuzhide666/Petal-Realms)。源码与部署分开核验，见 [V1.0.0 审核](docs/qa/V1.0.0_PRODUCTION_AUDIT.md)。
+当前源码版本：**V1.0.3 · 回声纪事**。正式入口：[petal-realms.pages.dev](https://petal-realms.pages.dev/)。源码：[liuzhide666/Petal-Realms](https://github.com/liuzhide666/Petal-Realms)。源码与部署分开核验，见 [V1.0.0 审核](docs/qa/V1.0.0_PRODUCTION_AUDIT.md)。
+
+## V1.0.3 云存档恢复
+
+登录页的「继续云端进度」会先读回最新云档，保存本机待同步副本后进入。已留存的副本可在「账号与存档」导出。云端读取遇到瞬时失败可重试一次，打开已有角色或保存无变化的状态不会推进存档修订。[云存档恢复回归](docs/qa/V1.0.3_CLOUD_RECOVERY.md)
 
 ## V1.0.2 账号收口与战斗边界
 

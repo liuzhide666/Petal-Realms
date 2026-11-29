@@ -45,7 +45,7 @@ try {
  state='ok';
  await page.locator('#cfModeBtn').click();
  await page.waitForFunction(()=>!document.querySelector('#authSubmit').disabled&&!document.querySelector('#authError').textContent);
- assert.equal(calls,4);
+ assert.equal(calls,5);
  await page.clock.install();
  state='timeout';
  heldSession=new Promise(resolve=>{releaseSession=resolve});

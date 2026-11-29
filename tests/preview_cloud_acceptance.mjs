@@ -60,10 +60,25 @@ try{
   .chronicle.done.includes('m.garden.arrival'),account.id));
  const pb=await enter(b);check('phone context sees saved level',(await pb.evaluate(()=>PetalRealmsInfo.snapshot())).level===8);
  await pb.locator('#resumeBtn').click();await pb.locator('#toolsMenuBtn').click();await pb.locator('#craftBtn').click();check('phone cloud stock matches desktop',await pb.locator('[data-craft="basic@0"]').innerText().then(t=>t.includes(String(crafted['basic@0']))));
- // The phone's resume save advances the revision. The older desktop must retain an outbox.
- await pa.locator('#manualSave').click();await pa.waitForFunction(()=>document.querySelector('#saveText').textContent.includes('冲突'));
+ // Advance the cloud on the phone deliberately. Reading an existing role does not write a revision.
+ const phoneCopy=await (await call(b,'save','GET',null,account.id)).json();
+ phoneCopy.payload.p.kills++;
+ r=await call(b,'save','PUT',{expectedRevision:phoneCopy.revision,payload:phoneCopy.payload},account.id);
+ assert.equal(r.status(),200);
+ await pa.locator('[data-panel="settings"]').click();await pa.locator('#qualitySelect').selectOption('low');
+ await pa.locator('#cfSaveNow').click();await pa.waitForFunction(()=>document.querySelector('#saveText').textContent.includes('冲突'));
  check('older desktop retains pending snapshot',await pa.evaluate(id=>!!localStorage.getItem('petal_realms_cf_outbox_'+id),account.id));
  await pa.screenshot({path:'artifacts/qa/preview_cloud_desktop_conflict.png'});await pb.screenshot({path:'artifacts/qa/preview_cloud_phone_craft.png'});
+ const pendingKey='petal_realms_cf_outbox_'+account.id;
+ const pending=await pa.evaluate(key=>localStorage.getItem(key),pendingKey);
+ const beforeResolution=await (await call(a,'save','GET',null,account.id)).json();
+ await pa.reload();await pa.locator('#welcomeContinue').click();
+ await pa.locator('#cfUseCloud').click();
+ await pa.waitForFunction(()=>PetalRealmsInfo.snapshot()?.level===8);
+ await pa.locator('#pauseBtn').click();
+ check('cloud resolution archives the original pending bytes',await pa.evaluate(id=>localStorage.getItem('petal_realms_cf_before_cloud_'+id),account.id)===pending);
+ const afterResolution=await (await call(a,'save','GET',null,account.id)).json();
+ check('cloud resolution does not write a save revision',beforeResolution.revision===afterResolution.revision&&JSON.stringify(beforeResolution.payload)===JSON.stringify(afterResolution.payload));
  check('no browser runtime errors',errors.length===0);completed=true;
 }finally{
  await browser.close();fs.writeFileSync(output,JSON.stringify({origin:origin.origin,checkedAt:new Date().toISOString(),database:'isolated preview',completed,success:completed&&checks.every(c=>c.passed),passed:checks.filter(c=>c.passed).length,total:checks.length,checks},null,2)+'\n');
