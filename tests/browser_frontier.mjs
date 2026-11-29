@@ -35,15 +35,23 @@ const probe=`window.frontierQA={
    localActors:m.living.filter(a=>a.chunkActor&&!a.frontier).length,
    ports:m.portals.map(a=>({x:a.x,y:a.y,to:a.to}))};
  },
- ecology(mode){
+ ecology(mode,opts={}){
   const map=game.mapData[game.zone],anchor=E.PILOT_ZONES[game.zone].ecologyAnchor;
   game.p.x=anchor.x+165;game.p.y=anchor.y;game.p.dashIFrames=1e6;
   game.nextSpawn=game.nextEventAt=Infinity;
   updateEcology(map);
   const e=map.ecology,early=e.status;
+  const key=e.petal+'@1';
+  if(opts.full)game.bags[key]=99999;
   const oldXp=game.p.xp;
   game.time=e.warningUntil;
   updateEcology(map);
+  if(mode==='expire'){
+   game.time=e.expiresAt;
+   updateEcology(map);
+   return {outcome:e.status,xp:game.p.xp-oldXp,loot:game.bags[key]||0,eventActors:map.living.filter(m=>m.ecologyId===e.eventId).length};
+  }
+  if(opts.denied)this.denySave(true);
   if(mode==='combat'){
    for(const mob of map.living.filter(m=>m.ecologyId===e.eventId))damageMob(mob,1e8,mob.x,mob.y,true);
   }else{
@@ -51,10 +59,15 @@ const probe=`window.frontierQA={
    for(const b of e.beacons){game.p.x=b.x;game.p.y=b.y;updateEcology(map)}
   }
   updateEcology(map);
+  let denied=null;
+  if(opts.denied){
+   denied={xp:game.p.xp-oldXp,loot:game.bags[key]||0,receipt:!!map.ecologyReceipt,slot:game.frontier?.eventSlot||0};
+   this.denySave(false);game.time+=2;updateEcology(map);
+  }
   const receipt=map.ecologyReceipt;
   const awarded=JSON.stringify(currentSaveSnapshot());
   updateEcology(map);
-  return {early,outcome:e.status,receipt,slot:game.frontier?.eventSlot,oldXp,
+  return {early,outcome:e.status,receipt,denied,stock:game.bags[key]||0,slot:game.frontier?.eventSlot,oldXp,
    id:e.eventId,unchanged:JSON.stringify(currentSaveSnapshot())===awarded,
    beacons:e.exploreDone,kills:e.combatDone,remaining:map.living.filter(m=>!m.dead&&m.ecologyId===e.eventId).length};
  },
@@ -80,6 +93,30 @@ const probe=`window.frontierQA={
   game.p.x=cx;game.p.y=cy+570;update(1/60);
   const actors=game.mapData[game.zone].living.map(({t,x,y,tier})=>({t,x,y,tier}));
   return {actors,seed:trainingState.seed,budget:t.skillBudget};
+ },
+ resourceCycles(){
+  game.guest=true;
+  let maxChunks=0,maxActors=0;
+  for(let i=0;i<20;i++){
+   for(const to of ['desert','garden']){
+    transition(to);
+    if(game.zone!==to)throw Error('Unreachable return gate');
+    const map=game.mapData[to];
+    for(const [x,y]of [[8000,1700],[8220,3800],[8080,5850],[6400,5800],[3730,6100],[1250,5800]]){
+     game.p.x=x;game.p.y=y;game.time+=.35;
+     syncExpeditionTiles(map);
+     maxChunks=Math.max(maxChunks,map.chunks.size);maxActors=Math.max(maxActors,map.living.length);
+    }
+   }
+  }
+  for(let i=0;i<50;i++){
+   pulse(game.p.x,game.p.y,'#eee',18);
+   game.p.hp=0;die();document.getElementById('respawnBtn').click();
+   if(game.dead||game.p.hp<=0)throw Error('Respawn stopped');
+  }
+  for(let i=0;i<200;i++){showModal('settings');closeModal()}
+  return {maxChunks,maxActors,particles:game.particles.length,bullets:game.bullets.length,
+   shots:game.friendlyShots.length,hitEffects:game.hitEffects.length,panel:modal};
  },
  finish:()=>finishTraining('failed','测试撤退'), draw:render,
  sampleFrames(){
@@ -358,6 +395,16 @@ try{
   assert.equal(desert.receipt.grantedItem,1);assert.ok(desert.receipt.grantedXP>=155);
   assert.ok(desert.unchanged);assert.equal(desert.remaining,0);
  });
+ await check('ecology expiry, quota failure, retry and full stock preserve one settlement',async()=>{
+  const profile={zone:'garden',p:{level:30,xp:0},settings:{expeditions:true}};
+  await action('init',profile);
+  assert.deepEqual(await action('ecology','expire'),{outcome:'expired',xp:0,loot:0,eventActors:0});
+  await action('init',profile);
+  const r=await action('ecology','explore',{full:true,denied:true});
+  assert.deepEqual(r.denied,{xp:0,loot:99999,receipt:false,slot:0});
+  assert.equal(r.stock,99999);assert.equal(r.receipt.grantedItem,0);
+  assert.ok(r.receipt.grantedXP>=130&&r.unchanged);
+ });
  await check('gear variants change combat at the rarity gate while saving the original item IDs',async()=>{
   const slots=[{t:'stinger',r:2},{t:'shell',r:2},{t:'wing',r:2}];
   await action('init',{p:{level:30},slots,settings:{movement:'keyboard'}});
@@ -379,6 +426,13 @@ try{
   assert.deepEqual(await action('seededField'),a);
   await action('finish');await page.locator('#exitTraining').click();
   assert.equal(await action('profile'),main);
+ });
+ await check('20 round trips, 50 respawns and 200 menus leave bounded runtime resources',async()=>{
+  await action('init',{p:{level:30},settings:{expeditions:true}});
+  const r=await action('resourceCycles');
+  assert.ok(r.maxChunks<=18&&r.maxActors<=145,JSON.stringify(r));
+  assert.deepEqual([r.particles,r.bullets,r.shots,r.hitEffects,r.panel],[0,0,0,0,null]);
+  console.log('RESOURCE_CYCLES '+JSON.stringify(r));
  });
 }finally{
  fs.writeFileSync(out+'/frontier_browser.json',JSON.stringify({checks,reports,frames,errors},null,2)+'\n');

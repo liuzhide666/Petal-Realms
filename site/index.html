@@ -2161,8 +2161,8 @@ function transition(to){if(game.trial||!Object.hasOwn(zones,to)||!canEnterRegion
   }
   game.frontier=meta;
  }else saveGame();
- game.zone=to;game.localRoute=null;game.hitEffects=[];activateDimensions(to);buildMap(to);
- game.frontierEvent=null;game.nextFrontierAt=game.time+45;clearTransientState();game.worldEvent=null;game.nextEventAt=game.time+55+(game.random?.world||Math.random)()*38;game.p.x=cx;game.p.y=cy;syncExpeditionTiles(game.mapData[to]);game.combo.count=0;game.combo.until=0;game.portalCool=2.7;game.portalTimer=0;game.portalTarget=null;game.bullets=[];game.friendlyShots=[];game.drops=[];game.particles=[];game.boon=null;resetEquip();for(const p of game.equipped)p.x=game.p.x,p.y=game.p.y;game.camera.x=game.p.x-game.width/game.zoom/2;game.camera.y=game.p.y-viewHeight()/2;chronicleEvent({type:'travel',zone:to,from:departed});game.chronicleHolds={};toast('已抵达 '+zones[to].name+' · '+zones[to].flavor);syncHud(true);saveGame()}
+ game.zone=to;game.localRoute=null;activateDimensions(to);buildMap(to);
+ game.frontierEvent=null;game.nextFrontierAt=game.time+45;clearTransientState();game.worldEvent=null;game.nextEventAt=game.time+55+(game.random?.world||Math.random)()*38;game.p.x=cx;game.p.y=cy;syncExpeditionTiles(game.mapData[to]);game.combo.count=0;game.combo.until=0;game.portalCool=2.7;game.portalTimer=0;game.portalTarget=null;game.bullets=[];game.friendlyShots=[];game.drops=[];resetEquip();for(const p of game.equipped)p.x=game.p.x,p.y=game.p.y;game.camera.x=game.p.x-game.width/game.zoom/2;game.camera.y=game.p.y-viewHeight()/2;chronicleEvent({type:'travel',zone:to,from:departed});game.chronicleHolds={};toast('已抵达 '+zones[to].name+' · '+zones[to].flavor);syncHud(true);saveGame()}
 function damageCaption(){
  const hit=game.p.lastDamage;
  if(!hit)return '';
@@ -2290,7 +2290,7 @@ function combatFeedback(m,x,y,damage,critical=false){
  playCombatTone(kind);
 }
 function criticalMultiplier(){return globalThis.PetalRules.criticalFactor(activeCopies('prism'),game.random.combat)}
-function clearTransientState(){game.skillEffects=[];const p=game.p;p.venomUntil=0;p.venomSource=null;p.lastDamage=null;p.dashTime=0;p.dashIFrames=0;p.dashVX=0;p.dashVY=0;p.armorLayers=0;p.armorTimer=0;game.skillBuffs={};game.boon=null}
+function clearTransientState(){game.skillEffects=[];game.hitEffects=[];game.particles=[];game.floats=[];const p=game.p;p.venomUntil=0;p.venomSource=null;p.lastDamage=null;p.dashTime=0;p.dashIFrames=0;p.dashVX=0;p.dashVY=0;p.armorLayers=0;p.armorTimer=0;game.skillBuffs={};game.boon=null}
 function update(dt){if(!game.active||game.paused||game.dead)return;game.time+=dt;if(game.hitEffects?.length)game.hitEffects=game.hitEffects.filter(fx=>game.time-fx.start<fx.duration);if(game.trial){updateTraining(dt);if(game.paused||game.dead)return}if(game.skillEffects?.length)game.skillEffects=game.skillEffects.filter(e=>game.time-e.start<e.duration);if(game.combo.count&&game.time>game.combo.until){game.combo.count=0;game.combo.until=0}game.portalCool=Math.max(0,game.portalCool-dt);const p=game.p,map=game.mapData[game.zone];game.mode=actMode();
 if(!game.trial&&map.chunks&&(game.time>=(map.nextTileSync||0))){
  syncExpeditionTiles(map);map.nextTileSync=game.time+.35;
