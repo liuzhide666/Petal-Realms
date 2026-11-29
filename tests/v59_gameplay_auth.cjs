@@ -41,33 +41,23 @@ ok(cards.filter(x=>!x.hidden).length===1&&!cards[2].hidden,'search filters item 
 ok(html.includes('aria-pressed=')&&html.includes('inventory-slot-list'),'accessible active equipment slots');
 ok(html.includes('craft-risk')&&/失败(?:扣|损失) 1–4 张/.test(html),'crafting risk is explicit');
 ok(html.includes('data-equip=')&&html.includes('data-craft='),'existing drag and item selection preserved');
-ok(html.includes('cloudVerifiedSignupReady()'),'verified signup gate called');
-ok(html.includes("'/auth/v1/signup?redirect_to='+encodeURIComponent(CLOUD_SITE_URL)"),'signup uses verified email callback');
-ok(html.includes("'/auth/v1/recover?redirect_to='+encodeURIComponent(CLOUD_SITE_URL)"),'optional recovery email is restored');
+ok(!html.includes('/auth/v1/signup'),'retired provider cannot register new players');
+ok(html.includes("'/auth/v1/recover?redirect_to='+encodeURIComponent(CLOUD_SITE_URL)"),'recovery link uses the canonical site');
 
-const authStart=html.indexOf('async function cloudVerifiedSignupReady(){');
-const authEnd=html.indexOf('async function cloudAutoResume(){',authStart);
-ok(authStart>0&&authEnd>authStart,'signup logic isolated');
-function authHarness(settings,session=null){
- const calls=[],entered=[],err={textContent:''};
- const elements={authConfirm:{value:'safe-password-2026'},authPass:{value:'safe-password-2026'},authError:err,rememberMe:{checked:true}};
- const env={authMode:'register',cloudReady:()=>true,cloudRemember:true,
-  cloudForgetStoredSession:()=>{},$:name=>elements[name]||{value:''},cloudEnter:async a=>entered.push(a),
-  CLOUD_SITE_URL:'https://petal-realms.pages.dev',
-  cloudRequest:async(p,opt)=>{calls.push({p,opt});if(p==='/auth/v1/settings')return settings;if(p.startsWith('/auth/v1/signup'))return session??{user:{id:'mock'}};if(p.startsWith('/auth/v1/token?'))return {access_token:'a',refresh_token:'r',user:{id:'mock'}};throw Error(p)}};
- env.mailRequest=(_action,p,opt)=>env.cloudRequest(p,opt);vm.createContext(env);vm.runInContext(html.slice(authStart,authEnd),env);
- return {calls,entered,err,run:e=>vm.runInContext(e,env),env};
-}
+const authStart=html.indexOf('async function cloudAuth(');
+const authEnd=html.indexOf('async function cloudSendRecovery()',authStart);
+ok(authStart>0&&authEnd>authStart,'legacy login logic isolated');
+const calls=[],entered=[];
+const env={cloudReady:()=>true,cloudRemember:true,cloudForgetStoredSession:()=>{},
+ $:()=>({checked:true}),cloudEnter:async account=>entered.push(account),
+ cloudRequest:async(path,{method})=>{calls.push([path,method]);return {user:{id:'legacy-fixture'}}},
+};
+vm.createContext(env);vm.runInContext(html.slice(authStart,authEnd),env);
 (async()=>{
- for(const settings of [{autoconfirm:true},{},{disable_signup:true,autoconfirm:false}]){
- const h=authHarness(settings);await assert.rejects(h.run("cloudAuth('qa@example.com','safe-password-2026')"));
- ok(!h.calls.some(c=>c.p.startsWith('/auth/v1/signup')),'unverified config fails closed');
- }
- const verified=authHarness({autoconfirm:false});
- await verified.run("cloudAuth('qa@example.com','safe-password-2026')");
- ok(verified.calls.some(c=>c.p.includes('redirect_to=')),'verified signup performs redirect-bound request');
- ok(verified.err.textContent.includes('请查收验证邮件')&&verified.entered.length===0,'no-session signup shows honest email confirmation');
- const login=authHarness({autoconfirm:true});login.env.authMode='login';await login.run("cloudAuth('qa@example.com','safe-password-2026')");
- ok(login.entered.length===1,'existing password login not gated by confirmation toggle');
- console.log(JSON.stringify({passed:n,checks:n,scope:'mocked browser geometry, inventory, verified Supabase auth; real SMTP still untested'}));
+ await assert.rejects(vm.runInContext("cloudAuth('invalid-address','safe-password-2026')",env));
+ ok(calls.length===0,'invalid legacy login does not call the service');
+ await vm.runInContext("cloudAuth('qa@example.com','safe-password-2026')",env);
+ assert.deepEqual(calls,[['/auth/v1/token?grant_type=password','POST']]);
+ ok(entered.length===1,'existing legacy credentials reach the migration flow');
+ console.log(JSON.stringify({passed:n,checks:n,scope:'mocked geometry, inventory and existing legacy login'}));
 })().catch(e=>{console.error(e);process.exitCode=1});

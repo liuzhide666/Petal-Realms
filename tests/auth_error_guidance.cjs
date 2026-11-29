@@ -10,7 +10,7 @@ const ctx={};vm.createContext(ctx);vm.runInContext(html.slice(start,stop),ctx);
 const translate=(code,message,action)=>vm.runInContext('cloudAuthMessage({code:'+JSON.stringify(code)+',message:'+JSON.stringify(message)+'},'+JSON.stringify(action||'login')+')',ctx);
 const cases=[
  ['invalid_credentials','Invalid login credentials','邮箱地址或密码不正确'],
- ['','Invalid login credentials','先注册并完成邮箱验证'],
+ ['','Invalid login credentials','请使用原来的旧邮箱账号'],
  ['email_not_confirmed','Email not confirmed','邮箱尚未确认'],
  ['email_address_not_authorized','Email address not authorized','必须配置自定义 SMTP'],
  ['','Email address not authorized','发送授权'],
@@ -21,7 +21,7 @@ const cases=[
  ['signup_disabled','Signups not allowed','邮箱注册服务暂未开放'],
  ['weak_password','Password should be at least 8 characters','密码安全强度不足'],
  ['email_address_invalid','Invalid email','邮箱地址格式不正确'],
- ['','Failed to fetch','无法连接云端服务器'],
+ ['','Failed to fetch','无法连接旧邮箱迁移服务'],
  ['captcha_failed','captcha_required','安全验证没有通过'],
  ['','Internal server error','登录未完成'],
 ];

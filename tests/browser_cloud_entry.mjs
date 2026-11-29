@@ -18,6 +18,8 @@ try {
    calls++;
    if(state==='html')return route.fulfill({contentType:'text/html',body:'<title>Old host</title>'});
    if(state==='network')return route.abort();
+   if(state==='wrong-schema')return route.fulfill({json:{unrelated:true}});
+   if(state==='timeout'){await heldSession;return route.abort().catch(()=>{})}
    if(state==='waiting'){
     await heldSession;
     return route.fulfill({json:{account:{id:'previous-cloud-role',username:'old@example.invalid'}}});
@@ -37,10 +39,21 @@ try {
  state='network';
  await page.locator('#cfModeBtn').click();
  await page.waitForFunction(()=>document.querySelector('#authError').textContent.includes('连接正式站云服务失败'));
+ state='wrong-schema';
+ await page.locator('#cfModeBtn').click();
+ await page.waitForFunction(()=>document.querySelector('#authError').textContent.includes('会话响应格式'),{},{timeout:4000});
  state='ok';
  await page.locator('#cfModeBtn').click();
  await page.waitForFunction(()=>!document.querySelector('#authSubmit').disabled&&!document.querySelector('#authError').textContent);
- assert.equal(calls,3);
+ assert.equal(calls,4);
+ await page.clock.install();
+ state='timeout';
+ heldSession=new Promise(resolve=>{releaseSession=resolve});
+ await page.locator('#cfModeBtn').click();
+ await page.waitForFunction(()=>document.querySelector('#authSubmit').disabled);
+ await page.clock.fastForward(15001);
+ await page.waitForFunction(()=>document.querySelector('#authError').textContent.includes('响应超时'),{},{timeout:4000});
+ releaseSession();
  state='waiting';
  heldSession=new Promise(resolve=>{releaseSession=resolve});
  await page.locator('#cfModeBtn').click();
@@ -52,5 +65,34 @@ try {
  assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>/petal_realms_(save_|accounts_|cf_outbox_)/.test(k))),[]);
  assert.deepEqual(writes,[]);
  assert.deepEqual(errors,[]);
- console.log('Cloud entry PASS: HTML response, network failure, retry, guest while session is pending, no cloud writes or local saves');
+ await page.evaluate(async()=>{
+  const password='legacy-fixture-2026',salt=new Uint8Array(16);
+  const toHex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+  const digest=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},key,256);
+  localStorage.setItem('petal_realms_accounts_v1',JSON.stringify({oldfixture:{salt:toHex(salt),hash:toHex(new Uint8Array(digest))}}));
+  localStorage.setItem('petal_realms_save_oldfixture',JSON.stringify({version:5,zone:'garden',p:{level:7,xp:5,kills:3,hp:98},slots:[{t:'basic',r:0}],bag:{'basic@0':4}}));
+ });
+ const stored=await page.evaluate(()=>localStorage.getItem('petal_realms_save_oldfixture'));
+ state='ok';
+ await page.reload();
+ await continueToGate();
+ await page.waitForFunction(()=>!document.querySelector('#authSubmit').disabled);
+ await page.locator('#legacyAccounts summary').tap();
+ await page.locator('#localModeBtn').tap();
+ assert.equal(await page.locator('#tabRegister').isHidden(),true);
+ await page.locator('#authName').fill('oldfixture');
+ await page.locator('#authPass').fill('legacy-fixture-2026');
+ await page.locator('#authSubmit').tap();
+ await page.locator('#cfMigrateForm').waitFor({state:'visible',timeout:4000});
+ assert.equal(await page.locator('#panelTitle').innerText(),'旧角色迁移');
+ assert.equal(await page.locator('#resumeBtn').count(),0);
+ assert.equal(await page.evaluate(()=>document.querySelector('#ui').inert),true);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('petal_realms_save_oldfixture')),stored);
+ await page.locator('#panelClose').tap();
+ await continueToGate();
+ assert.equal(await page.locator('#tabRegister').isVisible(),true);
+ assert.deepEqual(writes,[]);
+ assert.deepEqual(errors,[]);
+ console.log('Cloud entry PASS: response validation, retry, guest/session isolation, existing local role migration only');
 } finally {await browser.close()}

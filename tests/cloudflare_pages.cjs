@@ -22,18 +22,14 @@ for(const [loc,want] of cases){assert.equal(configured(loc),want);n++;}
 for(const [needle,message] of [
  ['<link rel="canonical" href="'+primary+'/"','Canonical link'],
  ['<meta property="og:url" content="'+primary+'/"','Social primary URL'],
- ["'/auth/v1/signup?redirect_to='+encodeURIComponent(CLOUD_SITE_URL)",'Verified signup callback'],
- ["cloudVerifiedSignupReady();",'Verified email preflight'],
 
  ['id="changePasswordForm"','In-game password rotation'],
 
  ['id="forgotPasswordBtn"','Email recovery control'],
  
  ['id="migrationNotice"','Explicit old-origin migration warning'],
- ['Supabase 尚未开启注册邮箱验证','Verified signup configuration gate'],
  ['id="hostBadge"','Hosting badge'],
  ["const CLOUD_PRIMARY_URL='"+primary+"'","Explicit Cloudflare canonical constant"],
- ["cloudAuthMessage(err,'login')","Localized auto-login error"],
  
 ]){assert.ok(html.includes(needle),message);n++;}
 for(const str of ['X-Content-Type-Options: nosniff','Referrer-Policy: strict-origin-when-cross-origin','X-Frame-Options: DENY','Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()','/index.html','Cache-Control: no-cache, must-revalidate']){
@@ -51,6 +47,7 @@ function hosted(loc,online){
  assert.equal(typeof listeners.offline,'function');
  return {badge:badge.textContent,notice:notice.style.display};
 }
+assert.ok(!html.includes('/auth/v1/signup'),'Cloudflare is the only new-account provider');n++;
 const a=hosted({protocol:'https:',hostname:'stellular-khapse-5c19f8.netlify.app'},true);
 assert.ok(a.badge.includes('Cloudflare')&&a.notice==='block');n++;
 const b=hosted({protocol:'https:',hostname:'petal-realms.pages.dev'},false);

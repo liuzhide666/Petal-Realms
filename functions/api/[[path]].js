@@ -173,7 +173,7 @@ async function migrate(db,account,body) {
 
 export async function onRequest({request,env}) {
   try {
-    if(!env.PETAL_DB) fail(503,'云账号服务尚未就绪，可选择本机角色继续游玩。');
+    if(!env.PETAL_DB) fail(503,'云账号服务暂未就绪，可稍后重试或选择游客试玩。');
     const db=env.PETAL_DB, url=new URL(request.url), path=url.pathname.slice(5), method=request.method;
     if(!['GET','POST','PUT'].includes(method)) return reply({error:'请求方法不支持。'},405,{Allow:'GET, POST, PUT'});
     if(method!=='GET'&&request.headers.get('Origin')!==url.origin) fail(403,'请求来源不匹配。请从游戏主站重新操作。');

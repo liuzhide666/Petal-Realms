@@ -1,4 +1,4 @@
-// Explicit release smoke test. Uses isolated local roles; never creates a cloud account or uploads a save.
+// Explicit release smoke test. Uses guest sessions; never creates a cloud account or uploads a save.
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -24,7 +24,7 @@ try{
  const health=await api.request.get(new URL('/api/health',origin).href);
  const h=await health.json();check('health version matches source',health.ok()&&h.ok&&h.version===expected);
  const session=await api.request.get(new URL('/api/session',origin).href);check('anonymous session stays anonymous',session.ok()&&(await session.json()).account===null);
- const files=['index.html','release.json','rules.js','art.js','interface.js','workshop.js','effects.js','feedback.js','feedback.css','trials.js','save-store.js','Petal_Realms_Handbook.pdf','Petal_Realms_Player_Guide.pdf'];
+ const files=fs.readdirSync('site').filter(name=>name!=='_headers').sort();
  const responses=await Promise.all(files.map(file=>api.request.get(new URL(file==='index.html'?'/':'/'+file,origin).href)));
  for(const [i,file] of files.entries()){
   const response=responses[i];
@@ -35,13 +35,14 @@ try{
   const context=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile});
   const page=await context.newPage(),errors=[],writes=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await context.route('**/api/**',route=>{if(!['GET','HEAD'].includes(route.request().method())){writes.push(route.request().url());return route.abort()}return route.continue()});
+  await context.route('**/*',route=>{if(!['GET','HEAD'].includes(route.request().method())){writes.push(route.request().url());return route.abort()}return route.continue()});
   await page.goto(origin.href);await page.locator('#welcomeContinue').click();await page.waitForFunction(()=>!document.querySelector('#authSubmit').disabled);
-  check(label+' current runtime',await page.evaluate(v=>PetalRealmsInfo.version.startsWith(v),expected.split('.').slice(0,2).join('.')));
-  await page.evaluate(()=>{document.querySelector('#localModeBtn').click();document.querySelector('#tabRegister').click()});
-  const localName='LiveQA'+Date.now().toString(36),password='isolated-local-check-520';
-  await page.locator('#authName').fill(localName);await page.locator('#authPass').fill(password);await page.locator('#authConfirm').fill(password);await page.locator('#authSubmit').click();
-  await page.waitForFunction(()=>PetalRealmsInfo.snapshot()!==null);await page.locator('#pauseBtn').click();
+  check(label+' current runtime',await page.evaluate(version=>PetalRealmsInfo.version===version,expected));
+  check(label+' no new local account option',await page.locator('#localModeBtn').isHidden());
+  check(label+' no connection error',!(await page.locator('#authError').innerText()).trim());
+  await page.locator('#guestBtn').click();
+  check(label+' guest entered without save',await page.locator('#saveText').innerText()==='游客不存档');
+  await page.locator('#pauseBtn').click();
   const before=await page.evaluate(()=>PetalRealmsInfo.snapshot());
   await page.locator('#trainingFromPause').click();await page.locator('[data-trial="surround"]').click();await page.locator('#confirmAccept').click();
   await page.waitForFunction(()=>document.querySelector('#eventRibbon').textContent.includes('向右突破'));
@@ -53,8 +54,9 @@ try{
   const after=await page.evaluate(()=>PetalRealmsInfo.snapshot());
   check(label+' main level/loadout restored',after.level===before.level&&after.slots===before.slots&&after.deck===before.deck&&after.zone===before.zone);
   check(label+' training status removed',!(await page.locator('#saveText').innerText()).includes('训练'));
-  check(label+' only isolated local role saved',await page.evaluate(name=>Object.keys(localStorage).filter(k=>k.startsWith('petal_realms_save_')).every(k=>['','.previous','.damaged'].some(s=>k==='petal_realms_save_'+name+s)),localName));
-  check(label+' no cloud outbox created',await page.evaluate(()=>Object.keys(localStorage).every(k=>!k.startsWith('petal_realms_cf_outbox_'))));
+  check(label+' no account or save created',await page.evaluate(()=>Object.keys(localStorage).every(k=>!/^petal_realms_(accounts_|save_|cf_outbox_)/.test(k))));
+  await page.locator('#leaveBtn').click();await page.locator('#welcomeContinue').click();
+  check(label+' guest exits to cloud entry',await page.locator('#authForm').isVisible()&&await page.evaluate(()=>PetalRealmsInfo.snapshot()===null));
   check(label+' no server writes attempted',writes.length===0);check(label+' no runtime errors',errors.length===0);
   await context.close();
  }

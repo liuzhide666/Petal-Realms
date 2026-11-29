@@ -2,15 +2,27 @@
 const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const html=fs.readFileSync('site/index.html','utf8'),out=process.argv[2]||'artifacts/qa/v520_balance.json';
 const line=name=>{const x=html.match(new RegExp('^function '+name+'\\([^\\n]+','m'));assert.ok(x,'source function '+name);return x[0]};
-const state={game:{zone:'garden',p:{level:61},talents:{},slots:[],skillBuffs:{},synergies:{},time:10,mode:'normal',trial:null},W:6800,H:5000,cx:3400,cy:2500,TAU:Math.PI*2,mobUid:0,
+const between=(start,end)=>{
+ const from=html.indexOf(start),to=html.indexOf(end,from+start.length);
+ assert.ok(from>=0&&to>from,'source block '+start);
+ return html.slice(from,to);
+};
+const state={game:{zone:'garden',p:{level:61},talents:{},slots:[],skillBuffs:{},synergies:{},time:10,mode:'normal',trial:null},TAU:Math.PI*2,mobUid:0,
  clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),dist:(x,y,a,b)=>Math.hypot(x-a,y-b),nearbyRocks:()=>[],regionBand:()=>state.rank,minZoneLevel:()=>state.level,
- floating:()=>{},die:()=>{},activeBoon:()=>false,rootedArmor:()=>0};
+ isFrontier:()=>false,floating:()=>{},die:()=>{},activeBoon:()=>false,rootedArmor:()=>0};
 vm.createContext(state);
-vm.runInContext(html.slice(html.indexOf('const rarity='),html.indexOf('const SHRINE_TYPES=')),state);
-vm.runInContext(html.match(/^const SLOT_MILESTONES=[^\n]+/m)[0]+'\n'+['xpNeed','slotCapacity','maxHP','rawPetalDamage','syner','damagePlayer'].map(line).join('\n'),state);
-vm.runInContext(html.slice(html.indexOf('function armorOf('),html.indexOf('function damageMob('))+'\n'+html.slice(html.indexOf('function spawnMob('),html.indexOf('let mobUid=')),state);
-vm.runInContext('globalThis.model={rarity,pets,mobs,GUARDIANS,TALENTS,talentEarned,xpNeed,slotCapacity,maxHP,rawPetalDamage,armorOf,spawnMob,damagePlayer}',state);
-const {model:M}=state,scope={};vm.runInNewContext(fs.readFileSync('site/rules.js','utf8'),scope);const R=scope.PetalRules;
+for(const file of ['site/rules.js','site/frontier.js'])vm.runInContext(fs.readFileSync(file,'utf8'),state,{filename:file});
+state.F=state.PetalFrontier;
+vm.runInContext(between('const rarity=','const SHRINE_TYPES='),state);
+vm.runInContext([
+ html.match(/^const SLOT_MILESTONES=[^\n]+/m)[0],
+ ...['xpNeed','slotCapacity','maxHP','rawPetalDamage','syner','specialization'].map(line),
+ between('function damagePlayer(','function questXP('),
+ between('function armorOf(','function damageMob('),
+ between('function spawnMob(','let mobUid='),
+ 'globalThis.model={rarity,pets,mobs,GUARDIANS,TALENTS,talentEarned,xpNeed,slotCapacity,maxHP,rawPetalDamage,armorOf,spawnMob,damagePlayer}',
+].join('\n'),state);
+const {model:M,PetalRules:R}=state;
 const report={sourceSha256:crypto.createHash('sha256').update(html).digest('hex'),ruleset:R.version,
  limits:['Craft expectation assumes replenished independent fixed-probability attempts; finite-stock/batch chances are separate.','Damage rows are conditional single-hit outcomes at level61, not measured DPS or optimal builds.','EHP scalars exclude armor layers, dodge/grace, healing and positioning.','Monster cases execute the actual spawn function with fixed rank/level/random branches; no empirical encounter-frequency claim.'],progression:[],crafting:[],damage:{cases:0,floorCases:0,groups:[]},monsters:[],ehp:[]};
 let cumulative=0;for(let level=1;level<=999;level++){if([1,5,12,20,30,60,61,120,999].includes(level)){state.game.p.level=level;state.game.slots=[];state.game.talents={};report.progression.push({level,xpToNext:M.xpNeed(level),cumulativeXP:cumulative,baseHP:M.maxHP(),slots:M.slotCapacity(level),earnedTalent:M.talentEarned(level),talentCapacity:Object.values(M.TALENTS).reduce((a,x)=>a+x.max,0)})}cumulative+=M.xpNeed(level)}
