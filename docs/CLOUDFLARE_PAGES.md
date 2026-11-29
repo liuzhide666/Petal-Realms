@@ -4,6 +4,10 @@
 
 仓库：liuzhide666/Petal-Realms，生产分支 main，静态目录 site。V5.11 新增 Pages Functions 与 D1。生产版本必须读取 Cloudflare 的真实部署 SHA、状态和 `/api/health`，不能仅凭仓库文档认定。
 
+## V1.0.2 账号政策
+
+正式站只开放新版 Cloudflare 邮箱账号和游客试玩。旧密码格式或旧游戏名的账号、旧 Supabase 与旧本机角色停止认证及迁移。旧数据保留。下文有关旧账号迁移的描述属于历史部署记录。
+
 ## 配置与数据库
 
 `wrangler.jsonc` 是绑定与兼容日期的可复现配置；Pages Git 构建自动编译仓库 `functions/`。

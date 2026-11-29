@@ -129,29 +129,17 @@ test('logout invalidates cookie on server and missing binding fails closed',asyn
   assert.equal((await (await f.call('session',{cookie:a.cookie})).json()).account,null);
   const r=await onRequest({env:{},request:new Request('https://petal.test/api/session')}); assert.equal(r.status,503);
 });
-test('legacy migration proves identity, refuses overwrite and is idempotent',async()=>{
-  const f=fixture(), a=await register(f), b=await register(f,'other@example.com','127.0.0.2');
-  const original=globalThis.fetch, uid='11223344-aaaa-4aaa-bbbb-112233445566';
-  let authOK=false;
-  globalThis.fetch=async url=>url.includes('/auth/v1/user')
-    ?Response.json(authOK?{id:uid}:{error:'unverified'},{status:authOK?200:401})
-    :Response.json([{revision:50,payload:save()}]);
-  try{
-    const args={method:'POST',cookie:a.cookie,body:{accessToken:'legacy-token-for-isolated-test'}};
-    assert.equal((await f.call('migrate',args)).status,401);
-    assert.equal(f.db.prepare('SELECT count(*) n FROM legacy_links').get().n,0);
-    authOK=true;
-    assert.equal((await f.call('migrate',args)).status,200);
-    assert.equal((await (await f.call('migrate',args)).json()).alreadyMigrated,true);
-    assert.equal((await f.call('migrate',{...args,cookie:b.cookie})).status,409);
-    assert.equal(f.db.prepare('SELECT count(*) n FROM legacy_links').get().n,1);
-    assert.equal((await (await f.call('save',{cookie:a.cookie})).json()).payload.p.level,3);
-    await f.call('save',{method:'PUT',cookie:b.cookie,body:{expectedRevision:null,payload:save()}});
-    globalThis.fetch=async url=>url.includes('/auth/v1/user')?Response.json({id:'77889900-aaaa-4aaa-bbbb-112233445566'}):Response.json([{revision:1,payload:save()}]);
-    assert.equal((await f.call('migrate',{...args,cookie:b.cookie})).status,409);
-    assert.equal(f.db.prepare('SELECT count(*) n FROM legacy_links').get().n,1);
-  }finally{globalThis.fetch=original;}
+test('retired migration returns 410 for guests, old clients and current accounts without touching storage',async()=>{
+  const f=fixture(),a=await register(f);
+  for(const [method,cookie] of [['GET',''],['POST',''],['POST',a.cookie]]){
+    const response=await f.call('migrate',{method,cookie,body:method==='POST'?{accessToken:'retired-fixture'}:undefined});
+    assert.equal(response.status,410);
+    assert.equal(response.headers.has('Set-Cookie'),false);
+  }
+  assert.equal(f.db.prepare('SELECT count(*) n FROM legacy_links').get().n,0);
+  assert.equal(f.db.prepare('SELECT count(*) n FROM saves').get().n,0);
 });
+
 test('all 29 petal families survive validation and concurrent writes have one winner',async()=>{
   const f=fixture(), a=await register(f);
   const payload=save();
@@ -174,7 +162,7 @@ test('another tab changing the shared cookie cannot redirect reads, saves or log
 });
 
 
-test('email registration is canonical, sends no mail, and preserves legacy logins',async()=>{
+test('email registration is canonical, sends no mail, and rejects old game-name accounts and their sessions',async()=>{
   const f=fixture();let calls=0;const original=globalThis.fetch;
   globalThis.fetch=async()=>{calls++;throw Error('new accounts must not contact mail or Supabase')};
   try{
@@ -185,8 +173,11 @@ test('email registration is canonical, sends no mail, and preserves legacy login
     assert.equal(a.account.username,'flower+garden@example.com');
     assert.equal((await f.call('auth/register',{method:'POST',body:{username:'FLOWER+GARDEN@example.com',password}})).status,409);
     f.db.prepare("UPDATE players SET username='oldflower', display_name='oldflower' WHERE id=?").run(a.account.id);
-    assert.equal((await f.call('auth/login',{method:'POST',body:{username:'OLDFLOWER',password}})).status,200);
-    assert.equal((await f.call('auth/recover',{method:'POST',body:{username:'oldflower',recoveryCode:a.recoveryCode,newPassword:password+'legacy'}})).status,200);
+    assert.equal((await f.call('auth/login',{method:'POST',body:{username:'OLDFLOWER',password}})).status,400);
+    assert.equal((await f.call('auth/recover',{method:'POST',body:{username:'oldflower',recoveryCode:a.recoveryCode,newPassword:password+'legacy'}})).status,400);
+    assert.deepEqual(await (await f.call('session',{cookie:a.cookie})).json(),{account:null});
+    assert.equal((await f.call('save',{method:'PUT',cookie:a.cookie,body:{expectedRevision:null,payload:save()}})).status,401);
+    assert.equal(f.db.prepare('SELECT count(*) n FROM saves').get().n,0);
     assert.equal(calls,0);
   }finally{globalThis.fetch=original}
 });
@@ -210,17 +201,20 @@ test('register/login/password/recovery work with the deployed Workers PBKDF2 cap
   }finally{crypto.pbkdf2=original;syncBuiltinESMExports()}
 });
 
-test('capped legacy password records retain recovery-code access',async()=>{
+test('old email credential format cannot recover or use a stale cookie',async()=>{
   const f=fixture(),a=await register(f);
-  f.db.prepare('UPDATE players SET password_record=? WHERE id=?').run(JSON.stringify({algorithm:'pbkdf2-sha256',iterations:600000,salt:'legacy',key:'0'.repeat(64)}),a.account.id);
-  const original=crypto.pbkdf2;
-  crypto.pbkdf2=(...args)=>{const e=new Error('iteration counts above 100000 are not supported');e.name='NotSupportedError';args.at(-1)(e)};syncBuiltinESMExports();
-  try{
-    const login=await f.call('auth/login',{method:'POST',body:{username:a.account.username,password}});
-    assert.equal(login.status,503);assert.match((await login.json()).error,/恢复码/);
-    assert.equal((await f.call('auth/recover',{method:'POST',body:{username:a.account.username,recoveryCode:a.recoveryCode,newPassword:password+'new'}})).status,200);
-    assert.equal(JSON.parse(f.db.prepare('SELECT password_record FROM players').get().password_record).algorithm,'scrypt');
-  }finally{crypto.pbkdf2=original;syncBuiltinESMExports()}
+  const retired=JSON.stringify({algorithm:'pbkdf2-sha256',iterations:600000});
+  f.db.prepare('UPDATE players SET password_record=? WHERE id=?').run(retired,a.account.id);
+  for(const [path,body] of [
+    ['auth/login',{username:a.account.username,password}],
+    ['auth/recover',{username:a.account.username,recoveryCode:a.recoveryCode,newPassword:password+'new'}],
+  ]){
+    const response=await f.call(path,{method:'POST',body});
+    assert.equal(response.status,401);
+    assert.equal(response.headers.has('Set-Cookie'),false);
+  }
+  assert.equal((await f.call('save',{cookie:a.cookie})).status,401);
+  assert.equal(f.db.prepare('SELECT password_record FROM players').get().password_record,retired);
 });
 
 test('chronicle cloud save preserves claimed tasks, choices and daily budget under CAS',async()=>{

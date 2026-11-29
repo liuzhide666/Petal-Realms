@@ -78,21 +78,15 @@ try {
  await page.reload();
  await continueToGate();
  await page.waitForFunction(()=>!document.querySelector('#authSubmit').disabled);
- await page.locator('#legacyAccounts summary').tap();
- await page.locator('#localModeBtn').tap();
- assert.equal(await page.locator('#tabRegister').isHidden(),true);
+ assert.equal(await page.locator('#legacyAccounts,#localModeBtn,#cloudModeBtn,#cfMigrateForm').count(),0);
+ assert.equal(await page.locator('#authName').getAttribute('type'),'email');
  await page.locator('#authName').fill('oldfixture');
  await page.locator('#authPass').fill('legacy-fixture-2026');
  await page.locator('#authSubmit').tap();
- await page.locator('#cfMigrateForm').waitFor({state:'visible',timeout:4000});
- assert.equal(await page.locator('#panelTitle').innerText(),'旧角色迁移');
- assert.equal(await page.locator('#resumeBtn').count(),0);
- assert.equal(await page.evaluate(()=>document.querySelector('#ui').inert),true);
+ assert.equal(await page.locator('#authName').evaluate(el=>el.validity.typeMismatch),true);
+ assert.equal(await page.evaluate(()=>PetalRealmsInfo.snapshot()),null);
  assert.equal(await page.evaluate(()=>localStorage.getItem('petal_realms_save_oldfixture')),stored);
- await page.locator('#panelClose').tap();
- await continueToGate();
- assert.equal(await page.locator('#tabRegister').isVisible(),true);
  assert.deepEqual(writes,[]);
  assert.deepEqual(errors,[]);
- console.log('Cloud entry PASS: response validation, retry, guest/session isolation, existing local role migration only');
+ console.log('Cloud entry PASS: response validation, retry, guest/session isolation, old local account is unavailable and its bytes are intact');
 } finally {await browser.close()}
