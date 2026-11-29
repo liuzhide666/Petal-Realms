@@ -4,22 +4,27 @@ const block=html.slice(html.indexOf('async function cfUseCloud('),html.indexOf('
 function setup(){
  const original=JSON.stringify({format:1,owner:'A',baseRevision:1,payload:{p:{level:8}},time:'2026-10-24T00:00:00Z'});
  const data=new Map([['petal_realms_cf_last_uid','A'],['outbox-A',original]]),error={textContent:''};let puts=0;
- const c={authWorking:false,game:{active:false},cfConflictView:null,cfOutboxKey:id=>'outbox-'+id,
+ const c={authWorking:false,game:{active:false},cfConflictView:{owner:'A',revision:2,raw:original},cfOutboxKey:id=>'outbox-'+id,
+  cfValidateCloudCopy:()=>{},cfConflictBackupKey:id=>'petal_realms_cf_before_cloud_'+id,
   askGame:async()=>true,cfTakeLock:async()=>{},cfReleaseLock:()=>{},cfExportPending:()=>true,cfDownload:()=>{},cfShowConflict:()=>{},
   cfReadOutbox:(id,raw=data.get('outbox-'+id))=>JSON.parse(raw||'null'),cfEnter:async()=>{throw Error('网络读取失败')},
   cfAPI:async(path,opts)=>{if(opts?.method==='PUT'){puts++;return{revision:3}}return path==='session'?{account:{id:'A'}}:{accountId:'A',revision:2,payload:{p:{level:12}}}},
   localStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)},$:()=>error};
  vm.runInNewContext(block,c);return{c,data,original,error,puts:()=>puts};
 }
-test('failed cloud resolution restores original pending bytes',async()=>{
- const t=setup();await t.c.cfUseCloud();assert.equal(t.data.get('outbox-A'),t.original);
- assert.equal(t.data.get('petal_realms_cf_before_cloud_A'),t.original);assert.equal(t.c.authWorking,false);
+test('failed cloud read leaves the outbox and older archive byte-for-byte intact',async()=>{
+ const t=setup();t.data.set('petal_realms_cf_before_cloud_A','earlier archive');
+ t.c.cfAPI=async path=>{if(path==='session')return {account:{id:'A'}};throw Error('网络读取失败')};
+ await t.c.cfUseCloud();assert.equal(t.data.get('outbox-A'),t.original);
+ assert.equal(t.data.get('petal_realms_cf_before_cloud_A'),'earlier archive');assert.equal(t.c.authWorking,false);
  assert.match(t.error.textContent,/网络/);
 });
-test('failed cloud resolution never overwrites a newer pending generation',async()=>{
- const t=setup();t.c.cfEnter=async()=>{t.data.set('outbox-A','newer');throw Error('网络读取失败')};
- await t.c.cfUseCloud();assert.equal(t.data.get('outbox-A'),'newer');
- assert.equal(t.data.get('petal_realms_cf_before_cloud_A'),t.original);
+test('cloud choice refreshes the comparison for a newer pending generation',async()=>{
+ const t=setup(),newer=JSON.stringify({...JSON.parse(t.original),payload:{p:{level:99}}});let displayed;
+ t.c.cfAPI=async path=>{if(path==='session')return {account:{id:'A'}};t.data.set('outbox-A',newer);return {accountId:'A',revision:2,payload:{p:{level:12}}}};
+ t.c.cfShowConflict=(account,pending)=>{displayed=pending.payload.p.level};
+ await t.c.cfUseCloud();assert.equal(t.data.get('outbox-A'),newer);assert.equal(displayed,99);
+ assert.equal(t.data.has('petal_realms_cf_before_cloud_A'),false);
 });
 test('changed cloud revision requires comparison again before local replacement',async()=>{
  const t=setup();t.c.cfConflictView={owner:'A',revision:1,raw:t.original};

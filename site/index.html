@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary">
 <meta property="og:url" content="https://petal-realms.pages.dev/">
 <meta name="application-name" content="Petal Realms">
-<title>花瓣之境 · Petal Realms V1.0.2</title>
+<title>花瓣之境 · Petal Realms V1.0.3</title>
 <style>
 /* V5.4 guardian encounter panel; the overlay does not intercept input. */
 #bossHud{position:absolute;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(320px,34vw);box-sizing:border-box;border-radius:14px;padding:10px 14px;text-align:center;background:rgba(24,36,35,.91);color:#f7dfd3;box-shadow:0 8px 25px #07161655;z-index:3}
@@ -126,6 +126,7 @@ input[type="checkbox"]{user-select:none;-webkit-user-select:none}
 #gate-inner{flex-shrink:0}#gate{align-items:safe center}#game:focus{outline:none}
 #skillMenuBtn{display:none}#legacyAccounts{font-size:12px;margin:8px 0;color:var(--muted)}#legacyAccounts summary{cursor:pointer;padding:8px 0}
 #legacyAccounts button{margin:6px 0!important}#cfPendingControls{font-size:11px;color:var(--muted)}#cfPendingControls summary{padding:8px 0;cursor:pointer}
+#cfCloudChoice{margin:10px 0 4px}#cfCloudChoice .notice{margin:7px 0}#cfCloudChoiceStatus:empty{display:none}
 #collectionGoal{border:1px solid #b7d68d7a;background:#16382ee8;color:#dff1bc;padding:6px 12px;border-radius:12px;font-size:11px;max-width:min(520px,94vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto}
 .collection-guide{border:1px solid #98bf8e66;border-radius:12px;background:#203d31;padding:12px;margin:0 0 14px}.collection-guide p{font-size:12px;line-height:1.7;color:#bcd3bc}.collection-guide button{min-height:40px}
 .advanced-settings{font-size:12px;margin:12px 0}.advanced-settings summary{padding:9px;cursor:pointer}
@@ -291,8 +292,8 @@ body[data-visual="field"] .item-card small[style]{background:#183a2b;padding:2px
  #eventRibbon{top:calc(86px + env(safe-area-inset-top));left:50%;right:auto;transform:translateX(-50%);min-width:0;max-width:min(250px,calc(100vw - 370px))}
 }
 </style>
-<link rel="stylesheet" href="feedback.css?v=1.0.2">
-<link rel="stylesheet" href="chronicle.css?v=1.0.2">
+<link rel="stylesheet" href="feedback.css?v=1.0.3">
+<link rel="stylesheet" href="chronicle.css?v=1.0.3">
 </head>
 <body data-visual="field" data-hud="compact" data-motion="auto">
 <canvas id="game" aria-label="花瓣之境游戏场景" tabindex="0"></canvas><div id="vignette"></div>
@@ -306,25 +307,25 @@ body[data-visual="field"] .item-card small[style]{background:#183a2b;padding:2px
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="skillDock"><button class="skill-btn" data-active="storm" type="button">Z 花瓣风暴<small>14s</small></button><button class="skill-btn" data-active="volley" type="button">V 散射<small>12s</small></button><button class="skill-btn" data-active="barrier" type="button">F 守护<small>20s</small></button><button class="skill-btn" data-active="heal" type="button">E 治愈<small>25s</small></button><button class="skill-btn" data-active="overdrive" type="button">G 超载<small>28s</small></button></div><div id="touch"><div id="joystick"><div id="joyKnob"></div></div><div class="action-buttons"><button id="touchDash" class="action-button" type="button">闪避</button><button id="touchDef" class="action-button defend" type="button">防御</button><button id="touchAtk" class="action-button" type="button">攻击</button></div></div>
 </div>
-<div id="gate"><div id="gate-inner"><section class="brand-panel"><div class="brand-kicker">探索 · 收集 · 构筑</div><h1>PETAL<br><span>REALMS.</span></h1><p>让花瓣成为你的武器。穿过花园与深海，寻找珍稀花瓣，打造属于自己的攻防构筑。</p><svg class="brand-flower" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="core"><stop stop-color="#fff9b9"/><stop offset="1" stop-color="#e8ac59"/></radialGradient></defs><g transform="translate(100 100)"><g fill="#b5ddb1" stroke="#4d927b" stroke-width="3"><ellipse cy="-54" rx="24" ry="47"/><ellipse cy="-54" rx="24" ry="47" transform="rotate(60)"/><ellipse cy="-54" rx="24" ry="47" transform="rotate(120)"/><ellipse cy="-54" rx="24" ry="47" transform="rotate(180)"/><ellipse cy="-54" rx="24" ry="47" transform="rotate(240)"/><ellipse cy="-54" rx="24" ry="47" transform="rotate(300)"/></g><circle r="44" fill="url(#core)" stroke="#f3ecb4" stroke-width="7"/><circle cx="-13" cy="-7" r="5" fill="#44614e"/><circle cx="13" cy="-7" r="5" fill="#44614e"/><path d="M-12 13 Q0 24 12 13" fill="none" stroke="#44614e" stroke-width="4" stroke-linecap="round"/></g></svg><div class="brand-line">经典八区 · 三片可解锁边境 · 云端存档</div><button id="gateNews" type="button">开发者说明与更新公告</button></section><section class="auth-panel"><h2 id="authHeading">邮箱登录 · 花瓣之境</h2><p id="authIntro">邮箱加密码即可注册，无需邮件验证；注册时请保存恢复码。</p><p hidden id="hostBadge" role="status" aria-live="polite" style="font-size:12px;color:#b2dbcf;margin:6px 0 9px"></p><p id="migrationNotice" style="display:none"></p><div class="route-list" style="margin-bottom:10px"><button id="cfModeBtn" type="button">云端角色</button><button id="guestBtn" type="button">游客试玩</button></div><div class="tabs"><button id="tabLogin" class="active" type="button">登录角色</button><button id="tabRegister" type="button">注册新角色</button></div><p id="authModeHint" style="font-size:12px;line-height:1.6;color:#b6d4c5;margin:7px 0 12px">邮箱加密码注册，直接进入游戏。</p><form id="authForm" autocomplete="off"><label class="field"><span id="authNameLabel">邮箱地址 Email address</span><input id="authName" name="email" type="email" inputmode="email" placeholder="name@example.com" maxlength="254" required autocomplete="email"></label><label class="field">密码<input id="authPass" name="password" type="password" placeholder="请输入密码" minlength="6" maxlength="128" required autocomplete="current-password"></label><label class="field" id="confirmWrap" style="display:none">确认密码<input id="authConfirm" type="password" placeholder="再次输入密码" minlength="8" maxlength="128" autocomplete="new-password"></label><label class="auth-option" id="rememberWrap"><input id="rememberMe" type="checkbox" checked> 在此设备保持登录</label><button id="authSubmit" class="primary" type="submit">登录并开始</button><div id="authError" class="authError" role="alert" aria-live="polite"></div><p id="mailCooldown" class="notice" role="status" aria-live="polite"></p></form><button id="cfRecoverBtn" class="auth-link" type="button">使用恢复码找回游戏账号</button><details id="cfPendingControls"><summary>待同步存档与冲突处理</summary><div class="route-list"><button id="cfExportPending" type="button">导出本机待同步备份</button><button id="cfUseCloud" type="button">备份本机后使用云端版本</button><button id="cfUseLocal" type="button">备份双方后使用本机版本</button></div></details><button id="forgotPasswordBtn" class="auth-link" type="button">忘记密码？申请重置邮件</button><form id="resetForm" style="display:none" autocomplete="on"><label class="field">新密码（至少 8 位）<input id="resetNewPass" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><label class="field">再次输入新密码<input id="resetConfirmPass" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><button class="primary" id="resetSubmit" type="submit">更新密码并进入游戏</button></form><button id="cloudBackupBtn" class="ghost" type="button" style="display:block;margin-top:8px;width:100%">导出本机云存档备份</button><p class="smallprint" id="authDisclosure">不发送注册或找回邮件。忘记密码时使用注册时保存的恢复码；跨设备云存档与冲突保护保留。</p></section></div></div>
+<div id="gate"><div id="gate-inner"><section class="brand-panel"><div class="brand-kicker">探索 · 收集 · 构筑</div><h1>PETAL<br><span>REALMS.</span></h1><p>让花瓣成为你的武器。穿过花园与深海，寻找珍稀花瓣，打造属于自己的攻防构筑。</p><svg class="brand-flower" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="core"><stop stop-color="#fff9b9"/><stop offset="1" stop-color="#e8ac59"/></radialGradient></defs><g transform="translate(100 100)"><g fill="#b5ddb1" stroke="#4d927b" stroke-width="3"><ellipse cy="-54" rx="24" ry="47"/><ellipse cy="-54" rx="24" ry="47" transform="rotate(60)"/><ellipse cy="-54" rx="24" ry="47" transform="rotate(120)"/><ellipse cy="-54" rx="24" ry="47" transform="rotate(180)"/><ellipse cy="-54" rx="24" ry="47" transform="rotate(240)"/><ellipse cy="-54" rx="24" ry="47" transform="rotate(300)"/></g><circle r="44" fill="url(#core)" stroke="#f3ecb4" stroke-width="7"/><circle cx="-13" cy="-7" r="5" fill="#44614e"/><circle cx="13" cy="-7" r="5" fill="#44614e"/><path d="M-12 13 Q0 24 12 13" fill="none" stroke="#44614e" stroke-width="4" stroke-linecap="round"/></g></svg><div class="brand-line">经典八区 · 三片可解锁边境 · 云端存档</div><button id="gateNews" type="button">开发者说明与更新公告</button></section><section class="auth-panel"><h2 id="authHeading">邮箱登录 · 花瓣之境</h2><p id="authIntro">邮箱加密码即可注册，无需邮件验证；注册时请保存恢复码。</p><p hidden id="hostBadge" role="status" aria-live="polite" style="font-size:12px;color:#b2dbcf;margin:6px 0 9px"></p><p id="migrationNotice" style="display:none"></p><div class="route-list" style="margin-bottom:10px"><button id="cfModeBtn" type="button">云端角色</button><button id="guestBtn" type="button">游客试玩</button></div><div class="tabs"><button id="tabLogin" class="active" type="button">登录角色</button><button id="tabRegister" type="button">注册新角色</button></div><p id="authModeHint" style="font-size:12px;line-height:1.6;color:#b6d4c5;margin:7px 0 12px">邮箱加密码注册，直接进入游戏。</p><form id="authForm" autocomplete="off"><label class="field"><span id="authNameLabel">邮箱地址 Email address</span><input id="authName" name="email" type="email" inputmode="email" placeholder="name@example.com" maxlength="254" required autocomplete="email"></label><label class="field">密码<input id="authPass" name="password" type="password" placeholder="请输入密码" minlength="6" maxlength="128" required autocomplete="current-password"></label><label class="field" id="confirmWrap" style="display:none">确认密码<input id="authConfirm" type="password" placeholder="再次输入密码" minlength="8" maxlength="128" autocomplete="new-password"></label><label class="auth-option" id="rememberWrap"><input id="rememberMe" type="checkbox" checked> 在此设备保持登录</label><button id="authSubmit" class="primary" type="submit">登录并开始</button><div id="authError" class="authError" role="alert" aria-live="polite"></div><p id="mailCooldown" class="notice" role="status" aria-live="polite"></p></form><div id="cfCloudChoice" hidden><button id="cfUseCloud" class="primary" type="button">继续云端进度</button><p class="notice">本机待同步副本会保留，进入后也可导出。</p><p id="cfCloudChoiceStatus" class="authError" role="status" aria-live="polite"></p></div><button id="cfRecoverBtn" class="auth-link" type="button">使用恢复码找回游戏账号</button><details id="cfPendingControls"><summary>待同步存档与冲突处理</summary><div class="route-list"><button id="cfExportPending" type="button">导出本机待同步备份</button><button id="cfUseLocal" type="button">备份双方后使用本机版本</button></div></details><button id="forgotPasswordBtn" class="auth-link" type="button">忘记密码？申请重置邮件</button><form id="resetForm" style="display:none" autocomplete="on"><label class="field">新密码（至少 8 位）<input id="resetNewPass" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><label class="field">再次输入新密码<input id="resetConfirmPass" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><button class="primary" id="resetSubmit" type="submit">更新密码并进入游戏</button></form><button id="cloudBackupBtn" class="ghost" type="button" style="display:block;margin-top:8px;width:100%">导出本机云存档备份</button><p class="smallprint" id="authDisclosure">不发送注册或找回邮件。忘记密码时使用注册时保存的恢复码；跨设备云存档与冲突保护保留。</p></section></div></div>
 <div id="panelLayer" class="hidden"><section class="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"><header class="panel-head"><div><div id="panelEyebrow" class="panel-eyebrow">FIELD NOTEBOOK</div><h2 id="panelTitle">物品</h2><p id="panelCaption" class="panel-caption"></p></div><button id="panelClose" class="close" aria-label="关闭窗口">×</button></header><nav class="panel-nav" aria-label="游戏面板"><button type="button" data-panel="bag">背包</button><button type="button" data-panel="workshop">构筑</button><button type="button" data-panel="craft">合成</button><button type="button" data-panel="skills">技能</button><button type="button" data-panel="talents">天赋</button><button type="button" data-panel="stats">属性</button><button type="button" data-panel="quests">任务</button><button type="button" data-panel="chronicle">任务簿</button><button type="button" data-panel="map">地图</button><button type="button" data-panel="expedition">边境</button><button type="button" data-panel="codex">图鉴</button><button type="button" data-panel="probability">概率</button><button type="button" data-panel="settings">设置</button><button type="button" data-panel="help">帮助</button></nav><div id="panelBody" class="panel-body"></div><footer id="panelFooter" class="panel-footer hidden"></footer></section></div>
 <div id="death" class="hidden"><div class="deathbox"><div style="font-size:42px">✿</div><h2>花朵凋零</h2><p id="deathCause" class="death-cause"></p><p id="deathDesc">你的花朵失去了所有生命值。你可以在当前地图的安全点重新生长。</p><button id="respawnBtn" class="primary" type="button">重新生长</button></div></div>
 <dialog id="welcomeDialog" class="botanical-dialog" aria-labelledby="welcomeTitle"><div class="dialog-scroll"><div class="welcome-masthead"><div class="welcome-emblem" aria-hidden="true">✿</div><div><span class="welcome-kicker">A LETTER FROM THE GARDEN</span><h2 id="welcomeTitle">欢迎来到花瓣之境</h2></div><button id="welcomeClose" type="button" class="close" aria-label="关闭开发者公告" style="margin-left:auto">×</button></div><section class="welcome-developer"><h3 id="developerName"></h3><p id="developerIntro"></p></section><div class="release-heading"><h3 id="releaseTitle"></h3><span id="releaseVersion" class="release-version"></span></div><ol id="releaseHighlights"></ol><p id="releaseDate"></p><p id="releaseState" role="status" aria-live="polite"></p></div><footer class="dialog-footer"><button id="refreshRelease" class="ghost" type="button">刷新公告</button><button id="welcomeContinue" class="primary" type="button">进入花瓣之境</button></footer></dialog>
 <dialog id="confirmDialog" class="botanical-dialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage"><div class="dialog-scroll"><div class="panel-eyebrow">BEFORE YOU CONTINUE</div><h2 id="confirmTitle">请确认本次操作</h2><p id="confirmMessage"></p></div><footer class="dialog-footer"><button id="confirmCancel" class="ghost" type="button">取消</button><button id="confirmAccept" class="primary" type="button">确认操作</button></footer></dialog>
-<script src="workshop.js?v=1.0.2"></script>
-<script src="interface.js?v=1.0.2"></script>
-<script src="feedback.js?v=1.0.2"></script>
-<script src="save-store.js?v=1.0.2"></script>
-<script src="rules.js?v=1.0.2"></script>
-<script src="art.js?v=1.0.2"></script>
-<script src="effects.js?v=1.0.2"></script>
-<script src="trials.js?v=1.0.2"></script>
-<script src="journey.js?v=1.0.2"></script>
-<script src="frontier.js?v=1.0.2"></script>
-<script src="frontier-world.js?v=1.0.2"></script>
-<script src="chronicle-content.js?v=1.0.2"></script>
-<script src="chronicle.js?v=1.0.2"></script>
-<script src="chronicle-ui.js?v=1.0.2"></script>
+<script src="workshop.js?v=1.0.3"></script>
+<script src="interface.js?v=1.0.3"></script>
+<script src="feedback.js?v=1.0.3"></script>
+<script src="save-store.js?v=1.0.3"></script>
+<script src="rules.js?v=1.0.3"></script>
+<script src="art.js?v=1.0.3"></script>
+<script src="effects.js?v=1.0.3"></script>
+<script src="trials.js?v=1.0.3"></script>
+<script src="journey.js?v=1.0.3"></script>
+<script src="frontier.js?v=1.0.3"></script>
+<script src="frontier-world.js?v=1.0.3"></script>
+<script src="chronicle-content.js?v=1.0.3"></script>
+<script src="chronicle.js?v=1.0.3"></script>
+<script src="chronicle-ui.js?v=1.0.3"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), canvas=$('game'),ctx=canvas.getContext('2d',{alpha:false}),mini=$('minimap'),mctx=mini.getContext('2d');
@@ -660,9 +661,11 @@ function switchCloudMode(){
 }
 window.PetalCloudStatus=Object.freeze({configured:()=>cloudReady(),isCloudLogin:()=>!!cloudSession,mode:()=>cloudMode,pending:()=>cloudPending!==null,conflict:()=>cloudConflict});
 
-// Cloudflare password accounts. Legacy local/Supabase identities remain separate until explicit migration.
+// Cloudflare password accounts and versioned cloud saves.
 let cfMode=false,cfAccount=null,cfRevision=null,cfPending=null,cfBusy=false,cfConflict=false,cfTimer=null,cfEpoch=0,cfRetry=0,cfLoggingOut=false,cfConflictView=null;
+let cfCloudBaseline=null;
 const cfOutboxKey=id=>'petal_realms_cf_outbox_'+id;
+const cfConflictBackupKey=id=>'petal_realms_cf_before_cloud_'+id;
 
 let cfLockId=null,cfLockRelease=null;
 function cfReleaseLock(){cfLockRelease?.();cfLockRelease=null;cfLockId=null}
@@ -680,8 +683,13 @@ let cfClock=null,cfResuming=false;
 function realmNow(){
  return cfAccount&&cfClock?cfClock.ms+Math.max(0,performance.now()-cfClock.tick):Date.now();
 }
-async function cfAPI(path,{method='GET',body,accountId=cfAccount?.id}={}){
+async function cfRetryRead(path,accountId){
+ await new Promise(resolve=>setTimeout(resolve,350));
+ return cfAPI(path,{accountId,retryRead:false});
+}
+async function cfAPI(path,{method='GET',body,accountId=cfAccount?.id,retryRead=true}={}){
  if(location.hostname==='stellular-khapse-5c19f8.netlify.app')throw Error('旧站没有云端服务。请使用登录页的正式站入口。');
+ const mayRetry=retryRead&&method==='GET'&&(path==='session'||path==='save');
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
  let response,data;
  try{
@@ -689,10 +697,18 @@ async function cfAPI(path,{method='GET',body,accountId=cfAccount?.id}={}){
   try{data=await response.json()}catch(error){if(controller.signal.aborted)throw error}
  }catch{
   if(controller.signal.aborted)throw Error('等待云服务响应超时。请点击「云端角色」重试，或先游客试玩。');
+  if(mayRetry&&navigator.onLine!==false)return cfRetryRead(path,accountId);
   throw Error(navigator.onLine===false?'当前设备离线。联网后可点击「云端角色」重试，或先游客试玩。':'连接正式站云服务失败。请检查网络后点击「云端角色」重试，或先游客试玩。');
  }finally{clearTimeout(timeout)}
- if(!data||typeof data!=='object'||Array.isArray(data))throw Error('云服务返回了非 JSON 响应或无效数据。请确认从正式入口打开，或先游客试玩。');
- if(!response.ok){const e=Error(data.error||'云端操作未完成');e.status=response.status;e.retryAfter=Math.min(86400,Math.max(0,Number(response.headers.get('Retry-After'))||0));throw e}
+ if(mayRetry&&response.status>=500&&!response.headers.has('Retry-After'))return cfRetryRead(path,accountId);
+ const validObject=data&&typeof data==='object'&&!Array.isArray(data);
+ if(!response.ok){
+  const error=Error(validObject&&typeof data.error==='string'?data.error:'云服务暂不可用（HTTP '+response.status+'）。请稍后重试。');
+  error.status=response.status;
+  error.retryAfter=Math.min(86400,Math.max(0,Number(response.headers.get('Retry-After'))||0));
+  throw error;
+ }
+ if(!validObject)throw Error('云服务返回了非 JSON 响应或无效数据。请确认从正式入口打开，或先游客试玩。');
  if(path==='session'&&data.account!==null&&(!data.account?.id||!data.account?.username))
   throw Error('云端会话响应格式异常。请点击「云端角色」重试，或先游客试玩。');
  if(path==='save'&&!(method==='GET'&&data.revision===null)&&(!Number.isSafeInteger(data.revision)||data.revision<1))
@@ -709,7 +725,14 @@ function cfSchedule(delay=1500){if(cfTimer||cfConflict||!cfAccount)return;cfTime
 function cfQueue(payload){
  if(!cfAccount||cfLoggingOut)return;
  if(cfLockId!==cfAccount.id){cfConflict=true;$('saveText').textContent='同步权限已变化：请导出后重新登录';return}
- try{const old=cfReadOutbox(cfAccount.id);if(old&&old.baseRevision!==cfRevision){cfConflict=true;$('saveText').textContent='本机待同步版本已变化：请导出并核对';return}cfPending={format:1,owner:cfAccount.id,baseRevision:cfRevision,payload,time:new Date().toISOString()};localStorage.setItem(cfOutboxKey(cfAccount.id),JSON.stringify(cfPending));$('saveText').textContent=cfConflict?'云存档冲突：请导出备份':'本机已保存，等待云同步';cfSchedule()}
+ try{
+  const old=cfReadOutbox(cfAccount.id);
+  if(old&&old.baseRevision!==cfRevision){cfConflict=true;$('saveText').textContent='本机待同步版本已变化：请导出并核对';return}
+  if(!old&&!cfConflict&&JSON.stringify(payload)===cfCloudBaseline){$('saveText').textContent='云端已同步';return}
+  const pending={format:1,owner:cfAccount.id,baseRevision:cfRevision,payload,time:new Date().toISOString()};
+  localStorage.setItem(cfOutboxKey(cfAccount.id),JSON.stringify(pending));cfPending=pending;
+  $('saveText').textContent=cfConflict?'云存档冲突：请导出备份':'本机已保存，等待云同步';cfSchedule();
+ }
  catch(e){$('saveText').textContent='待同步备份失败，请立即导出';console.warn(e.message)}
 }
 async function cfFlush(){
@@ -718,7 +741,7 @@ async function cfFlush(){
  try{
   const result=await cfAPI('save',{method:'PUT',body:{expectedRevision:pending.baseRevision,payload:pending.payload}});
   if(epoch!==cfEpoch||cfAccount?.id!==account.id)return;
-  cfRevision=result.revision;cfRetry=0;uploaded=true;
+  cfRevision=result.revision;cfCloudBaseline=JSON.stringify(pending.payload);cfRetry=0;uploaded=true;
   if(cfPending===pending){if(localStorage.getItem(cfOutboxKey(account.id))!==JSON.stringify(pending)){cfConflict=true;$('saveText').textContent='本机待同步记录已变化，请核对';return}localStorage.removeItem(cfOutboxKey(account.id));cfPending=null;$('saveText').textContent='云端已同步'}
   else if(cfPending){cfPending={...cfPending,baseRevision:cfRevision};localStorage.setItem(cfOutboxKey(account.id),JSON.stringify(cfPending))}
  }catch(e){
@@ -731,6 +754,7 @@ async function cfFlush(){
 }
 function cfConfigure(){
  cfMode=true;$('cfRecoverForm')?.remove();$('authForm').style.display='block';
+ cfHideConflict();
  $('authName').value='';$('authPass').value='';$('authConfirm').value='';$('authNameLabel').textContent='邮箱地址';$('authName').maxLength=254;$('authName').inputMode='email';$('authName').autocomplete='username';$('authName').placeholder='name@example.com';
  $('authIntro').textContent='云端角色可跨设备继续。游客无需登录，退出或刷新后进度会清空。';
  $('authDisclosure').textContent='自动云存档 · 恢复码找回';
@@ -747,11 +771,17 @@ function cfShowRecovery(code,account){
 }
 function cfDownload(data,name){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 function formatSaveTimestamp(value){const time=typeof value==='number'?value*1000:Date.parse(value);return Number.isFinite(time)&&Math.abs(time)<=8640000000000000?new Date(time).toLocaleString('zh-CN'):'时间未知'}
+function cfHideConflict(){
+ cfConflictView=null;
+ $('cfCloudChoice').hidden=true;$('cfCloudChoiceStatus').textContent='';
+ $('cfConflictSummary')?.remove();$('cfPendingControls').open=false;
+}
 function cfShowConflict(account,pending,data,raw){
  cfConflictView={owner:account.id,revision:data.revision,raw};
+ $('cfCloudChoice').hidden=false;$('cfCloudChoiceStatus').textContent='';
  const controls=$('cfPendingControls');controls.open=true;$('cfConflictSummary')?.remove();
  const section=document.createElement('section');section.id='cfConflictSummary';section.className='save-comparison';section.setAttribute('aria-label','本机与云端进度比较');
- const intro=document.createElement('p');intro.textContent='版本不一致，自动覆盖已停止。可能来自换设备、旧页面或未确认的同步；不能据此确定有另一设备登录。';section.append(intro);
+ const intro=document.createElement('p');intro.textContent='本机待同步与当前云端的存档修订不同，已暂停自动同步。';section.append(intro);
  const grid=document.createElement('div');grid.className='save-comparison-grid';
  for(const [title,payload,revision,date]of [['这台设备 · 待同步',pending.payload,pending.baseRevision,pending.time],['云端 · 当前版本',data.payload,data.revision,data.updatedAt]]){
   const card=document.createElement('article'),heading=document.createElement('strong'),stats=document.createElement('p'),meta=document.createElement('small');heading.textContent=title;
@@ -760,23 +790,39 @@ function cfShowConflict(account,pending,data,raw){
   }else stats.textContent='尚无云端存档';
   meta.textContent='版本 '+(revision??'未建立')+' · '+formatSaveTimestamp(date);card.append(heading,stats,meta);grid.append(card);
  }
- const note=document.createElement('p');note.textContent='版本号、等级或总片数都不能单独判断哪份更好；不会自动合并背包。先导出备份，再选择要继续的进度。下载后请确认文件已保存。';section.append(grid,note);controls.querySelector('summary').after(section);
- controls.querySelector('summary').focus({preventScroll:true});controls.scrollIntoView({block:'center'});
+ const note=document.createElement('p');note.textContent='两份进度各自保留。也可先导出本机副本，或核对差异后选择本机进度。';section.append(grid,note);controls.querySelector('summary').after(section);
+ $('cfUseCloud').focus({preventScroll:true});$('cfUseCloud').scrollIntoView({block:'nearest'});
+}
+function cfValidateCloudCopy(id,data){
+ if(data.accountId!==id)throw Error('当前标签页账号已改变，请重新登录。');
+ if(data.revision===null&&data.payload===null)return;
+ if(!data.payload||data.revision===null)throw Error('云存档内容无效，请重新读取。');
+ validateLocalProgress(data.payload);
+}
+function cfOpenCloudRole(account,data,pending){
+ cfEpoch++;cfAccount=account;cfRevision=data.revision;cfPending=pending;cfConflict=false;cfRetry=0;cfBusy=false;
+ if(cfTimer){clearTimeout(cfTimer);cfTimer=null}
+ cloudSession=null;cloudPending=null;game.user='cf-'+account.id;game.guest=false;
+ legacyProgress=null;initGame(pending?.payload||data.payload);cfHideConflict();
+ $('authPass').value='';$('authConfirm').value='';$('authError').textContent='';
+ // Compare the normalized game state. Opening an existing role is a read, even for older save formats.
+ cfCloudBaseline=!pending&&data.revision!==null?JSON.stringify(currentSaveSnapshot()):null;
+ if(pending){$('saveText').textContent='本机已保存，等待云同步';cfSchedule(300)}
+ else if(data.revision===null)saveGame();
+ else $('saveText').textContent='云端已同步';
+ if($('cfRecoveryCard'))game.paused=true;
 }
 async function cfEnter(account,resumeEpoch=null){
  if(!account?.id||!account.username)throw Error('服务器未返回有效账号。');
  await cfTakeLock(account.id);
  try{
- const data=await cfAPI('save',{accountId:account.id});if(resumeEpoch!==null&&resumeEpoch!==cfEpoch){cfReleaseLock();return}if(data.accountId!==account.id)throw Error('当前标签页账号已改变，请重新登录。');
+ const data=await cfAPI('save',{accountId:account.id});
+ if(resumeEpoch!==null&&resumeEpoch!==cfEpoch){cfReleaseLock();return}
+ cfValidateCloudCopy(account.id,data);
  localStorage.setItem('petal_realms_cf_last_uid',account.id);
  const pendingRaw=localStorage.getItem(cfOutboxKey(account.id)),pending=cfReadOutbox(account.id,pendingRaw);
- if(pending&&pending.baseRevision!==data.revision){cfShowConflict(account,pending,data,pendingRaw);throw Error('本机待同步记录与云端版本不一致，已停止自动覆盖。下方已展开双方进度，请先导出备份再选择。')}
- const payload=pending?.payload||data.payload;if(payload)validateLocalProgress(payload);
- cfEpoch++;cfAccount=account;cfRevision=data.revision;cfPending=pending;cfConflict=false;cfRetry=0;cfBusy=false;
- if(cfTimer){clearTimeout(cfTimer);cfTimer=null}
- cloudSession=null;cloudPending=null;game.user='cf-'+account.id;game.guest=false;
- legacyProgress=null;initGame(payload);cfConflictView=null;$('cfConflictSummary')?.remove();$('authPass').value='';$('authConfirm').value='';$('authError').textContent='';
- saveGame();if(pending)cfSchedule(300);if($('cfRecoveryCard'))game.paused=true;
+ if(pending&&pending.baseRevision!==data.revision){cfShowConflict(account,pending,data,pendingRaw);throw Error('本机与云端存档版本不一致。可继续云端进度，并保留本机副本。')}
+ cfOpenCloudRole(account,data,pending);
  }catch(error){cfReleaseLock();throw error}
 }
 async function cfAuthenticate(e){
@@ -791,7 +837,7 @@ async function cfAuthenticate(e){
 }
 async function cfResume(){
  if(!cfMode||game.active||authWorking)return;
- authWorking=cloudRestoring=cfResuming=true;$('authSubmit').disabled=true;
+ authWorking=cloudRestoring=cfResuming=true;$('authSubmit').disabled=true;$('authError').textContent='';
  const epoch=cfEpoch;
  try{const data=await cfAPI('session');if(data.account&&!game.active&&epoch===cfEpoch)await cfEnter(data.account,epoch)}
  catch(e){if(!game.active&&epoch===cfEpoch)$('authError').textContent=e.message}
@@ -804,7 +850,7 @@ async function cfLogout(){
   // An in-flight write keeps its account/epoch. Do not switch roles before it settles.
   while(cfBusy)await new Promise(resolve=>setTimeout(resolve,25));
   await cfFlush();await cfAPI('auth/logout',{method:'POST',body:{}});
-  cfEpoch++;cfAccount=null;cfClock=null;cfPending=null;cfBusy=false;cfReleaseLock();if(cfTimer){clearTimeout(cfTimer);cfTimer=null}
+  cfEpoch++;cfAccount=null;cfClock=null;cfPending=null;cfBusy=false;cfCloudBaseline=null;cfReleaseLock();if(cfTimer){clearTimeout(cfTimer);cfTimer=null}
   cfLoggingOut=false;logout();
  }catch(e){cfLoggingOut=false;toast('退出尚未完成：'+e.message+'。进度已留在本机。')}
 }
@@ -812,15 +858,45 @@ function cfExportPending(){
  try{const id=cfAccount?.id||localStorage.getItem('petal_realms_cf_last_uid'),raw=id&&localStorage.getItem(cfOutboxKey(id));if(!raw)throw Error('本机没有待同步备份。');cfDownload({kind:'petal-realms-cloudflare-outbox',owner:id,raw},'petal-realms-pending.json');return true}
  catch(e){$('authError').textContent=e.message;return false}
 }
+function cfExportConflictBackup(){
+ try{
+  const id=cfAccount?.id,raw=id&&localStorage.getItem(cfConflictBackupKey(id));
+  if(!raw)throw Error('本机没有冲突备份。');
+  const {payload}=cfReadOutbox(id,raw);
+  cfDownload({kind:'petal-realms-local-save',format:1,payload},'petal-realms-conflict-backup.json');
+ }catch(error){toast(error.message)}
+}
 async function cfUseCloud(){
- if(authWorking||game.active||!await askGame('先导出本机待同步备份，再读取云端版本。确定继续？'))return;
- authWorking=true;let removed=null;
- try{const {account}=await cfAPI('session'),id=localStorage.getItem('petal_realms_cf_last_uid');if(!account||account.id!==id)throw Error('请先登录待同步角色对应的游戏账号。');await cfTakeLock(id);
- const raw=localStorage.getItem(cfOutboxKey(id));if(cfConflictView&&(cfConflictView.owner!==id||cfConflictView.raw!==raw))throw Error('本机待同步记录已变化，请重新登录以比较最新进度。');
- if(!cfExportPending()){cfReleaseLock();return}
- if(localStorage.getItem(cfOutboxKey(id))!==raw)throw Error('本机待同步记录已变化，请重新登录以比较最新进度。');
- localStorage.setItem('petal_realms_cf_before_cloud_'+id,raw);localStorage.removeItem(cfOutboxKey(id));removed={id,raw};await cfEnter(account);
- }catch(e){if(removed?.raw&&!localStorage.getItem(cfOutboxKey(removed.id)))localStorage.setItem(cfOutboxKey(removed.id),removed.raw);cfReleaseLock();$('authError').textContent=e.message}finally{authWorking=false}
+ const view=cfConflictView;
+ if(authWorking||game.active||!view)return;
+ const button=$('cfUseCloud'),status=$('cfCloudChoiceStatus');
+ authWorking=true;button.disabled=true;status.textContent='正在读取云端进度…';
+ try{
+  const {account}=await cfAPI('session'),id=view.owner;
+  if(!account||account.id!==id)throw Error('请先登录这份存档对应的邮箱，再继续云端进度。');
+  await cfTakeLock(id);
+  const data=await cfAPI('save',{accountId:id});
+  cfValidateCloudCopy(id,data);
+  const outboxKey=cfOutboxKey(id),raw=localStorage.getItem(outboxKey);
+  if(raw!==null&&raw!==view.raw){
+   cfShowConflict(account,cfReadOutbox(id,raw),data,raw);
+   throw Error('本机待同步记录已有变化。请核对更新后的记录，再继续。');
+  }
+  try{
+   if(raw!==null){
+    const key=cfConflictBackupKey(id),older=localStorage.getItem(key);
+    if(older!==null&&older!==raw)localStorage.setItem(key+'.'+crypto.randomUUID(),older);
+    localStorage.setItem(key,raw);
+   }
+   // Reset the local comparison baseline to the explicitly chosen cloud copy.
+   // The save store retains the previous cache, and the outbox is retired last.
+   globalThis.PetalSaveStore.write(localStorage,'petal_realms_save_cf-'+id,data.payload||{version:5,...baseSave()},validateLocalProgress);
+   if(raw!==null)localStorage.removeItem(outboxKey);
+  }catch{throw Error('浏览器未能完成本机备份。请先导出待同步记录，再重试。')}
+  cfOpenCloudRole(account,data,null);
+  if(raw!==null)toast('已继续云端进度。本机副本可在「账号与存档」导出。');
+ }catch(error){cfReleaseLock();status.textContent=error.message}
+ finally{authWorking=false;button.disabled=false}
 }
 async function cfUseLocal(){
  if(authWorking||game.active||!await askGame('将本机待同步版本写入云端。会先下载云端版本备份；另一设备的新写入仍会触发冲突。继续？'))return;
@@ -847,10 +923,12 @@ function cfPanelControls(){
  if(game.trial)return;
  const b=$('panelBody');if(!b||game.guest)return;
  if(cfAccount&&['pause','settings'].includes(modal)){
-  b.insertAdjacentHTML('beforeend','<section class="backup-controls"><strong>账号与存档</strong><p id="cfAccountStatus" class="notice"></p><div class="route-list"><button id="cfSaveNow">立即同步</button><button id="cfBackupPending">导出待同步备份</button><button id="cfExportProgress">导出角色进度</button></div><label class="field">导入兼容的角色备份（保留回退副本）<input id="cfImportProgress" type="file" accept=".json,application/json"></label><button id="cfRestoreProgress" class="ghost" type="button">恢复导入前进度</button><form id="cfPasswordForm"><label class="field">当前密码<input id="cfOldPassword" type="password" autocomplete="current-password" required></label><label class="field">新密码<input id="cfNewPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><label class="field">确认新密码<input id="cfConfirmPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><button type="submit" class="primary">修改密码</button><p id="cfPasswordStatus" class="notice" role="status"></p></form></section>');
+  b.insertAdjacentHTML('beforeend','<section class="backup-controls"><strong>账号与存档</strong><p id="cfAccountStatus" class="notice"></p><div class="route-list"><button id="cfSaveNow">立即同步</button><button id="cfBackupPending">导出待同步备份</button><button id="cfExportProgress">导出角色进度</button><button id="cfArchivePending" type="button" hidden>导出本机冲突副本</button></div><label class="field">导入兼容的角色备份（保留回退副本）<input id="cfImportProgress" type="file" accept=".json,application/json"></label><button id="cfRestoreProgress" class="ghost" type="button">恢复导入前进度</button><form id="cfPasswordForm"><label class="field">当前密码<input id="cfOldPassword" type="password" autocomplete="current-password" required></label><label class="field">新密码<input id="cfNewPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><label class="field">确认新密码<input id="cfConfirmPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><button type="submit" class="primary">修改密码</button><p id="cfPasswordStatus" class="notice" role="status"></p></form></section>');
   $('cfAccountStatus').textContent='账号：'+cfAccount.displayName+' · '+(cfConflict?'发生版本冲突，已停止上传':cfPending?'本机有待同步进度':'云端版本 '+(cfRevision??'尚未建立'));
   $('cfSaveNow').onclick=()=>{if(saveGame())void cfFlush()};$('cfBackupPending').onclick=()=>{if(!cfExportPending())toast('本机没有待同步备份')};
   $('cfExportProgress').onclick=exportLocalProgress;
+  $('cfArchivePending').hidden=!localStorage.getItem(cfConflictBackupKey(cfAccount.id));
+  $('cfArchivePending').onclick=cfExportConflictBackup;
   $('cfImportProgress').onchange=e=>{void cfImportProgress(e.target.files[0])};$('cfRestoreProgress').onclick=cfRestoreProgress;$('cfPasswordForm').onsubmit=cfPasswordForm;
  }
 }
@@ -2462,7 +2540,7 @@ else if(modal==='settings'){$('panelTitle').textContent='操作与显示';const 
   if(!game.guest&&!commitSave({...currentSaveSnapshot(),settings})){e.target.value=st.projection;toast('保存失败，视角未修改');return}
   st.projection=projection;resize();
  };for(const[key,id]of [['visualStyle','visualStyleSelect'],['hud','hudSelect'],['motion','motionSelect']]){$(id).value=st[key];$(id).onchange=e=>{st[key]=e.target.value;Object.assign(st,globalThis.PetalArt.presentation(st));applyPresentation();saveGame()}}$('gridToggle').onclick=()=>{st.showGrid=!st.showGrid;saveGame();renderModal()};$('orbitGuideToggle').onclick=()=>{st.orbitGuide=!st.orbitGuide;saveGame();renderModal()};$('movementSelect').value=st.movement;$('movementSelect').onchange=e=>{st.movement=e.target.value;resetInputs();saveGame()};$('qualitySelect').value=st.quality;$('qualitySelect').onchange=e=>{st.quality=e.target.value;resize();saveGame()};$('numberToggle').onclick=()=>{st.showNumbers=!st.showNumbers;saveGame();renderModal()};$('telegraphToggle').onclick=()=>{st.showTelegraph=!st.showTelegraph;saveGame();renderModal()};$('hitboxToggle').onclick=()=>{st.showHitboxes=!st.showHitboxes;saveGame();renderModal()};$('particleToggle').onclick=()=>{st.particles=!st.particles;saveGame();renderModal()};$('modalSwap').onclick=()=>{closeModal();swapLoadout()}}
-else if(modal==='help'){$('panelTitle').textContent='冒险指南';b.innerHTML='<div class="manual-links route-list"><a href="Petal_Realms_Player_Guide.pdf?v=1.0.2" target="_blank" rel="noopener">玩家手册 PDF</a><a href="Petal_Realms_Handbook.pdf?v=1.0.2" target="_blank" rel="noopener">完整规则与工程手册 PDF</a></div><div class="help-line"><b>手机</b>：摇杆移动，按住攻击或防御；闪避躲开伤害，技能按钮展开主动技能。</div><div class="help-line"><b>电脑</b>：WASD / 方向键移动，左键或空格攻击，右键或 Shift 防御。设置中可选择鼠标跟随或仅键盘移动。</div><div class="help-line"><b>花瓣攻防</b>：攻击外扩，防御收拢。H 反转环绕方向；本体和花瓣连续 1.2 秒未受击，防御时每秒修复 6% 耐久。破损花瓣按槽位倒计时重新装填。</div><div class="help-line"><b>配装与收集</b>：背包中选择槽位和花瓣，比较后装备，也可拖动配装。追踪下一品质可查看产出区域，并在世界地图设置路线。材料保护可以防止误合成。</div><div class="help-line"><b>构筑与合成</b>：R 切换 A/B 构筑，需要重新装填；5 张同类同品质花瓣尝试合成，失败损失 1—4 张。合成界面显示每阶概率。</div><div class="help-line"><b>探索与生物</b>：地图中心较安全，越接近边缘越危险。游荡生物受击后会短暂反击；远程预警线提示来袭方向。区域守卫低血量时狂暴。</div><div class="help-line"><b>成长</b>：LV 5 / 12 / 20 / 30 解锁第 7 / 8 / 9 / 10 槽；每两级获得一点天赋。区域任务与探索花坛提供奖励和增益。</div><div class="help-line"><b>快捷键</b>：B 背包 · C 合成 · M 地图 · J 图鉴 · T 任务 · X 天赋 · Q 闪避 · 1—9 / 0 选择槽位 · Esc 暂停 / 返回。</div><div class="help-line"><b>存档与账号</b>：云端角色自动同步，离线时保留本机副本。忘记密码使用恢复码；暂停菜单可导出备份，版本冲突时会停止覆盖。</div>'}
+else if(modal==='help'){$('panelTitle').textContent='冒险指南';b.innerHTML='<div class="manual-links route-list"><a href="Petal_Realms_Player_Guide.pdf?v=1.0.3" target="_blank" rel="noopener">玩家手册 PDF</a><a href="Petal_Realms_Handbook.pdf?v=1.0.3" target="_blank" rel="noopener">完整规则与工程手册 PDF</a></div><div class="help-line"><b>手机</b>：摇杆移动，按住攻击或防御；闪避躲开伤害，技能按钮展开主动技能。</div><div class="help-line"><b>电脑</b>：WASD / 方向键移动，左键或空格攻击，右键或 Shift 防御。设置中可选择鼠标跟随或仅键盘移动。</div><div class="help-line"><b>花瓣攻防</b>：攻击外扩，防御收拢。H 反转环绕方向；本体和花瓣连续 1.2 秒未受击，防御时每秒修复 6% 耐久。破损花瓣按槽位倒计时重新装填。</div><div class="help-line"><b>配装与收集</b>：背包中选择槽位和花瓣，比较后装备，也可拖动配装。追踪下一品质可查看产出区域，并在世界地图设置路线。材料保护可以防止误合成。</div><div class="help-line"><b>构筑与合成</b>：R 切换 A/B 构筑，需要重新装填；5 张同类同品质花瓣尝试合成，失败损失 1—4 张。合成界面显示每阶概率。</div><div class="help-line"><b>探索与生物</b>：地图中心较安全，越接近边缘越危险。游荡生物受击后会短暂反击；远程预警线提示来袭方向。区域守卫低血量时狂暴。</div><div class="help-line"><b>成长</b>：LV 5 / 12 / 20 / 30 解锁第 7 / 8 / 9 / 10 槽；每两级获得一点天赋。区域任务与探索花坛提供奖励和增益。</div><div class="help-line"><b>快捷键</b>：B 背包 · C 合成 · M 地图 · J 图鉴 · T 任务 · X 天赋 · Q 闪避 · 1—9 / 0 选择槽位 · Esc 暂停 / 返回。</div><div class="help-line"><b>存档与账号</b>：云端角色自动同步，离线时保留本机副本。忘记密码使用恢复码；暂停菜单可导出备份，版本冲突时会停止覆盖。</div>'}
 else if(modal==='legacyMigration'){
  $('panelTitle').textContent='旧角色迁移';
  b.innerHTML='<p class="notice">此处可备份、恢复或迁移已有进度。开始游玩请登录云端角色或选择游客。</p><div class="route-list"><button id="leaveBtn">返回云端登录</button></div>';
@@ -2629,7 +2707,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>keys.delete(keyForEvent(e)));window.addEventListener('resize',resize);
 window.visualViewport?.addEventListener('resize',()=>{if(!isEditing(document.activeElement))resize()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();resetInputs()}});
-$('toolsMenuBtn').onclick=()=>{const open=document.body.classList.toggle('tools-open');$('toolsMenuBtn').setAttribute('aria-expanded',String(open))};$('skillMenuBtn').onclick=()=>{const open=document.body.classList.toggle('skills-open');$('skillMenuBtn').setAttribute('aria-expanded',String(open))};$('talentBtn').onclick=()=>openPanel('talents');$('partyBtn').onclick=()=>openPanel('party');document.querySelectorAll('[data-active]').forEach(b=>b.addEventListener('click',()=>activeSkill(b.dataset.active)));$('cfModeBtn').onclick=()=>{if(!authWorking&&!cloudRestoring){cfConfigure();void cfResume()}};$('cfRecoverBtn').onclick=cfRecoveryForm;$('cfExportPending').onclick=cfExportPending;$('cfUseCloud').onclick=()=>{void cfUseCloud()};$('cfUseLocal').onclick=()=>{void cfUseLocal()};$('tabLogin').onclick=()=>setAuthMode('login');$('tabRegister').onclick=()=>setAuthMode('register');$('authForm').onsubmit=onAuth;$('guestBtn').onclick=startGuest;document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>showModal(b.dataset.panel));$('gateNews').onclick=()=>void globalThis.PetalUI.welcome();$('panelClose').onclick=closeModal;$('panelLayer').addEventListener('pointerdown',e=>{if(e.target===$('panelLayer'))closeModal()});$('respawnBtn').onclick=()=>{resetInputs();game.mode='normal';clearTransientState();game.p.x=cx;game.p.y=cy;game.p.hp=maxHP();game.p.lastHit=game.time;game.portalCool=3;game.bullets=[];game.friendlyShots=[];game.drops=[];resetEquip();game.dead=false;game.paused=false;$('death').classList.add('hidden');resize();syncHud(true);canvas.focus({preventScroll:true});saveGame();toast('重新生长成功')};$('mapBtn').onclick=()=>openPanel('map');$('bagBtn').onclick=()=>openPanel('bag',0);$('craftBtn').onclick=()=>openPanel('craft');$('probabilityBtn').onclick=()=>openPanel('probability');$('codexBtn').onclick=()=>openPanel('codex');$('questBtn').onclick=()=>openPanel('quests');$('chronicleTrack').onclick=()=>openPanel('chronicle');$('chronicleAct').onclick=()=>actChronicle();$('questStrip').onclick=()=>openPanel('quests');$('collectionGoal').onclick=()=>openPanel('bag',0);$('deckBtn').onclick=swapLoadout;$('orbitBtn').onclick=reverseOrbit;$('touchDash').onclick=performDash;$('statsBtn').onclick=()=>openPanel('stats');$('helpBtn').onclick=()=>openPanel('help');$('pauseBtn').onclick=()=>openPanel('pause');$('logoutBtn').onclick=logout;mini.onclick=()=>openPanel('map');
+$('toolsMenuBtn').onclick=()=>{const open=document.body.classList.toggle('tools-open');$('toolsMenuBtn').setAttribute('aria-expanded',String(open))};$('skillMenuBtn').onclick=()=>{const open=document.body.classList.toggle('skills-open');$('skillMenuBtn').setAttribute('aria-expanded',String(open))};$('talentBtn').onclick=()=>openPanel('talents');$('partyBtn').onclick=()=>openPanel('party');document.querySelectorAll('[data-active]').forEach(b=>b.addEventListener('click',()=>activeSkill(b.dataset.active)));$('cfModeBtn').onclick=()=>{if(!authWorking&&!cloudRestoring){if(authMode!=='login')setAuthMode('login');void cfResume()}};$('cfRecoverBtn').onclick=cfRecoveryForm;$('cfExportPending').onclick=cfExportPending;$('cfUseCloud').onclick=()=>{void cfUseCloud()};$('cfUseLocal').onclick=()=>{void cfUseLocal()};$('tabLogin').onclick=()=>setAuthMode('login');$('tabRegister').onclick=()=>setAuthMode('register');$('authForm').onsubmit=onAuth;$('guestBtn').onclick=startGuest;document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>showModal(b.dataset.panel));$('gateNews').onclick=()=>void globalThis.PetalUI.welcome();$('panelClose').onclick=closeModal;$('panelLayer').addEventListener('pointerdown',e=>{if(e.target===$('panelLayer'))closeModal()});$('respawnBtn').onclick=()=>{resetInputs();game.mode='normal';clearTransientState();game.p.x=cx;game.p.y=cy;game.p.hp=maxHP();game.p.lastHit=game.time;game.portalCool=3;game.bullets=[];game.friendlyShots=[];game.drops=[];resetEquip();game.dead=false;game.paused=false;$('death').classList.add('hidden');resize();syncHud(true);canvas.focus({preventScroll:true});saveGame();toast('重新生长成功')};$('mapBtn').onclick=()=>openPanel('map');$('bagBtn').onclick=()=>openPanel('bag',0);$('craftBtn').onclick=()=>openPanel('craft');$('probabilityBtn').onclick=()=>openPanel('probability');$('codexBtn').onclick=()=>openPanel('codex');$('questBtn').onclick=()=>openPanel('quests');$('chronicleTrack').onclick=()=>openPanel('chronicle');$('chronicleAct').onclick=()=>actChronicle();$('questStrip').onclick=()=>openPanel('quests');$('collectionGoal').onclick=()=>openPanel('bag',0);$('deckBtn').onclick=swapLoadout;$('orbitBtn').onclick=reverseOrbit;$('touchDash').onclick=performDash;$('statsBtn').onclick=()=>openPanel('stats');$('helpBtn').onclick=()=>openPanel('help');$('pauseBtn').onclick=()=>openPanel('pause');$('logoutBtn').onclick=logout;mini.onclick=()=>openPanel('map');
 // Hosting mode is informative only: do not auto-redirect or touch localStorage.
 function updateHostingStatus(){
  const label=$('hostBadge'),notice=$('migrationNotice');if(!label||!notice)return;
@@ -2662,7 +2740,7 @@ function updateParty(){for(const [id,p]of Object.entries(party.peers))if(p.recei
 function drawRemotePlayers(){for(const r of Object.values(party.peers)){if(r.zone!==game.zone||!visible(r.x,r.y,30))continue;ctx.save();ctx.globalAlpha=.65;circle(r.x,r.y,21,'#8bd9e8','#efffff',2);ctx.fillStyle='#203e46';ctx.textAlign='center';ctx.font='bold 14px system-ui';ctx.fillText('✿',r.x,r.y+5);ctx.fillStyle='#edfffb';ctx.font='11px system-ui';ctx.fillText('同伴 LV '+Math.floor(Number(r.level)||1),r.x,r.y-31);ctx.restore()}}
 function renderPartyPanel(){const b=$('panelBody');if(game.trial||isFrontier()){$('panelTitle').textContent='独立战术训练';b.textContent='训练期间不加入位置同步房间。请先返回主线。';return}$('panelTitle').textContent='联机房间（位置同步测试）';b.replaceChildren();const desc=document.createElement('p');desc.className='notice';desc.textContent='这是实验性的云端玩家位置房间。只显示同伴和地图，不共享怪物伤害、掉落、等级或存档；不能作为完整多人战斗系统。加入房间需要云端登录。';b.append(desc);const status=document.createElement('p');status.textContent='状态：'+party.state+(party.room?' · 房间 '+party.room:'')+' · 已见到 '+Object.keys(party.peers).length+' 位同伴';b.append(status);
  const label=document.createElement('label');label.className='field';label.textContent='房间编号（3–18 位字母／数字／-）';const input=document.createElement('input');input.id='partyRoomInput';input.value=party.room||'garden-1';input.maxLength=18;label.append(input);b.append(label);const row=document.createElement('div');row.className='route-list';for(const [text,fn]of [['加入房间',async()=>{try{await joinParty(input.value);toast('已请求加入联机房间');renderPartyPanel()}catch(err){toast(err.message||'连接失败')}}],['离开房间',()=>{leaveParty();renderPartyPanel()}]]){const btn=document.createElement('button');btn.type='button';btn.textContent=text;btn.onclick=fn;row.append(btn)}b.append(row)}
-window.PetalRealmsInfo=Object.freeze({version:globalThis.PetalRules.version,edition:'chronicle',ruleset:globalThis.PetalRules.version,randomState:()=>game.random?.snapshot()||null,snapshot:()=>game.active?{zone:game.zone,position:{x:game.p.x,y:game.p.y},mode:game.mode,movement:game.settings.movement,goal:game.goal?{...game.goal,owned:collectionOwned()}:null,level:game.p.level,hp:game.p.hp,slots:game.slots.length,deck:game.deck,backup:game.backupSlots.length,mobs:game.mapData[game.zone].living.length,rarities:rarity.length,bands:ZONE_BANDS.length,shots:game.friendlyShots.length,guardians:Object.keys(GUARDIANS).length,petals:Object.keys(pets).length,armor:game.p.armorLayers,orbitDirection:game.p.orbitDirection,petalState:game.equipped.map(e=>({hp:e.hp,cd:e.cd})),magnetRadius:magnetRadius(),bodyRadius:game.p.r,seen:Object.values(game.codex).filter(x=>x.seen).length,dashCooldown:game.p.dashCooldown,quality:game.settings.quality,talents:{...game.talents},talentPoints:talentPoints(),boon:game.boon?{type:game.boon.type,remaining:Math.max(0,game.boon.until-game.time)}:null,shrines:game.mapData[game.zone].shrines.length,skills:Object.fromEntries(Object.keys(SKILL_CONFIG).map(k=>[k,Math.round(skillRemaining(k)*10)/10])),synergies:{...game.synergies},event:game.worldEvent?.type||null,partyPeers:Object.keys(party.peers).length,partyState:party.state,quest:{...game.journal[game.zone]},combo:{count:game.combo.count,bonus:Math.min(.5,Math.max(0,game.combo.count-1)*.05)},bossVisible:!$('bossHud').classList.contains('hidden'),paused:game.paused}:null});window.addEventListener('pagehide',()=>{if(game.active&&!game.guest)saveGame();resetInputs()});window.addEventListener('online',()=>{if(cloudPending!==null&&!cloudConflict)cloudSchedule(300)});clearRetiredAccountCallback();cfConfigure();setInterval(refreshMailControls,1000);resize();requestAnimationFrame(loop);cloudRestoring=true;$('authSubmit').disabled=true;$('cfModeBtn').disabled=true;void globalThis.PetalUI.install({"schema":1,"version":"1.0.2","title":"回声纪事 · 统一云账号","developer":"Petal Realms 开发者","introduction":"从花园的第一封来信出发，用你自己的路线连接探索、构筑与战斗。经典八区之外，还能解锁三片边境。","updatedAt":"2026-11-29T01:55:04Z","highlights":["正式站只开放新版邮箱云账号和游客试玩。旧账号登录、恢复和迁移入口已关闭。","剧情任务簿含 11 章、44 项主线与 990 项支线。可按区域、类型、状态或关键词筛选，每页九项。","查勘、援护、守望、采料、传令有独立目标。任务可在实地互认，玩家可选择撤护或固守，其他支线仍开放。","进入「任务」打开剧情任务簿。追踪后按 Y 或触屏按钮调查，驻守时在标记内保持防御。","新任务的奖励仅为经验和剧情记录；有每项与单日经验上限。经典远征与花瓣掉落保留。","修正角色与生物中心重合的分离、掉落到期判定及已退场生物的命中记录清理。"]})().then(async()=>{if(game.active)return;await cfResume()}).finally(()=>{cloudRestoring=false;$('authSubmit').disabled=false;$('cfModeBtn').disabled=false});window.addEventListener('online',()=>{if(cfPending&&!cfConflict){cfRetry=0;cfSchedule(300)}});
+window.PetalRealmsInfo=Object.freeze({version:globalThis.PetalRules.version,edition:'chronicle',ruleset:globalThis.PetalRules.version,randomState:()=>game.random?.snapshot()||null,snapshot:()=>game.active?{zone:game.zone,position:{x:game.p.x,y:game.p.y},mode:game.mode,movement:game.settings.movement,goal:game.goal?{...game.goal,owned:collectionOwned()}:null,level:game.p.level,hp:game.p.hp,slots:game.slots.length,deck:game.deck,backup:game.backupSlots.length,mobs:game.mapData[game.zone].living.length,rarities:rarity.length,bands:ZONE_BANDS.length,shots:game.friendlyShots.length,guardians:Object.keys(GUARDIANS).length,petals:Object.keys(pets).length,armor:game.p.armorLayers,orbitDirection:game.p.orbitDirection,petalState:game.equipped.map(e=>({hp:e.hp,cd:e.cd})),magnetRadius:magnetRadius(),bodyRadius:game.p.r,seen:Object.values(game.codex).filter(x=>x.seen).length,dashCooldown:game.p.dashCooldown,quality:game.settings.quality,talents:{...game.talents},talentPoints:talentPoints(),boon:game.boon?{type:game.boon.type,remaining:Math.max(0,game.boon.until-game.time)}:null,shrines:game.mapData[game.zone].shrines.length,skills:Object.fromEntries(Object.keys(SKILL_CONFIG).map(k=>[k,Math.round(skillRemaining(k)*10)/10])),synergies:{...game.synergies},event:game.worldEvent?.type||null,partyPeers:Object.keys(party.peers).length,partyState:party.state,quest:{...game.journal[game.zone]},combo:{count:game.combo.count,bonus:Math.min(.5,Math.max(0,game.combo.count-1)*.05)},bossVisible:!$('bossHud').classList.contains('hidden'),paused:game.paused}:null});window.addEventListener('pagehide',()=>{if(game.active&&!game.guest)saveGame();resetInputs()});window.addEventListener('online',()=>{if(cloudPending!==null&&!cloudConflict)cloudSchedule(300)});clearRetiredAccountCallback();cfConfigure();setInterval(refreshMailControls,1000);resize();requestAnimationFrame(loop);cloudRestoring=true;$('authSubmit').disabled=true;$('cfModeBtn').disabled=true;void globalThis.PetalUI.install({"schema":1,"version":"1.0.3","title":"回声纪事 · 云存档恢复","developer":"Petal Realms 开发者","introduction":"从花园的第一封来信出发，用你自己的路线连接探索、构筑与战斗。经典八区之外，还能解锁三片边境。","updatedAt":"2026-11-29T06:46:53Z","highlights":["遇到版本冲突时，在登录页点「继续云端进度」即可载入云端角色，本机待同步副本自动留档。","云端读请求短时失败会重试一次。查看存档和保存未改动的角色进度不会推进版本。","正式站使用新版邮箱云账号和不记进度的游客试玩。","剧情任务簿含 11 章、44 项主线与 990 项支线。可按区域、类型、状态或关键词筛选，每页九项。","查勘、援护、守望、采料、传令有独立目标。任务可在实地互认，玩家可选择撤护或固守，其他支线仍开放。","进入「任务」打开剧情任务簿。追踪后按 Y 或触屏按钮调查，驻守时在标记内保持防御。","新任务的奖励仅为经验和剧情记录；有每项与单日经验上限。经典远征与花瓣掉落保留。","修正角色与生物中心重合的分离、掉落到期判定及已退场生物的命中记录清理。"]})().then(async()=>{if(game.active)return;await cfResume()}).finally(()=>{cloudRestoring=false;$('authSubmit').disabled=false;$('cfModeBtn').disabled=false});window.addEventListener('online',()=>{if(cfPending&&!cfConflict){cfRetry=0;cfSchedule(300)}});
 window.PetalAccountStatus=Object.freeze({accountId:()=>cfAccount?.id||null});window.addEventListener('pageshow',e=>{if(e.persisted&&cfAccount)location.reload()});
 })();</script>
 </body>

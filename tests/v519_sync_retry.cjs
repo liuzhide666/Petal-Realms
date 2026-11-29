@@ -3,7 +3,7 @@ const html=fs.readFileSync('site/index.html','utf8'),start=html.indexOf('async f
 function setup(error){
  const pending={owner:'A',baseRevision:1,payload:{version:5}};
  const raw=JSON.stringify(pending),schedules=[],status={textContent:''};let stored=raw;
- const c={cfBusy:false,cfConflict:false,cfAccount:{id:'A'},cfPending:pending,cfEpoch:1,cfRevision:1,cfRetry:0,
+ const c={cfBusy:false,cfConflict:false,cfAccount:{id:'A'},cfPending:pending,cfEpoch:1,cfRevision:1,cfRetry:0,cfCloudBaseline:null,
   cfAPI:async()=>{if(error)throw error;return {revision:2}},cfOutboxKey:id=>'outbox-'+id,
   localStorage:{getItem:()=>stored,setItem:(k,v)=>{stored=v},removeItem:()=>{stored=null}},
   $:()=>status,cfSchedule:delay=>schedules.push(delay??1500)};
