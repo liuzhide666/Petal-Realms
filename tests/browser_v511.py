@@ -1,5 +1,4 @@
 """Real local workerd + D1 acceptance. Never run this against production."""
-from browser_assets import open_legacy_local_login, seed_legacy_account
 import json
 import os
 import subprocess
@@ -159,35 +158,12 @@ try:
         page.locator('#cfRecoveryCard').wait_for();page.wait_for_function('window.PetalRealmsInfo.snapshot()?.level===14')
         check('recovery_works_without_mail',page.locator('#cfRecoveryValue').input_value()!=recovery)
         page.locator('#cfCloseRecovery').click()
-        page.evaluate('document.getElementById("pauseBtn").click()')
-        page.evaluate('document.getElementById("leaveBtn").click()');page.locator('#gate').wait_for(state='visible')
-        page.locator('#welcomeContinue').click()
-
-        # A pre-existing browser account can migrate to D1. New local accounts cannot be created.
-        local_name='local'+stamp[-8:]
-        seed_legacy_account(page, local_name, password, {
-            'version':5,'zone':'garden','p':{'level':1,'xp':0,'kills':0,'hp':100},
-            'bag':{'basic@0':3},'slots':[{'t':'basic','r':0}],
-        })
-        page.reload();page.locator('#welcomeContinue').click()
-        page.wait_for_function('!document.getElementById("authSubmit").disabled')
-        open_legacy_local_login(page)
-        page.locator('#authName').fill(local_name);page.locator('#authPass').fill(password);page.locator('#authSubmit').click()
-        page.locator('#cfMigrateForm').wait_for()
-        check('old_account_opens_migration_without_gameplay',page.locator('#panelTitle').inner_text()=='旧角色迁移' and page.locator('#resumeBtn').count()==0)
-        page.locator('#cfMigrateName').fill('migrate'+stamp[-8:]+'@example.com');page.locator('#cfMigratePassword').fill(password);page.locator('#cfMigrateConfirm').fill(password)
-        page.locator('#cfMigrateForm button').click()
-        page.locator('#confirmAccept').click()
-        page.locator('#cfRecoveryCard').wait_for()
-        page.wait_for_function('document.getElementById("saveText").textContent.includes("已同步")')
-        page.locator('#cfCloseRecovery').click()
-        check('legacy_local_record_preserved',page.evaluate('Object.keys(JSON.parse(localStorage.getItem("petal_realms_accounts_v1"))).some(k=>k.startsWith("local"))'))
-        check('local_migration_created_cloud_save',api(page,'save')['data']['payload']['p']['level']==1)
+        check('retired_login_controls_are_absent',page.locator('#legacyAccounts,#cfMigrateForm').count()==0)
         duplicate=desktop.new_page();duplicate.goto(BASE);duplicate.locator('#welcomeContinue').click()
         duplicate.wait_for_function('!document.getElementById("authSubmit").disabled')
         check('same_browser_second_tab_cannot_become_another_writer','标签页' in duplicate.locator('#authError').inner_text() and duplicate.evaluate('window.PetalRealmsInfo.snapshot()') is None)
         duplicate.close()
-        check('normal_account_and_local_migration_send_no_mail',not mail)
+        check('current_account_uses_no_mail_service',not mail)
         check('no_browser_runtime_errors',not errors)
         desktop.close();mobile.close();browser.close()
     print(json.dumps(checks,ensure_ascii=False,indent=2))

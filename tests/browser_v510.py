@@ -1,5 +1,5 @@
 
-from browser_assets import inline_assets, open_legacy_local_login, seed_legacy_account
+from browser_assets import inline_assets
 import os
 """Isolated HTTPS-origin account/backup/workbench acceptance; never creates live users."""
 from pathlib import Path
@@ -31,51 +31,13 @@ with sync_playwright() as pw:
 
         page.route('https://*.supabase.co/**', auth_route)
         page.goto('https://petal-qa.invalid/')
-        seed_legacy_account(page, 'petaltest', 'petal-pass-2026', {
-            'version':5,'zone':'garden','p':{'level':1,'xp':0,'kills':0,'hp':100},
-            'bag':{'rose@0':2},'slots':[{'t':'basic','r':0}],
-        })
-        page.reload()
         page.locator('#welcomeContinue').click()
         page.wait_for_function('!document.getElementById("authSubmit").disabled')
         def check(name, value):
             checks.append({'viewport': label, 'test': name, 'passed': bool(value)})
             assert value, f'{label}: {name}'
 
-        open_legacy_local_login(page)
-        check('legacy_login_only', page.locator('#authName').get_attribute('type') == 'text' and page.locator('#tabRegister').is_hidden())
-        page.locator('#authName').fill('petaltest')
-        page.locator('#authPass').fill('petal-pass-2026')
-        page.locator('#authSubmit').click()
-        page.locator('#exportLocalSave').wait_for()
-        check('old_role_cannot_resume_adventure', page.locator('#resumeBtn').count() == 0)
-        check('local_verification_without_any_email_request', len(network) == 0)
-        with page.expect_download() as downloaded:
-            page.locator('#exportLocalSave').click()
-        download = downloaded.value
-        exported = Path(download.path()).read_text()
-        data = json.loads(exported)
-        check('export_has_progress_without_password', data['payload']['p']['level'] == 1 and 'petal-pass-2026' not in exported)
-        data['payload']['p']['level'] = 9
-        page.locator('#importLocalSave').set_input_files({'name': 'backup.json', 'mimeType': 'application/json', 'buffer': json.dumps(data).encode()})
-        page.locator('#confirmAccept').click()
-        page.wait_for_function('window.PetalRealmsInfo.snapshot().level === 9')
-        check('backup_import_applied', True)
-        page.locator('#restoreLocalSave').click()
-        page.locator('#confirmAccept').click()
-        page.wait_for_function('window.PetalRealmsInfo.snapshot().level === 1')
-        check('import_can_be_rolled_back', page.evaluate('window.PetalRealmsInfo.snapshot().level') == 1)
-        page.locator('#leaveBtn').click()
-        page.locator('#welcomeContinue').click()
-        if page.locator('#legacyAccounts').get_attribute('open') is None:
-            page.locator('#legacyAccounts summary').click()
-        page.locator('#cloudModeBtn').click()
-        page.locator('#authName').fill('qa@example.invalid')
-        check('legacy_email_cannot_register', page.locator('#tabRegister').is_hidden())
-        page.locator('#forgotPasswordBtn').click()
-        page.wait_for_function("document.getElementById('mailCooldown').textContent.length > 0")
-        check('recovery_wait_does_not_block_legacy_login', page.locator('#forgotPasswordBtn').is_disabled() and page.locator('#authSubmit').is_enabled())
-        check('only_the_legacy_recovery_endpoint_called', any('/recover?' in url for url in network) and not any('/signup?' in url for url in network))
+        check('cloud_is_only_account_form',page.locator('#authName').get_attribute('type')=='email' and page.locator('#legacyAccounts').count()==0)
         page.locator('#guestBtn').click()
         check('guest_needs_no_account', page.evaluate('window.PetalRealmsInfo.snapshot() !== null') and page.locator('#saveText').inner_text() == '游客不存档')
         page.evaluate("document.getElementById('bagBtn').click()")
@@ -89,7 +51,8 @@ with sync_playwright() as pw:
         page.screenshot(path=str(OUT / f'v510_{label}_workbench.png'))
         page.locator('#craftPreview').click()
         check('locked_recipe_cannot_craft', page.locator('#doCraft').is_disabled() and page.locator('#batchCraft').is_disabled())
-        check('no_runtime_errors', not errors)
+        check('retired_provider_has_zero_requests', len(network)==0)
+        check('runtime_error_count_is_zero', len(errors)==0)
         ctx.close()
     browser.close()
 print(json.dumps(checks, ensure_ascii=False, indent=2))

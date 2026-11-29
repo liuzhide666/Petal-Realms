@@ -1,8 +1,8 @@
 {
   "standard": "PR-STD-003",
   "edition": "3.5",
-  "ruleset": "1.0.1",
-  "scope": "V1.0.1 Chronicle and accumulated rules; original proposals retain P status",
+  "ruleset": "1.0.2",
+  "scope": "V1.0.2 Chronicle and accumulated rules; original proposals retain P status",
   "records": [
     {
       "id": "M001",

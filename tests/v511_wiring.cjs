@@ -3,7 +3,7 @@ const html=fs.readFileSync(path.join(__dirname,'../site/index.html'),'utf8');
 assert.ok(html.includes('if(cfMode)return cfAuthenticate(e);'),'default server auth must reach Cloudflare API');
 assert.ok(html.includes('if(cfAccount)cfQueue('),'game save must queue Cloudflare progress');
 assert.ok(html.includes('cfPanelControls();'),'account settings must be reachable');
-assert.ok(html.includes('id="cfModeBtn"')&&html.includes('id="localModeBtn"'),'all account modes must have explicit controls');
+assert.ok(html.includes('id="cfModeBtn"')&&html.includes('id="guestBtn"')&&!html.includes('id="localModeBtn"'),'only current cloud and guest entry points exist');
 assert.ok(html.includes('if(cfAccount){void cfLogout();return}'),'logout must revoke server session');
 const start=html.indexOf('const pets='),end=html.indexOf('const mobs=');
 const names=vm.runInNewContext(html.slice(start,end)+'Object.keys(pets)');

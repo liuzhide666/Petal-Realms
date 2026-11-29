@@ -28,3 +28,21 @@ test('successful in-flight save rebases and schedules the newer generation',asyn
 test('successful current generation clears only matching outbox',async()=>{
  const t=setup();await t.c.cfFlush();assert.equal(t.c.cfPending,null);assert.equal(t.stored(),null);assert.equal(t.schedules.length,0);
 });
+
+test('weak network and superseding input keep the latest snapshot until the second commit',async()=>{
+ const t=setup(Error('offline'));
+ await t.c.cfFlush();
+ assert.deepEqual(t.schedules,[4000]);
+ t.c.cfAPI=async()=>{
+  t.c.cfPending={...t.pending,payload:{version:5,sequence:2}};
+  return {revision:2};
+ };
+ await t.c.cfFlush();
+ assert.equal(t.c.cfRevision,2);
+ assert.equal(JSON.parse(t.stored()).baseRevision,2);
+ assert.equal(JSON.parse(t.stored()).payload.sequence,2);
+ t.c.cfAPI=async()=>({revision:3});
+ await t.c.cfFlush();
+ assert.equal(t.c.cfRevision,3);
+ assert.equal(t.stored(),null);
+});
