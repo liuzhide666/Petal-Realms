@@ -23,7 +23,7 @@ function buildCatalog(){
   }
  }
  const html=read('site/index.html'),context={};
- for(const file of ['site/rules.js','site/journey.js','site/trials.js','site/frontier.js','site/frontier-world.js','site/chronicle-content.js','site/chronicle.js'])vm.runInNewContext(read(file),context,{filename:file});
+ for(const file of ['site/rules.js','site/journey.js','site/trials.js','site/frontier.js','site/frontier-world.js','site/expansion.js','site/chronicle-content.js','site/chronicle.js'])vm.runInNewContext(read(file),context,{filename:file});
  vm.runInNewContext(html.slice(html.indexOf('const rarity='),html.indexOf('const SHRINE_TYPES='))+
   html.match(/^const SLOT_MILESTONES=[^\n]+/m)[0]+html.match(/^function xpNeed\([^\n]+/m)[0]+
   '\nglobalThis.data={rarity,pets,mobs,zones,TALENTS,quests:QUESTS,guardians:GUARDIANS,slots:SLOT_MILESTONES,'+
@@ -36,6 +36,9 @@ function buildCatalog(){
   samples:[[620,'champion',.65],[760,'guardian',.7],[999,'apex',1]].map(([level,kind,affix])=>({
    level,kind,stats:f.monsterStats(level,kind,affix),trialTails:f.lootTails(level,kind,affix,true),liveTails:f.lootTails(level,kind,affix,false)
   }))}));
+ const e=context.PetalExpansion;
+ const expansion=JSON.parse(JSON.stringify({pilots:e.PILOT_ZONES,classicZones:e.STAGE4_CLASSIC_ZONES,
+  frontierBranches:e.FRONTIER_BRANCHES,variants:e.VARIANT_PETALS,ecology:e.ECOLOGY_CATALOG,bossPhases:e.BOSS_PHASES}));
  const C=context.PetalChronicle,book=C.catalog();
  const chronicle=JSON.parse(JSON.stringify({format:C.FORMAT,activeLimit:C.LIMIT,
   tasks:book.list.length,main:book.list.filter(q=>q.kind==='story').length,side:book.list.filter(q=>q.kind==='side').length,
@@ -50,7 +53,7 @@ function buildCatalog(){
   definitions:JSON.parse(JSON.stringify(context.data)),
   journey:{maxLevel:context.PetalJourney.maxLevel,stackLimit:context.PetalJourney.stackLimit,batchLimit:context.PetalJourney.batchLimit,
    trials:JSON.parse(JSON.stringify({limits:context.PetalTrials.limits,modes:context.PetalTrials.modes}))},
-  frontier,chronicle,rules,mechanismContracts};
+  frontier,expansion,chronicle,rules,mechanismContracts};
 }
 function assertCatalog(actual,expected=buildCatalog()){
  assert.deepEqual(actual.definitions,expected.definitions,'Catalog definitions differ from executable source');

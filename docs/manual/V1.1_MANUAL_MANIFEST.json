@@ -1,0 +1,67 @@
+{
+  "version": "1.1.0",
+  "date": "2026-11-29",
+  "historicalPages": 354,
+  "guidePages": 8,
+  "engineeringPages": 7,
+  "completePages": 370,
+  "retainedHistoricalTextAndDrawingStreams": true,
+  "baselineSha256": "d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4",
+  "catalogSha256": "7ca8a2e4d0520293c2bf104af1a42f86fad61e92289ef2c2bfe09e35b3b62033",
+  "runtimeBundleSha256": "a78795260fdc38f08bf8a55f7b8f5821adcfcac7b6dcad4b5a68bf465750e6d3",
+  "runtimeFiles": {
+    "docs/standard/V5.22_JOURNEY.md": "8b9c769e60cf703af8c7bcfd434fd4679ba3bacbcce41970153c1c2f4d0338d8",
+    "docs/standard/V5.23_FRONTIER.md": "c27d6b0ad449522fbabf61874952bfb19b66568498b2db65e6aaeddcd12c0c41",
+    "docs/standard/V5.24_CHRONICLE.md": "0c744760b9d527c0123529d5c7a3e9b9fe932ab702c5e4de7da7f0147880a24b",
+    "docs/standard/mechanisms.json": "e700d4c27503bbc680c3c8a0ee856bef52c98221be6d9b2ddbed0c97bd1bce13",
+    "docs/standard/ruleset.json": "8a56621f8f3dedec7b97b93dbc45913f7872df6a015f006400462f587c5b2da5",
+    "functions/api/[[path]].js": "38a63148e170a5195d55b565b55f9e8e4eb2c5ec85c6d7b0a225fe3b099c5713",
+    "package-lock.json": "25c33a7ac5defe20e3b49873f9fb8a64c40532b37db12b3591d5b44599631b7e",
+    "package.json": "ccf6f9ef10417ad1c2d2b9c2823a46d2817bb9c9549722e14bc9c1141120ac36",
+    "site/_headers": "07856bff90d69c4fd88fcb4232067cb9d009833d7d3ccd5a5e5430a478807303",
+    "site/art.js": "7e08cf7ba93478d6d393dc326a0c3c70f909c7f3023a31511b6280b44d73ce9e",
+    "site/chronicle-content.js": "bb81c4a7f0c241fc6e2741a108e7a972956720f1f3b490181e7aac5345b3e1cf",
+    "site/chronicle-ui.js": "9395a97498743fe06dba128be9c8f4c2efc0520de7b4f93e8b1c6f2f20388b76",
+    "site/chronicle.css": "067ba74c03f977471b726694b01c16c560b9fa3e0a7788849782c52fd1729b04",
+    "site/chronicle.js": "0c97d198d566cd6a24d9712aa385601310a1ca88d5652d5cd3b69340244cecfa",
+    "site/combat-visuals.js": "3a21a5b9c19babc81b6e26978d0243e232092593102ae652c61269121482ab35",
+    "site/effects.js": "671ce93f57e13277936481a6e341d6a6c85930415dccf0b3ff0ab2701504ec18",
+    "site/expansion.js": "379d3937bf8c147d9325e2a1e81215d7034184bab3a20d682b817c440f50e9bf",
+    "site/feedback.css": "9f48d962ee7d9930e73445c46874d05cebf21b6d4bed014e113e27535ba35ed4",
+    "site/feedback.js": "7c3fefc54a3557bf98f777b85c7269131d78ae01fdcd61f0598a77cda4c6d4e0",
+    "site/frontier-world.js": "f3e2a9c958dddf503ac528dc0d6ac885ffb433c86539347b30c1e9d7b96f843b",
+    "site/frontier.js": "c1bbaee3ab6dfaf77de05256d44e3b15410bb1bf911f154d0695d1b09b01fe70",
+    "site/index.html": "0ff23d11dec795be67024ad8dfbaf1e5e7942e088e245b91614a04bca47269bf",
+    "site/interface.js": "72f47d051d2645be738e7f65fb122a8028be6429b1ccb984c6008938cba140b8",
+    "site/journey.js": "fe69d24c4cb3ef3d11fceaf6984cbd00a75d5c7535b43f737e8806818f464dc9",
+    "site/release.json": "fd2df37b20e2ef7cf332980f3d294172b5852456acabc2253bb5541e04b3ac1b",
+    "site/rules.js": "98a8ad3a7b596ace0c956bbd6e1e58ed93e86828df815ea8a6a5c1537531886b",
+    "site/save-store.js": "aef1b1f055c5588410932f7f2e470fcf59c8975cfbb0ff9b13c4d9a9e67e25f4",
+    "site/trials.js": "de242657f0865af5b5bd246535b01ddc1a431fc54741791f4e3a2deb7c8bd5d2",
+    "site/workshop.js": "ecb9bf79ef5590e02a52c3a2d8adaac33e164a2245dbf9b4277d17e8e9f89004",
+    "wrangler.jsonc": "8c1ecd2fb0e760a66abdb01c8e72145ab259c0146f6e5e8842a64fc411ea7d5f"
+  },
+  "fonts": {
+    "NotoSansCJKsc-Regular.otf": {
+      "file": "NotoSansCJK-Regular.ttc",
+      "sha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a",
+      "index": 2
+    },
+    "NotoSerifCJKsc-Regular.otf": {
+      "file": "NotoSerifCJK-Regular.ttc",
+      "sha256": "5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d",
+      "index": 2
+    }
+  },
+  "latinFontSha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
+  "pdfs": {
+    "Petal_Realms_Handbook.pdf": {
+      "bytes": 3031084,
+      "sha256": "1a449b6f191ff8e5f813e0923ad08038d9356447227d8c9655c5cd0df36cc289"
+    },
+    "Petal_Realms_Player_Guide.pdf": {
+      "bytes": 956244,
+      "sha256": "940653daf29d242eae42a9b6cdddecdf84b805c7798880e242b9d774d7af7e72"
+    }
+  }
+}

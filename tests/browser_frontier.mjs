@@ -31,7 +31,55 @@ const probe=`window.frontierQA={
  chunks(){
   const m=game.mapData[game.zone];
   return {cells:m.activeCells?.split('/').length,specs:m.living.filter(a=>a.frontier).map(a=>({level:a.level,kind:a.frontier.kind})),
-   rocks:m.rocks.length,ports:m.portals.map(a=>({x:a.x,y:a.y,to:a.to}))};
+   rocks:m.rocks.length,extension:m.rocks.filter(o=>o.x>=6800||o.y>=5000).length,
+   localActors:m.living.filter(a=>a.chunkActor&&!a.frontier).length,
+   ports:m.portals.map(a=>({x:a.x,y:a.y,to:a.to}))};
+ },
+ ecology(mode){
+  const map=game.mapData[game.zone],anchor=E.PILOT_ZONES[game.zone].ecologyAnchor;
+  game.p.x=anchor.x+165;game.p.y=anchor.y;game.p.dashIFrames=1e6;
+  game.nextSpawn=game.nextEventAt=Infinity;
+  updateEcology(map);
+  const e=map.ecology,early=e.status;
+  const oldXp=game.p.xp;
+  game.time=e.warningUntil;
+  updateEcology(map);
+  if(mode==='combat'){
+   for(const mob of map.living.filter(m=>m.ecologyId===e.eventId))damageMob(mob,1e8,mob.x,mob.y,true);
+  }else{
+   game.mode='defend';
+   for(const b of e.beacons){game.p.x=b.x;game.p.y=b.y;updateEcology(map)}
+  }
+  updateEcology(map);
+  const receipt=map.ecologyReceipt;
+  const awarded=JSON.stringify(currentSaveSnapshot());
+  updateEcology(map);
+  return {early,outcome:e.status,receipt,slot:game.frontier?.eventSlot,oldXp,
+   id:e.eventId,unchanged:JSON.stringify(currentSaveSnapshot())===awarded,
+   beacons:e.exploreDone,kills:e.combatDone,remaining:map.living.filter(m=>!m.dead&&m.ecologyId===e.eventId).length};
+ },
+ rockSeam(){
+  const rocks=[{x:451,y:250,r:52}],m={x:299,y:250};
+  indexRocks(rocks);
+  slideCircle(m,0,0,105,rocks);
+  return Math.hypot(m.x-451,m.y-250);
+ },
+ variant(){
+  const p=game.p,map=game.mapData[game.zone];
+  map.living=[];map.rocks=[];game.time=4;game.mode='defend';
+  p.hp=100;damagePlayer(100,'test');
+  const shield=100-p.hp;
+  game.mode='normal';p.hp=100;keys.add('d');
+  const start=p.x;update(1/60);keys.clear();
+  return {shield,speed:p.x-start,slots:currentSaveSnapshot().slots.slice(0,3),
+   reload:petalReloadTime('stinger',2),shell:petalBaseStats('shell@2').damage};
+ },
+ seededField(){
+  const t=game.trial;
+  game.time=t.spawnAt;
+  game.p.x=cx;game.p.y=cy+570;update(1/60);
+  const actors=game.mapData[game.zone].living.map(({t,x,y,tier})=>({t,x,y,tier}));
+  return {actors,seed:trainingState.seed,budget:t.skillBudget};
  },
  finish:()=>finishTraining('failed','测试撤退'), draw:render,
  sampleFrames(){
@@ -54,6 +102,15 @@ const probe=`window.frontierQA={
   if(on){this.setItem=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('quota')}}
   else Storage.prototype.setItem=this.setItem;
  },
+ oneGuardianWrite(){
+  const write=Storage.prototype.setItem;
+  let writes=0;
+  Storage.prototype.setItem=function(key,value){
+   if(key==='petal_realms_save_isolated-frontier'&&++writes>1)throw Error('second snapshot refused');
+   return write.call(this,key,value);
+  };
+  try{return {...this.guardian(),writes}}finally{Storage.prototype.setItem=write;}
+ },
  event(){
   game.frontierEvent=F.cast('merchant',game.p,W,game.time);
   game.mode='defend'; updateFrontierEvent(); updateFrontierEvent();
@@ -62,9 +119,23 @@ const probe=`window.frontierQA={
  guardian(){
   const m=game.mapData[game.zone].frontierBoss;
   if(!m)throw Error('boss missing');
-  m.hp=m.max*.20;m.settleRetryAt=0;
+  if(m.encounter.phase===1)this.giantPhases(m);
+  m.settleRetryAt=0;
   damageMob(m,1e6,m.x,m.y,true);
   return {dead:m.dead,hp:m.hp,bag:{...game.bags},clears:game.guardians[game.zone]||0,meta:game.frontier};
+ },
+ giantPhases(m=game.mapData[game.zone].frontierBoss){
+  const e=m.encounter,hit=()=>damageMob(m,1e6,m.x,m.y,true);
+  hit();
+  const phase2={phase:e.phase,ratio:m.hp/m.max,until:e.announceUntil-game.time};
+  const stacked=hit();
+  game.time=e.announceUntil;
+  for(const node of e.nodes)F.openNode(e,node,game.time);
+  hit();
+  const phase3={phase:e.phase,ratio:m.hp/m.max,until:e.announceUntil-game.time};
+  const during=hit();
+  game.time=e.announceUntil;
+  return {phase2,phase3,stacked,during,dead:!!m.dead};
  },
  run(){
   const t=game.trial,map=game.mapData[game.zone],miss=[],sources={};
@@ -158,7 +229,7 @@ try{
  });
  await check('guarded, connected exploration and classic anchor persist',async()=>{
   await action('show','expedition');await page.locator('#frontierToggle').click();
-  assert.deepEqual((await action('state')).geom,[9600,7200,3400,2500]);
+  assert.deepEqual((await action('state')).geom,[11520,8640,3400,2500]);
   assert.equal(await action('go','blacktide'),false);
   await action('init',{...(await action('state')).disk,guardians:{ocean:1}});
   await action('go','blacktide');
@@ -189,12 +260,29 @@ try{
   const b=(await action('state')).disk.bag;
   assert.equal(b['leaf@0'],1);assert.equal(b['windScale@0'],1);
  });
+ await check('giant thresholds and full warnings survive repeated burst hits without early rewards',async()=>{
+  await action('move',7600,3744);
+  const r=await action('giantPhases');
+  assert.equal(r.phase2.phase,2);assert.equal(r.phase3.phase,3);
+  assert.ok(Math.abs(r.phase2.ratio-.70)<1e-10);
+  assert.ok(Math.abs(r.phase3.ratio-.35)<1e-10);
+  assert.ok(Math.abs(r.phase2.until-1.8)<1e-10);
+  assert.ok(Math.abs(r.phase3.until-2)<1e-10);
+  assert.deepEqual([r.stacked,r.during,r.dead],[0,0,false]);
+  assert.equal((await action('state')).disk.guardians.blacktide??0,0);
+ });
  await check('guardian receipt survives, and final region has a LV999 encounter',async()=>{
   await action('move',7600,3744);
   await action('denySave',true);
   try{const failed=await action('guardian');assert.equal(failed.clears,0);assert.equal(failed.hp,1)}
   finally{await action('denySave',false)}
-  const ok=await action('guardian');assert.equal(ok.dead,true);assert.equal(ok.clears,1);
+  const before=(await action('state')).disk;
+  const ok=await action('oneGuardianWrite');assert.equal(ok.dead,true);assert.equal(ok.clears,1);
+  const settled=(await action('state')).disk;
+  assert.equal(ok.writes,1);assert.equal(settled.p.kills,before.p.kills+1);
+  assert.ok(settled.p.xp>before.p.xp||settled.p.level>before.p.level);
+  assert.equal(settled.codex.tideWarden.kills,1);
+  await action('guardian');assert.deepEqual((await action('state')).disk,settled);
   assert.ok(Object.keys(ok.bag).every(k=>Number(k.split('@')[1])<=7));
   await action('go','eclipse');await action('move',7600,3744);
   assert.ok((await action('chunks')).specs.some(m=>m.level===999&&m.kind==='apex'));
@@ -229,6 +317,68 @@ try{
   await action('show','settings');await page.locator('#projectionSelect').selectOption('depth');
   assert.equal((await action('state')).disk.settings.projection,'depth');
   assert.deepEqual(errors,[]);
+ });
+ await check('expanded classics load surrounding terrain and species without moving old portals',async()=>{
+  for(const [zone,x,y,geom] of [
+   ['garden',8010,2550,[9600,7200,3400,2500]],
+   ['desert',8030,2560,[9600,7200,3400,2500]],
+   ['ant',7400,4500,[8400,6200,3400,2500]],
+   ['sewer',7400,4500,[8400,6200,3400,2500]],
+   ['factory',7400,4500,[8400,6200,3400,2500]],
+   ['hel',7400,4500,[8400,6200,3400,2500]],
+  ]){
+   await action('init',{zone});
+   const classic=await action('chunks');
+   await action('init',{zone,settings:{expeditions:true}});
+   await action('move',x,y);
+   const extended=await action('chunks');
+   assert.deepEqual((await action('state')).geom,geom);
+   assert.ok(extended.cells<=9&&extended.extension>0&&extended.localActors>0,JSON.stringify({zone,extended}));
+   assert.deepEqual(extended.ports,classic.ports);
+  }
+ });
+ await check('cross-cell rock clearance uses the real radius, including giants',async()=>{
+  assert.equal(await action('rockSeam'),158);
+ });
+ await check('pilot ecology advances in the real game, offers both routes and settles once',async()=>{
+  await action('init',{zone:'garden',p:{level:30,xp:0},settings:{expeditions:true}});
+  await action('show','expedition');
+  assert.ok(await page.locator('[data-local-route="garden.safe.pollen_lane"]').isVisible());
+  await page.locator('[data-local-route="garden.safe.pollen_lane"]').click();
+  await page.waitForFunction(()=>document.getElementById('navGuide').textContent.includes('花粉'));
+  const garden=await action('ecology','explore');
+  assert.equal(garden.receipt.mode,'explore');assert.equal(garden.beacons,2);assert.equal(garden.kills,0);
+  assert.equal(garden.receipt.grantedItem,1);assert.ok(garden.receipt.grantedXP>=130);
+  assert.equal(garden.remaining,0);assert.ok(garden.unchanged);
+  const saved=(await action('state')).disk;
+  assert.equal(saved.frontier.eventSlot,garden.slot);
+  await action('init',{zone:'desert',p:{level:55,xp:0},settings:{expeditions:true}});
+  const desert=await action('ecology','combat');
+  assert.equal(desert.receipt.mode,'combat');assert.ok(desert.kills>=5);assert.equal(desert.beacons,0);
+  assert.equal(desert.receipt.grantedItem,1);assert.ok(desert.receipt.grantedXP>=155);
+  assert.ok(desert.unchanged);assert.equal(desert.remaining,0);
+ });
+ await check('gear variants change combat at the rarity gate while saving the original item IDs',async()=>{
+  const slots=[{t:'stinger',r:2},{t:'shell',r:2},{t:'wing',r:2}];
+  await action('init',{p:{level:30},slots,settings:{movement:'keyboard'}});
+  const r=await action('variant');
+  assert.ok(Math.abs(r.shield-63.48)<1e-9);assert.ok(Math.abs(r.speed-4.41)<1e-8);
+  assert.ok(Math.abs(r.reload-4.945)<1e-9);assert.equal(r.shell,23);
+  assert.deepEqual(r.slots,slots);
+ });
+ await check('seeded A/B training has identical foes and restores the main world after a failure',async()=>{
+  await action('init',{p:{level:30,xp:100},bag:{'leaf@0':20}});
+  const main=await action('profile');
+  await action('show','trials');
+  await page.locator('#trialBuild').selectOption('0');
+  await page.locator('[data-trial="seeded"]').click();await page.locator('#confirmAccept').click();
+  await page.waitForFunction(()=>document.getElementById('userBadge').textContent.includes('花径构筑挑战'),{},{timeout:5000});
+  const a=await action('seededField');
+  assert.equal(a.actors.length,8);assert.equal(a.budget,4);
+  await action('finish');await page.locator('#compareTraining').click();
+  assert.deepEqual(await action('seededField'),a);
+  await action('finish');await page.locator('#exitTraining').click();
+  assert.equal(await action('profile'),main);
  });
 }finally{
  fs.writeFileSync(out+'/frontier_browser.json',JSON.stringify({checks,reports,frames,errors},null,2)+'\n');

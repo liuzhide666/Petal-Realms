@@ -76,6 +76,9 @@ jobs:
           node tests/journey_math.cjs
           node tests/frontier.cjs
           node tests/chronicle.cjs
+          node tests/v110_combat_visuals.cjs
+          node tests/v110_expansion_gameplay.cjs
+          node tests/upgrade_balance.cjs
   browser-v59:
     # Playwright 1.58.0 supports this image; ubuntu-latest moved to 26.04.
     runs-on: ubuntu-24.04
@@ -119,6 +122,7 @@ jobs:
           node tests/browser_save_craft.mjs
           node tests/browser_journey.mjs
           node tests/browser_frontier.mjs
+          node tests/verify_v110_browser.mjs
           node tests/browser_chronicle.mjs
           node tests/browser_cloud_entry.mjs
           node tests/browser_action_bounds.mjs
@@ -131,6 +135,7 @@ jobs:
           name: v59-inventory-crafting-screenshots
           path: |
             artifacts/qa/*.png
+            artifacts/qa/screenshots/*.png
             artifacts/qa/*_results.json
             artifacts/qa/*_browser.json
             artifacts/qa/v524_browser_chronicle.json

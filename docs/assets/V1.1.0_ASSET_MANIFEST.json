@@ -1,0 +1,51 @@
+{
+  "version": "1.1.0-candidate",
+  "license": "Original procedural Canvas 2D artwork created for Petal Realms",
+  "assets": [
+    {
+      "id": "player.core.v110",
+      "category": "player",
+      "module": "site/combat-visuals.js#drawPlayerModel",
+      "states": ["idle", "fastMove", "attack", "defend", "dash", "hurt", "dead", "respawn"],
+      "decks": ["A (amber-gold core & solid orbit ring)", "B (cyan-teal prism core & dashed orbit ring)"],
+      "provenance": "original-procedural"
+    },
+    {
+      "id": "mob.family.beetle",
+      "category": "ordinary-family-1",
+      "module": "site/combat-visuals.js#drawFamilyCreature",
+      "members": ["ladybug", "beetle", "scarab", "helBeetle", "guardianGarden"],
+      "provenance": "original-procedural"
+    },
+    {
+      "id": "mob.family.wasp",
+      "category": "ordinary-family-2",
+      "module": "site/combat-visuals.js#drawFamilyCreature",
+      "members": ["bee", "wasp", "dragonfly", "helWasp", "mechaWasp", "canopyWasp"],
+      "provenance": "original-procedural"
+    },
+    {
+      "id": "mob.family.predator",
+      "category": "ordinary-family-3",
+      "module": "site/combat-visuals.js#drawFamilyCreature",
+      "members": ["spider", "mantis", "windMantis", "helSpider", "mechaSpider", "riftStalker", "guardianJungle", "canopyWarden"],
+      "provenance": "original-procedural"
+    },
+    {
+      "id": "mob.family.crustacean",
+      "category": "ordinary-family-4",
+      "module": "site/combat-visuals.js#drawFamilyCreature",
+      "members": ["crab", "tidalCrab", "guardianOcean"],
+      "provenance": "original-procedural"
+    },
+    {
+      "id": "boss.colossus.tideWarden",
+      "category": "giant-guardian-1",
+      "module": "site/combat-visuals.js#drawFamilyCreature",
+      "members": ["tideWarden"],
+      "diameterRatioVsOrdinary": "3.0x-3.8x (calibrated 3.80x at LV760 Blacktide)",
+      "phases": ["Phase 1 (>70% HP intact carapace)", "Phase 2 (35-70% HP twin-node shield & weak seams)", "Phase 3 (<=35% HP molten cracked carapace)"],
+      "provenance": "original-procedural"
+    }
+  ]
+}

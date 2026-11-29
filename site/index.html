@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary">
 <meta property="og:url" content="https://petal-realms.pages.dev/">
 <meta name="application-name" content="Petal Realms">
-<title>花瓣之境 · Petal Realms V1.0.3</title>
+<title>花瓣之境 · Petal Realms V1.1.0</title>
 <style>
 /* V5.4 guardian encounter panel; the overlay does not intercept input. */
 #bossHud{position:absolute;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(320px,34vw);box-sizing:border-box;border-radius:14px;padding:10px 14px;text-align:center;background:rgba(24,36,35,.91);color:#f7dfd3;box-shadow:0 8px 25px #07161655;z-index:3}
@@ -292,8 +292,8 @@ body[data-visual="field"] .item-card small[style]{background:#183a2b;padding:2px
  #eventRibbon{top:calc(86px + env(safe-area-inset-top));left:50%;right:auto;transform:translateX(-50%);min-width:0;max-width:min(250px,calc(100vw - 370px))}
 }
 </style>
-<link rel="stylesheet" href="feedback.css?v=1.0.3">
-<link rel="stylesheet" href="chronicle.css?v=1.0.3">
+<link rel="stylesheet" href="feedback.css?v=1.1.0">
+<link rel="stylesheet" href="chronicle.css?v=1.1.0">
 </head>
 <body data-visual="field" data-hud="compact" data-motion="auto">
 <canvas id="game" aria-label="花瓣之境游戏场景" tabindex="0"></canvas><div id="vignette"></div>
@@ -312,24 +312,26 @@ body[data-visual="field"] .item-card small[style]{background:#183a2b;padding:2px
 <div id="death" class="hidden"><div class="deathbox"><div style="font-size:42px">✿</div><h2>花朵凋零</h2><p id="deathCause" class="death-cause"></p><p id="deathDesc">你的花朵失去了所有生命值。你可以在当前地图的安全点重新生长。</p><button id="respawnBtn" class="primary" type="button">重新生长</button></div></div>
 <dialog id="welcomeDialog" class="botanical-dialog" aria-labelledby="welcomeTitle"><div class="dialog-scroll"><div class="welcome-masthead"><div class="welcome-emblem" aria-hidden="true">✿</div><div><span class="welcome-kicker">A LETTER FROM THE GARDEN</span><h2 id="welcomeTitle">欢迎来到花瓣之境</h2></div><button id="welcomeClose" type="button" class="close" aria-label="关闭开发者公告" style="margin-left:auto">×</button></div><section class="welcome-developer"><h3 id="developerName"></h3><p id="developerIntro"></p></section><div class="release-heading"><h3 id="releaseTitle"></h3><span id="releaseVersion" class="release-version"></span></div><ol id="releaseHighlights"></ol><p id="releaseDate"></p><p id="releaseState" role="status" aria-live="polite"></p></div><footer class="dialog-footer"><button id="refreshRelease" class="ghost" type="button">刷新公告</button><button id="welcomeContinue" class="primary" type="button">进入花瓣之境</button></footer></dialog>
 <dialog id="confirmDialog" class="botanical-dialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage"><div class="dialog-scroll"><div class="panel-eyebrow">BEFORE YOU CONTINUE</div><h2 id="confirmTitle">请确认本次操作</h2><p id="confirmMessage"></p></div><footer class="dialog-footer"><button id="confirmCancel" class="ghost" type="button">取消</button><button id="confirmAccept" class="primary" type="button">确认操作</button></footer></dialog>
-<script src="workshop.js?v=1.0.3"></script>
-<script src="interface.js?v=1.0.3"></script>
-<script src="feedback.js?v=1.0.3"></script>
-<script src="save-store.js?v=1.0.3"></script>
-<script src="rules.js?v=1.0.3"></script>
-<script src="art.js?v=1.0.3"></script>
-<script src="effects.js?v=1.0.3"></script>
-<script src="trials.js?v=1.0.3"></script>
-<script src="journey.js?v=1.0.3"></script>
-<script src="frontier.js?v=1.0.3"></script>
-<script src="frontier-world.js?v=1.0.3"></script>
-<script src="chronicle-content.js?v=1.0.3"></script>
-<script src="chronicle.js?v=1.0.3"></script>
-<script src="chronicle-ui.js?v=1.0.3"></script>
+<script src="workshop.js?v=1.1.0"></script>
+<script src="interface.js?v=1.1.0"></script>
+<script src="feedback.js?v=1.1.0"></script>
+<script src="save-store.js?v=1.1.0"></script>
+<script src="rules.js?v=1.1.0"></script>
+<script src="art.js?v=1.1.0"></script>
+<script src="effects.js?v=1.1.0"></script>
+<script src="trials.js?v=1.1.0"></script>
+<script src="journey.js?v=1.1.0"></script>
+<script src="frontier.js?v=1.1.0"></script>
+<script src="frontier-world.js?v=1.1.0"></script>
+<script src="chronicle-content.js?v=1.1.0"></script>
+<script src="chronicle.js?v=1.1.0"></script>
+<script src="chronicle-ui.js?v=1.1.0"></script>
+<script src="combat-visuals.js?v=1.1.0"></script>
+<script src="expansion.js?v=1.1.0"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), canvas=$('game'),ctx=canvas.getContext('2d',{alpha:false}),mini=$('minimap'),mctx=mini.getContext('2d');
-const TAU=Math.PI*2,F=globalThis.PetalFrontier,FW=globalThis.PetalFrontierWorld,CH=globalThis.PetalChronicle;
+const TAU=Math.PI*2,F=globalThis.PetalFrontier,FW=globalThis.PetalFrontierWorld,CH=globalThis.PetalChronicle,E=globalThis.PetalExpansion;
 let W=6800,H=5000,cx=W/2,cy=H/2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,dist=(a,b,c,d)=>Math.hypot(a-c,b-d),rnd=(a,b)=>a+(game.random?.world||Math.random)()*(b-a);
 const SEED=(n)=>()=>{n=(n+0x6d2b79f5)|0;let t=Math.imul(n^(n>>>15),1|n);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296};
@@ -401,7 +403,7 @@ function talentRank(key){return Number(game.talents?.[key])||0}
 function talentPoints(){return Math.max(0,talentEarned(game.p?.level||1)-Object.values(game.talents||{}).reduce((sum,n)=>sum+n,0))}
 function talentModifier(key){return 1+talentRank(key)*TALENTS[key].gain}
 function petalDamageMultiplier(){return talentModifier('power')}
-function petalReloadTime(t){return pets[t].cd*(1-Math.min(.35,talentRank('reload')*.05))}
+function petalReloadTime(t,r=0){return pets[t].cd*(r>0?(petalVariant(t,r)?.reload??1):1)*(1-Math.min(.35,talentRank('reload')*.05))}
 function applyTalents(next,fillGain){
  const before=maxHP(),after=maxHP(game.p.level,game.slots,1+next.vitality*TALENTS.vitality.gain);
  const hp=Math.min(after,game.p.hp+(fillGain?after-before:0));
@@ -424,7 +426,7 @@ function shrineCooldown(shrine){return Math.max(0,shrine.readyAt-game.time)}
 function activateShrine(shrine){if(shrineCooldown(shrine)>0)return false;const data=SHRINE_TYPES[shrine.type];shrine.readyAt=game.time+data.cooldown;if(shrine.type==='bloom'){game.p.hp=Math.min(maxHP(),game.p.hp+maxHP()*.30);floating(game.p.x,game.p.y-55,'恢复 30% HP',data.color)}else{game.boon={type:shrine.type,until:game.time+data.duration}}pulse(shrine.x,shrine.y,data.color,16);toast('探索发现：'+data.name+(shrine.type==='bloom'?' · 恢复生命':' · 18 秒强化'));return true}
 function updateShrines(map){for(const shrine of map.shrines||[])if(shrineCooldown(shrine)===0&&dist(game.p.x,game.p.y,shrine.x,shrine.y)<82)activateShrine(shrine)}
 function activeBoon(type){return game.boon?.type===type&&game.boon.until>game.time}
-const DEFAULT_SETTINGS={expeditions:false,projection:'classic',visualStyle:'field',hud:'compact',motion:'auto',showGrid:false,orbitGuide:false,quality:'auto',showNumbers:true,particles:true,showTelegraph:true,showHitboxes:false,movement:'mouse'};
+const DEFAULT_SETTINGS={expeditions:false,projection:'classic',visualStyle:'field',hud:'compact',motion:'auto',showGrid:false,orbitGuide:false,quality:'auto',showNumbers:true,particles:true,showTelegraph:true,combatSound:false,showHitboxes:false,movement:'mouse'};
 const game={random:null,active:false,paused:false,dead:false,guest:false,user:null,p:null,combo:{count:0,until:0},skills:{},skillBuffs:{},synergies:{},worldEvent:null,nextEventAt:65,zone:'garden',mapData:{},bags:{},protectedPetals:{},slots:[],backupSlots:[],deck:0,deckCooldown:0,equipped:[],journal:{},guardians:{},settings:{...DEFAULT_SETTINGS},talents:{},boon:null,drops:[],bullets:[],friendlyShots:[],particles:[],floats:[],time:0,camera:{x:0,y:0},width:innerWidth,height:innerHeight,dpr:1,mode:'normal',portalTimer:0,portalTarget:null,portalCool:0,navTarget:null,nextSpawn:0,uiTime:0,saveTime:0,frame:0,codex:{},goal:null,goalAnnounced:false,zoom:1,nearest:null};
 const classicZones=new Set(Object.keys(zones));
 Object.assign(pets,FW.petals);
@@ -1067,7 +1069,26 @@ const SLOT_MILESTONES=[{level:1,slots:6},{level:5,slots:7},{level:12,slots:8},{l
 const ZONE_BANDS=[{title:'common · 绿色',offset:0},{title:'unusual · 黄色',offset:4},{title:'real · 蓝色',offset:10},{title:'epic · 紫色',offset:18},{title:'legend · 红色',offset:30},{title:'mythic · 青色',offset:46},{title:'ultra · 粉色',offset:66}];
 const BAND_THRESHOLDS=[.15,.27,.39,.52,.65,.78];
 function slotCapacity(lvl){let v=6;for(const o of SLOT_MILESTONES)if(lvl>=o.level)v=o.slots;return v}
-function viewScale(lvl){return 1/Math.min(1.75,1+.05*Math.floor(lvl/10))}function antennaMultiplier(){return 1+game.slots.filter(s=>s.t==='antenna').reduce((sum,s)=>sum+.12+.018*s.r,0)}function effectiveZoom(){return clamp(viewScale(game.p.level)/antennaMultiplier(),.38,1)}
+function viewScale(lvl){return 1/Math.min(1.75,1+.05*Math.floor(lvl/10))}function antennaMultiplier(){return 1+game.slots.filter(s=>s.t==='antenna').reduce((sum,s)=>sum+.12+.018*s.r,0)}function cameraBaseZoom(){return clamp(viewScale(game.p.level)/antennaMultiplier(),.38,1)}
+function giantCameraFrame(){
+ const map=game.mapData?.[game.zone];
+ const giant=map?.living.find(m=>m.colossus&&!m.dead);
+ if(!giant)return null;
+ return globalThis.PetalVisuals.bossCameraFrame(cameraBaseZoom(),game.p,giant,{
+  width:game.width,height:game.height,projection:projectionFactor(),worldWidth:W,worldHeight:H
+ });
+}
+function effectiveZoom(){return giantCameraFrame()?.zoom??cameraBaseZoom()}
+function followCamera(alpha=1){
+ const frame=giantCameraFrame();
+ game.zoom=frame?.zoom??cameraBaseZoom();
+ const p=game.p,width=game.width/game.zoom,height=viewHeight();
+ const toX=frame?.x??clamp(p.x-width/2,0,Math.max(0,W-width));
+ const toY=frame?.y??clamp(p.y-height/2,0,Math.max(0,H-height));
+ game.camera.x=clamp(lerp(game.camera.x,toX,alpha),frame?.minX??0,frame?.maxX??Math.max(0,W-width));
+ game.camera.y=clamp(lerp(game.camera.y,toY,alpha),frame?.minY??0,frame?.maxY??Math.max(0,H-height));
+ game.giantCamera=!!frame;
+}
 function regionBand(x,y,ox=cx,oy=cy){const rho=Math.hypot((x-ox)/ox,(y-oy)/oy)/Math.SQRT2;for(let i=0;i<BAND_THRESHOLDS.length;i++)if(rho<BAND_THRESHOLDS[i])return i;return 6}
 function minZoneLevel(zone,band){return 1+zones[zone].drop*4+ZONE_BANDS[band].offset}
 function bandLabel(zone,band){
@@ -1092,13 +1113,14 @@ function recoverPetalDurability(e,dt){
  const max=pets[e.t].hp*rarity[e.r].scale;
  e.hp=clamp(e.hp+max*.06*dt,0,max);
 }
-function orbitRadius(t,i,mode){const base=mode==='attack'?135:mode==='defend'?51:92;return (t==='wing'?base+(42+35*Math.sin(game.time*5+i*.7+Math.PI/6)):base)*talentModifier('reach')}
+function orbitRadius(t,i,mode,r=0){const base=mode==='attack'?135:mode==='defend'?51:92;return (t==='wing'?(base+42+35*Math.sin(game.time*5+i*.7+Math.PI/6))*(r>0?(petalVariant(t,r)?.orbit??1):1):base)*talentModifier('reach')}
 
 // Training owns a separate runtime; the suspended main world and its RNG stay in memory.
 let trainingState=null,trainingStarting=false;
 const BLACKTIDE_TRAINING=Object.freeze({name:'黑潮深域 · 独立演练',description:'LV620 潜潮猎手与 LV760 黑潮守卫。潮汐、破盾和走位均用正式战斗逻辑；练习不会改写主线。',health:1,skills:null});
-function trainingConfig(type){return type==='blacktide'?BLACKTIDE_TRAINING:globalThis.PetalTrials.modes[type]}
-function trainingWaves(type){return type==='blacktide'?2:3}
+const SEEDED_TRAINING=Object.freeze({name:'花径构筑挑战',description:'固定种子 1100，在限时场地击败 8 个敌人。以 78% 生命开场，最多施放 4 次主动技能。',health:.78,skills:4,time:120,seed:1100});
+function trainingConfig(type){return type==='blacktide'?BLACKTIDE_TRAINING:type==='seeded'?SEEDED_TRAINING:globalThis.PetalTrials.modes[type]}
+function trainingWaves(type){return type==='blacktide'?2:type==='seeded'?1:3}
 const blacktidePresets=Object.freeze([
  [['glass',5],['glass',5],['claw',5],['cactus',5],['root',5],['fang',5],['leaf',5],['rose',5],['windScale',5],['prism',5]],
  [['tideNeedle',5],['tideNeedle',4],['missile',5],['grape',5],['glass',5],['lotusMirror',5],['rose',5],['windScale',5],['lightning',5],['prism',5]]
@@ -1139,6 +1161,7 @@ async function startTraining(type,level,rank,loadout=null,preset=false){
   trainingState={main:{...game,combo:{...game.combo},camera:{...game.camera},trial:null},mobUid,
    type,level:clamp(Math.trunc(Number(level)||1),1,993),rank:clamp(Math.trunc(Number(rank)||0),0,7),
    seed:crypto.getRandomValues(new Uint32Array(1))[0],reports:[],preset};
+  if(type==='seeded')trainingState.seed=SEEDED_TRAINING.seed;
   beginTrainingRound(compared?loadout:null);
   return true;
  }finally{trainingStarting=false}
@@ -1158,12 +1181,15 @@ function beginTrainingRound(loadout){
   }
  }
  game.guest=true;game.user='tactical-training';mobUid=0;initGame(build,seed);
+ const seeded=type==='seeded'?E.createBuildChallenge(seed,build.zone):null;
+ const plan=seeded?{breachRequired:false,spawns:seeded.wave.map(s=>({...s,x:cx+s.x,y:cy+s.y,role:s.t==='bee'?'flank':'frontline'}))}:
+  type==='blacktide'?{breachRequired:false}:rules.plan(type,1,cx,cy);
  game.trial={type,name:cfg.name,loadout,wave:1,cleared:0,phase:'warning',spawnAt:rules.limits.warning,
   baseLevel:type==='blacktide'?620:level,rank,skillBudget:cfg.skills,activeSkills:0,damageDealt:0,damageTaken:0,activeHealing:0,combatTime:0,
-  breached:!cfg.breach,plan:type==='blacktide'?{breachRequired:false}:rules.plan(type,1,cx,cy),result:null,times:[]};
+  breached:!cfg.breach,plan,result:null,times:[]};
  game.nextSpawn=Infinity;game.nextEventAt=Infinity;game.p.hp=Math.max(1,Math.round(maxHP()*cfg.health));
  game.p.r=bodyRadius();$('saveText').textContent='训练 · 不写主线';$('userBadge').textContent=cfg.name;
- syncHud(true);toast(cfg.name+' · '+(type==='blacktide'?'环击或潮法，先观察敌方预警':cfg.breach?'按顶部提示方向突破并清敌':'35%生命开局 · 主动技能共3次'));
+ syncHud(true);toast(cfg.name+' · '+(type==='blacktide'?'环击或潮法，先观察敌方预警':type==='seeded'?'120 秒 · 8 个敌人 · 4 次主动技能':cfg.breach?'按顶部提示方向突破并清敌':'35%生命开局 · 主动技能共3次'));
 }
 function exitTraining(){
  if(!trainingState)return false;const {main,mobUid:mainUid}=trainingState;trainingState=null;mobUid=mainUid;Object.assign(game,main);activateDimensions(game.zone);game.mode='normal';game.paused=true;resetInterfaceState();applyPresentation();fillSlots();resize();$('death').classList.add('hidden');$('userBadge').textContent=cfAccount?cfAccount.username.split('@')[0].slice(0,18):game.user||'游客';closeModal();syncHud(true);$('saveText').textContent=cfAccount?(cfConflict?'云存档冲突：请备份核对':cfPending?'本机已保存，等待云同步':'云端已同步'):game.guest?'游客不存档':'主线已恢复 · 本机存档';toast('已返回主线 · 训练不改变角色、库存和世界进度');return true;
@@ -1178,6 +1204,7 @@ function finishTraining(result,reason){
 function updateTraining(dt){
  const t=game.trial;if(!t||t.result)return;
  if(t.type==='blacktide'){blacktideTrialStep();return}
+ if(t.type==='seeded'){seededTrialStep(t,dt);return}
  const rules=globalThis.PetalTrials,map=game.mapData[game.zone];
  if(game.time>=rules.limits.time){finishTraining('failed','超过180秒训练时限');return}
  if(t.phase==='warning'&&game.time>=t.spawnAt){
@@ -1197,6 +1224,26 @@ function updateTraining(dt){
   }
  }
 }
+function seededTrialStep(t,dt){
+ const map=game.mapData[game.zone];
+ if(game.time>=SEEDED_TRAINING.time){finishTraining('failed','达到 120 秒挑战时限');return}
+ if(t.phase==='warning'&&game.time>=t.spawnAt){
+  if(t.plan.spawns.some(s=>dist(s.x,s.y,game.p.x,game.p.y)<mobs[s.t].size+100)){
+   t.spawnAt=game.time+1.5;return;
+  }
+  for(const s of t.plan.spawns){
+   const base=classicActor('garden',s.t,s.x,s.y,F.random(trainingState.seed+s.id)),d=mobs[s.t];
+   const level=t.baseLevel+3*s.tier,elite=s.tier===1,hp=Math.round(d.hp*(.82+.15*level)*(elite?1.45:1));
+   const r=Math.round(globalThis.PetalVisuals.bodyRadius({r0:d.size,L0:1,L:level,tier:elite?'elite':'ordinary',Q:elite?1.32:1}));
+   map.living.push({...base,id:++mobUid,r,tier:s.tier,level,hp,max:hp,dmg:Math.round(d.dmg*(.84+level*.095)*(elite?1.2:1)),rank:t.rank});
+  }
+  t.phase='combat';
+ }
+ if(t.phase==='combat'){
+  t.combatTime+=dt;
+  if(!map.living.some(m=>!m.dead)){t.cleared=1;finishTraining('won','击败全部 8 个挑战敌人')}
+ }
+}
 function constrainTraining(){if(!game.trial)return;const r=(game.trial.type==='blacktide'?660:globalThis.PetalTrials.limits.radius)-game.p.r,dx=game.p.x-cx,dy=game.p.y-cy,d=Math.hypot(dx,dy);if(d>r){game.p.x=cx+dx/d*r;game.p.y=cy+dy/d*r}}
 function renderTrainingPanel(){
  const b=$('panelBody'),t=game.trial;
@@ -1206,6 +1253,7 @@ function renderTrainingPanel(){
   const paired=t.result&&reports.length===2;
   $('panelTitle').textContent=t.result?(t.result==='won'?'训练完成':'训练结束'):t.name+' · 已暂停';
   b.innerHTML='<p class="journey-notice">'+(t.reason||'随时退出，返回主线现场。')+(t.result==='failed'&&damageCaption()?'<br>'+damageCaption():'')+'</p>'+
+   (t.type==='seeded'?'<p class="notice">种子 '+SEEDED_TRAINING.seed+' · 120 秒时限 · 4 次主动技能</p>':'')+
    (paired?trainingComparison(reports):'<div class="inspection-grid"><div class="inspect-box"><strong>'+t.name+(t.loadout===null?'':' · 固定构筑 '+(t.loadout===0?'A':'B'))+'</strong>'+
    '完成 '+t.cleared+' / '+trainingWaves(t.type)+' 波 · 击败 '+game.p.kills+'<br>用时 '+(t.elapsed??game.time).toFixed(1)+' 秒'+
    '<br>有效伤害 '+Math.round(t.damageDealt)+'<br>有效输出/秒 '+(t.combatTime>0?(t.damageDealt/t.combatTime).toFixed(1):'—')+
@@ -1227,7 +1275,7 @@ function renderTrainingPanel(){
   '<div class="setting-row"><label for="trialRank">敌方品质</label><select id="trialRank">'+rarity.slice(0,8).map((r,i)=>'<option value="'+i+'">'+r.en+' · '+r.name+'</option>').join('')+'</select></div>'+
   '<div class="setting-row"><label for="trialBuild">演练方式</label><select id="trialBuild"><option value="free">自由演练，可切换构筑</option><option value="0">对照试装，先用 A</option><option value="1">对照试装，先用 B</option></select></div>'+
   '<p class="notice">对照试装锁定当前构筑，结算后可用另一构筑重试。两轮共享敌人配置和随机种子；操作不同仍会改变战局。三波总时限 180 秒。</p>'+
-  '<div class="inspection-grid">'+Object.entries(globalThis.PetalTrials.modes).map(([id,cfg])=>'<article class="inspect-box"><strong>'+cfg.name+'</strong><p>'+cfg.description+'</p><button type="button" data-trial="'+id+'">进入'+cfg.name+'</button></article>').join('')+
+  '<div class="inspection-grid">'+Object.entries({...globalThis.PetalTrials.modes,seeded:SEEDED_TRAINING}).map(([id,cfg])=>'<article class="inspect-box"><strong>'+cfg.name+'</strong><p>'+cfg.description+'</p><button type="button" data-trial="'+id+'">进入'+cfg.name+'</button></article>').join('')+
   '<article class="inspect-box"><strong>'+BLACKTIDE_TRAINING.name+'</strong><p>'+BLACKTIDE_TRAINING.description+'</p>'+
   '<button id="blacktideMain" type="button">用所选主线构筑</button> <button id="blacktidePreset" type="button">按标准构筑体验 · LV619</button></article></div>';
  $('blacktideMain').onclick=()=>{const d=$('trialBuild').value;void startTraining('blacktide',620,7,d==='free'?null:Number(d))};
@@ -1364,14 +1412,14 @@ const cap=slotCapacity(game.p.level);game.slots=Array.from({length:cap},(_,i)=>{
 game.backupSlots=Array.from({length:cap},(_,i)=>{const q=a.backupSlots?.[i];return q&&pets[q.t]&&rarity[q.r]?{t:q.t,r:q.r}:{t:'basic',r:0}});
 game.deck=a.deck===1?1:0;game.deckCooldown=0;game.journal={};for(const id of Object.keys(zones)){const j=a.journal?.[id];game.journal[id]={kills:clamp(Math.floor(Number(j?.kills)||0),0,1e8),claimed:!!j?.claimed}}game.guardians={};for(const [id,v]of Object.entries(a.guardians||{}))if(zones[id])game.guardians[id]=clamp(Math.floor(Number(v)||0),0,1e6);game.settings={...DEFAULT_SETTINGS,...Object.fromEntries(Object.entries(a.settings||{}).filter(([k])=>k in DEFAULT_SETTINGS))};game.settings.expeditions=game.settings.expeditions===true&&!cloudSession;
 game.settings.projection=game.settings.projection==='depth'?'depth':'classic';
+game.settings.combatSound=game.settings.combatSound===true;
 if(a.frontier?.ruleset===F.RULESET&&!cloudSession)game.frontier=F.progress(a.frontier,game.p.level);
 game.zone=trainingSeed!==null&&isFrontier(a.zone)?a.zone:F.resumeSite(game.zone,game.frontier,game.guardians,frontierEnabled());
 activateDimensions(game.zone);
 if(!['auto','low','high'].includes(game.settings.quality))game.settings.quality='auto';if(!['mouse','keyboard'].includes(game.settings.movement))game.settings.movement='mouse';Object.assign(game.settings,globalThis.PetalArt.presentation(game.settings));applyPresentation();game.goal=sanitizeCollectionGoal(a.goal);game.goalAnnounced=collectionOwned()>0;
 game.codex={};for(const [t,d] of Object.entries(a.codex||{}))if(mobs[t]&&d&&typeof d==='object')game.codex[t]={seen:!!d.seen,kills:clamp(Math.floor(Number(d.kills)||0),0,100000000),maxLevel:clamp(Math.floor(Number(d.maxLevel)||0),0,999)};
-$('ui').inert=false;resetEquip();game.p.hp=clamp(+a.p?.hp||100,1,maxHP());game.p.x=cx;game.p.y=cy;game.drops=[];game.bullets=[];game.friendlyShots=[];game.particles=[];game.floats=[];game.mode='normal';game.portalCool=2;game.portalTimer=0;game.portalTarget=null;game.navTarget=null;game.nearest=null;game.zoom=effectiveZoom();game.p.dashCooldown=0;game.active=true;game.dead=false;game.paused=false;modal=null;game.uiTime=0;game.saveTime=0;if(trainingSeed!==null)buildMap(game.zone,true);else{
- for(const k of classicZones)buildMap(k);
- if(isFrontier()){buildMap(game.zone);syncExpeditionTiles(game.mapData[game.zone])}
+$('ui').inert=false;resetEquip();game.p.hp=clamp(+a.p?.hp||100,1,maxHP());game.p.x=cx;game.p.y=cy;game.drops=[];game.bullets=[];game.friendlyShots=[];game.particles=[];game.floats=[];game.mode='normal';game.portalCool=2;game.portalTimer=0;game.portalTarget=null;game.navTarget=null;game.localRoute=null;game.hitEffects=[];game.nearest=null;game.zoom=effectiveZoom();game.p.dashCooldown=0;game.active=true;game.dead=false;game.paused=false;modal=null;game.uiTime=0;game.saveTime=0;if(trainingSeed!==null)buildMap(game.zone,true);else{
+ syncExpeditionTiles(buildMap(game.zone));
  }$('gate').classList.add('hidden');$('ui').classList.remove('hidden');$('death').classList.add('hidden');$('panelLayer').classList.add('hidden');$('userBadge').textContent=cfAccount?cfAccount.username.split('@')[0].slice(0,18):game.user||'游客';$('saveText').textContent=game.guest?'游客不存档':'本地存档';fillSlots();resize();syncHud(true);resetInputs();toast(game.saveRecovered?'已从上一份有效副本恢复；损坏记录将保留，请导出备份。':'准备出发 · 背包配装，地图探索');game.saveRecovered=false;}
 function buildMap(id,arena=false){
  if(game.mapData[id])return game.mapData[id];
@@ -1388,27 +1436,53 @@ function buildMap(id,arena=false){
 for(let i=0;i<(arena?120:950);i++)decor.push({x:75+r()*(W-150),y:75+r()*(H-150),s:2+r()*10,a:r()*TAU,type:Math.floor(r()*5)});
 if(arena)return game.mapData[id]={decor,rocks,living,portals:[],landmarks:[],shrines:[]};
 for(let i=0;i<285;i++){const x=115+r()*(W-230),y=115+r()*(H-230),rad=19+r()*33;if(dist(x,y,cx,cy)<260||portals.some(p=>dist(x,y,p.x,p.y)<135)||rocks.some(o=>dist(x,y,o.x,o.y)<rad+o.r+13))continue;rocks.push({x,y,r:rad,kind:Math.floor(r()*3),a:r()*TAU})}
-indexRocks(rocks);
 const landmarks=createLandmarks(id,r,rocks,portals);const shrines=[];for(const [i,li] of [0,4,8].entries()){let sx=landmarks[li].x,sy=landmarks[li].y;for(let n=0;n<75;n++){if(rocks.every(o=>dist(sx,sy,o.x,o.y)>o.r+115)&&portals.every(o=>dist(sx,sy,o.x,o.y)>o.r+145)&&dist(sx,sy,cx,cy)>300&&shrines.every(o=>dist(sx,sy,o.x,o.y)>240))break;sx=290+r()*(W-580);sy=290+r()*(H-580)}shrines.push({x:sx,y:sy,type:['bloom','swift','ward'][i],readyAt:0})}const result={decor,rocks,living,portals,landmarks,shrines};
- if(frontierEnabled()&&Object.hasOwn(F.wings,id))Object.assign(result,{baseRocks:rocks,baseDecor:decor,chunks:new Map()});
- game.mapData[id]=result;for(let i=0;i<125;i++)spawnMob(id,true);if(!living.some(m=>m.t===GUARDIANS[id]))spawnMob(id,true,true);return result}
+ indexRocks(result.rocks);
+ if(frontierEnabled())Object.assign(result,{baseRocks:result.rocks,baseDecor:decor,chunks:new Map()});
+ game.mapData[id]=result;for(let i=0;i<112;i++)spawnMob(id,true);if(!living.some(m=>m.t===GUARDIANS[id]))spawnMob(id,true,true);return result}
 function indexRocks(rocks){
- const lookup=new Map();
+ const lookup=new Map();let largest=0;
  for(const o of rocks){
+  largest=Math.max(largest,o.r);
   const key=Math.floor(o.x/GRID_SIZE)+','+Math.floor(o.y/GRID_SIZE),cell=lookup.get(key);
   if(cell)cell.push(o);else lookup.set(key,[o]);
  }
- ROCK_GRID.set(rocks,lookup);
+ ROCK_GRID.set(rocks,{lookup,largest});
 }
-function spawnMob(id,initial=false,forced=false){const z=zones[id],map=game.mapData[id];
-if(!map||isFrontier(id)||map.living.length>=145)return;
-const {width:W,height:H,x:cx,y:cy}=F.geometry(id,false);const r=game.random?.world||Math.random,t=(forced||(r()<.025&&!map.living.some(m=>m.t===GUARDIANS[id]))?GUARDIANS[id]:z.mob[Math.floor(r()*z.mob.length)]),data=mobs[t];let x,y,good=false;
-for(let i=0;i<60;i++){// Target a few spawns near a moving player without sacrificing world-wide density.
-const near=!initial&&id===game.zone&&r()<.66&&!data.guardian; x=near?clamp(game.p.x+rnd(-980,980),100,W-100):100+r()*(W-200);y=near?clamp(game.p.y+rnd(-760,760),100,H-100):100+r()*(H-200);
-if(id===game.zone&&dist(x,y,game.p?.x??cx,game.p?.y??cy)<(initial?360:310))continue;if(data.guardian&&regionBand(x,y,cx,cy)<2)continue;
-if(nearbyRocks(map.rocks,x,y).some(o=>dist(x,y,o.x,o.y)<o.r+data.size+10)||map.portals.some(o=>dist(x,y,o.x,o.y)<o.r+data.size+42)||map.living.some(o=>dist(x,y,o.x,o.y)<o.r+data.size+9))continue;good=true;break}if(!good)return;
-const band=regionBand(x,y,cx,cy);const superSpawn=band===6&&!data.guardian&&r()<.003;const mobRank=superSpawn?7:band;const level=minZoneLevel(id,band)+Math.floor(r()*4)+(superSpawn?18:0);const elite=!data.guardian&&r()<.05+band*.017;const mul=(.82+.15*level)*(elite?1.45:1)*(superSpawn?2.4:1);
-map.living.push({id:++mobUid,t,x,y,r:data.size*(elite?1.16:1),level,rank:mobRank,band,hp:Math.round(data.hp*mul),max:Math.round(data.hp*mul),dmg:Math.round(data.dmg*(.84+level*.095)*(elite?1.20:1)*(superSpawn?1.7:1)),speed:data.speed*(1+z.drop*.04),vx:0,vy:0,a:r()*TAU,turn:r()*3,shoot:r()*2,hit:0,poison:0,poisonTime:0,calmed:0,tier:elite?1:0,specialAt:game.time+3+r()*7,windup:0,stunUntil:0,chargeFor:0,shieldUntil:0,facing:r()*TAU});}
+function classicActor(id,t,x,y,random){
+ const a=F.geometry(id,false),band=regionBand(x,y,a.x,a.y),data=mobs[t];
+ const superSpawn=band===6&&!data.guardian&&random()<.003,rank=superSpawn?7:band;
+ const level=minZoneLevel(id,band)+Math.floor(random()*4)+(superSpawn?18:0);
+ const elite=!data.guardian&&random()<.05+band*.017;
+ const hp=Math.round(data.hp*(.82+.15*level)*(elite?1.45:1)*(superSpawn?2.4:1));
+ const r=Math.round(globalThis.PetalVisuals.bodyRadius({r0:data.size,L0:minZoneLevel(id,0),L:level,
+  tier:data.guardian?'guardian':superSpawn?'champion':elite?'elite':'ordinary',Q:superSpawn?1.85:elite?1.32:1}));
+ return {t,x,y,r,level,rank,band,hp,max:hp,dmg:Math.round(data.dmg*(.84+level*.095)*(elite?1.2:1)*(superSpawn?1.7:1)),
+  speed:data.speed*(1+zones[id].drop*.04),vx:0,vy:0,a:random()*TAU,turn:random()*3,shoot:random()*2,
+  hit:0,poison:0,poisonTime:0,calmed:0,tier:elite||superSpawn?1:0,specialAt:game.time+3+random()*7,
+  windup:0,stunUntil:0,chargeFor:0,shieldUntil:0,facing:random()*TAU};
+}
+function clearSpawn(map,m){
+ const {x,y,r}=m;
+ return !nearbyRocks(map.rocks,x,y,r+10).some(o=>dist(x,y,o.x,o.y)<o.r+r+10)&&
+  !map.portals.some(o=>dist(x,y,o.x,o.y)<o.r+r+42)&&
+  !map.living.some(o=>!o.dead&&dist(x,y,o.x,o.y)<o.r+r+9);
+}
+function spawnMob(id,initial=false,forced=false){
+ const map=game.mapData[id],z=zones[id];
+ if(!map||isFrontier(id)||map.living.length>=145)return;
+ const {width,height,x:ox,y:oy}=F.geometry(id,false),random=game.random?.world||Math.random;
+ const guardian=GUARDIANS[id],t=forced||random()<.025&&!map.living.some(m=>m.t===guardian&&!m.pilotArena)?guardian:z.mob[Math.floor(random()*z.mob.length)];
+ for(let i=0;i<60;i++){
+  const near=!initial&&id===game.zone&&random()<.66&&!mobs[t].guardian;
+  const x=near?clamp(game.p.x+rnd(-980,980),100,width-100):100+random()*(width-200);
+  const y=near?clamp(game.p.y+rnd(-760,760),100,height-100):100+random()*(height-200);
+  if(dist(x,y,game.p?.x??ox,game.p?.y??oy)<(initial?360:310)||mobs[t].guardian&&regionBand(x,y,ox,oy)<2)continue;
+  const mob=classicActor(id,t,x,y,random);
+  if(!clearSpawn(map,mob))continue;
+  mob.id=++mobUid;map.living.push(mob);return;
+ }
+}
 let mobUid=0;
 function createLandmarks(id,r,rocks,portals){
  const {width:W,height:H,x:cx,y:cy}=F.geometry(id,false);
@@ -1420,6 +1494,44 @@ function createLandmarks(id,r,rocks,portals){
 function frontierEnabled(){return game.settings.expeditions===true&&!cloudSession}
 function isFrontier(id=game.zone){return Object.hasOwn(F.regions,id)}
 function routeDestinations(id){return [...zones[id].ports,...FW.portalPlan(id,frontierEnabled())]}
+function localRoutes(id=game.zone){
+ if(!frontierEnabled()||game.trial)return [];
+ const map=game.mapData[id];
+ if(map?.routes)return map.routes;
+ const pilot=E.PILOT_ZONES[id];
+ if(pilot){
+  const arena=pilot.guardianArena;
+  const risk=pilot.riskBranch, fork=pilot.safeRoute.waypoints.findIndex(p=>p.id===risk.waypoints[0].id);
+  return map.routes=[pilot.safeRoute,{...risk,waypoints:[...pilot.safeRoute.waypoints.slice(0,fork),...risk.waypoints]},
+   {...arena,waypoints:[{...arena.retreatPoint,label:'安全撤退点'}, {...arena,label:arena.name}]}];
+ }
+ const branch=E.FRONTIER_BRANCHES[id]||E.STAGE4_CLASSIC_ZONES[id];
+ if(!branch)return [];
+ const point=branch.anchor||branch.branchPoint;
+ return map.routes=[{id:branch.id+'.field',name:point.label,waypoints:[point]}];
+}
+function localWaypoint(){
+ if(game.localRoute?.zone!==game.zone)return null;
+ return game.localRoute.route.waypoints[game.localRoute.index]||null;
+}
+function updateLocalRoute(){
+ const at=localWaypoint();
+ if(!at||dist(game.p.x,game.p.y,at.x,at.y)>100)return;
+ const route=game.localRoute;
+ if(route.index+1<route.route.waypoints.length)route.index++;
+ else if(!route.route.portalTo){game.localRoute=null;toast('已抵达 '+at.label)}
+}
+function localRouteControls(){
+ return localRoutes().map(r=>'<button type="button" data-local-route="'+r.id+'">'+r.name+'</button>').join('');
+}
+function bindLocalRoutes(root){
+ for(const button of root.querySelectorAll('[data-local-route]'))button.onclick=()=>{
+  const route=localRoutes().find(r=>r.id===button.dataset.localRoute);
+  if(!route)return;
+  game.localRoute={route,zone:game.zone,index:0};game.navTarget=null;
+  updateLocalRoute();closeModal();syncHud(true);
+ };
+}
 function activateDimensions(id){
  const d=F.geometry(id,frontierEnabled()||(isFrontier(id)&&game.user==='tactical-training'));
  W=d.width;H=d.height;cx=d.x;cy=d.y;
@@ -1461,7 +1573,8 @@ function renderExpedition(){
  b.innerHTML='<p class="journey-notice"><strong>远征目的：</strong>进入不同生态，用走位、打断、撤退和配装对抗更高等级的怪物。训练无需解锁，不会改变主线。</p>'+
   '<div class="route-list"><button id="frontierToggle">'+(on?'关闭边境世界':'启用边境世界')+'</button><button id="frontierTraining">黑潮独立演练</button></div>'+
   '<div class="route-list"><button id="frontierOdds" type="button">查看终局品质试算</button></div><p id="frontierOddsResult" class="notice" hidden aria-live="polite"></p>'+
-  '<p class="notice">海洋新增珊瑚航廊 LV95–145，丛林新增树冠前哨 LV135–195。旧区域中心、旧地标和旧传送门坐标不变。'+previewRarityText()+'</p>'+
+  '<p class="notice">启用后可查看当前区域的支路。海洋航廊 LV95–145，丛林树冠前哨 LV135–195。'+previewRarityText()+'</p>'+
+  (localRoutes().length?'<div class="section-title">追踪本区路线</div><div class="route-list">'+localRouteControls()+'</div>':'')+
   '<div class="inspection-grid">'+groups+'</div>'+
   '<div class="section-title">成长规则与专精</div><p class="notice">旧角色默认为经典经验；切换会保留等级和本级进度比例。LV64 起每三等级获得一点，999 级后边境战斗累积荣誉而不加战力。'+
   (growth?' · 剩余 '+(points-spent)+' 点 / '+points+' · 荣誉 '+(meta?.honor||0):'')+'</p>'+
@@ -1474,6 +1587,7 @@ function renderExpedition(){
    }).join('')+'</div><button id="resetSpecializations" type="button" '+(spent===0?'disabled':'')+'>重规划专精</button>')+
   '<div class="section-title">战地日志</div><p id="frontierLog" class="notice">'+(game.frontierLog||'尚无本次会话的边境记录。')+'</p>';
  bindRoutes(b);
+ bindLocalRoutes(b);
  $('frontierToggle').onclick=toggleFrontier;
  $('frontierOdds').onclick=()=>{
   const data=F.lootTails(999,'apex',1,true),out=$('frontierOddsResult');
@@ -1503,7 +1617,7 @@ function tilePosition(id,x,y){
  if(isFrontier(id))return x/F.geometry(id,true).width;
  return Math.max((x-6800)/2800,(y-5000)/2200,0);
 }
-function isExtension(id,x,y){return isFrontier(id)||Object.hasOwn(F.wings,id)&&(x>=6800||y>=5000)}
+function isExtension(id,x,y){return isFrontier(id)||x>=6800||y>=5000}
 function syncExpeditionTiles(map){
  const id=game.zone,p=game.p;
  if(!map.chunks||!frontierEnabled()||game.trial)return;
@@ -1512,11 +1626,16 @@ function syncExpeditionTiles(map){
  const rebuild=cellKey!==map.activeCells;
  if(rebuild){
   map.activeCells=cellKey;
-  map.living=map.living.filter(m=>!m.frontier);
+  map.living=map.living.filter(m=>{
+   if(!m.chunkActor&&!m.frontier)return true;
+   for(const e of game.equipped)e.lastHits.delete(m.id);
+   return false;
+  });
   map.rocks=[...map.baseRocks];
   map.decor=[...map.baseDecor];
  }
- const boss=FW.siteBoss(id);
+ const boss=FW.siteBoss(id),local=!isFrontier(id)&&!Object.hasOwn(F.wings,id);
+ const tilePopulation=E.PILOT_ZONES[id]?138:144;
  const safe=(a,r=0)=>
   dist(a.x,a.y,x,y)>395+r&&(!boss||dist(a.x,a.y,boss.x,boss.y)>345+r)&&
   !map.portals.some(o=>dist(a.x,a.y,o.x,o.y)<135+r);
@@ -1524,30 +1643,41 @@ function syncExpeditionTiles(map){
   let tile=map.chunks.get(key);
   if(!tile) {
    tile=F.terrainChunk(id,ix,iy);
-   tile.rocks=tile.rocks.filter(a=>isExtension(id,a.x,a.y)&&safe(a,a.r));
+   tile.rocks=tile.rocks.filter(a=>isExtension(id,a.x,a.y)&&safe(a,a.r)&&!E.protectsRoute?.(id,a.x,a.y,a.r));
    tile.decor=tile.decor.filter(a=>isExtension(id,a.x,a.y));
    tile.spawns=tile.spawns.filter(a=>isExtension(id,a.x,a.y)&&safe(a,35)&&
+    !E.protectsSafeRoute?.(id,a.x,a.y,35)&&
     tile.rocks.every(o=>dist(a.x,a.y,o.x,o.y)>o.r+50));
    tile.actors=[];map.chunks.set(key,tile);
   }
   if(rebuild){map.rocks.push(...tile.rocks);map.decor.push(...tile.decor)}
-  const pool=isFrontier(id)?F.regions[id].mob:id==='ocean'?F.regions.blacktide.mob:F.regions.canopy.mob;
+ }
+ if(rebuild)indexRocks(map.rocks);
+ const pool=local?zones[id].mob:isFrontier(id)?F.regions[id].mob:id==='ocean'?F.regions.blacktide.mob:F.regions.canopy.mob;
+ for(const {ix,iy,id:key} of cells){
+  const tile=map.chunks.get(key);
   const lockedChampion=id==='blacktide'&&ix===5&&iy===3?{x:5680,y:3570,roll:1,affix:.65}:null;
   const spawns=lockedChampion&&tile.spawns.every(a=>dist(a.x,a.y,lockedChampion.x,lockedChampion.y)>70)?
    [...tile.spawns.slice(0,2),lockedChampion]:tile.spawns;
   spawns.forEach((a,i)=>{
    let m=tile.actors[i];
    if(m?.dead&&m.spawnAgain===undefined)m.spawnAgain=game.time+72;
-   if((!m||m.dead&&game.time>=m.spawnAgain)&&dist(p.x,p.y,a.x,a.y)>285){
+   const rested=(map.spawnCooldowns?.get(key+':'+i)||0)<=game.time;
+   if(rested&&(!m||m.dead&&game.time>=m.spawnAgain)&&dist(p.x,p.y,a.x,a.y)>285){
     const kind=a.roll>.89?'champion':a.roll>.60?'elite':'ordinary';
     const level=a===lockedChampion?620:F.routeLevel(id,tilePosition(id,a.x,a.y));
-    m=FW.actor(id,pool[i%3],level,kind,a.affix,a.x,a.y,game.time,++mobUid);
+    const type=pool[i%3],uid=mobUid+1;
+    m=local?classicActor(id,type,a.x,a.y,F.random(F.zoneSeed(id)+ix*1831+iy*719+i)):
+     FW.actor(id,type,level,kind,a.affix,a.x,a.y,game.time,uid);
+    if(map.living.length>=tilePopulation||a!==lockedChampion&&!clearSpawn(map,m))return;
+    mobUid=uid;m.id=uid;m.chunkActor=true;
     tile.actors[i]=m;
     map.living.push(m);
-   }else if(rebuild&&m&&!m.dead)map.living.push(m);
+   }else if(m&&!m.dead&&map.living.length<tilePopulation&&!map.living.includes(m))map.living.push(m);
   });
  }
- if(rebuild)indexRocks(map.rocks);
+ pruneExpeditionTiles(map,cells);
+ if(local)activatePilotArena(map);
  if(!boss)return;
  const permitted=realmNow()>=(game.frontier?.cooldowns?.[id]||0)&&game.time>=(map.guardianRestUntil||0);
  const nearby=dist(p.x,p.y,boss.x,boss.y)<F.CHUNK*1.6;
@@ -1556,18 +1686,155 @@ function syncExpeditionTiles(map){
   map.living.push(map.frontierBoss);
  }else if(map.frontierBoss&&!map.frontierBoss.dead&&nearby&&!map.living.includes(map.frontierBoss))map.living.push(map.frontierBoss);
 }
+function pruneExpeditionTiles(map,cells){
+ if(map.spawnCooldowns)for(const [id,until] of map.spawnCooldowns)if(until<=game.time)map.spawnCooldowns.delete(id);
+ if(map.chunks.size<=18)return;
+ const active=new Set(cells.map(c=>c.id));map.spawnCooldowns??=new Map();
+ for(const [key,tile] of map.chunks){
+  if(map.chunks.size<=18)break;
+  if(active.has(key))continue;
+  tile.actors.forEach((m,i)=>{
+   if(m?.dead)map.spawnCooldowns.set(key+':'+i,m.spawnAgain??game.time+72);
+  });
+  map.chunks.delete(key);
+ }
+}
+function activatePilotArena(map){
+ const arena=E.PILOT_ZONES[game.zone]?.guardianArena;
+ if(!arena||map.pilotGuardian||map.living.length>=145)return;
+ const p=game.p,gap=dist(p.x,p.y,arena.x,arena.y);
+ if(gap>arena.radius||gap<230)return;
+ const m=classicActor(game.zone,GUARDIANS[game.zone],arena.x,arena.y,F.random(F.zoneSeed(arena.id)));
+ if(!clearSpawn(map,m))return;
+ m.id=++mobUid;m.pilotArena=arena;map.pilotGuardian=m;map.living.push(m);
+}
+function prepareEcologyWave(map,event){
+ const live=map.living.filter(m=>!m.dead&&m.ecologyId===event.eventId).length;
+ const needed=event.combatGoal-event.combatDone-live;
+ if(needed<=0||game.time<(event.nextWaveAt||0))return;
+ event.nextWaveAt=game.time+1;
+ event.waveAttempt=(event.waveAttempt||0)+1;
+ const random=F.random(F.zoneSeed(event.eventId)+event.waveAttempt*187),zone=game.zone,p=game.p;
+ const types=zones[zone].mob;
+ let count=0;
+ for(let i=0;i<40&&count<needed&&map.living.length<145;i++){
+  const a=random()*TAU,r=118+random()*142;
+  const mob=classicActor(zone,types[i%types.length],event.x+Math.cos(a)*r,event.y+Math.sin(a)*r,random);
+  if(dist(p.x,p.y,mob.x,mob.y)<mob.r+p.r+80||!clearSpawn(map,mob))continue;
+  mob.id=++mobUid;mob.ecologyId=event.eventId;mob.ecologyHome=event;map.living.push(mob);count++;
+ }
+}
+function cleanEcologyWave(map,event){
+ map.living=map.living.filter(m=>{
+  if(m.ecologyId!==event.eventId)return true;
+  for(const e of game.equipped)e.lastHits.delete(m.id);
+  return false;
+ });
+}
+function settleEcology(map,event,mode){
+ if((game.frontier?.eventSlot||0)>=event.slot||game.time<(event.retryAt||0))return false;
+ const draft={...event},bag={...game.bags};
+ const award=E.settleEcologyEvent(draft,mode,new Set(),bag,99999,game.time);
+ if(!award.ok)return false;
+ const xp=questXP(award.grantedXP);
+ if(!updateFrontierProgress({eventSlot:event.slot},{...xp.fields,bag})){
+  event.retryAt=game.time+2;return false;
+ }
+ Object.assign(event,draft);game.bags=bag;installQuestXP(xp);
+ cleanEcologyWave(map,event);
+ map.ecologyReceipt={...award,rule:globalThis.PetalRules.version};
+ toast(event.name+' · +'+award.grantedXP+' XP · '+(award.overflow?'满仓，花瓣未发放':'花瓣 +1'));
+ return true;
+}
+function updateEcology(map){
+ const zone=game.zone,p=game.p,pilot=E.PILOT_ZONES[zone];
+ if(!pilot||!frontierEnabled())return;
+ const slot=Math.floor(realmNow()/480000);
+ let e=map.ecology;
+ let phase=e&&E.ecologyPhase(e,game.time);
+ if(phase==='expired'&&e.status!=='expired'){e.status='expired';cleanEcologyWave(map,e)}
+ if(!e||e.slot!==slot&&(phase==='expired'||phase==='settled')){
+  const anchor=pilot.ecologyAnchor;
+  if(slot<=(game.frontier?.eventSlot||0)||dist(p.x,p.y,anchor.x,anchor.y)>410)return;
+  e=map.ecology=E.createEcologyEvent(zone,F.zoneSeed(zone),slot,game.time);phase='warning';
+ }
+ if(phase!=='active')return;
+ prepareEcologyWave(map,e);
+ if(game.mode==='defend')E.advanceEcologyEvent(e,{type:'beacon',zone,x:p.x,y:p.y},game.time);
+ if(e.exploreDone>=e.exploreBeacons)settleEcology(map,e,'explore');
+ else if(e.combatDone>=e.combatGoal)settleEcology(map,e,'combat');
+}
+function updateBranchEffects(map,branch,dt){
+ if(!branch)return;
+ if(branch.damage&&map.branchHitCycle!==branch.cycle&&damagePlayer(maxHP()*branch.damage,branch.name,'arcane'))map.branchHitCycle=branch.cycle;
+ if(game.dead)return;
+ if(branch.heal)game.p.hp=Math.min(maxHP(),game.p.hp+maxHP()*branch.heal*dt);
+ if(branch.suppress&&map.branchBraceCycle!==branch.cycle){
+  map.branchBraceCycle=branch.cycle;
+  for(const m of map.living){
+   if(m.dead||mobs[m.t].guardian||dist(m.x,m.y,branch.x,branch.y)>branch.radius)continue;
+   m.stunUntil=Math.max(m.stunUntil||0,game.time+3);
+  }
+  toast(branch.name+' · 援兵停滞 3 秒');
+ }
+}
+function drawLocalTerrain(map){
+ if(!frontierEnabled()||game.trial)return;
+ const paths=localRoutes();
+ for(const [i,route] of paths.entries()){
+  const points=route.waypoints,color=i===0?'#e5e9ac':'#fed3a4';
+  ctx.save();ctx.strokeStyle=color+'66';ctx.lineWidth=5;ctx.setLineDash([16,16]);
+  ctx.beginPath();points.forEach(({x,y},idx)=>idx===0?ctx.moveTo(x,y):ctx.lineTo(x,y));ctx.stroke();ctx.setLineDash([]);
+  for(const point of points)if(visible(point.x,point.y,130))drawFieldMark(point,point.label,color,24);
+  ctx.restore();
+ }
+ const data=E.FRONTIER_BRANCHES[game.zone]||E.STAGE4_CLASSIC_ZONES[game.zone];
+ const at=data?.anchor||data?.branchPoint;
+ if(at&&visible(at.x,at.y,data.radius||380)){
+  const cut=E.branchState(game.zone,at.x,at.y,game.time);
+  const color={warning:'#ffda98',active:'#ffad85',rest:'#b9f0c7'}[cut.phase];
+  circle(cut.x,cut.y,cut.radius,color+'20',color,3);
+  drawFieldMark(at,at.label+' · '+{warning:'预警',active:'生效',rest:'通行'}[cut.phase]+' '+Math.ceil(cut.remaining)+'秒',color,32);
+ }
+ const event=map.ecology;
+ if(!event)return;
+ const phase=E.ecologyPhase(event,game.time);
+ if(phase!=='warning'&&phase!=='active')return;
+ const color=phase==='warning'?'#ffddab':'#bef1da';
+ if(visible(event.x,event.y,event.radius))circle(event.x,event.y,event.radius,color+'16',color,2);
+ for(const point of event.beacons){
+  const done=event.beaconVisits.includes(point.id);
+  if(visible(point.x,point.y,128))drawFieldMark(point,done?'信标已点亮':'守势点亮信标',done?'#c4f2b1':color,point.r);
+ }
+}
+function drawFieldMark(point,text,color,r){
+ circle(point.x,point.y,r,color+'25',color,2);
+ ctx.save();ctx.font='700 15px system-ui';ctx.textAlign='center';ctx.strokeStyle='#213534';ctx.fillStyle=color;ctx.lineWidth=4;
+ ctx.strokeText(text,point.x,point.y-r-7);ctx.fillText(text,point.x,point.y-r-7);ctx.restore();
+}
 function settleFrontierGuardian(m){
  const current=F.progress(game.frontier,game.p.level),zone=game.zone;
  const time=realmNow();
  if((current.cooldowns[zone]||0)>time)return false;
  const d=m.frontier,rng=game.random.loot,drops=mobs[m.t].drop;
- const type=drops[Math.floor(rng()*drops.length)],rank=F.liveDrop(m.level,d.kind,d.affix,rng()),key=inventoryKey(type,rank);
+ const reward=m.pendingGuardianReward??={type:drops[Math.floor(rng()*drops.length)],rank:F.liveDrop(m.level,d.kind,d.affix,rng())};
+ const {type,rank}=reward,key=inventoryKey(type,rank);
  if((game.bags[key]||0)>=99999){toast('本品质库存已满，请先留出空间。');return false}
  const bag={...game.bags,[key]:(game.bags[key]||0)+1};
  const guardians={...game.guardians,[zone]:(game.guardians[zone]||0)+1};
  const cooldowns={...current.cooldowns,[zone]:Math.floor(time)+240000};
- if(!updateFrontierProgress({site:zone,cooldowns},{bag,guardians}))return false;
- game.bags=bag;game.guardians=guardians;game.mapData[game.zone].guardianRestUntil=game.time+240;
+ const combo=nextComboCount(),base=8+m.level*4+10;
+ const gain=current.growth?F.xpAward(game.p.level,m.level,d.kind):Math.round(base*(1+comboBonus(combo)));
+ const xp=questXP(gain,22);xp.fields.p.kills=Math.min(1e9,game.p.kills+1);
+ const honor=game.p.level===F.LIMIT&&current.growth?
+  Math.min(999999999,current.honor+Math.floor(F.xpAward(806,m.level,d.kind)/100)):current.honor;
+ const earlier=game.codex[m.t],codex={...game.codex,[m.t]:{seen:true,kills:(earlier?.kills||0)+1,maxLevel:Math.max(earlier?.maxLevel||0,m.level)}};
+ const j=game.journal[zone],journal=j?.claimed||!j?game.journal:{...game.journal,[zone]:{...j,kills:j.kills+1}};
+ const chronicle=game.chronicle?structuredClone(game.chronicle):null;
+ if(chronicle){CH.apply(chronicle,{type:'kill',zone,actor:m.t});CH.apply(chronicle,{type:'guardian',zone})}
+ if(!updateFrontierProgress({site:zone,cooldowns,honor},{...xp.fields,bag,guardians,codex,journal,...(chronicle?{chronicle}:{})}))return false;
+ game.bags=bag;game.guardians=guardians;game.codex=codex;game.journal=journal;game.chronicle=chronicle;
+ registerComboKill();installQuestXP(xp);game.mapData[zone].guardianRestUntil=game.time+240;
  game.frontierLog='已击败 '+mobs[m.t].name+' · 已到账 '+rarity[rank].en+' '+pets[type].name;
  toast(game.frontierLog);return true;
 }
@@ -1639,11 +1906,12 @@ function drawFrontierMarkers(map){
  for(const m of map.living){
   if(m.dead)continue;
   if(m.arcCast&&visible(m.arcCast.x,m.arcCast.y,470))FW.ground(ctx,m.arcCast,game.time,'法术 · '+mobs[m.t].name);
-  if(m.encounter?.phase===2)for(const n of m.encounter.nodes)if(visible(n.x,n.y,46))FW.markNode(ctx,n);
+  if(m.encounter?.phase===2&&game.time>=m.encounter.announceUntil)for(const n of m.encounter.nodes)if(visible(n.x,n.y,46))FW.markNode(ctx,n);
  }
 }
 function updateFrontierMob(m,map,d){
  const p=game.p,due=m.specialAt||0,e=m.encounter,s=m.frontier.stats;
+ if(e?.announceUntil>game.time)return;
  if(e&&F.encounterGuard(e,m.hp/m.max,game.time)&&game.mode==='defend'&&F.openNode(e,p,game.time)){
   toast(e.nodes.every(n=>n.done)?'护罩破裂 · 4 秒反击窗口':'已压制节点 · 前往另一侧');
  }
@@ -1671,13 +1939,15 @@ function updateFrontierMob(m,map,d){
  const alternate=e&&e.phase>=2&&((e.castCount||0)%2)===1;
  if(e)e.castCount=(e.castCount||0)+1;
  const variant=m.frontier.zone==='eclipse'?(alternate?'rift':'star'):m.frontier.style==='guard'?'tide':m.frontier.style==='snare'?'rift':'star';
- const cast=F.cast(variant,p,W,game.time);
- cast.impact=game.time+(e?m.level>=900?1.6:1.85:1.35);
+ const pattern=m.colossus?(e.phase===2?'rift':e.phase===3&&!alternate?'star':'tide'):variant;
+ const cast=F.cast(pattern,p,W,game.time);
+ cast.impact=game.time+(m.colossus?e.phases[e.phase].telegraph:e?m.level>=900?1.6:1.85:1.35);
  cast.r=e&&e.phase===3?120:88;cast.width=282;
  m.arcCast=cast;map.nextArcAt=cast.impact+(e?2.6:1.2);
 }
 function frontierHarm(m,dmg,channel){
  const e=m.encounter,h=m.hp, guarded=e&&F.encounterGuard(e,h/m.max,game.time);
+ if(e?.announceUntil>game.time)return 0;
  if(guarded&&!e.primed)return 0;
  const resistance=channel==='arcane'?m.frontier.stats.magic:m.frontier.stats.physical;
  const supported=m.supportUntil>game.time?.86:1;
@@ -1686,9 +1956,16 @@ function frontierHarm(m,dmg,channel){
  const soft=guarded?.72:(e?.phase===2&&game.time<e.openUntil)?1.32:1;
  const shieldedAtRange=m.t==='trenchRay'&&m.frontier.kind==='champion'&&channel==='arcane'&&dist(m.x,m.y,game.p.x,game.p.y)>165;
  let applied=dmg*(1-resistance)*(frontal?.58:1)*soft*supported*(shieldedAtRange?.58:1);
- if(e&&e.phase===1)applied=Math.min(applied,Math.max(0,h-m.max*.76));
+ const stop=e?.phases?.[e.phase+1]?.threshold??(e?.phase===1?.76:0);
+ if(stop)applied=Math.min(applied,Math.max(0,h-m.max*stop));
  if(m.settleRetryAt>game.time)applied=Math.min(applied,Math.max(0,h-1));
  return Math.max(0,applied);
+}
+function announceGiantPhase(m){
+ const e=m.encounter;
+ if(!e?.phases||!F.advanceEncounter(e,m.hp/m.max,game.time))return;
+ m.arcCast=null;m.specialAt=e.announceUntil+.8;
+ toast(e.phase===2?'黑潮守卫 · 双节点护罩即将展开':'黑潮守卫 · 深潮爆发即将开始');
 }
 function activeWater(p){
  const c=game.frontierEvent;
@@ -1699,27 +1976,34 @@ function viewHeight(){return game.height/(game.zoom*projectionFactor())}
 
 function drawLandmark(l,zone){if(visible(l.x,l.y,l.r+32))globalThis.PetalArt.landmark(ctx,l,zone,game.time,motionReduced())}
 
-function nearbyRocks(rocks,x,y){const lookup=ROCK_GRID.get(rocks);if(!lookup)return rocks;const gx=Math.floor(x/GRID_SIZE),gy=Math.floor(y/GRID_SIZE),out=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const bucket=lookup.get((gx+a)+','+(gy+b));if(bucket)out.push(...bucket)}return out}
-function slideCircle(a,dx,dy,r,rocks){let nx=clamp(a.x+dx,r+27,W-r-27),ny=clamp(a.y+dy,r+27,H-r-27);for(let n=0;n<2;n++){for(const o of nearbyRocks(rocks,nx,ny)){let vx=nx-o.x,vy=ny-o.y,d=Math.hypot(vx,vy),min=r+o.r+1;if(d<min){if(d<.001){vx=1;vy=0;d=1}nx=o.x+vx/d*min;ny=o.y+vy/d*min;nx=clamp(nx,r+27,W-r-27);ny=clamp(ny,r+27,H-r-27)}}}a.x=nx;a.y=ny}
+function nearbyRocks(rocks,x,y,reach=64){
+ const index=ROCK_GRID.get(rocks);if(!index)return rocks;
+ const radius=reach+index.largest,cell=n=>Math.floor(n/GRID_SIZE),out=[];
+ for(let a=cell(x-radius);a<=cell(x+radius);a++)for(let b=cell(y-radius);b<=cell(y+radius);b++){
+  const bucket=index.lookup.get(a+','+b);if(bucket)out.push(...bucket);
+ }
+ return out;
+}
+function slideCircle(a,dx,dy,r,rocks){let nx=clamp(a.x+dx,r+27,W-r-27),ny=clamp(a.y+dy,r+27,H-r-27);for(let n=0;n<2;n++){for(const o of nearbyRocks(rocks,nx,ny,r+1)){let vx=nx-o.x,vy=ny-o.y,d=Math.hypot(vx,vy),min=r+o.r+1;if(d<min){if(d<.001){vx=1;vy=0;d=1}nx=o.x+vx/d*min;ny=o.y+vy/d*min;nx=clamp(nx,r+27,W-r-27);ny=clamp(ny,r+27,H-r-27)}}}a.x=nx;a.y=ny}
 function performDash(){if(!game.active||game.paused||game.dead||game.p.dashCooldown>0)return false;const v=moveInput();let dx=v.dx,dy=v.dy;if(Math.hypot(dx,dy)<.12){dx=Math.cos(game.p.angle);dy=Math.sin(game.p.angle)}const norm=Math.hypot(dx,dy)||1;game.p.dashVX=dx/norm;game.p.dashVY=dy/norm;game.p.dashTime=.20;game.p.dashIFrames=.27;game.p.dashCooldown=5.2;if((game.frontier?.ranks?.wind||0)>=80)game.p.dashCooldown-=.38;
  pulse(game.p.x,game.p.y,'#ddc6ff',10);toast('闪避冲刺');return true}
-function swapLoadout(){if(!game.active||game.paused||game.dead||game.deckCooldown>0)return;if(game.trial?.loadout!=null){toast('对照试装锁定构筑，结算后可换另一套。');return}const temp=game.slots;game.slots=game.backupSlots;game.backupSlots=temp;game.deck=1-game.deck;game.deckCooldown=2.6;game.p.hp=Math.min(game.p.hp,maxHP());resetEquip();for(const e of game.equipped){e.hp=0;e.cd=e.reloadTotal=Math.max(2.5,petalReloadTime(e.t))}fillSlots();saveGame();toast('切换至 '+(game.deck===0?'A':'B')+' 构筑 · 需重新装填')}
+function swapLoadout(){if(!game.active||game.paused||game.dead||game.deckCooldown>0)return;if(game.trial?.loadout!=null){toast('对照试装锁定构筑，结算后可换另一套。');return}const temp=game.slots;game.slots=game.backupSlots;game.backupSlots=temp;game.deck=1-game.deck;game.deckCooldown=2.6;game.p.hp=Math.min(game.p.hp,maxHP());resetEquip();for(const e of game.equipped){e.hp=0;e.cd=e.reloadTotal=Math.max(2.5,petalReloadTime(e.t,e.r))}fillSlots();saveGame();toast('切换至 '+(game.deck===0?'A':'B')+' 构筑 · 需重新装填')}
 
-function damagePlayer(dmg,source='战斗伤害',channel='physical'){if(game.dead||game.p.dashIFrames>0||game.time-game.p.lastHit<.32)return false;let shield=(game.mode==='defend'?.69:1)*(activeBoon('ward')?.72:1);let protectedDamage=dmg*shield*(game.skillBuffs.barrier>game.time?.58:1)*(syner('fortress')?1-.09*syner('fortress'):1);if(game.mode==='defend')protectedDamage*=1-specialization('ward');
+function damagePlayer(dmg,source='战斗伤害',channel='physical'){if(game.dead||game.p.dashIFrames>0||game.time-game.p.lastHit<.32)return false;let shield=(game.mode==='defend'?.69:1)*(activeBoon('ward')?.72:1);let protectedDamage=dmg*shield*(game.skillBuffs.barrier>game.time?.58:1)*(syner('fortress')?1-.09*syner('fortress'):1);if(game.mode==='defend')protectedDamage*=(1-specialization('ward'))*(hasVariant('shell')?E.VARIANT_PETALS.mirrorDew.guard:1);
  if(channel==='arcane'){
   const lens=game.equipped.find(e=>e.t==='lotusMirror'&&e.cd<=0&&e.hp>0);
   if(lens){
-   protectedDamage*=.68;lens.hp=0;lens.cd=lens.reloadTotal=petalReloadTime(lens.t);
+   protectedDamage*=.68;lens.hp=0;lens.cd=lens.reloadTotal=petalReloadTime(lens.t,lens.r);
    floating(game.p.x,game.p.y-63,'莲镜 · 折射','#cce4fb');
   }
  }
  if(game.p.armorLayers>0){protectedDamage=Math.max(1,protectedDamage-rootedArmor());game.p.armorLayers--;floating(game.p.x,game.p.y-58,'护甲抵挡','#d6f7eb')}const applied=Math.min(Math.max(0,game.p.hp),protectedDamage);if(applied>0){game.p.lastDamage={source,amount:applied};if(game.trial)game.trial.damageTaken+=applied}game.p.hp-=protectedDamage;game.p.lastHit=game.time;game.p.glow=.5;floating(game.p.x,game.p.y-35,'−'+Math.ceil(applied),'#ffb1a6');if(game.p.hp<=0){game.p.hp=0;die()}return true}
-function questXP(gain){
+function questXP(gain,hpPerLevel=30){
  const gained=globalThis.PetalJourney.awardExperience(game.p.level,game.p.xp,gain,modernXP);
  if(game.frontier?.growth&&gained.level===F.LIMIT)gained.xp=0;
  const levels=gained.level-game.p.level,capacity=slotCapacity(gained.level),expanded=capacity>game.slots.length;
  const extend=slots=>expanded?Array.from({length:capacity},(_,i)=>slots[i]||{t:'basic',r:0}):slots;
- return {levels,expanded,fields:{p:{...gained,kills:game.p.kills,hp:Math.min(maxHP(gained.level),game.p.hp+30*levels)},
+ return {levels,expanded,fields:{p:{...gained,kills:game.p.kills,hp:Math.min(maxHP(gained.level),game.p.hp+hpPerLevel*levels)},
   slots:extend(game.slots),backupSlots:extend(game.backupSlots)}};
 }
 function installQuestXP({fields,expanded}){
@@ -1845,16 +2129,21 @@ function chooseDropRank(m){if(m.frontier)return F.liveDrop(m.level,m.frontier.ki
   dmg=frontierHarm(m,dmg*(1+specialization(channel==='arcane'?'arcane':'ring')),channel);
   if(dmg<=0)return 0;
  }else{const armor=armorOf(m);dmg=Math.max(1,dmg-armor);}
- const applied=Math.min(Math.max(0,m.hp),dmg);if(game.trial)game.trial.damageDealt+=applied;m.hp-=dmg;m.hit=.12;if(dmg>0)m.aggroUntil=game.time+8;if(applied>0&&!quiet)floating(x,y,'−'+Math.round(applied),'#fff4c2');if(m.hp<=0){
+ const applied=Math.min(Math.max(0,m.hp),dmg);if(game.trial)game.trial.damageDealt+=applied;m.hp-=dmg;announceGiantPhase(m);m.hit=.12;if(dmg>0)m.aggroUntil=game.time+8;if(applied>0&&!quiet)floating(x,y,'−'+Math.round(applied),'#fff4c2');if(!quiet)combatFeedback(m,x,y,applied);if(m.hp<=0){
  const settled=m.frontier&&m.encounter&&!game.trial;
  if(settled&&!settleFrontierGuardian(m)){m.hp=1;m.settleRetryAt=game.time+2;return applied}
- m.dead=true;if(game.trial){game.p.kills++;pulse(m.x,m.y,mobs[m.t].color,10);return applied}recordMob(m,true);game.p.kills++;chronicleEvent({type:'kill',zone:game.zone,actor:m.t});
- if(mobs[m.t].guardian)chronicleEvent({type:'guardian',zone:game.zone});const combo=registerComboKill();const mission=game.journal[game.zone];if(mission&&!mission.claimed){mission.kills++;if(mission.kills===QUESTS[game.zone].goal)toast('探索任务已完成！点击任务面板领取奖励')}if(mobs[m.t].guardian&&!settled){game.guardians[game.zone]=(game.guardians[game.zone]||0)+1;toast('击败区域守卫：'+mobs[m.t].name)}const baseXP=8+(m.level||1)*4+(m.tier?10:0);const kind=m.frontier?.kind||(mobs[m.t].guardian?'guardian':m.tier?'elite':'ordinary');
+ m.dead=true;if(settled){pulse(m.x,m.y,mobs[m.t].color,14);return applied}if(game.trial){game.p.kills++;pulse(m.x,m.y,mobs[m.t].color,10);return applied}recordMob(m,true);game.p.kills++;
+ const ecology=game.mapData[game.zone].ecology;
+ if(ecology&&m.ecologyId===ecology.eventId)E.advanceEcologyEvent(ecology,{type:'kill',zone:game.zone,x:m.x,y:m.y,id:m.id},game.time);
+ chronicleEvent({type:'kill',zone:game.zone,actor:m.t});
+ if(mobs[m.t].guardian)chronicleEvent({type:'guardian',zone:game.zone});const combo=registerComboKill();const mission=game.journal[game.zone];if(mission&&!mission.claimed){mission.kills++;if(mission.kills===QUESTS[game.zone].goal)toast('探索任务已完成！点击任务面板领取奖励')}if(mobs[m.t].guardian){game.guardians[game.zone]=(game.guardians[game.zone]||0)+1;toast('击败区域守卫：'+mobs[m.t].name)}const baseXP=8+(m.level||1)*4+(m.tier?10:0);const kind=m.frontier?.kind||(mobs[m.t].guardian?'guardian':m.tier?'elite':'ordinary');
 const earnedXP=game.frontier?.growth?F.xpAward(game.p.level,m.level,kind):Math.max(1,Math.round(baseXP*(1+combo.bonus)*(game.worldEvent?.type==='bloodmoon'?1.28:1)));
 if(game.p.level===F.LIMIT&&game.frontier?.growth&&m.frontier&&m.level>=430){
  game.frontier.honor=Math.min(999999999,game.frontier.honor+Math.max(1,Math.floor(F.xpAward(806,m.level,kind)/100)));
-}if(game.p.level<999)game.p.xp=Math.min(1e9,game.p.xp+earnedXP);if(combo.count===5||combo.count===10||combo.count===20)toast('连杀 '+combo.count+' · 经验加成 '+Math.round(combo.bonus*100)+'%');if(combo.count>1&&combo.count%3===0)floating(m.x,m.y-34,'+'+earnedXP+' XP','#ffe5ad');while(game.p.level<999&&game.p.xp>=modernXP(game.p.level)){game.p.xp-=modernXP(game.p.level);game.p.level++;if(game.frontier?.growth&&game.p.level===F.LIMIT)game.p.xp=0;game.zoom=effectiveZoom();game.p.hp=clamp(game.p.hp+22,0,maxHP());ensureSlots(true);toast('升级！ LV '+game.p.level+' · 视野 '+Math.round(1/game.zoom*100)+'%');pulse(game.p.x,game.p.y,'#e7ed9c',18)}if(settled){saveGame();return applied}let mob=mobs[m.t],lo=mob.drop[Math.floor((game.random?.loot||Math.random)()*mob.drop.length)],rank=chooseDropRank(m);if(!m.frontier&&game.worldEvent?.type==='treasure'&&(game.random?.loot||Math.random)()<.28)rank=Math.min(7,rank+1);game.drops.push({x:m.x,y:m.y,t:lo,r:rank,life:mob.guardian?80:42,ang:(game.random?.visual||Math.random)()*TAU});if(mob.guardian)game.drops.push({x:m.x+32,y:m.y+10,t:mob.drop[1],r:Math.max(1,rank-1),life:80,ang:0});if((game.random?.loot||Math.random)()<.18)game.drops.push({x:m.x+((game.random?.visual||Math.random)()*34-17),y:m.y+((game.random?.visual||Math.random)()*34-17),t:'basic',r:Math.max(0,rank-2),life:28,ang:0});pulse(m.x,m.y,mob.color,10);if(game.p.kills%5===0)saveGame()}return applied}
-function registerComboKill(){const c=game.combo;c.count=game.time<=c.until?Math.min(100,c.count+1):1;c.until=game.time+7;return{count:c.count,bonus:Math.min(.5,Math.max(0,c.count-1)*.05)}}
+}if(game.p.level<999)game.p.xp=Math.min(1e9,game.p.xp+earnedXP);if(combo.count===5||combo.count===10||combo.count===20)toast('连杀 '+combo.count+' · 经验加成 '+Math.round(combo.bonus*100)+'%');if(combo.count>1&&combo.count%3===0)floating(m.x,m.y-34,'+'+earnedXP+' XP','#ffe5ad');while(game.p.level<999&&game.p.xp>=modernXP(game.p.level)){game.p.xp-=modernXP(game.p.level);game.p.level++;if(game.frontier?.growth&&game.p.level===F.LIMIT)game.p.xp=0;game.zoom=effectiveZoom();game.p.hp=clamp(game.p.hp+22,0,maxHP());ensureSlots(true);toast('升级！ LV '+game.p.level+' · 视野 '+Math.round(1/game.zoom*100)+'%');pulse(game.p.x,game.p.y,'#e7ed9c',18)}let mob=mobs[m.t],lo=mob.drop[Math.floor((game.random?.loot||Math.random)()*mob.drop.length)],rank=chooseDropRank(m);if(!m.frontier&&game.worldEvent?.type==='treasure'&&(game.random?.loot||Math.random)()<.28)rank=Math.min(7,rank+1);game.drops.push({x:m.x,y:m.y,t:lo,r:rank,life:mob.guardian?80:42,ang:(game.random?.visual||Math.random)()*TAU});if(mob.guardian)game.drops.push({x:m.x+32,y:m.y+10,t:mob.drop[1],r:Math.max(1,rank-1),life:80,ang:0});if((game.random?.loot||Math.random)()<.18)game.drops.push({x:m.x+((game.random?.visual||Math.random)()*34-17),y:m.y+((game.random?.visual||Math.random)()*34-17),t:'basic',r:Math.max(0,rank-2),life:28,ang:0});pulse(m.x,m.y,mob.color,10);if(game.p.kills%5===0)saveGame()}return applied}
+function nextComboCount(){return game.time<=game.combo.until?Math.min(100,game.combo.count+1):1}
+function comboBonus(count){return Math.min(.5,Math.max(0,count-1)*.05)}
+function registerComboKill(){const count=nextComboCount();game.combo.count=count;game.combo.until=game.time+7;return{count,bonus:comboBonus(count)}}
 function xpNeed(lvl){return 35+Math.floor(lvl*18+lvl*lvl*.9)}
 function floating(x,y,text,color){if(game.floats.length>55)game.floats.shift();game.floats.push({x,y,text,color,life:.85})}
 function pulse(x,y,color,num=8){for(let i=0;i<num;i++){const a=(game.random?.visual||Math.random)()*TAU,s=30+(game.random?.visual||Math.random)()*130;game.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3+(game.random?.visual||Math.random)()*.5,max:.8,color,r:2+(game.random?.visual||Math.random)()*3})}if(game.particles.length>220)game.particles.splice(0,game.particles.length-220)}
@@ -1872,22 +2161,25 @@ function transition(to){if(game.trial||!Object.hasOwn(zones,to)||!canEnterRegion
   }
   game.frontier=meta;
  }else saveGame();
- game.zone=to;activateDimensions(to);buildMap(to);
- game.frontierEvent=null;game.nextFrontierAt=game.time+45;clearTransientState();game.worldEvent=null;game.nextEventAt=game.time+55+(game.random?.world||Math.random)()*38;game.p.x=cx;game.p.y=cy;game.combo.count=0;game.combo.until=0;game.portalCool=2.7;game.portalTimer=0;game.portalTarget=null;game.bullets=[];game.friendlyShots=[];game.drops=[];game.particles=[];game.boon=null;resetEquip();for(const p of game.equipped)p.x=game.p.x,p.y=game.p.y;game.camera.x=game.p.x-game.width/game.zoom/2;game.camera.y=game.p.y-viewHeight()/2;chronicleEvent({type:'travel',zone:to,from:departed});game.chronicleHolds={};toast('已抵达 '+zones[to].name+' · '+zones[to].flavor);syncHud(true);saveGame()}
+ game.zone=to;game.localRoute=null;game.hitEffects=[];activateDimensions(to);buildMap(to);
+ game.frontierEvent=null;game.nextFrontierAt=game.time+45;clearTransientState();game.worldEvent=null;game.nextEventAt=game.time+55+(game.random?.world||Math.random)()*38;game.p.x=cx;game.p.y=cy;syncExpeditionTiles(game.mapData[to]);game.combo.count=0;game.combo.until=0;game.portalCool=2.7;game.portalTimer=0;game.portalTarget=null;game.bullets=[];game.friendlyShots=[];game.drops=[];game.particles=[];game.boon=null;resetEquip();for(const p of game.equipped)p.x=game.p.x,p.y=game.p.y;game.camera.x=game.p.x-game.width/game.zoom/2;game.camera.y=game.p.y-viewHeight()/2;chronicleEvent({type:'travel',zone:to,from:departed});game.chronicleHolds={};toast('已抵达 '+zones[to].name+' · '+zones[to].flavor);syncHud(true);saveGame()}
 function damageCaption(){
  const hit=game.p.lastDamage;
  if(!hit)return '';
  const amount=hit.amount>=1?Math.round(hit.amount*10)/10:'不足 1';
  return '最后伤害：'+hit.source+' · '+amount+' HP';
 }
-function die(){if(game.trial){game.p.hp=0;finishTraining('failed','训练中生命耗尽');return}game.skillEffects=[];game.skillBuffs={};game.worldEvent=null;game.dead=true;game.paused=true;game.boon=null;game.combo.count=0;game.combo.until=0;game.p.hp=0;game.mode='normal';resetInputs();$('deathCause').textContent=damageCaption();$('deathDesc').textContent='本次已经击败 '+game.p.kills+' 个生物。你将从 '+zones[game.zone].name+' 的安全点重新开始，装备和物品不会丢失。';$('death').classList.remove('hidden');saveGame()}
-function moveInput(){let dx=0,dy=0;if(keys.has('w')||keys.has('arrowup'))dy-=1;if(keys.has('s')||keys.has('arrowdown'))dy+=1;if(keys.has('a')||keys.has('arrowleft'))dx-=1;if(keys.has('d')||keys.has('arrowright'))dx+=1;if(joy.id!==null){dx=joy.dx;dy=joy.dy}else if(!dx&&!dy&&pointer.active&&game.settings.movement!=='keyboard'){const mx=pointer.x-game.width/2,my=pointer.y-game.height/2,d=Math.hypot(mx,my);if(d>53){dx=mx/d*clamp((d-53)/95,0,1);dy=my/d*clamp((d-53)/95,0,1)}}const l=Math.hypot(dx,dy);return l>1?{dx:dx/l,dy:dy/l}:{dx,dy}}
+function die(){if(game.trial){game.p.hp=0;finishTraining('failed','训练中生命耗尽');return}game.skillEffects=[];game.hitEffects=[];game.skillBuffs={};game.worldEvent=null;game.dead=true;game.paused=true;game.boon=null;game.combo.count=0;game.combo.until=0;game.p.hp=0;game.mode='normal';resetInputs();$('deathCause').textContent=damageCaption();$('deathDesc').textContent='本次已经击败 '+game.p.kills+' 个生物。你将从 '+zones[game.zone].name+' 的安全点重新开始，装备和物品不会丢失。';$('death').classList.remove('hidden');saveGame()}
+function moveInput(){let dx=0,dy=0;if(keys.has('w')||keys.has('arrowup'))dy-=1;if(keys.has('s')||keys.has('arrowdown'))dy+=1;if(keys.has('a')||keys.has('arrowleft'))dx-=1;if(keys.has('d')||keys.has('arrowright'))dx+=1;if(joy.id!==null){dx=joy.dx;dy=joy.dy}else if(!dx&&!dy&&pointer.active&&game.settings.movement!=='keyboard'){const [ox,oy]=game.giantCamera?proj(game.p.x,game.p.y):[game.width/2,game.height/2];const mx=pointer.x-ox,my=pointer.y-oy,d=Math.hypot(mx,my);if(d>53){dx=mx/d*clamp((d-53)/95,0,1);dy=my/d*clamp((d-53)/95,0,1)}}const l=Math.hypot(dx,dy);return l>1?{dx:dx/l,dy:dy/l}:{dx,dy}}
 // V5.9: world-space petal geometry and directional creature collision silhouettes.
 // Distances remain in world units at any device zoom, keeping gameplay deterministic.
 const PETAL_WORLD_SCALE=.80;
 function petalContactRadius(def){return def.size*PETAL_WORLD_SCALE*.74}
 function mobCollider(m){
  const t=m.t||'',r=m.r||1;
+ const profiles=mobCollider.profiles??=new Map();
+ const known=profiles.get(t);
+ if(known)return {rx:r*known[0],ry:r*known[1],angle:Number.isFinite(m.facing)?m.facing:0};
  // Head points toward local -Y; visual sprite and these radii rotate together.
  let wx=.84,wy=.84;
  if(/bee|wasp|dragonfly|mosquito|drone|wing/i.test(t)){wx=.80;wy=.61}
@@ -1896,6 +2188,7 @@ function mobCollider(m){
  else if(/spider/i.test(t)){wx=.81;wy=.80}
  else if(/mecha|barrel/i.test(t)){wx=.76;wy=.77}
  else if(/flower|bloom/i.test(t)){wx=.78;wy=.78}
+ profiles.set(t,[wx,wy]);
  return {rx:r*wx,ry:r*wy,angle:Number.isFinite(m.facing)?m.facing:0};
 }
 function mobSupportRadius(m,dx,dy){
@@ -1943,20 +2236,72 @@ function updateMobFacing(m,vx,vy,dt){
 function neutralMotion(m,dx,dy,d){if(m.aggroUntil>game.time)return {dx,dy};return d<180?{dx:-dx*.65,dy:-dy*.65}:{dx:Math.cos(m.a)*.5,dy:Math.sin(m.a)*.5}}
 function actMode(){if(touch.def||pointer.right||keys.has('shift'))return'defend';if(touch.atk||pointer.left||keys.has(' ')||keys.has('space'))return'attack';return'normal'}
 function activeCopies(type){return game.equipped.filter(e=>e.t===type&&e.hp>0&&e.cd<=0).length}
-function rawPetalDamage(e){const def=pets[e.t],scale=rarity[e.r].scale,ratio=e.t==='glass'?1:clamp(e.hp/(def.hp*scale),0,1);return def.dmg*scale*petalDamageMultiplier()*ratio*(1+.09*syner('assault'))*(game.skillBuffs.overdrive>game.time?1.17:1)}
+const VARIANTS_BY_BASE=Object.fromEntries(Object.values(E.VARIANT_PETALS).map(v=>[v.base,v]));
+function petalVariant(t,r){const v=VARIANTS_BY_BASE[t];return v&&r>=v.minRank?v:null}
+function petalName(t,r){return petalVariant(t,r)?.name||pets[t].name}
+function hasVariant(t){return game.equipped.some(e=>e.t===t&&petalVariant(e.t,e.r)&&e.hp>0&&e.cd<=0)}
+function variantDamage(t,r){return petalVariant(t,r)?.contact??1}
+function rawPetalDamage(e){const def=pets[e.t],scale=rarity[e.r].scale,ratio=e.t==='glass'?1:clamp(e.hp/(def.hp*scale),0,1);return def.dmg*scale*variantDamage(e.t,e.r)*petalDamageMultiplier()*ratio*(1+.09*syner('assault'))*(game.skillBuffs.overdrive>game.time?1.17:1)}
+function refreshAmberWound(m,damage){
+ m.amber={until:game.time+1.01,tick:m.amber?.tick??game.time+.5,damage:damage*E.VARIANT_PETALS.amberThorn.wound};
+}
+function updateAmberWound(m){
+ const wound=m.amber;
+ if(!wound)return;
+ if(game.time>wound.until){m.amber=null;return}
+ if(game.time>=wound.tick){
+  wound.tick+=.5;
+  damageMob(m,wound.damage,m.x,m.y,true);
+ }
+}
+const COMBAT_TONES=Object.freeze({
+ light:[260,187,.07,'sine'],crit:[440,300,.095,'triangle'],
+ heavy:[185,66,.14,'triangle'],break:[580,180,.17,'triangle'],interrupt:[660,245,.11,'square']
+});
+let combatAudio=null,nextCombatTone=0;
+function enableCombatAudio(){
+ const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;
+ if(!Audio)return false;
+ try{combatAudio??=new Audio();if(combatAudio.state==='suspended')void combatAudio.resume().catch(()=>{});return true}
+ catch{return false}
+}
+function playCombatTone(kind){
+ if(!game.settings.combatSound||!combatAudio||combatAudio.state!=='running'||document.hidden)return;
+ const at=combatAudio.currentTime;
+ if(at<nextCombatTone)return;
+ nextCombatTone=at+.07;
+ const [high,low,duration,wave]=COMBAT_TONES[kind]||COMBAT_TONES.light;
+ const node=combatAudio.createOscillator(),volume=combatAudio.createGain();
+ node.type=wave;node.frequency.setValueAtTime(high,at);
+ node.frequency.exponentialRampToValueAtTime(low,at+duration);
+ volume.gain.setValueAtTime(kind==='interrupt'?.025:.055,at);
+ volume.gain.exponentialRampToValueAtTime(.001,at+duration);
+ node.connect(volume).connect(combatAudio.destination);
+ node.start(at);node.stop(at+duration);
+ node.onended=()=>{node.disconnect();volume.disconnect()};
+}
+document.addEventListener('pointerdown',()=>{if(game.active&&game.settings.combatSound&&!combatAudio)enableCombatAudio()},{passive:true});
+function combatFeedback(m,x,y,damage,critical=false){
+ if(damage<=0)return;
+ const kind=m.stunUntil>game.time?'interrupt':m.encounter?.openUntil>game.time?'break':
+  critical?'crit':damage>=m.max*.18?'heavy':'light';
+ game.hitEffects.push(globalThis.PetalVisuals.createHitFeedback(kind,x,y,Math.round(damage),{time:game.time,reduced:motionReduced()}));
+ if(game.hitEffects.length>28)game.hitEffects.shift();
+ playCombatTone(kind);
+}
 function criticalMultiplier(){return globalThis.PetalRules.criticalFactor(activeCopies('prism'),game.random.combat)}
 function clearTransientState(){game.skillEffects=[];const p=game.p;p.venomUntil=0;p.venomSource=null;p.lastDamage=null;p.dashTime=0;p.dashIFrames=0;p.dashVX=0;p.dashVY=0;p.armorLayers=0;p.armorTimer=0;game.skillBuffs={};game.boon=null}
-function update(dt){if(!game.active||game.paused||game.dead)return;game.time+=dt;if(game.trial){updateTraining(dt);if(game.paused||game.dead)return}if(game.skillEffects?.length)game.skillEffects=game.skillEffects.filter(e=>game.time-e.start<e.duration);if(game.combo.count&&game.time>game.combo.until){game.combo.count=0;game.combo.until=0}game.portalCool=Math.max(0,game.portalCool-dt);const p=game.p,map=game.mapData[game.zone];game.mode=actMode();
+function update(dt){if(!game.active||game.paused||game.dead)return;game.time+=dt;if(game.hitEffects?.length)game.hitEffects=game.hitEffects.filter(fx=>game.time-fx.start<fx.duration);if(game.trial){updateTraining(dt);if(game.paused||game.dead)return}if(game.skillEffects?.length)game.skillEffects=game.skillEffects.filter(e=>game.time-e.start<e.duration);if(game.combo.count&&game.time>game.combo.until){game.combo.count=0;game.combo.until=0}game.portalCool=Math.max(0,game.portalCool-dt);const p=game.p,map=game.mapData[game.zone];game.mode=actMode();
 if(!game.trial&&map.chunks&&(game.time>=(map.nextTileSync||0))){
  syncExpeditionTiles(map);map.nextTileSync=game.time+.35;
 }
 if(!game.trial){
- if(frontierEnabled()&&isExtension(game.zone,p.x,p.y)){game.worldEvent=null;updateFrontierEvent()}
+ if(frontierEnabled()&&isExtension(game.zone,p.x,p.y)&&!E.PILOT_ZONES[game.zone]){game.worldEvent=null;updateFrontierEvent()}
  else if(!game.frontierEvent)updateWorldEvents(dt);
  else updateFrontierEvent();
 }
-if(game.dead)return;if(!game.trial)updateParty();p.r=bodyRadius();p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.dashIFrames=Math.max(0,p.dashIFrames-dt);game.deckCooldown=Math.max(0,game.deckCooldown-dt);if(game.boon&&game.boon.until<=game.time)game.boon=null;updateShrines(map);const v=moveInput(),speed=p.speed*(p.venomUntil>game.time?.79:1)*(syner('scout')?1+.07*syner('scout'):1)*bodySpeedFactor()*(activeWater(p)?.7:1)*talentModifier('stride')*(1+specialization('wind'))*(1+Math.min(.09,.03*activeCopies('windScale')))*(activeBoon('swift')?1.22:1)*(game.mode==='defend'?.87:game.mode==='attack'?.94:1);const oldPX=p.x,oldPY=p.y;if(p.dashTime>0){p.dashTime-=dt;slideCircle(p,p.dashVX*920*dt,p.dashVY*920*dt,p.r,map.rocks)}else slideCircle(p,v.dx*speed*dt,v.dy*speed*dt,p.r,map.rocks);
-if(game.trial)constrainTraining();else tickChronicle(dt);p.vx=(p.x-oldPX)/dt;p.vy=(p.y-oldPY)/dt;p.angle+=dt*(game.mode==='defend'?1.55:2.65)*(p.orbitDirection===-1?-1:1);p.glow=Math.max(0,p.glow-dt);if(p.venomUntil>game.time){
+if(game.dead)return;if(!game.trial)updateParty();p.r=bodyRadius();p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.dashIFrames=Math.max(0,p.dashIFrames-dt);game.deckCooldown=Math.max(0,game.deckCooldown-dt);if(game.boon&&game.boon.until<=game.time)game.boon=null;updateShrines(map);const branch=!game.trial&&frontierEnabled()?E.branchState?.(game.zone,p.x,p.y,game.time,game.mode==='defend'):null;const v=moveInput(),speed=p.speed*(p.venomUntil>game.time?.79:1)*(syner('scout')?1+.07*syner('scout'):1)*bodySpeedFactor()*(activeWater(p)?.7:1)*talentModifier('stride')*(1+specialization('wind'))*(1+Math.min(.09,.03*activeCopies('windScale')))*(hasVariant('wing')?E.VARIANT_PETALS.galeSeed.speed:1)*(activeBoon('swift')?1.22:1)*(game.mode==='defend'?.87:game.mode==='attack'?.94:1);const oldPX=p.x,oldPY=p.y;if(p.dashTime>0){p.dashTime-=dt;slideCircle(p,p.dashVX*920*dt,p.dashVY*920*dt,p.r,map.rocks)}else slideCircle(p,(v.dx*speed*(branch?.speed??1)+(branch?.pushX||0))*dt,(v.dy*speed*(branch?.speed??1)+(branch?.pushY||0))*dt,p.r,map.rocks);
+if(game.trial)constrainTraining();else{updateBranchEffects(map,branch,dt);if(game.dead)return;updateLocalRoute();tickChronicle(dt);updateEcology(map)}p.vx=(p.x-oldPX)/dt;p.vy=(p.y-oldPY)/dt;p.angle+=dt*(game.mode==='defend'?1.55:2.65)*(hasVariant('wing')?E.VARIANT_PETALS.galeSeed.spin:1)*(p.orbitDirection===-1?-1:1);p.glow=Math.max(0,p.glow-dt);if(p.venomUntil>game.time){
  const applied=Math.min(p.hp,dt*(2.6+zones[game.zone].drop));
  p.hp-=applied;
  if(game.trial)game.trial.damageTaken+=applied;
@@ -1969,36 +2314,48 @@ for(const mob of map.living){if(mob.dead)continue;const d=dist(mob.x,mob.y,p.x,p
 }
 if(mob.frontier){
  // Bosses telegraph their real burst; their bodies don't chase through a readable cast.
- if(mob.encounter?.phase===2){
+ if(mob.encounter?.announceUntil>game.time){vx=0;vy=0}
+ else if(mob.encounter?.phase===2){
   const hx=mob.encounter.x-mob.x,hy=mob.encounter.y-mob.y,len=Math.hypot(hx,hy);
   vx=len>10?hx/len*.6:0;vy=len>10?hy/len*.6:0;
- }else if(mob.encounter&&d<125){vx=0;vy=0}
+ }else if(mob.encounter&&d<(mob.colossus?mobRockRadius(mob)+p.r+47:125)){vx=0;vy=0}
  if(mob.arcCast){vx=0;vy=0}
  if(!mob.encounter&&mob.frontier.style==='kite'&&d<350&&d>116&&!mob.arcCast){
   const dx=(p.x-mob.x)/d,dy=(p.y-mob.y)/d;vx=.64*dx-.66*dy;vy=.64*dy+.66*dx;
+ }
+}
+if(mob.ecologyHome){
+ const event=mob.ecologyHome,dx=event.x-mob.x,dy=event.y-mob.y,home=Math.hypot(dx,dy);
+ if(home>event.radius-mob.r-40){vx=dx/home;vy=dy/home;mob.windup=0;mob.chargeFor=0}
+}
+if(mob.pilotArena){
+ const arena=mob.pilotArena,dx=arena.x-mob.x,dy=arena.y-mob.y,home=Math.hypot(dx,dy);
+ if(home>arena.radius*.62||dist(p.x,p.y,arena.x,arena.y)>arena.radius){
+  const len=home||1;vx=dx/len;vy=dy/len;mob.windup=0;mob.chargeFor=0;
  }
 }
 if(mob.frontier&&!game.trial){
  const dx=mob.home.x-mob.x,dy=mob.home.y-mob.y,d=Math.hypot(dx,dy)||1;
  if(d>610||isFrontier()&&dist(p.x,p.y,cx,cy)<265){vx=dx/d*.9;vy=dy/d*.9;mob.arcCast=null;}
  }
- if(mob.chargeFor>0){mob.chargeFor=Math.max(0,mob.chargeFor-dt);mob.chargeTick=game.time;if(mob.chargeFor===0)mob.chargeRecoverUntil=game.time+globalThis.PetalRules.config.special.chargeRecovery;vx=mob.chargeVX*globalThis.PetalRules.config.special.chargeMultiplier;vy=mob.chargeVY*globalThis.PetalRules.config.special.chargeMultiplier}updateMobFacing(mob,vx,vy,dt);slideCircle(mob,vx*mob.speed*dt*(mob.enraged?globalThis.PetalRules.config.special.enrageSpeed:1)*(mob.frostUntil>game.time?mob.frostFactor:1),vy*mob.speed*dt*(mob.enraged?globalThis.PetalRules.config.special.enrageSpeed:1)*(mob.frostUntil>game.time?mob.frostFactor:1),mobRockRadius(mob),map.rocks);if(mob.poisonTime>0){mob.poisonTime-=dt;if(mob.frontier){damageMob(mob,mob.poison*dt,mob.x,mob.y,true,'arcane');continue}if(game.trial)game.trial.damageDealt+=Math.min(Math.max(0,mob.hp),mob.poison*dt);mob.hp-=mob.poison*dt;if(mob.hp<=0)damageMob(mob,0,mob.x,mob.y)} }
+ if(mob.chargeFor>0){mob.chargeFor=Math.max(0,mob.chargeFor-dt);mob.chargeTick=game.time;if(mob.chargeFor===0)mob.chargeRecoverUntil=game.time+globalThis.PetalRules.config.special.chargeRecovery;vx=mob.chargeVX*globalThis.PetalRules.config.special.chargeMultiplier;vy=mob.chargeVY*globalThis.PetalRules.config.special.chargeMultiplier}updateMobFacing(mob,vx,vy,dt);slideCircle(mob,vx*mob.speed*dt*(mob.enraged?globalThis.PetalRules.config.special.enrageSpeed:1)*(mob.frostUntil>game.time?mob.frostFactor:1),vy*mob.speed*dt*(mob.enraged?globalThis.PetalRules.config.special.enrageSpeed:1)*(mob.frostUntil>game.time?mob.frostFactor:1),mobRockRadius(mob),map.rocks);updateAmberWound(mob);if(mob.dead)continue;if(mob.poisonTime>0){mob.poisonTime-=dt;if(mob.frontier){damageMob(mob,mob.poison*dt,mob.x,mob.y,true,'arcane');continue}if(game.trial)game.trial.damageDealt+=Math.min(Math.max(0,mob.hp),mob.poison*dt);mob.hp-=mob.poison*dt;if(mob.hp<=0)damageMob(mob,0,mob.x,mob.y)} }
 // All hostile bodies are solid: resolve overlaps by symmetric separation, preserving a minimum gap.
 for(let i=0;i<map.living.length;i++){const a=map.living[i];if(a.dead)continue;const pdx=p.x-a.x,pdy=p.y-a.y;if(mobCircleOverlap(a,p.x,p.y,p.r+.5)){const min=mobSupportRadius(a,pdx,pdy)+p.r+.5;const d=Math.hypot(pdx,pdy),over=Math.max(.5,min-d),nx=d>0?-pdx/d:1,ny=d>0?-pdy/d:0;a.x+=nx*over*.65;a.y+=ny*over*.65;slideCircle(p,-nx*over*.35,-ny*over*.35,p.r,map.rocks);if(game.time-p.lastBody>(a.frontier?1.15:.39)&&(!a.frontier||game.trial||!isFrontier()||dist(p.x,p.y,cx,cy)>=265)){damagePlayer(a.dmg*(a.enraged?1.20:1)*(game.worldEvent?.type==='bloodmoon'?1.18:1),mobs[a.t].name+(a.chargeTick===game.time?' · 冲锋':' · 碰撞'));p.lastBody=game.time;if(game.dead)return}if(game.time-(a.bodyStamp||0)>.56){a.bodyStamp=game.time;damageMob(a,9+game.p.level*.4,p.x,p.y)}}for(let j=i+1;j<map.living.length;j++){const b=map.living[j];if(b.dead)continue;const dx=b.x-a.x,dy=b.y-a.y,upper=a.r+b.r+2;if(dx*dx+dy*dy>=upper*upper)continue;const d=Math.hypot(dx,dy),mn=mobSupportRadius(a,dx,dy)+mobSupportRadius(b,-dx,-dy)+1;if(d<mn){const nx=d<.01?1:dx/d,ny=d<.01?0:dy/d,over=(mn-d)*.5;a.x-=nx*over;a.y-=ny*over;b.x+=nx*over;b.y+=ny*over}}}
 // Secondary relaxation pass reduces residual overlap after chained collisions.
 for(let pass=0;pass<2;pass++){for(let i=0;i<map.living.length;i++){const a=map.living[i];if(a.dead)continue;slideCircle(a,0,0,mobRockRadius(a),map.rocks);for(let j=i+1;j<map.living.length;j++){const b=map.living[j];if(b.dead)continue;const dx=b.x-a.x,dy=b.y-a.y,upper=a.r+b.r+2;if(dx*dx+dy*dy>=upper*upper)continue;const d=Math.hypot(dx,dy),min=mobSupportRadius(a,dx,dy)+mobSupportRadius(b,-dx,-dy)+.5;if(d<min){const nx=d<.001?1:dx/d,ny=d<.001?0:dy/d,k=(min-d)*.5;a.x-=nx*k;a.y-=ny*k;b.x+=nx*k;b.y+=ny*k}}}slideCircle(p,0,0,p.r,map.rocks)}
-for(let i=0;i<game.equipped.length;i++){const e=game.equipped[i],def=pets[e.t],rar=rarity[e.r],angle=p.angle+i*TAU/game.equipped.length;const radius=orbitRadius(e.t,i,game.mode);const tx=p.x+Math.cos(angle)*radius,ty=p.y+Math.sin(angle)*radius;e.x=lerp(e.x,tx,globalThis.PetalRules.frameAlpha(.25,dt));e.y=lerp(e.y,ty,globalThis.PetalRules.frameAlpha(.25,dt));if(e.cd>0){e.cd-=dt;if(e.cd<=0){e.hp=def.hp*rar.scale;e.lastHits.clear();e.shotWait=.5;pulse(e.x,e.y,def.color,4)}continue}for(const o of nearbyRocks(map.rocks,e.x,e.y)){if(dist(e.x,e.y,o.x,o.y)<o.r+petalContactRadius(def)){if(e.t!=='glass'){e.hp-=13*dt;e.lastDamage=game.time;}if(e.hp<=0){e.hp=0;e.cd=e.reloadTotal=petalReloadTime(e.t);break}}}if(e.cd>0)continue;
+for(let i=0;i<game.equipped.length;i++){const e=game.equipped[i],def=pets[e.t],rar=rarity[e.r],angle=p.angle+i*TAU/game.equipped.length;const radius=orbitRadius(e.t,i,game.mode,e.r);const tx=p.x+Math.cos(angle)*radius,ty=p.y+Math.sin(angle)*radius;e.x=lerp(e.x,tx,globalThis.PetalRules.frameAlpha(.25,dt));e.y=lerp(e.y,ty,globalThis.PetalRules.frameAlpha(.25,dt));if(e.cd>0){e.cd-=dt;if(e.cd<=0){e.hp=def.hp*rar.scale;e.lastHits.clear();e.shotWait=.5;pulse(e.x,e.y,def.color,4)}continue}for(const o of nearbyRocks(map.rocks,e.x,e.y)){if(dist(e.x,e.y,o.x,o.y)<o.r+petalContactRadius(def)){if(e.t!=='glass'){e.hp-=13*dt;e.lastDamage=game.time;}if(e.hp<=0){e.hp=0;e.cd=e.reloadTotal=petalReloadTime(e.t,e.r);break}}}if(e.cd>0)continue;
 // 60 Hz deterministic simulation: at most ten simultaneous exchange strikes per fixed tick.
-for(const m of map.living){if(m.dead||e.hp<=0)continue;if(!mobCircleOverlap(m,e.x,e.y,petalContactRadius(def)))continue;const glass=e.t==='glass';const multi=!glass&&m.dmg<e.hp;const strikes=multi?10:1;let dealt=0,effective=0,actual=0,critCount=0;for(let hit=0;hit<strikes;hit++){if(e.hp<=0||m.dead)break;if(!multi&&game.time-(e.lastHits.get(m.id)||-10)<(glass?1:.24))break;const crit=criticalMultiplier();const dmg=rawPetalDamage(e)*crit;effective+=damageMob(m,dmg,e.x,e.y,true);actual++;if(crit>1)critCount++;dealt+=dmg;if(!glass){e.hp-=Math.max(.5,m.dmg);e.lastDamage=game.time;}if(!multi)e.lastHits.set(m.id,game.time);if(e.hp<=0){e.hp=0;e.cd=e.reloadTotal=petalReloadTime(e.t);break}}if(!actual)continue;floating(e.x,e.y,'−'+Math.round(effective)+(actual>1?' ×'+actual:'')+(critCount?' ✦'+critCount:''),critCount?'#efc3f6':'#fff1bb');if(e.t==='fang')p.hp=clamp(p.hp+Math.max(1,dealt*.07),0,maxHP());if(e.t==='poison'||e.t==='iris'){m.poison=5*rar.scale;m.poisonTime=2.4}if(e.t==='lightning'){for(const a of map.living)if(a!==m&&!a.dead&&dist(a.x,a.y,m.x,m.y)<125)damageMob(a,dealt*.2,a.x,a.y,false,'arcane')}if(e.t==='frost'){m.frostUntil=game.time+globalThis.PetalRules.config.frost.duration;m.frostFactor=globalThis.PetalRules.slowFactor(Math.max(1,activeCopies('frost')),!!mobs[m.t].guardian)}if(e.t==='puff'&&!mobs[m.t].guardian)m.calmed=3.8;const d=Math.hypot(m.x-p.x,m.y-p.y)||1,knock=e.t==='bubble'?37:7;if(!m.encounter){m.x+=(m.x-p.x)/d*knock;m.y+=(m.y-p.y)/d*knock;}pulse(e.x,e.y,def.color,actual>1?5:2);if(e.cd>0)break}
+for(const m of map.living){if(m.dead||e.hp<=0)continue;if(!mobCircleOverlap(m,e.x,e.y,petalContactRadius(def)))continue;const glass=e.t==='glass';const multi=!glass&&m.dmg<e.hp;const strikes=multi?10:1;let dealt=0,effective=0,actual=0,critCount=0;for(let hit=0;hit<strikes;hit++){if(e.hp<=0||m.dead)break;if(!multi&&game.time-(e.lastHits.get(m.id)||-10)<(glass?1:.24))break;const crit=criticalMultiplier();const dmg=rawPetalDamage(e)*crit;effective+=damageMob(m,dmg,e.x,e.y,true);actual++;if(crit>1)critCount++;dealt+=dmg;if(!glass){e.hp-=Math.max(.5,m.dmg);e.lastDamage=game.time;}if(!multi)e.lastHits.set(m.id,game.time);if(e.hp<=0){e.hp=0;e.cd=e.reloadTotal=petalReloadTime(e.t,e.r);break}}if(!actual)continue;combatFeedback(m,e.x,e.y,effective,critCount>0);floating(e.x,e.y,'−'+Math.round(effective)+(actual>1?' ×'+actual:'')+(critCount?' ✦'+critCount:''),critCount?'#efc3f6':'#fff1bb');if(e.t==='stinger'&&petalVariant(e.t,e.r)&&effective>0&&!m.dead)refreshAmberWound(m,dealt);if(e.t==='fang')p.hp=clamp(p.hp+Math.max(1,dealt*.07),0,maxHP());if(e.t==='poison'||e.t==='iris'){m.poison=5*rar.scale;m.poisonTime=2.4}if(e.t==='lightning'){for(const a of map.living)if(a!==m&&!a.dead&&dist(a.x,a.y,m.x,m.y)<125)damageMob(a,dealt*.2,a.x,a.y,false,'arcane')}if(e.t==='frost'){m.frostUntil=game.time+globalThis.PetalRules.config.frost.duration;m.frostFactor=globalThis.PetalRules.slowFactor(Math.max(1,activeCopies('frost')),!!mobs[m.t].guardian)}if(e.t==='puff'&&!mobs[m.t].guardian)m.calmed=3.8;const d=Math.hypot(m.x-p.x,m.y-p.y)||1,knock=e.t==='bubble'?37:7;if(!m.encounter){m.x+=(m.x-p.x)/d*knock;m.y+=(m.y-p.y)/d*knock;}pulse(e.x,e.y,def.color,actual>1?5:2);if(e.cd>0)break}
 if(e.cd>0)continue;e.shotWait-=dt;if((e.t==='missile'||e.t==='grape'||e.t==='tideNeedle')&&e.shotWait<=0){let aim=null,best=Number.POSITIVE_INFINITY;for(const m of map.living){if(m.dead)continue;const d=dist(e.x,e.y,m.x,m.y);if(d<best&&d<(e.t==='missile'?570:e.t==='tideNeedle'?520:480)){best=d;aim=m}}if(aim){const a=Math.atan2(aim.y-e.y,aim.x-e.x);game.friendlyShots.push({x:e.x,y:e.y,vx:Math.cos(a)*(e.t==='missile'?570:420),vy:Math.sin(a)*(e.t==='missile'?570:420),range:e.t==='missile'?570:e.t==='tideNeedle'?520:480,traveled:0,t:e.t,r:e.r,radius:e.t==='missile'?10:12,dmg:def.dmg*rar.scale*petalDamageMultiplier()*(e.t==='missile'?2.4:e.t==='tideNeedle'?1.95:1.4),bounces:e.t==='grape'?2:0,hitIds:[]});e.shotWait=(e.t==='missile'?2.6:e.t==='tideNeedle'?2.25:1.95)*(syner('artillery')?.84:1)}}
 }
+if(game.mode==='defend'&&hasVariant('shell'))p.hp=Math.min(maxHP(),p.hp+E.VARIANT_PETALS.mirrorDew.heal*dt);
 if(syner('nature')&&p.hp<maxHP())p.hp=Math.min(maxHP(),p.hp+dt*.6*syner('nature'));
 // Independent healing timers: durability cooldown and healing cooldown are not conflated.
 for(const e of game.equipped){recoverPetalDurability(e,dt);if(e.cd>0)continue;const rs=rarity[e.r].scale;
 if(e.t==='leaf'&&p.hp<maxHP())p.hp=Math.min(maxHP(),p.hp+dt*1.9*rs);
 if(e.t==='starpetal'&&p.hp<maxHP()*.75)p.hp=Math.min(maxHP(),p.hp+dt*3.1*rs);
 if(e.t==='rose'||e.t==='nectar'){e.healWait=Math.max(0,e.healWait-dt);const trigger=e.t==='rose'?.97:.50;if(p.hp<maxHP()*trigger&&e.healWait<=0){const heal=Math.round((e.t==='rose'?19:35)*rs);const gain=Math.min(maxHP()-p.hp,heal);p.hp+=gain;e.healWait=e.t==='rose'?6:11;floating(p.x,p.y-48,'+'+Math.round(gain)+' HP','#b6fbd1');pulse(p.x,p.y,e.t==='rose'?'#ffa9bc':'#fce19a',7)}}}
-for(const b of game.bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<0||nearbyRocks(map.rocks,b.x,b.y).some(o=>dist(b.x,b.y,o.x,o.y)<o.r+b.r)){b.dead=true;continue}for(const e of game.equipped)if(e.cd<=0&&dist(b.x,b.y,e.x,e.y)<b.r+pets[e.t].size*.65){if(e.t!=='glass'){e.hp-=b.dmg*.9;e.lastDamage=game.time;}b.dead=true;screenFx(b.x,b.y,'#e9d6b3');if(e.hp<=0){e.hp=0;e.cd=e.reloadTotal=petalReloadTime(e.t)}break}if(!b.dead&&dist(b.x,b.y,p.x,p.y)<b.r+p.r){b.dead=true;const hit=damagePlayer(b.dmg,b.source||'敌方弹体');if(game.dead)return;if(hit&&b.status==='venom'){p.venomUntil=game.time+3.5;p.venomSource=b.source;floating(p.x,p.y-45,'中毒·减速','#b2eda9')}screenFx(b.x,b.y,'#f9b19c')}}game.bullets=game.bullets.filter(b=>!b.dead);
+for(const b of game.bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<0||nearbyRocks(map.rocks,b.x,b.y).some(o=>dist(b.x,b.y,o.x,o.y)<o.r+b.r)){b.dead=true;continue}for(const e of game.equipped)if(e.cd<=0&&dist(b.x,b.y,e.x,e.y)<b.r+pets[e.t].size*.65){if(e.t!=='glass'){e.hp-=b.dmg*.9;e.lastDamage=game.time;}b.dead=true;screenFx(b.x,b.y,'#e9d6b3');if(e.hp<=0){e.hp=0;e.cd=e.reloadTotal=petalReloadTime(e.t,e.r)}break}if(!b.dead&&dist(b.x,b.y,p.x,p.y)<b.r+p.r){b.dead=true;const hit=damagePlayer(b.dmg,b.source||'敌方弹体');if(game.dead)return;if(hit&&b.status==='venom'){p.venomUntil=game.time+3.5;p.venomSource=b.source;floating(p.x,p.y-45,'中毒·减速','#b2eda9')}screenFx(b.x,b.y,'#f9b19c')}}game.bullets=game.bullets.filter(b=>!b.dead);
 for(const shot of game.friendlyShots){if(shot.dead)continue;const dx=shot.vx*dt,dy=shot.vy*dt;shot.x+=dx;shot.y+=dy;shot.traveled+=Math.hypot(dx,dy);if(shot.traveled>shot.range||nearbyRocks(map.rocks,shot.x,shot.y).some(o=>dist(shot.x,shot.y,o.x,o.y)<o.r+shot.radius)){shot.dead=true;continue}for(const m of map.living){if(m.dead||shot.hitIds.includes(m.id)||!mobCircleOverlap(m,shot.x,shot.y,shot.radius))continue;damageMob(m,shot.dmg,shot.x,shot.y,false,['skill','tideNeedle'].includes(shot.t)?'arcane':'physical');shot.hitIds.push(m.id);if(shot.bounces>0){shot.bounces--;let next=null,best=300;for(const n of map.living){if(n.dead||shot.hitIds.includes(n.id))continue;let d=dist(shot.x,shot.y,n.x,n.y);if(d<best){best=d;next=n}}if(next){let a=Math.atan2(next.y-shot.y,next.x-shot.x),v=420;shot.vx=Math.cos(a)*v;shot.vy=Math.sin(a)*v;break}}shot.dead=true;break}}game.friendlyShots=game.friendlyShots.filter(s=>!s.dead);
 for(const drop of game.drops){drop.life-=dt;if(drop.life<=0)continue;drop.ang+=dt*2;const pd=dist(drop.x,drop.y,p.x,p.y),reach=magnetRadius();if(pd<reach&&pd>36){const v=clamp((reach-pd)/Math.max(reach,1),.14,.8);drop.x+=(p.x-drop.x)/pd*dt*(170+500*v);drop.y+=(p.y-drop.y)/pd*dt*(170+500*v)}if(dist(drop.x,drop.y,p.x,p.y)<38){
  if((game.bags[inventoryKey(drop.t,drop.r)]||0)>=99999){if(!drop.fullShown){drop.fullShown=true;floating(drop.x,drop.y,'同品质库存已满','#ffe3ad')}continue}
@@ -2009,7 +2366,7 @@ map.living=map.living.filter(m=>{
  for(const petal of game.equipped)petal.lastHits.delete(m.id);
  return false;
 });game.nextSpawn-=dt;if(game.nextSpawn<=0){if(map.living.length<112)spawnMob(game.zone);game.nextSpawn=1.3}updatePortals(dt,map);
-if(game.trial)constrainTraining();game.camera.x=lerp(game.camera.x,clamp(p.x-game.width/game.zoom/2,0,Math.max(0,W-game.width/game.zoom)),globalThis.PetalRules.frameAlpha(8/60,dt));game.camera.y=lerp(game.camera.y,clamp(p.y-viewHeight()/2,0,Math.max(0,H-viewHeight())),globalThis.PetalRules.frameAlpha(8/60,dt));game.uiTime-=dt;game.saveTime+=dt;if(game.uiTime<=0){syncHud();game.uiTime=.13}if(game.saveTime>12){saveGame();game.saveTime=0}}
+if(game.trial)constrainTraining();followCamera(globalThis.PetalRules.frameAlpha(8/60,dt));game.uiTime-=dt;game.saveTime+=dt;if(game.uiTime<=0){syncHud();game.uiTime=.13}if(game.saveTime>12){saveGame();game.saveTime=0}}
 function shoot(m,dx,dy){const speed=195+(zones[game.zone].drop*20);game.bullets.push({x:m.x+dx*m.r,y:m.y+dy*m.r,vx:dx*speed,vy:dy*speed,r:8,dmg:m.dmg*.70*(m.enraged?1.20:1),life:2.5,color:mobs[m.t].color,source:mobs[m.t].name+' · 弹体'})}
 function screenFx(x,y,c){pulse(x,y,c,4)}
 function updatePortals(dt,map){if(game.portalCool>0){$('portalBanner').classList.add('hidden');return}let close=null;for(const portal of map.portals)if(dist(portal.x,portal.y,game.p.x,game.p.y)<portal.r+game.p.r*.42){close=portal;break}if(!close){game.portalTimer=0;game.portalTarget=null;$('portalBanner').classList.add('hidden');return}if(!canEnterRegion(close.to)){
@@ -2042,17 +2399,19 @@ drawRemotePlayers();if(game.settings.orbitGuide){const e=game.equipped.find(e=>e
   if(dist(o.x,o.y,game.p.x,game.p.y)<o.r*2.2||map.living.some(m=>m.arcCast&&dist(o.x,o.y,m.arcCast.x,m.arcCast.y)<o.r+142))ctx.globalAlpha=.42;
   FW.block(ctx,o,game.zone,motionReduced());ctx.restore();
  }
-drawFrontierMarkers(map);drawChronicleMarker();
+drawLocalTerrain(map);drawFrontierMarkers(map);drawChronicleMarker();if(globalThis.PetalVisuals&&game.hitEffects?.length){for(const fx of game.hitEffects)if(visible(fx.x,fx.y,100))globalThis.PetalVisuals.drawHitFeedback(ctx,fx,game.time,{low:game.settings.quality==='low',reduced:motionReduced()})}
 for(const f of (game.settings.particles?game.particles:[])){ctx.globalAlpha=clamp(f.life/f.max,0,1);circle(f.x,f.y,f.r,f.color)}ctx.globalAlpha=1;for(const f of game.floats){ctx.globalAlpha=clamp(f.life/.85,0,1);ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillStyle='#182624';ctx.fillText(f.text,f.x+1,f.y+1);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y)}ctx.globalAlpha=1;ctx.restore();if(!fieldMode()&&game.settings.quality!=='low')globalThis.PetalArt.lighting(ctx,FW.oldArt[game.zone]||game.zone,game.width,game.height,game.time,motionReduced());drawNavArrow();}
 function drawRegionBands(id){if(fieldMode()){ctx.save();ctx.setLineDash([7,18]);for(let i=1;i<7;i++){const k=BAND_THRESHOLDS[i-1]*Math.SQRT2;ctx.beginPath();ctx.ellipse(cx,cy,cx*k,cy*k,0,0,TAU);ctx.strokeStyle=rarity[i].hex+'29';ctx.lineWidth=1.5;ctx.stroke()}ctx.restore();return}ctx.save();for(let i=6;i>=1;i--){const k=BAND_THRESHOLDS[i-1]*Math.SQRT2;ctx.beginPath();ctx.ellipse(cx,cy,cx*k,cy*k,0,0,TAU);ctx.strokeStyle=rarity[i].hex+'48';ctx.lineWidth=2.2;ctx.setLineDash([10,20]);ctx.stroke()}ctx.setLineDash([]);ctx.font='700 21px system-ui';ctx.textAlign='center';for(let i=0;i<7;i++){const rho=(i===0?.07:(BAND_THRESHOLDS[i-1]+(BAND_THRESHOLDS[i]??.92))/2)*Math.SQRT2;const x=clamp(cx+cx*rho,140,W-160);ctx.fillStyle='#122b2bc9';ctx.fillRect(x-102,cy-17,204,30);ctx.fillStyle=rarity[i].hex;ctx.fillText(ZONE_BANDS[i].title,x,cy+5)}ctx.restore()}
 function drawDecor(d,zone){ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a);const s=d.s;ctx.lineWidth=1.8;if(fieldMode()){ctx.globalAlpha=.25;ctx.fillStyle=globalThis.PetalArt.fieldColors[zone][1];ctx.beginPath();ctx.ellipse(0,0,s,s*.44,0,0,TAU);ctx.fill();ctx.restore();return}if(zone==='garden'||zone==='jungle'){ctx.strokeStyle=zone==='garden'?'#d1e4a78a':'#9acb89a0';ctx.beginPath();ctx.moveTo(0,s*.7);ctx.lineTo(-s*.45,-s*.45);ctx.moveTo(0,s*.7);ctx.lineTo(s*.4,-s*.67);ctx.stroke();if(d.type===0){circle(0,-s*.5,2.1,'#f7dcb5')}}else if(zone==='ocean'){ctx.strokeStyle='#bbe6e9a3';ctx.beginPath();ctx.arc(0,0,s*.62,0,TAU*.8);ctx.stroke();if(d.type===2)circle(2,0,2,'#e5f4ecaa')}else if(zone==='desert'){ctx.strokeStyle='#fff0b56a';ctx.beginPath();ctx.arc(0,0,s,Math.PI*.15,Math.PI*.85);ctx.stroke()}else if(zone==='hel'){ctx.strokeStyle='#ffb38a70';ctx.beginPath();ctx.moveTo(-s,0);ctx.lineTo(0,s*.2);ctx.lineTo(s,-s*.8);ctx.stroke()}else if(zone==='factory'){ctx.fillStyle='#b7c5c459';ctx.fillRect(-s*.5,-s*.5,s,s);if(d.type===0){circle(0,0,s*.3,'#3e5b5c')}}else{ctx.strokeStyle=zone==='ant'?'#e6c99d90':'#a1bfb16f';ctx.beginPath();ctx.moveTo(-s,0);ctx.lineTo(s,0);ctx.moveTo(0,-s*.4);ctx.lineTo(0,s*.4);ctx.stroke()}ctx.restore()}
 function drawRock(o,zone){const r=o.r;ctx.save();ctx.translate(o.x,o.y);circle(2,5,r+4,'#0c20202d');if(zone==='garden'||zone==='jungle'){if(o.kind===1){circle(0,0,r,'#597a60','#2e634f',2);circle(-r*.23,-r*.25,r*.63,zone==='garden'?'#8cb478':'#5ca979');circle(r*.26,r*.15,r*.47,'#3b745d')}else{ctx.fillStyle=zone==='jungle'?'#2e634c':'#477e59';for(let k=0;k<5;k++){const a=k*TAU/5;circle(Math.cos(a)*r*.45,Math.sin(a)*r*.45,r*.61,k%2?'#416e4e':'#7aa170')}circle(0,0,r*.4,'#aec684')}}else if(zone==='ocean'){circle(0,0,r,'#579e94','#317d83',2);for(let k=0;k<6;k++){const a=k*TAU/6;circle(Math.cos(a)*r*.57,Math.sin(a)*r*.55,r*.24,k%2?'#7ccac4':'#e5b69a')}}else if(zone==='desert'){circle(0,0,r,'#b38b5b','#e0c592',3);circle(-r*.25,-r*.22,r*.52,'#d0ab72')}else if(zone==='hel'){circle(0,0,r,'#523c41','#b96e5e',2);ctx.strokeStyle='#f6a476';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-r*.4,-r*.5);ctx.lineTo(0,0);ctx.lineTo(r*.5,r*.65);ctx.stroke()}else if(zone==='factory'){ctx.fillStyle='#70828a';ctx.strokeStyle='#b4c4c4';ctx.lineWidth=3;ctx.fillRect(-r*.76,-r*.76,1.52*r,1.52*r);ctx.strokeRect(-r*.76,-r*.76,1.52*r,1.52*r);for(let x of [-.47,.47])for(let y of [-.47,.47])circle(x*r,y*r,3,'#d3d9cc')}else if(zone==='sewer'){ctx.fillStyle='#42675a';ctx.fillRect(-r*.85,-r*.7,r*1.7,r*1.4);ctx.strokeStyle='#95bdad';ctx.lineWidth=3;ctx.strokeRect(-r*.85,-r*.7,r*1.7,r*1.4);for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(k*r*.45,-r*.6);ctx.lineTo(k*r*.45,r*.6);ctx.stroke()}}else{circle(0,0,r,'#635447','#bc9f79',2);circle(-r*.2,-r*.2,r*.48,'#978367')}ctx.restore();if(!fieldMode()&&game.settings.quality!=='low')globalThis.PetalArt.rock(ctx,o,zone)}
 function drawPortal(p){const z=zones[p.to],r=p.r+(motionReduced()?0:Math.sin(game.time*3+p.x)*2);ctx.save();ctx.translate(p.x,p.y);circle(0,0,r+13,'#122e3470');for(let k=0;k<3;k++){ctx.beginPath();for(let i=0;i<=6;i++){let a=i*TAU/6+(motionReduced()?0:game.time*(k%2?-.4:.5))+k*.4,rad=r*(.64+k*.17);let x=Math.cos(a)*rad,y=Math.sin(a)*rad;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.closePath();ctx.strokeStyle=k===2?'#e6fbe2':z.accent;ctx.globalAlpha=.45+k*.14;ctx.lineWidth=3.4-k*.5;ctx.stroke()}ctx.globalAlpha=1;circle(0,0,r*.58,'#204544b8');circle(0,0,r*.35,z.accent+'73');ctx.fillStyle='#f9fff0';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('✧',0,5);ctx.font='bold 13px system-ui';ctx.fillStyle='#fffaf0';ctx.fillText('→ '+z.name,0,r+30);ctx.restore()}
 function drawLoot(l){const pet=pets[l.t],c=rarity[l.r].hex;ctx.save();ctx.translate(l.x,l.y+(motionReduced()?0:Math.sin(game.time*3+l.ang)*4));ctx.rotate(motionReduced()?0:Math.sin(l.ang)*.08);circle(0,0,21,c+'36');ctx.fillStyle=fieldMode()?'#365b45':'#162d2b';ctx.strokeStyle=c;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-16,-16,32,32,6);ctx.fill();ctx.stroke();globalThis.PetalArt.fieldPetal(ctx,l.t,11.5,pet.color,tint(pet.color,-.5));ctx.restore()}
-function drawFlower(x,y,r){const p=game.p;if(fieldMode()){ctx.save();ctx.translate(x,y);globalThis.PetalArt.fieldAvatar(ctx,{radius:r,time:game.time,reduced:motionReduced(),mode:game.mode,vx:p.vx,vy:p.vy,hurt:game.time-p.lastHit<.2});if(p.armorLayers>0)circle(0,0,r+12,null,'#badfd6',2);const ratio=clamp(p.hp/maxHP(),0,1);ctx.fillStyle='#254438a8';ctx.fillRect(-r,-r-14,r*2,4);ctx.fillStyle=ratio>.35?'#c9e99c':'#f2aa90';ctx.fillRect(-r,-r-14,r*2*ratio,4);ctx.restore();return}ctx.save();ctx.translate(x,y);if(game.time-p.lastHit<.25)ctx.globalAlpha=.68;if(p.armorLayers>0){ctx.strokeStyle='#a6efde';ctx.lineWidth=2+Math.min(p.armorLayers,5)*.5;ctx.beginPath();ctx.arc(0,0,r+18,0,TAU);ctx.stroke()}const aura=game.mode==='defend'?'#b0dafa44':game.mode==='attack'?'#ffcda94a':'#e2e9bd27';circle(0,0,r+12,aura);for(let a=0;a<6;a++){const rad=a*TAU/6;ctx.save();ctx.rotate(rad);ctx.fillStyle='#f7e0a9';ctx.strokeStyle='#a6b784';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-r*.82,r*.48,r*.67,0,0,TAU);ctx.fill();ctx.stroke();ctx.restore()}circle(0,0,r,'#f6d48c','#fff2b5',4);circle(-8,-5,3.4,'#49544a');circle(8,-5,3.4,'#49544a');ctx.beginPath();ctx.arc(0,4,7,.15,Math.PI-.15);ctx.strokeStyle='#8a6b53';ctx.lineWidth=2.5;ctx.stroke();ctx.globalAlpha=1;const pct=clamp(p.hp/maxHP(),0,1);ctx.fillStyle='#0d282688';ctx.fillRect(-28,-r-22,56,6);ctx.fillStyle=pct>.38?'#8fe1a0':'#f1a08e';ctx.fillRect(-28,-r-22,56*pct,6);ctx.restore()}
-function drawPetal(e){const d=pets[e.t],size=d.size*PETAL_WORLD_SCALE;if(fieldMode()){ctx.save();ctx.translate(e.x,e.y);ctx.rotate(game.p.angle*.18);globalThis.PetalArt.fieldPetal(ctx,e.t,size,d.color,tint(d.color,-.5));if(game.settings.showHitboxes){ctx.setLineDash([3,3]);circle(0,0,petalContactRadius(d),null,'#ffe4b1',1.2)}ctx.restore();return}ctx.save();ctx.translate(e.x,e.y);ctx.rotate(game.p.angle*.25);circle(1,3,size*.84,'#08261b39');const c=d.color;ctx.fillStyle=c;ctx.strokeStyle=rarity[e.r].hex;ctx.lineWidth=2.6;if(e.t==='missile'){ctx.beginPath();ctx.moveTo(size,-2);ctx.lineTo(-size*.7,-size*.6);ctx.lineTo(-size*.45,0);ctx.lineTo(-size*.7,size*.6);ctx.closePath();ctx.fill();ctx.stroke();circle(-size*.35,0,size*.16,'#fff8cc')}else if(e.t==='grape'){for(const [x,y] of [[0,-.6],[-.35,-.15],[.35,-.15],[-.22,.38],[.22,.38]])circle(x*size,y*size,size*.3,c,rarity[e.r].hex,1.5)}else if(e.t==='puff'){for(const [x,y,k] of [[-.37,.12,.37],[.22,.12,.48],[0,-.25,.45]])circle(x*size,y*size,size*k,'#dafaf0',rarity[e.r].hex,1.7)}else if(e.t==='prism'){ctx.beginPath();ctx.moveTo(0,-size);ctx.lineTo(size*.7,0);ctx.lineTo(0,size);ctx.lineTo(-size*.7,0);ctx.closePath();ctx.fillStyle=materialFill(d.color,size);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(0,-size);ctx.lineTo(0,size);ctx.moveTo(-size*.7,0);ctx.lineTo(size*.7,0);ctx.strokeStyle='#fff1f7';ctx.lineWidth=1;ctx.stroke()}else if(e.t==='frost'){ctx.strokeStyle=d.color;ctx.lineWidth=3;for(let k=0;k<6;k++){ctx.save();ctx.rotate(k*TAU/6);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-size);ctx.moveTo(0,-size*.65);ctx.lineTo(-size*.22,-size*.83);ctx.moveTo(0,-size*.65);ctx.lineTo(size*.22,-size*.83);ctx.stroke();ctx.restore()}}else if(e.t==='glass'){ctx.beginPath();ctx.moveTo(0,-size*.9);ctx.lineTo(size*.86,0);ctx.lineTo(0,size*.9);ctx.lineTo(-size*.86,0);ctx.closePath();ctx.fillStyle='#c7f7f5b0';ctx.fill();ctx.stroke()}else if(e.t==='root'){ctx.strokeStyle='#ddc6a2';ctx.lineWidth=4;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(0,-size*.5);ctx.quadraticCurveTo((k-1)*size*.62,0,(k-1)*size*.7,size*.7);ctx.stroke()}}else if(e.t==='wing'){ctx.beginPath();ctx.ellipse(0,0,size*.98,size*.5,-.5,0,TAU);ctx.fill();ctx.stroke()}else if(e.t==='soil'){circle(0,0,size*.92,'#bda181',rarity[e.r].hex,3);circle(-size*.28,-size*.26,size*.23,'#876c56')}else if(e.t==='magnet'){circle(0,0,size*.86,'#6197a4',rarity[e.r].hex,3);circle(0,0,size*.43,'#234d64','#bbf3fa',2)}else if(e.t==='antenna'){circle(0,0,size*.78,c,rarity[e.r].hex,3);circle(0,0,size*.4,'#3c665b','#d8eddf',2)}else if(['leaf','iris','poison'].includes(e.t)){ctx.beginPath();ctx.ellipse(0,0,size*.9,size*.63,Math.PI/4,0,TAU);ctx.fill();ctx.stroke()}else if(e.t==='stinger'||e.t==='fang'){ctx.beginPath();ctx.moveTo(0,-size);ctx.lineTo(size*.72,size*.75);ctx.lineTo(-size*.72,size*.75);ctx.closePath();ctx.fill();ctx.stroke()}else if(e.t==='bubble'){circle(0,0,size*.74,'#9de6f55f',rarity[e.r].hex,3);circle(-5,-5,4,'#fff9')}else if(e.t==='gear'){for(let k=0;k<8;k++){ctx.save();ctx.rotate(k*TAU/8);ctx.fillRect(-4,-size,8,9);ctx.restore()}circle(0,0,size*.72,c,rarity[e.r].hex,2);circle(0,0,5,'#30464b')}else{for(let k=0;k<5;k++){ctx.save();ctx.rotate(k*TAU/5);ctx.beginPath();ctx.ellipse(0,-size*.47,size*.33,size*.53,0,0,TAU);ctx.fill();ctx.stroke();ctx.restore()}circle(0,0,size*.38,'#fff2c8','#907c52',1)}if(e.r){ctx.strokeStyle=rarity[e.r].hex;ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(0,0,size+4,0,TAU);ctx.stroke()}if(game.settings.showHitboxes){ctx.save();ctx.setLineDash([3,3]);ctx.strokeStyle='#f5dc88dd';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,0,petalContactRadius(d),0,TAU);ctx.stroke();ctx.restore()}ctx.restore()}
+function drawFlower(x,y,r){const p=game.p;if(globalThis.PetalVisuals){globalThis.PetalVisuals.drawPlayerModel(ctx,{x,y,r,time:game.time,reduced:motionReduced(),mode:game.mode,deck:game.deck||0,vx:p.vx||0,vy:p.vy||0,hurt:game.time-p.lastHit<.22,dashing:p.dashTime>0,dead:game.dead,armorLayers:p.armorLayers||0,hpRatio:p.hp/maxHP(),equipped:game.equipped||[],low:game.settings.quality==='low'});return}if(fieldMode()){ctx.save();ctx.translate(x,y);globalThis.PetalArt.fieldAvatar(ctx,{radius:r,time:game.time,reduced:motionReduced(),mode:game.mode,vx:p.vx,vy:p.vy,hurt:game.time-p.lastHit<.2});if(p.armorLayers>0)circle(0,0,r+12,null,'#badfd6',2);const ratio=clamp(p.hp/maxHP(),0,1);ctx.fillStyle='#254438a8';ctx.fillRect(-r,-r-14,r*2,4);ctx.fillStyle=ratio>.35?'#c9e99c':'#f2aa90';ctx.fillRect(-r,-r-14,r*2*ratio,4);ctx.restore();return}ctx.save();ctx.translate(x,y);if(game.time-p.lastHit<.25)ctx.globalAlpha=.68;if(p.armorLayers>0){ctx.strokeStyle='#a6efde';ctx.lineWidth=2+Math.min(p.armorLayers,5)*.5;ctx.beginPath();ctx.arc(0,0,r+18,0,TAU);ctx.stroke()}const aura=game.mode==='defend'?'#b0dafa44':game.mode==='attack'?'#ffcda94a':'#e2e9bd27';circle(0,0,r+12,aura);for(let a=0;a<6;a++){const rad=a*TAU/6;ctx.save();ctx.rotate(rad);ctx.fillStyle='#f7e0a9';ctx.strokeStyle='#a6b784';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-r*.82,r*.48,r*.67,0,0,TAU);ctx.fill();ctx.stroke();ctx.restore()}circle(0,0,r,'#f6d48c','#fff2b5',4);circle(-8,-5,3.4,'#49544a');circle(8,-5,3.4,'#49544a');ctx.beginPath();ctx.arc(0,4,7,.15,Math.PI-.15);ctx.strokeStyle='#8a6b53';ctx.lineWidth=2.5;ctx.stroke();ctx.globalAlpha=1;const pct=clamp(p.hp/maxHP(),0,1);ctx.fillStyle='#0d282688';ctx.fillRect(-28,-r-22,56,6);ctx.fillStyle=pct>.38?'#8fe1a0':'#f1a08e';ctx.fillRect(-28,-r-22,56*pct,6);ctx.restore()}
+function drawPetal(e){const base=pets[e.t],color=petalVariant(e.t,e.r)?.color||base.color,d=color===base.color?base:{...base,color},size=d.size*PETAL_WORLD_SCALE;if(fieldMode()){ctx.save();ctx.translate(e.x,e.y);ctx.rotate(game.p.angle*.18);globalThis.PetalArt.fieldPetal(ctx,e.t,size,d.color,tint(d.color,-.5));if(game.settings.showHitboxes){ctx.setLineDash([3,3]);circle(0,0,petalContactRadius(d),null,'#ffe4b1',1.2)}ctx.restore();return}ctx.save();ctx.translate(e.x,e.y);ctx.rotate(game.p.angle*.25);circle(1,3,size*.84,'#08261b39');const c=d.color;ctx.fillStyle=c;ctx.strokeStyle=rarity[e.r].hex;ctx.lineWidth=2.6;if(e.t==='missile'){ctx.beginPath();ctx.moveTo(size,-2);ctx.lineTo(-size*.7,-size*.6);ctx.lineTo(-size*.45,0);ctx.lineTo(-size*.7,size*.6);ctx.closePath();ctx.fill();ctx.stroke();circle(-size*.35,0,size*.16,'#fff8cc')}else if(e.t==='grape'){for(const [x,y] of [[0,-.6],[-.35,-.15],[.35,-.15],[-.22,.38],[.22,.38]])circle(x*size,y*size,size*.3,c,rarity[e.r].hex,1.5)}else if(e.t==='puff'){for(const [x,y,k] of [[-.37,.12,.37],[.22,.12,.48],[0,-.25,.45]])circle(x*size,y*size,size*k,'#dafaf0',rarity[e.r].hex,1.7)}else if(e.t==='prism'){ctx.beginPath();ctx.moveTo(0,-size);ctx.lineTo(size*.7,0);ctx.lineTo(0,size);ctx.lineTo(-size*.7,0);ctx.closePath();ctx.fillStyle=materialFill(d.color,size);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(0,-size);ctx.lineTo(0,size);ctx.moveTo(-size*.7,0);ctx.lineTo(size*.7,0);ctx.strokeStyle='#fff1f7';ctx.lineWidth=1;ctx.stroke()}else if(e.t==='frost'){ctx.strokeStyle=d.color;ctx.lineWidth=3;for(let k=0;k<6;k++){ctx.save();ctx.rotate(k*TAU/6);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-size);ctx.moveTo(0,-size*.65);ctx.lineTo(-size*.22,-size*.83);ctx.moveTo(0,-size*.65);ctx.lineTo(size*.22,-size*.83);ctx.stroke();ctx.restore()}}else if(e.t==='glass'){ctx.beginPath();ctx.moveTo(0,-size*.9);ctx.lineTo(size*.86,0);ctx.lineTo(0,size*.9);ctx.lineTo(-size*.86,0);ctx.closePath();ctx.fillStyle='#c7f7f5b0';ctx.fill();ctx.stroke()}else if(e.t==='root'){ctx.strokeStyle='#ddc6a2';ctx.lineWidth=4;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(0,-size*.5);ctx.quadraticCurveTo((k-1)*size*.62,0,(k-1)*size*.7,size*.7);ctx.stroke()}}else if(e.t==='wing'){ctx.beginPath();ctx.ellipse(0,0,size*.98,size*.5,-.5,0,TAU);ctx.fill();ctx.stroke()}else if(e.t==='soil'){circle(0,0,size*.92,'#bda181',rarity[e.r].hex,3);circle(-size*.28,-size*.26,size*.23,'#876c56')}else if(e.t==='magnet'){circle(0,0,size*.86,'#6197a4',rarity[e.r].hex,3);circle(0,0,size*.43,'#234d64','#bbf3fa',2)}else if(e.t==='antenna'){circle(0,0,size*.78,c,rarity[e.r].hex,3);circle(0,0,size*.4,'#3c665b','#d8eddf',2)}else if(['leaf','iris','poison'].includes(e.t)){ctx.beginPath();ctx.ellipse(0,0,size*.9,size*.63,Math.PI/4,0,TAU);ctx.fill();ctx.stroke()}else if(e.t==='stinger'||e.t==='fang'){ctx.beginPath();ctx.moveTo(0,-size);ctx.lineTo(size*.72,size*.75);ctx.lineTo(-size*.72,size*.75);ctx.closePath();ctx.fill();ctx.stroke()}else if(e.t==='bubble'){circle(0,0,size*.74,'#9de6f55f',rarity[e.r].hex,3);circle(-5,-5,4,'#fff9')}else if(e.t==='gear'){for(let k=0;k<8;k++){ctx.save();ctx.rotate(k*TAU/8);ctx.fillRect(-4,-size,8,9);ctx.restore()}circle(0,0,size*.72,c,rarity[e.r].hex,2);circle(0,0,5,'#30464b')}else{for(let k=0;k<5;k++){ctx.save();ctx.rotate(k*TAU/5);ctx.beginPath();ctx.ellipse(0,-size*.47,size*.33,size*.53,0,0,TAU);ctx.fill();ctx.stroke();ctx.restore()}circle(0,0,size*.38,'#fff2c8','#907c52',1)}if(e.r){ctx.strokeStyle=rarity[e.r].hex;ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(0,0,size+4,0,TAU);ctx.stroke()}if(game.settings.showHitboxes){ctx.save();ctx.setLineDash([3,3]);ctx.strokeStyle='#f5dc88dd';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,0,petalContactRadius(d),0,TAU);ctx.stroke();ctx.restore()}ctx.restore()}
 function drawMobHitbox(m){
- const hit=mobCollider(m);ctx.save();ctx.translate(m.x,m.y);ctx.rotate(hit.angle);
+ const hit=mobCollider(m);
+ if(m.colossus){globalThis.PetalVisuals.drawCollisionDebug(ctx,m,hit,F.CHUNK);return}
+ ctx.save();ctx.translate(m.x,m.y);ctx.rotate(hit.angle);
  ctx.beginPath();ctx.ellipse(0,0,hit.rx,hit.ry,0,0,TAU);ctx.strokeStyle='#b8f1e4ad';ctx.lineWidth=1.6;ctx.setLineDash([6,4]);ctx.stroke();
  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-hit.ry);ctx.strokeStyle='#ffe19e';ctx.lineWidth=2;ctx.stroke();ctx.restore();
 }
@@ -2068,7 +2427,7 @@ const terrainMaterials=new Map(),reducedMotion=matchMedia('(prefers-reduced-moti
 function fieldMode(){return game.settings.visualStyle==='field'}
 function motionReduced(){return reducedMotion.matches||game.settings.motion==='reduced'}
 function applyPresentation(){document.body.dataset.visual=game.settings.visualStyle;document.body.dataset.hud=game.settings.hud;document.body.dataset.motion=game.settings.motion}
-function paintPetalIcons(root){for(const icon of root.querySelectorAll('[data-petal-icon]')){const item=itemOf(icon.dataset.petalIcon);if(!item)continue;const[t,r]=item;icon.width=icon.height=96;const c=icon.getContext('2d');c.translate(48,48);globalThis.PetalArt.fieldPetal(c,t,31,pets[t].color,tint(pets[t].color,-.5));icon.setAttribute('aria-hidden','true')}}
+function paintPetalIcons(root){for(const icon of root.querySelectorAll('[data-petal-icon]')){const item=itemOf(icon.dataset.petalIcon);if(!item)continue;const[t,r]=item;icon.width=icon.height=96;const c=icon.getContext('2d');c.translate(48,48);const color=petalVariant(t,r)?.color||pets[t].color;globalThis.PetalArt.fieldPetal(c,t,31,color,tint(color,-.5));icon.setAttribute('aria-hidden','true')}}
 
 function paintCreatureIcons(root){for(const icon of root.querySelectorAll('[data-creature-icon]')){const t=icon.dataset.creatureIcon;if(!mobs[t])continue;icon.width=icon.height=112;const c=icon.getContext('2d');c.translate(56,56);c.rotate(.15);drawCreatureModel({t,r:28,speed:mobs[t].speed,id:0},c);icon.setAttribute('aria-hidden','true')}}
 
@@ -2087,9 +2446,11 @@ function paintTerrain(){
  ctx.save();ctx.fillStyle=pattern;ctx.fillRect(game.camera.x,game.camera.y,game.width/game.zoom,viewHeight());ctx.restore();
 }
 function creatureVisualProfile(m){const shape=mobCollider(m);return {rx:shape.rx,ry:shape.ry,detail:game.settings.quality!=='low'&&m.r*game.zoom>=17,phase:motionReduced()?0:Math.sin(game.time*(3+m.speed*.025)+(m.id||0)*.73),line:clamp(m.r*.055,1.05,3.5)}}
-function drawCreatureModel(m,target=ctx){
+function drawCreatureModel(m,target=ctx,screen=target===ctx){
  const ctx=target,circle=(x,y,r,fill,stroke=null,lw=1)=>{ctx.beginPath();ctx.arc(x,y,r,0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}};
- if(FW.enemies[m.t]){FW.creature(target,m,mobCollider(m),game.time,motionReduced(),game.settings.quality==='low');return}
+ const low=game.settings.quality==='low'||(screen&&!m.colossus&&m.r*game.zoom<21);
+ if(FW.enemies[m.t]){FW.creature(target,m,mobCollider(m),game.time,motionReduced(),low);return}
+ if(globalThis.PetalVisuals&&globalThis.PetalVisuals.drawFamilyCreature(target,m,mobCollider(m),game.time,motionReduced(),low))return;
  const d=mobs[m.t],r=m.r,t=m.t.toLowerCase(),v=creatureVisualProfile(m),phase=v.phase;
  const {insect,flying,machine}=globalThis.PetalArt.traits(t);
  ctx.strokeStyle=tint(d.color,-.50);ctx.lineWidth=v.line;ctx.lineCap='round';
@@ -2134,7 +2495,7 @@ function drawMob(m){
 
 function drawNavArrow(){const point=chronicleWaypoint(),to=game.navTarget!==game.zone&&game.navTarget||point?.zone;
  const next=nextHop(game.zone,to);
- const portal=next?game.mapData[game.zone].portals.find(p=>p.to===next):point?.zone===game.zone&&point.at;
+ const local=localWaypoint();const portal=local?{...local,r:34}:next?game.mapData[game.zone].portals.find(p=>p.to===next):point?.zone===game.zone&&point.at;
  if(!portal)return;let [x,y]=proj(portal.x,portal.y);const pad=65;if(x>pad&&y>pad&&x<game.width-pad&&y<game.height-pad){ctx.save();ctx.setLineDash([5,4]);circle(x,y,portal.r*game.zoom+9,null,'#fff0c5',2);ctx.restore();return}const dx=x-game.width/2,dy=y-game.height/2,ang=Math.atan2(dy,dx);const px=clamp(x,pad,game.width-pad),py=clamp(y,pad,game.height-pad);ctx.save();ctx.translate(px,py);ctx.rotate(ang);ctx.fillStyle='#fff2c8';ctx.strokeStyle='#3c5440';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-12,-11);ctx.lineTo(-7,0);ctx.lineTo(-12,11);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
 let expeditionKey=null,expeditionGraph,expeditionPaths;
 function expeditionRoute(from,to){
@@ -2150,6 +2511,7 @@ function expeditionRoute(from,to){
 }
 function nextHop(from,to){return expeditionRoute(from,to)[1]||null}
 function routeCaption(){
+ const at=localWaypoint();if(at)return game.localRoute.route.name+' · '+at.label+' · '+Math.round(dist(game.p.x,game.p.y,at.x,at.y))+' 单位';
  if(!game.navTarget)return '未追踪区域。';
  const path=expeditionRoute(game.zone,game.navTarget);
  if(!path.length)return '没有可用路线。';
@@ -2157,32 +2519,40 @@ function routeCaption(){
 }
 function bindRoutes(root){
  root.querySelectorAll('[data-nav]').forEach(button=>button.onclick=()=>{
-  game.navTarget=button.dataset.nav;closeModal();syncHud();toast(routeCaption());
+  game.localRoute=null;game.navTarget=button.dataset.nav;closeModal();syncHud();toast(routeCaption());
  });
- if($('clearRoute'))$('clearRoute').onclick=()=>{game.navTarget=null;syncHud();renderModal()};
+ if($('clearRoute'))$('clearRoute').onclick=()=>{game.localRoute=null;game.navTarget=null;syncHud();renderModal()};
 }
 function minimap(){if(!game.active)return;const ww=mini.width,hh=mini.height,m=game.mapData[game.zone],z=zones[game.zone];mctx.fillStyle=z.wall;mctx.fillRect(0,0,ww,hh);mctx.fillStyle=fieldMode()?(isFrontier()?z.bg:globalThis.PetalArt.fieldColors[game.zone][0]):z.bg;mctx.fillRect(4,4,ww-8,hh-8);const sx=ww/W,sy=hh/H;
 for(let i=5;i>=0;i--){const k=BAND_THRESHOLDS[i]*Math.SQRT2;mctx.beginPath();mctx.ellipse(cx*sx,cy*sy,cx*k*sx,cy*k*sy,0,0,TAU);mctx.strokeStyle=rarity[i+1].hex+'77';mctx.lineWidth=2;mctx.setLineDash([5,5]);mctx.stroke()}mctx.setLineDash([]);
 for(const o of m.rocks){mctx.fillStyle='#20383477';mctx.fillRect(o.x*sx-1.5,o.y*sy-1.5,3,3)}for(const a of m.living){mctx.fillStyle=a.level>=20?'#f69b7c':'#ffe0a8';mctx.beginPath();mctx.arc(a.x*sx,a.y*sy,2,0,TAU);mctx.fill()}for(const drop of game.drops){if(drop.r<3)continue;mctx.save();mctx.globalAlpha=.75+.25*Math.sin(game.time*5);mctx.fillStyle=rarity[drop.r].hex;mctx.beginPath();mctx.arc(drop.x*sx,drop.y*sy,drop.r>=6?4:2.7,0,TAU);mctx.fill();mctx.restore()}for(const shrine of m.shrines||[]){mctx.save();mctx.globalAlpha=shrineCooldown(shrine)===0?1:.35;mctx.fillStyle=SHRINE_TYPES[shrine.type].color;mctx.fillRect(shrine.x*sx-3,shrine.y*sy-3,6,6);mctx.restore()}for(const peer of Object.values(party.peers)){if(peer.zone!==game.zone)continue;mctx.fillStyle='#a2f6ff';mctx.fillRect(peer.x*sx-3,peer.y*sy-3,6,6)}const next=nextHop(game.zone,game.navTarget);for(const portal of m.portals){const marked=portal.to===next;mctx.fillStyle=marked?'#ffe6a6':'#e3fff0';mctx.beginPath();mctx.arc(portal.x*sx,portal.y*sy,marked?6:4,0,TAU);mctx.fill();if(marked){mctx.strokeStyle='#22392f';mctx.lineWidth=2;mctx.stroke()}}const x=game.p.x*sx,y=game.p.y*sy;const target=chronicleWaypoint();if(target?.zone===game.zone&&target.at){
  mctx.fillStyle='#fff0bb';mctx.fillRect(target.at.x*sx-3,target.at.y*sy-3,6,6)
 }
+const at=localWaypoint();if(at){mctx.fillStyle='#d6fedb';mctx.fillRect(at.x*sx-4,at.y*sy-4,8,8)}
 mctx.fillStyle='#fce39e';mctx.strokeStyle='#283e2d';mctx.lineWidth=3;mctx.beginPath();mctx.arc(x,y,5,0,TAU);mctx.fill();mctx.stroke();mctx.strokeStyle='#ffffff91';mctx.strokeRect(game.camera.x*sx,game.camera.y*sy,game.width/game.zoom*sx,viewHeight()*sy)}
 function updateBossHud(){const hud=$('bossHud');const p=game.p;let boss=null,nearest=1150;for(const m of game.mapData[game.zone].living){if(m.dead||!mobs[m.t].guardian)continue;const distance=dist(p.x,p.y,m.x,m.y);if(distance<nearest){nearest=distance;boss=m}}hud.classList.toggle('hidden',!boss);hud.classList.toggle('frenzy',!!boss?.enraged);if(!boss)return;$('bossTitle').textContent=mobs[boss.t].name+(boss.encounter?' · 阶段 '+boss.encounter.phase+(boss.encounter.phase===2?(boss.encounter.openUntil>game.time?' · 可反击':boss.encounter.primed?' · 护罩已弱化':' · 压制双节点'):''):boss.enraged?' · 狂暴阶段':' · 区域守卫');$('bossFill').style.width=clamp(boss.hp/boss.max*100,0,100)+'%';$('bossStat').textContent='LV '+boss.level+' · '+Math.ceil(Math.max(0,boss.hp))+' / '+boss.max+' HP'+(boss.enraged?' · 攻击与速度提升':'')}
-function updateSkillDock(){let active=0;const descriptions=[];for(const btn of document.querySelectorAll('[data-active]')){const id=btn.dataset.active,r=skillRemaining(id),remaining=Math.max(0,(game.skillBuffs[id]||0)-game.time),label=SKILL_CONFIG[id];btn.disabled=r>0||game.trial?.skillBudget===0;btn.dataset.state=remaining>0?'active':r>0?'cooldown':'ready';btn.style.setProperty('--skill-ready',Math.max(0,1-r/label.cd)*100+'%');const text=remaining>0?'生效 '+remaining.toFixed(1)+'s · 冷却 '+Math.ceil(r)+'s':game.trial?.skillBudget===0?'训练次数用尽':r>0?'冷却 '+Math.ceil(r)+'s':'就绪';if(btn.querySelector('small').textContent!==text)btn.querySelector('small').textContent=text;btn.setAttribute('aria-label',label.name+' · '+text);if(remaining>0){active++;descriptions.push(label.name+' '+remaining.toFixed(1)+'秒')}}$('skillMenuBtn').textContent=active?'技能 · '+active+'生效':'技能';$('skillMenuBtn').setAttribute('aria-label','技能'+(descriptions.length?' · '+descriptions.join('，'):''));const names=Object.entries(SET_FAMILIES).filter(([id])=>syner(id)).map(([id,v])=>v.name+' '+syner(id)+'级');$('synergyLabel').textContent='套装：'+(names.join(' · ')||'尚未激活');const e=game.worldEvent,t=game.trial,c=game.frontierEvent;
- $('eventRibbon').classList.toggle('hidden',!e&&!t&&!c);
+function updateSkillDock(){let active=0;const descriptions=[];for(const btn of document.querySelectorAll('[data-active]')){const id=btn.dataset.active,r=skillRemaining(id),remaining=Math.max(0,(game.skillBuffs[id]||0)-game.time),label=SKILL_CONFIG[id];btn.disabled=r>0||game.trial?.skillBudget===0;btn.dataset.state=remaining>0?'active':r>0?'cooldown':'ready';btn.style.setProperty('--skill-ready',Math.max(0,1-r/label.cd)*100+'%');const text=remaining>0?'生效 '+remaining.toFixed(1)+'s · 冷却 '+Math.ceil(r)+'s':game.trial?.skillBudget===0?'训练次数用尽':r>0?'冷却 '+Math.ceil(r)+'s':'就绪';if(btn.querySelector('small').textContent!==text)btn.querySelector('small').textContent=text;btn.setAttribute('aria-label',label.name+' · '+text);if(remaining>0){active++;descriptions.push(label.name+' '+remaining.toFixed(1)+'秒')}}$('skillMenuBtn').textContent=active?'技能 · '+active+'生效':'技能';$('skillMenuBtn').setAttribute('aria-label','技能'+(descriptions.length?' · '+descriptions.join('，'):''));const names=Object.entries(SET_FAMILIES).filter(([id])=>syner(id)).map(([id,v])=>v.name+' '+syner(id)+'级');$('synergyLabel').textContent='套装：'+(names.join(' · ')||'尚未激活');const e=game.worldEvent,t=game.trial,c=game.frontierEvent,eco=game.mapData[game.zone].ecology;
+ const stage=eco&&E.ecologyPhase(eco,game.time),near=eco&&dist(game.p.x,game.p.y,eco.x,eco.y)<780;
+ const ecoNotice=near&&['warning','active','settled'].includes(stage);
+ $('eventRibbon').classList.toggle('hidden',!e&&!t&&!c&&!ecoNotice);
+ if(!t&&ecoNotice){
+  $('eventRibbon').textContent=eco.name+' · '+(stage==='warning'?'预警 '+Math.ceil(eco.warningUntil-game.time)+'秒':
+   stage==='settled'?'奖励已结算':'守势信标 '+eco.exploreDone+'/'+eco.exploreBeacons+' · 击败 '+eco.combatDone+'/'+eco.combatGoal+' · '+Math.ceil(eco.expiresAt-game.time)+'秒');
+  return;
+ }
  if(c&&!t){
   $('eventRibbon').textContent=F.anomalies[c.id].name+' · '+(c.resolved?'已结算':c.impact>game.time?'预警 '+(c.impact-game.time).toFixed(1)+' 秒':'靠近标记并保持防御');
   return;
  }if(t){$('eventRibbon').textContent=t.name+' · '+t.wave+'/'+trainingWaves(t.type)+'波 · '+(t.plan.breachRequired?(t.breached?'突破✓ · ':['向右突破','向下突破','向左突破','向上突破'][((Math.round(t.plan.opening/(Math.PI/2))%4)+4)%4]+' · '):'')+(t.phase==='warning'?'预警 '+Math.max(0,t.spawnAt-game.time).toFixed(1)+'s':'剩余 '+game.mapData[game.zone].living.filter(m=>!m.dead).length)+(t.skillBudget!==null?' · 技能 '+t.skillBudget+'次':'');$('saveText').textContent='训练 · 不写主线'}else if(e)$('eventRibbon').textContent='事件 · '+WORLD_EVENTS[e.type].name+' · '+Math.ceil(e.until-game.time)+'s';}
-function syncHud(force=false){if(!game.active)return;const p=game.p,z=zones[game.zone],band=regionBand(p.x,p.y);syncChronicleHUD();updateSkillDock();updateCollectionGoal();$('partyBtn').classList.toggle('hidden',!cloudSession);$('orbitBtn').textContent='环绕 '+(p.orbitDirection===-1?'↺':'↻')+' H';$('orbitBtn').setAttribute('aria-label','反转花瓣环绕方向，当前'+(p.orbitDirection===-1?'逆时针':'顺时针'));$('hpFill').style.width=clamp(p.hp/maxHP()*100,0,100)+'%';$('xpFill').style.width=(p.level>=999?100:clamp(p.xp/modernXP(p.level)*100,0,100))+'%';$('hpText').textContent=Math.ceil(p.hp)+' / '+Math.ceil(maxHP())+' HP';$('xpText').textContent=p.level>=999?(game.frontier?.growth?'荣誉 '+game.frontier.honor:'等级已满'):Math.floor(p.xp)+' / '+modernXP(p.level)+' XP';$('levelBadge').textContent='LV '+p.level;$('kills').textContent='击败 '+p.kills+(game.combo.count>=2?' · 连杀 '+game.combo.count:'');$('bodyDamage').textContent='本体伤害 '+Math.round(9+p.level*.4);$('slotSummary').textContent='花瓣 × '+game.slots.length;$('zoneLabel').textContent=game.trial?game.trial.name:z.name+' '+z.en;$('zoneFlavor').textContent=game.trial?'独立演练 · 主线已暂停':z.flavor;$('zoneTier').textContent=game.trial?rarity[game.trial.rank].en+' · LV '+(game.trial.baseLevel+(game.trial.type==='blacktide'?0:(game.trial.wave-1)*3)):bandLabel(game.zone,band);$('modeTag').textContent=game.mode==='attack'?'攻击姿态 · 花瓣外扩':game.mode==='defend'?'防御姿态 · 脱战修复花瓣':'自由姿态 · 花瓣环绕';$('zoneLabel').style.color=z.accent;$('progression').textContent='LV '+p.level+' · '+game.slots.length+'/10 花瓣槽 · 视野 '+Math.round(100/game.zoom)+'%'+(game.slots.length<10?' · 下个槽 LV '+SLOT_MILESTONES.find(s=>s.slots>game.slots.length).level:'');$('talentBtn').textContent='天赋 X'+(talentPoints()?' · '+talentPoints()+' 点':'');const tag=$('shrineTag');tag.classList.toggle('hidden',!game.boon);if(game.boon){tag.textContent=SHRINE_TYPES[game.boon.type].name+' · '+Math.ceil(Math.max(0,game.boon.until-game.time))+' 秒'}$('deckLabel').textContent='构筑 '+(game.deck?'B':'A')+' · 按 R 切换 · '+(game.deckCooldown>0?'冷却 '+game.deckCooldown.toFixed(1)+' 秒':'就绪');const j=game.journal[game.zone],q=QUESTS[game.zone],done=j.kills>=q.goal;const qi=$('questStrip');qi.classList.toggle('hidden',!!game.trial);qi.innerHTML='<strong>'+(j.claimed?'✓ 已完成':'✦ 地区任务 · '+(done?'可领取':'进行中'))+'</strong>击败 '+Math.min(j.kills,q.goal)+' / '+q.goal+' 只本区怪物<div class="quest-progress"><i style="width:'+Math.min(100,j.kills/q.goal*100)+'%"></i></div>';$('dashTag').classList.remove('hidden');$('dashTag').textContent='闪避 Q · '+(p.dashCooldown>0?p.dashCooldown.toFixed(1)+'s':'就绪');$('navGuide').classList.toggle('hidden',!game.navTarget||game.navTarget===game.zone);if(game.navTarget&&game.navTarget!==game.zone)$('navGuide').textContent='导航到 '+zones[game.navTarget].name+' · 下一站 '+zones[nextHop(game.zone,game.navTarget)]?.name;
-for(let i=0;i<game.equipped.length;i++){const dom=$('slot'+i),e=game.equipped[i];if(dom&&e){const state=e.cd>0?e.cd.toFixed(1)+'s':Math.ceil(e.hp/(pets[e.t].hp*rarity[e.r].scale)*100)+'%';dom.querySelector('.slot-state').textContent=state;dom.classList.toggle('reloading',e.cd>0);dom.setAttribute('aria-label','槽位 '+(i+1)+' '+pets[e.t].name+' '+(e.cd>0?'装填 ':'耐久 ')+state+'，点击配装');dom.querySelector('.cooldown').style.width=(e.cd>0?clamp(e.cd/(e.reloadTotal||petalReloadTime(e.t))*100,0,100):0)+'%';dom.querySelector('.durability').style.width=clamp(e.hp/(pets[e.t].hp*rarity[e.r].scale)*100,0,100)+'%'}}
+function syncHud(force=false){if(!game.active)return;const p=game.p,z=zones[game.zone],band=regionBand(p.x,p.y);syncChronicleHUD();updateSkillDock();updateCollectionGoal();$('partyBtn').classList.toggle('hidden',!cloudSession);$('orbitBtn').textContent='环绕 '+(p.orbitDirection===-1?'↺':'↻')+' H';$('orbitBtn').setAttribute('aria-label','反转花瓣环绕方向，当前'+(p.orbitDirection===-1?'逆时针':'顺时针'));$('hpFill').style.width=clamp(p.hp/maxHP()*100,0,100)+'%';$('xpFill').style.width=(p.level>=999?100:clamp(p.xp/modernXP(p.level)*100,0,100))+'%';$('hpText').textContent=Math.ceil(p.hp)+' / '+Math.ceil(maxHP())+' HP';$('xpText').textContent=p.level>=999?(game.frontier?.growth?'荣誉 '+game.frontier.honor:'等级已满'):Math.floor(p.xp)+' / '+modernXP(p.level)+' XP';$('levelBadge').textContent='LV '+p.level;$('kills').textContent='击败 '+p.kills+(game.combo.count>=2?' · 连杀 '+game.combo.count:'');$('bodyDamage').textContent='本体伤害 '+Math.round(9+p.level*.4);$('slotSummary').textContent='花瓣 × '+game.slots.length;$('zoneLabel').textContent=game.trial?game.trial.name:z.name+' '+z.en;$('zoneFlavor').textContent=game.trial?'独立演练 · 主线已暂停':z.flavor;$('zoneTier').textContent=game.trial?rarity[game.trial.rank].en+' · LV '+(game.trial.baseLevel+(game.trial.type==='blacktide'?0:(game.trial.wave-1)*3)):bandLabel(game.zone,band);$('modeTag').textContent=game.mode==='attack'?'攻击姿态 · 花瓣外扩':game.mode==='defend'?'防御姿态 · 脱战修复花瓣':'自由姿态 · 花瓣环绕';$('zoneLabel').style.color=z.accent;$('progression').textContent='LV '+p.level+' · '+game.slots.length+'/10 花瓣槽 · 视野 '+Math.round(100/game.zoom)+'%'+(game.slots.length<10?' · 下个槽 LV '+SLOT_MILESTONES.find(s=>s.slots>game.slots.length).level:'');$('talentBtn').textContent='天赋 X'+(talentPoints()?' · '+talentPoints()+' 点':'');const tag=$('shrineTag');tag.classList.toggle('hidden',!game.boon);if(game.boon){tag.textContent=SHRINE_TYPES[game.boon.type].name+' · '+Math.ceil(Math.max(0,game.boon.until-game.time))+' 秒'}$('deckLabel').textContent='构筑 '+(game.deck?'B':'A')+' · 按 R 切换 · '+(game.deckCooldown>0?'冷却 '+game.deckCooldown.toFixed(1)+' 秒':'就绪');const j=game.journal[game.zone],q=QUESTS[game.zone],done=j.kills>=q.goal;const qi=$('questStrip');qi.classList.toggle('hidden',!!game.trial);qi.innerHTML='<strong>'+(j.claimed?'✓ 已完成':'✦ 地区任务 · '+(done?'可领取':'进行中'))+'</strong>击败 '+Math.min(j.kills,q.goal)+' / '+q.goal+' 只本区怪物<div class="quest-progress"><i style="width:'+Math.min(100,j.kills/q.goal*100)+'%"></i></div>';$('dashTag').classList.remove('hidden');$('dashTag').textContent='闪避 Q · '+(p.dashCooldown>0?p.dashCooldown.toFixed(1)+'s':'就绪');const local=localWaypoint();$('navGuide').classList.toggle('hidden',!local&&(!game.navTarget||game.navTarget===game.zone));if(local)$('navGuide').textContent=routeCaption();else if(game.navTarget&&game.navTarget!==game.zone)$('navGuide').textContent='导航到 '+zones[game.navTarget].name+' · 下一站 '+zones[nextHop(game.zone,game.navTarget)]?.name;
+for(let i=0;i<game.equipped.length;i++){const dom=$('slot'+i),e=game.equipped[i];if(dom&&e){const state=e.cd>0?e.cd.toFixed(1)+'s':Math.ceil(e.hp/(pets[e.t].hp*rarity[e.r].scale)*100)+'%';dom.querySelector('.slot-state').textContent=state;dom.classList.toggle('reloading',e.cd>0);dom.setAttribute('aria-label','槽位 '+(i+1)+' '+petalName(e.t,e.r)+' '+(e.cd>0?'装填 ':'耐久 ')+state+'，点击配装');dom.querySelector('.cooldown').style.width=(e.cd>0?clamp(e.cd/(e.reloadTotal||petalReloadTime(e.t,e.r))*100,0,100):0)+'%';dom.querySelector('.durability').style.width=clamp(e.hp/(pets[e.t].hp*rarity[e.r].scale)*100,0,100)+'%'}}
 let near=null,best=620*(1+specialization('trace'));for(const m of game.mapData[game.zone].living){if(m.dead)continue;const d=dist(m.x,m.y,p.x,p.y);if(d<best){best=d;near=m}}game.nearest=near;const node=$('mobTarget');node.classList.toggle('hidden',!near);if(near){const data=mobs[near.t];node.innerHTML='<strong style="color:'+data.color+'">'+data.name+(near.tier?' ★ 精英':'')+' · '+rarity[near.rank||0].en+' · LV '+near.level+'</strong><span class="stat">攻击 '+Math.round(near.dmg)+' · 生命 '+Math.ceil(near.hp)+' / '+near.max+'</span>';}updateBossHud();minimap()}
-function fillSlots(){const c=$('slots');c.style.setProperty('--slot-count',game.slots.length);document.body.dataset.slots=game.slots.length;c.replaceChildren();for(let i=0;i<game.slots.length;i++){const s=game.slots[i],p=pets[s.t];const b=document.createElement('button');b.style.setProperty('--petal-rank',rarity[s.r].hex);b.id='slot'+i;b.type='button';b.className='slot';b.title='槽位 '+(i+1)+' · '+p.name+' · '+rarity[s.r].name+' · 伤害 '+Math.round(p.dmg*rarity[s.r].scale)+' · 耐久 '+Math.round(p.hp*rarity[s.r].scale)+' · 点击装备';b.setAttribute('aria-label',b.title);b.innerHTML='<span class="number">'+(i+1)+'</span><span class="rarity" style="background:'+rarity[s.r].hex+'"></span><span class="petal-glyph"><canvas data-petal-icon="'+inventoryKey(s.t,s.r)+'"></canvas></span><span class="slot-name">'+p.name+'</span><span class="slot-state"></span><span class="durability"></span><span class="cooldown"></span>';b.addEventListener('click',()=>openPanel('bag',i));c.appendChild(b)}paintPetalIcons(c);fillReserveStrip()}
+function fillSlots(){const c=$('slots');c.style.setProperty('--slot-count',game.slots.length);document.body.dataset.slots=game.slots.length;c.replaceChildren();for(let i=0;i<game.slots.length;i++){const s=game.slots[i],p=pets[s.t];const b=document.createElement('button');b.style.setProperty('--petal-rank',rarity[s.r].hex);b.id='slot'+i;b.type='button';b.className='slot';b.title='槽位 '+(i+1)+' · '+petalName(s.t,s.r)+' · '+rarity[s.r].name+' · 伤害 '+Math.round(p.dmg*rarity[s.r].scale)+' · 耐久 '+Math.round(p.hp*rarity[s.r].scale)+' · 点击装备';b.setAttribute('aria-label',b.title);b.innerHTML='<span class="number">'+(i+1)+'</span><span class="rarity" style="background:'+rarity[s.r].hex+'"></span><span class="petal-glyph"><canvas data-petal-icon="'+inventoryKey(s.t,s.r)+'"></canvas></span><span class="slot-name">'+p.name+'</span><span class="slot-state"></span><span class="durability"></span><span class="cooldown"></span>';b.addEventListener('click',()=>openPanel('bag',i));c.appendChild(b)}paintPetalIcons(c);fillReserveStrip()}
 function fillReserveStrip(){const root=$('reserveStrip');root.replaceChildren();for(const [i,s]of game.backupSlots.entries()){const b=document.createElement('button');b.type='button';b.title='备用构筑 '+(game.deck?'A':'B')+' · 槽位 '+(i+1)+' · '+pets[s.t].name;b.setAttribute('aria-label',b.title);b.style.setProperty('--petal-rank',rarity[s.r].hex);b.innerHTML='<canvas data-petal-icon="'+inventoryKey(s.t,s.r)+'"></canvas>';b.onclick=()=>{openPanel('bag',i);selectedDeck=1;renderModal()};root.append(b)}paintPetalIcons(root)}
 function toast(msg){const d=$('toast');d.textContent=msg;d.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>d.classList.remove('show'),2600)}
 function render(){const dt=game.time;if(!game.active){drawGateBackground();return}drawWorld();}
 function drawGateBackground(){if(fieldMode()){ctx.fillStyle=globalThis.PetalArt.fieldColors.garden[0];ctx.fillRect(0,0,game.width,game.height);const t=motionReduced()?0:performance.now()/1000;for(let i=0;i<24;i++){const x=((i*137.51+t*(4+i%3))%(game.width+80))-40,y=((i*91.31-t*(3+i%4))%(game.height+80)+game.height+80)%(game.height+80)-40;ctx.save();ctx.translate(x,y);ctx.rotate(i*.7+t*.05);ctx.globalAlpha=.4;globalThis.PetalArt.fieldPetal(ctx,i%4===0?'leaf':'basic',7+i%5*2,i%4===0?'#458659':'#eaf2d6','#bfd3ae');ctx.restore()}return}ctx.fillStyle='#264c3b';ctx.fillRect(0,0,game.width,game.height);const r=SEED(777);for(let i=0;i<140;i++){let x=r()*game.width,y=r()*game.height,rr=r()*14+2;circle(x,y,rr,'#91b88d35')}ctx.globalAlpha=.25;for(let x=0;x<game.width;x+=85){ctx.strokeStyle='#b6d49a';ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,game.height);ctx.stroke()}ctx.globalAlpha=1}
-function resize(){canvasDirty=true;game.width=canvas.clientWidth||innerWidth;game.height=canvas.clientHeight||innerHeight;game.dpr=Math.min(devicePixelRatio||1,game.settings.quality==='low'?1:game.settings.quality==='high'?2:Math.min(2,game.width<850?1.5:2));canvas.width=Math.round(game.width*game.dpr);canvas.height=Math.round(game.height*game.dpr);ctx.setTransform(game.dpr,0,0,game.dpr,0,0);if(game.p){game.camera.x=clamp(game.p.x-game.width/game.zoom/2,0,Math.max(0,W-game.width/game.zoom));game.camera.y=clamp(game.p.y-viewHeight()/2,0,Math.max(0,H-viewHeight()))}}
+function resize(){canvasDirty=true;game.width=canvas.clientWidth||innerWidth;game.height=canvas.clientHeight||innerHeight;game.dpr=Math.min(devicePixelRatio||1,game.settings.quality==='low'?1:game.settings.quality==='high'?2:Math.min(2,game.width<850?1.5:2));canvas.width=Math.round(game.width*game.dpr);canvas.height=Math.round(game.height*game.dpr);ctx.setTransform(game.dpr,0,0,game.dpr,0,0);if(game.p)followCamera()}
 let last=performance.now(),acc=0,canvasDirty=true;
 function loop(now){
  const elapsed=Math.min((now-last)/1000,.08);last=now;
@@ -2374,7 +2744,7 @@ function bindCollectionGuide(root){
 }
 function petalBaseStats(key){
  const item=itemOf(key);if(!item)return null;const [t,r]=item,d=pets[t],scale=rarity[r].scale;
- return {damage:Math.round(d.dmg*scale),hp:Math.round(d.hp*scale),reload:d.cd};
+ return {damage:Math.round(d.dmg*scale*variantDamage(t,r)),hp:Math.round(d.hp*scale),reload:petalReloadTime(t,r)};
 }
 function renderPetalWorkbench(key){
  const item=itemOf(key);if(!item)return '<p class="notice">击败生物收集花瓣后，可在这里比较属性和配装。</p>';
@@ -2382,7 +2752,7 @@ function renderPetalWorkbench(key){
  const previous=editing[selectedSlot],old=petalBaseStats(inventoryKey(previous.t,previous.r));
  const delta=n=>n===0?'持平':(n>0?'+':'')+n;
  const set=Object.entries(SET_FAMILIES).filter(([,family])=>family.types.includes(t)).map(([,family])=>family.name).join('、')||'无套装归属';
- return '<section class="petal-workbench" id="petalWorkbench" aria-label="花瓣比较与配装"><h3 class="petal-detail-title" style="color:'+rarity[r].hex+'"><canvas data-petal-icon="'+key+'"></canvas>'+rarity[r].en+' '+d.name+'</h3><p>'+d.desc+'</p><div class="petal-values"><span>基础伤害 '+stats.damage+'（'+delta(stats.damage-old.damage)+'）</span><span>耐久 '+stats.hp+'（'+delta(stats.hp-old.hp)+'）</span><span>装填 '+stats.reload+' 秒</span></div><p>对比'+(selectedDeck===0?'当前':'备用')+'构筑槽位 '+(selectedSlot+1)+'：'+pets[previous.t].name+' · '+rarity[previous.r].en+'。数值为品质基础值，实际伤害还受耐久、天赋和套装影响。</p><p>套装：'+set+' · 库存 '+(game.bags[key]||0)+' · '+(isPetalProtected(key)?'材料已保护':'可用于合成')+'</p><div class="route-list"><button id="equipPreview" type="button">装备到选中槽位</button><button id="protectPreview" type="button">'+(isPetalProtected(key)?'解除材料保护':'保护合成材料')+'</button><button id="craftPreview" type="button">前往合成</button><button id="trackPetal" type="button">追踪下一品质</button></div></section>';
+ return '<section class="petal-workbench" id="petalWorkbench" aria-label="花瓣比较与配装"><h3 class="petal-detail-title" style="color:'+rarity[r].hex+'"><canvas data-petal-icon="'+key+'"></canvas>'+rarity[r].en+' '+petalName(t,r)+'</h3><p>'+(petalVariant(t,r)?.detail||d.desc)+'</p><div class="petal-values"><span>基础伤害 '+stats.damage+'（'+delta(stats.damage-old.damage)+'）</span><span>耐久 '+stats.hp+'（'+delta(stats.hp-old.hp)+'）</span><span>装填 '+Number(stats.reload.toFixed(2))+' 秒</span></div><p>对比'+(selectedDeck===0?'当前':'备用')+'构筑槽位 '+(selectedSlot+1)+'：'+pets[previous.t].name+' · '+rarity[previous.r].en+'。数值为品质基础值，实际伤害还受耐久、天赋和套装影响。</p><p>套装：'+set+' · 库存 '+(game.bags[key]||0)+' · '+(isPetalProtected(key)?'材料已保护':'可用于合成')+'</p><div class="route-list"><button id="equipPreview" type="button">装备到选中槽位</button><button id="protectPreview" type="button">'+(isPetalProtected(key)?'解除材料保护':'保护合成材料')+'</button><button id="craftPreview" type="button">前往合成</button><button id="trackPetal" type="button">追踪下一品质</button></div></section>';
 }
 function renderCraftDistribution(mass){return '<div class="output-distribution" id="craftOutputDistribution"><h4>本批产出分布 · 最多5次</h4><div class="distribution-bars">'+mass.map((p,n)=>'<div class="distribution-bin" data-output="'+n+'"><div aria-hidden="true"><i style="height:'+(p*100)+'%"></i></div><b>'+n+' 片</b><small>'+(p*100).toFixed(2)+'%</small></div>').join('')+'</div></div>'}
 function renderCraftAnalysis(rate,stock,locked,outputCapacity=5){
@@ -2523,7 +2893,7 @@ else if(modal==='bag'){
 else if(modal==='craft'){renderCraftPanel()}
 else if(modal==='map'){
  const shownZones=Object.entries(zones).filter(([id])=>frontierEnabled()||classicZones.has(id));
- $('panelTitle').textContent='世界地图 · '+shownZones.length+' 个区域';let svg='<svg class="world-map" viewBox="0 0 700 360" role="img" aria-label="世界区域网络图"><defs><pattern id="dots" width="23" height="23" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#ffffff1a"/></pattern></defs><rect width="700" height="360" fill="url(#dots)"/>';const shown=new Set();for(const[id,z]of shownZones)for(const [to]of routeDestinations(id)){const key=[id,to].sort().join('-');if(shown.has(key))continue;shown.add(key);let[a,b]=[worldLayout[id],worldLayout[to]];svg+='<line x1="'+a[0]*700+'" y1="'+a[1]*360+'" x2="'+b[0]*700+'" y2="'+b[1]*360+'" stroke="#bdd6bc77" stroke-width="2" stroke-dasharray="5 6"/>'}for(const [id,z]of shownZones){const a=worldLayout[id],x=a[0]*700,y=a[1]*360,active=id===game.zone;svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(active?26:21)+'" fill="'+z.bg+'" stroke="'+(active?'#fff4b8':'#c7e0bf')+'" stroke-width="'+(active?4:2)+'"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#fffbee">'+z.name+'</text>'}svg+='</svg><p class="notice" style="margin-top:12px">点选区域追踪路线，走到发光的传送门旁停留即可逐站抵达。路线按最少传送次数选择；各区中心较安全，外缘生物更强。</p><div class="section-title">导航目标（当前：'+zones[game.zone].name+'）</div><div class="route-list">';for(const[id,z]of shownZones)svg+='<button data-nav="'+id+'" '+(!canEnterRegion(id)?'disabled':'')+' style="'+(game.navTarget===id?'border-color:#ffe2aa':'')+'">'+z.name+(id===game.zone?' · 当前':'')+'</button>';svg+='</div><div class="section-title">区域危险等级（中心 → 边缘）</div><div class="inspection-grid">';for(const[id,z]of shownZones)svg+='<div class="inspect-box"><strong>'+z.name+'</strong>中心：'+bandLabel(id,0)+'<br>最外层：'+bandLabel(id,6)+'</div>';svg+='</div>';b.innerHTML='<div class="journey-notice" id="mapRoute">'+routeCaption()+(game.navTarget?' <button id="clearRoute" type="button">清除路线</button>':'')+'</div>'+svg;bindRoutes(b)}
+ $('panelTitle').textContent='世界地图 · '+shownZones.length+' 个区域';let svg='<svg class="world-map" viewBox="0 0 700 360" role="img" aria-label="世界区域网络图"><defs><pattern id="dots" width="23" height="23" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#ffffff1a"/></pattern></defs><rect width="700" height="360" fill="url(#dots)"/>';const shown=new Set();for(const[id,z]of shownZones)for(const [to]of routeDestinations(id)){const key=[id,to].sort().join('-');if(shown.has(key))continue;shown.add(key);let[a,b]=[worldLayout[id],worldLayout[to]];svg+='<line x1="'+a[0]*700+'" y1="'+a[1]*360+'" x2="'+b[0]*700+'" y2="'+b[1]*360+'" stroke="#bdd6bc77" stroke-width="2" stroke-dasharray="5 6"/>'}for(const [id,z]of shownZones){const a=worldLayout[id],x=a[0]*700,y=a[1]*360,active=id===game.zone;svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(active?26:21)+'" fill="'+z.bg+'" stroke="'+(active?'#fff4b8':'#c7e0bf')+'" stroke-width="'+(active?4:2)+'"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#fffbee">'+z.name+'</text>'}svg+='</svg><p class="notice" style="margin-top:12px">点选区域追踪路线，走到发光的传送门旁停留即可逐站抵达。路线按最少传送次数选择；各区中心较安全，外缘生物更强。</p><div class="section-title">导航目标（当前：'+zones[game.zone].name+'）</div><div class="route-list">';for(const[id,z]of shownZones)svg+='<button data-nav="'+id+'" '+(!canEnterRegion(id)?'disabled':'')+' style="'+(game.navTarget===id?'border-color:#ffe2aa':'')+'">'+z.name+(id===game.zone?' · 当前':'')+'</button>';svg+='</div><div class="section-title">区域危险等级（中心 → 边缘）</div><div class="inspection-grid">';for(const[id,z]of shownZones)svg+='<div class="inspect-box"><strong>'+z.name+'</strong>中心：'+bandLabel(id,0)+'<br>最外层：'+bandLabel(id,6)+'</div>';svg+='</div>';b.innerHTML='<div class="journey-notice" id="mapRoute">'+routeCaption()+(game.navTarget||localWaypoint()?' <button id="clearRoute" type="button">清除路线</button>':'')+'</div>'+(localRoutes().length?'<div class="route-list">'+localRouteControls()+'</div>':'')+svg;bindRoutes(b);bindLocalRoutes(b)}
 else if(modal==='codex'){$('panelTitle').textContent='怪物图鉴';
 const seen=Object.values(game.codex).filter(s=>s.seen).length,kills=Object.values(game.codex).reduce((s,d)=>s+d.kills,0),select=codexChoice&&mobs[codexChoice]?codexChoice:Object.keys(mobs)[0];codexChoice=select;
 let html='<p class="codex-summary">已发现 <b>'+seen+'/'+Object.keys(mobs).length+'</b> 种 · 已击败 <b>'+kills+'</b> 只。靠近怪物解锁“发现”，击杀后记录击杀数和最高遭遇等级。</p>';
@@ -2539,14 +2909,14 @@ html+='<div class="inspect-box"><strong>成长与视野</strong>当前花瓣槽�
 html+='<div class="inspect-box"><strong>区域风险</strong>地图：'+zones[game.zone].name+'<br>地图大小：'+W+' × '+H+'<br>当前位置：'+Math.round(p.x)+', '+Math.round(p.y)+'<br>区域：'+bandLabel(game.zone,region)+'<br>区域敌人：'+game.mapData[game.zone].living.length+' 只<br>附近目标：'+(game.nearest?mobs[game.nearest.t].name+' (LV '+game.nearest.level+')':'无')+'</div></div><div class="section-title">花瓣伤害 / 耐久 / 治疗信息</div><div class="inspection-grid">';
 for(let i=0;i<game.slots.length;i++){const s=game.slots[i],e=game.equipped[i],q=pets[s.t],scale=rarity[s.r].scale;const heal=s.t==='root'?'护甲：每2秒+1层':s.t==='soil'?'额外生命 +'+Math.round(42*scale)+' / 移速降低':s.t==='glass'?'无损耗，目标间隔1秒':s.t==='magnet'?'扩大拾取半径':s.t==='wing'?'往复扩展攻击距离':s.t==='leaf'?'持续 '+(1.9*scale).toFixed(1)+'/秒':s.t==='starpetal'?'低血量 '+(3.1*scale).toFixed(1)+'/秒':s.t==='rose'?'周期 +'+Math.round(19*scale):s.t==='nectar'?'紧急 +'+Math.round(35*scale):s.t==='fang'?'命中吸血':'无';html+='<div class="inspect-box"><strong>'+(i+1)+' · '+rarity[s.r].name+' '+q.name+'</strong>单次基础伤害：'+Math.round(q.dmg*scale)+'<br>耐久：'+Math.ceil(e.hp)+' / '+Math.round(q.hp*scale)+'<br>破损复活：'+q.cd+' 秒<br>治疗：'+heal+'</div>'}html+='</div>';b.innerHTML=html;}
 else if(modal==='quests'){renderQuestJournal(b)}
-else if(modal==='settings'){$('panelTitle').textContent='操作与显示';const st=game.settings;let html='<div class="setting-row"><label for="projectionSelect">视角与地形</label><select id="projectionSelect"><option value="classic">经典俯视</option><option value="depth">2.5D · 地形纵深</option></select></div><div class="setting-row"><span>美术风格</span><select id="visualStyleSelect"><option value="field">清晰描边 · 原野</option><option value="botanical">细腻材质 · 林间</option></select></div><div class="setting-row"><span>常驻界面</span><select id="hudSelect"><option value="compact">精简 · 优先战场</option><option value="full">详细 · 常驻数值</option></select></div><div class="setting-row"><span>装饰动画</span><select id="motionSelect"><option value="auto">跟随系统</option><option value="reduced">减少动画</option></select></div><div class="setting-row"><span>地面网格</span><button id="gridToggle">'+(st.showGrid?'开启':'关闭')+'</button></div><div class="setting-row"><span>花瓣轨道辅助线</span><button id="orbitGuideToggle">'+(st.orbitGuide?'开启':'关闭')+'</button></div><p class="notice">操作偏好随角色保存；手机使用摇杆，电脑可切换鼠标跟随或键盘移动。低画质适合省电。</p><div class="setting-row"><span>电脑移动方式</span><select id="movementSelect"><option value="mouse">鼠标跟随（WASD 优先）</option><option value="keyboard">仅键盘 WASD / 方向键</option></select></div><div class="setting-row"><span>渲染画质 / 像素密度</span><select id="qualitySelect"><option value="auto">自动</option><option value="low">省电 / 低</option><option value="high">清晰 / 高</option></select></div><div class="setting-row"><span>显示怪物攻击数值</span><button id="numberToggle">'+(st.showNumbers?'开启':'关闭')+'</button></div><div class="setting-row"><span>远程预警线</span><button id="telegraphToggle">'+(st.showTelegraph?'开启':'关闭')+'</button></div><details class="advanced-settings"><summary>高级显示</summary><div class="setting-row"><span>生物碰撞轮廓</span><button id="hitboxToggle">'+(st.showHitboxes?'开启':'关闭')+'</button></div></details><div class="setting-row"><span>粒子效果</span><button id="particleToggle">'+(st.particles?'开启':'关闭')+'</button></div><div class="setting-row"><span>切换构筑</span><button id="modalSwap">切换至 '+(game.deck===0?'B':'A')+' 构筑</button></div>';if(cloudSession&&game.user==='cloud-'+cloudSession.uid)html+='<div class="section-title">账号安全 · 修改密码</div><p class="notice">输入当前密码后设置新密码。</p><form id="changePasswordForm" autocomplete="off"><label class="field">当前密码<input id="currentGamePassword" type="password" autocomplete="current-password" required></label><label class="field">新密码（至少 8 位）<input id="newGamePassword" type="password" autocomplete="new-password" minlength="8" required></label><label class="field">再次输入新密码<input id="confirmGamePassword" type="password" autocomplete="new-password" minlength="8" required></label><button id="changePasswordSubmit" class="primary" type="submit">修改账号密码</button><p id="passwordChangeStatus" class="notice" role="status" aria-live="polite"></p></form>';b.innerHTML=html;if($('changePasswordForm'))$('changePasswordForm').onsubmit=cloudChangePasswordFromSettings;
+else if(modal==='settings'){$('panelTitle').textContent='操作与显示';const st=game.settings;let html='<div class="setting-row"><label for="projectionSelect">视角与地形</label><select id="projectionSelect"><option value="classic">经典俯视</option><option value="depth">2.5D · 地形纵深</option></select></div><div class="setting-row"><span>美术风格</span><select id="visualStyleSelect"><option value="field">清晰描边 · 原野</option><option value="botanical">细腻材质 · 林间</option></select></div><div class="setting-row"><span>常驻界面</span><select id="hudSelect"><option value="compact">精简 · 优先战场</option><option value="full">详细 · 常驻数值</option></select></div><div class="setting-row"><span>装饰动画</span><select id="motionSelect"><option value="auto">跟随系统</option><option value="reduced">减少动画</option></select></div><div class="setting-row"><span>地面网格</span><button id="gridToggle">'+(st.showGrid?'开启':'关闭')+'</button></div><div class="setting-row"><span>花瓣轨道辅助线</span><button id="orbitGuideToggle">'+(st.orbitGuide?'开启':'关闭')+'</button></div><p class="notice">操作偏好随角色保存；手机使用摇杆，电脑可切换鼠标跟随或键盘移动。低画质适合省电。</p><div class="setting-row"><span>电脑移动方式</span><select id="movementSelect"><option value="mouse">鼠标跟随（WASD 优先）</option><option value="keyboard">仅键盘 WASD / 方向键</option></select></div><div class="setting-row"><span>渲染画质 / 像素密度</span><select id="qualitySelect"><option value="auto">自动</option><option value="low">省电 / 低</option><option value="high">清晰 / 高</option></select></div><div class="setting-row"><span>显示怪物攻击数值</span><button id="numberToggle">'+(st.showNumbers?'开启':'关闭')+'</button></div><div class="setting-row"><label for="soundToggle">战斗音效</label><button id="soundToggle" type="button" aria-pressed="'+(st.combatSound?'true':'false')+'">'+(st.combatSound?'开启':'关闭')+'</button></div><div class="setting-row"><span>远程预警线</span><button id="telegraphToggle">'+(st.showTelegraph?'开启':'关闭')+'</button></div><details class="advanced-settings"><summary>高级显示</summary><div class="setting-row"><span>生物碰撞轮廓</span><button id="hitboxToggle">'+(st.showHitboxes?'开启':'关闭')+'</button></div></details><div class="setting-row"><span>粒子效果</span><button id="particleToggle">'+(st.particles?'开启':'关闭')+'</button></div><div class="setting-row"><span>切换构筑</span><button id="modalSwap">切换至 '+(game.deck===0?'B':'A')+' 构筑</button></div>';if(cloudSession&&game.user==='cloud-'+cloudSession.uid)html+='<div class="section-title">账号安全 · 修改密码</div><p class="notice">输入当前密码后设置新密码。</p><form id="changePasswordForm" autocomplete="off"><label class="field">当前密码<input id="currentGamePassword" type="password" autocomplete="current-password" required></label><label class="field">新密码（至少 8 位）<input id="newGamePassword" type="password" autocomplete="new-password" minlength="8" required></label><label class="field">再次输入新密码<input id="confirmGamePassword" type="password" autocomplete="new-password" minlength="8" required></label><button id="changePasswordSubmit" class="primary" type="submit">修改账号密码</button><p id="passwordChangeStatus" class="notice" role="status" aria-live="polite"></p></form>';b.innerHTML=html;if($('changePasswordForm'))$('changePasswordForm').onsubmit=cloudChangePasswordFromSettings;
  $('projectionSelect').value=st.projection;
  $('projectionSelect').onchange=e=>{
   const projection=e.target.value==='depth'?'depth':'classic',settings={...st,projection};
   if(!game.guest&&!commitSave({...currentSaveSnapshot(),settings})){e.target.value=st.projection;toast('保存失败，视角未修改');return}
   st.projection=projection;resize();
- };for(const[key,id]of [['visualStyle','visualStyleSelect'],['hud','hudSelect'],['motion','motionSelect']]){$(id).value=st[key];$(id).onchange=e=>{st[key]=e.target.value;Object.assign(st,globalThis.PetalArt.presentation(st));applyPresentation();saveGame()}}$('gridToggle').onclick=()=>{st.showGrid=!st.showGrid;saveGame();renderModal()};$('orbitGuideToggle').onclick=()=>{st.orbitGuide=!st.orbitGuide;saveGame();renderModal()};$('movementSelect').value=st.movement;$('movementSelect').onchange=e=>{st.movement=e.target.value;resetInputs();saveGame()};$('qualitySelect').value=st.quality;$('qualitySelect').onchange=e=>{st.quality=e.target.value;resize();saveGame()};$('numberToggle').onclick=()=>{st.showNumbers=!st.showNumbers;saveGame();renderModal()};$('telegraphToggle').onclick=()=>{st.showTelegraph=!st.showTelegraph;saveGame();renderModal()};$('hitboxToggle').onclick=()=>{st.showHitboxes=!st.showHitboxes;saveGame();renderModal()};$('particleToggle').onclick=()=>{st.particles=!st.particles;saveGame();renderModal()};$('modalSwap').onclick=()=>{closeModal();swapLoadout()}}
-else if(modal==='help'){$('panelTitle').textContent='冒险指南';b.innerHTML='<div class="manual-links route-list"><a href="Petal_Realms_Player_Guide.pdf?v=1.0.3" target="_blank" rel="noopener">玩家手册 PDF</a><a href="Petal_Realms_Handbook.pdf?v=1.0.3" target="_blank" rel="noopener">完整规则与工程手册 PDF</a></div><div class="help-line"><b>手机</b>：摇杆移动，按住攻击或防御；闪避躲开伤害，技能按钮展开主动技能。</div><div class="help-line"><b>电脑</b>：WASD / 方向键移动，左键或空格攻击，右键或 Shift 防御。设置中可选择鼠标跟随或仅键盘移动。</div><div class="help-line"><b>花瓣攻防</b>：攻击外扩，防御收拢。H 反转环绕方向；本体和花瓣连续 1.2 秒未受击，防御时每秒修复 6% 耐久。破损花瓣按槽位倒计时重新装填。</div><div class="help-line"><b>配装与收集</b>：背包中选择槽位和花瓣，比较后装备，也可拖动配装。追踪下一品质可查看产出区域，并在世界地图设置路线。材料保护可以防止误合成。</div><div class="help-line"><b>构筑与合成</b>：R 切换 A/B 构筑，需要重新装填；5 张同类同品质花瓣尝试合成，失败损失 1—4 张。合成界面显示每阶概率。</div><div class="help-line"><b>探索与生物</b>：地图中心较安全，越接近边缘越危险。游荡生物受击后会短暂反击；远程预警线提示来袭方向。区域守卫低血量时狂暴。</div><div class="help-line"><b>成长</b>：LV 5 / 12 / 20 / 30 解锁第 7 / 8 / 9 / 10 槽；每两级获得一点天赋。区域任务与探索花坛提供奖励和增益。</div><div class="help-line"><b>快捷键</b>：B 背包 · C 合成 · M 地图 · J 图鉴 · T 任务 · X 天赋 · Q 闪避 · 1—9 / 0 选择槽位 · Esc 暂停 / 返回。</div><div class="help-line"><b>存档与账号</b>：云端角色自动同步，离线时保留本机副本。忘记密码使用恢复码；暂停菜单可导出备份，版本冲突时会停止覆盖。</div>'}
+ };for(const[key,id]of [['visualStyle','visualStyleSelect'],['hud','hudSelect'],['motion','motionSelect']]){$(id).value=st[key];$(id).onchange=e=>{st[key]=e.target.value;Object.assign(st,globalThis.PetalArt.presentation(st));applyPresentation();saveGame()}}$('gridToggle').onclick=()=>{st.showGrid=!st.showGrid;saveGame();renderModal()};$('orbitGuideToggle').onclick=()=>{st.orbitGuide=!st.orbitGuide;saveGame();renderModal()};$('movementSelect').value=st.movement;$('movementSelect').onchange=e=>{st.movement=e.target.value;resetInputs();saveGame()};$('qualitySelect').value=st.quality;$('qualitySelect').onchange=e=>{st.quality=e.target.value;resize();saveGame()};$('numberToggle').onclick=()=>{st.showNumbers=!st.showNumbers;saveGame();renderModal()};$('telegraphToggle').onclick=()=>{st.showTelegraph=!st.showTelegraph;saveGame();renderModal()};$('hitboxToggle').onclick=()=>{st.showHitboxes=!st.showHitboxes;saveGame();renderModal()};$('soundToggle').onclick=()=>{if(!st.combatSound&&!enableCombatAudio()){toast('此浏览器无法播放战斗音效');return}st.combatSound=!st.combatSound;saveGame();renderModal()};$('particleToggle').onclick=()=>{st.particles=!st.particles;saveGame();renderModal()};$('modalSwap').onclick=()=>{closeModal();swapLoadout()}}
+else if(modal==='help'){$('panelTitle').textContent='冒险指南';b.innerHTML='<div class="manual-links route-list"><a href="Petal_Realms_Player_Guide.pdf?v=1.1.0" target="_blank" rel="noopener">玩家手册 PDF</a><a href="Petal_Realms_Handbook.pdf?v=1.1.0" target="_blank" rel="noopener">完整规则与工程手册 PDF</a></div><div class="help-line"><b>手机</b>：摇杆移动，按住攻击或防御；闪避躲开伤害，技能按钮展开主动技能。</div><div class="help-line"><b>电脑</b>：WASD / 方向键移动，左键或空格攻击，右键或 Shift 防御。设置中可选择鼠标跟随或仅键盘移动。</div><div class="help-line"><b>花瓣攻防</b>：攻击外扩，防御收拢。H 反转环绕方向；本体和花瓣连续 1.2 秒未受击，防御时每秒修复 6% 耐久。破损花瓣按槽位倒计时重新装填。</div><div class="help-line"><b>配装与收集</b>：背包中选择槽位和花瓣，比较后装备，也可拖动配装。追踪下一品质可查看产出区域，并在世界地图设置路线。材料保护可以防止误合成。</div><div class="help-line"><b>构筑与合成</b>：R 切换 A/B 构筑，需要重新装填；5 张同类同品质花瓣尝试合成，失败损失 1—4 张。合成界面显示每阶概率。</div><div class="help-line"><b>探索与生物</b>：地图中心较安全，越接近边缘越危险。游荡生物受击后会短暂反击；远程预警线提示来袭方向。区域守卫低血量时狂暴。</div><div class="help-line"><b>成长</b>：LV 5 / 12 / 20 / 30 解锁第 7 / 8 / 9 / 10 槽；每两级获得一点天赋。区域任务与探索花坛提供奖励和增益。</div><div class="help-line"><b>快捷键</b>：B 背包 · C 合成 · M 地图 · J 图鉴 · T 任务 · X 天赋 · Q 闪避 · 1—9 / 0 选择槽位 · Esc 暂停 / 返回。</div><div class="help-line"><b>存档与账号</b>：云端角色自动同步，离线时保留本机副本。忘记密码使用恢复码；暂停菜单可导出备份，版本冲突时会停止覆盖。</div>'}
 else if(modal==='legacyMigration'){
  $('panelTitle').textContent='旧角色迁移';
  b.innerHTML='<p class="notice">此处可备份、恢复或迁移已有进度。开始游玩请登录云端角色或选择游客。</p><div class="route-list"><button id="leaveBtn">返回云端登录</button></div>';
@@ -2746,7 +3116,7 @@ function updateParty(){for(const [id,p]of Object.entries(party.peers))if(p.recei
 function drawRemotePlayers(){for(const r of Object.values(party.peers)){if(r.zone!==game.zone||!visible(r.x,r.y,30))continue;ctx.save();ctx.globalAlpha=.65;circle(r.x,r.y,21,'#8bd9e8','#efffff',2);ctx.fillStyle='#203e46';ctx.textAlign='center';ctx.font='bold 14px system-ui';ctx.fillText('✿',r.x,r.y+5);ctx.fillStyle='#edfffb';ctx.font='11px system-ui';ctx.fillText('同伴 LV '+Math.floor(Number(r.level)||1),r.x,r.y-31);ctx.restore()}}
 function renderPartyPanel(){const b=$('panelBody');if(game.trial||isFrontier()){$('panelTitle').textContent='独立战术训练';b.textContent='训练期间不加入位置同步房间。请先返回主线。';return}$('panelTitle').textContent='联机房间（位置同步测试）';b.replaceChildren();const desc=document.createElement('p');desc.className='notice';desc.textContent='这是实验性的云端玩家位置房间。只显示同伴和地图，不共享怪物伤害、掉落、等级或存档；不能作为完整多人战斗系统。加入房间需要云端登录。';b.append(desc);const status=document.createElement('p');status.textContent='状态：'+party.state+(party.room?' · 房间 '+party.room:'')+' · 已见到 '+Object.keys(party.peers).length+' 位同伴';b.append(status);
  const label=document.createElement('label');label.className='field';label.textContent='房间编号（3–18 位字母／数字／-）';const input=document.createElement('input');input.id='partyRoomInput';input.value=party.room||'garden-1';input.maxLength=18;label.append(input);b.append(label);const row=document.createElement('div');row.className='route-list';for(const [text,fn]of [['加入房间',async()=>{try{await joinParty(input.value);toast('已请求加入联机房间');renderPartyPanel()}catch(err){toast(err.message||'连接失败')}}],['离开房间',()=>{leaveParty();renderPartyPanel()}]]){const btn=document.createElement('button');btn.type='button';btn.textContent=text;btn.onclick=fn;row.append(btn)}b.append(row)}
-window.PetalRealmsInfo=Object.freeze({version:globalThis.PetalRules.version,edition:'chronicle',ruleset:globalThis.PetalRules.version,randomState:()=>game.random?.snapshot()||null,snapshot:()=>game.active?{zone:game.zone,position:{x:game.p.x,y:game.p.y},mode:game.mode,movement:game.settings.movement,goal:game.goal?{...game.goal,owned:collectionOwned()}:null,level:game.p.level,hp:game.p.hp,slots:game.slots.length,deck:game.deck,backup:game.backupSlots.length,mobs:game.mapData[game.zone].living.length,rarities:rarity.length,bands:ZONE_BANDS.length,shots:game.friendlyShots.length,guardians:Object.keys(GUARDIANS).length,petals:Object.keys(pets).length,armor:game.p.armorLayers,orbitDirection:game.p.orbitDirection,petalState:game.equipped.map(e=>({hp:e.hp,cd:e.cd})),magnetRadius:magnetRadius(),bodyRadius:game.p.r,seen:Object.values(game.codex).filter(x=>x.seen).length,dashCooldown:game.p.dashCooldown,quality:game.settings.quality,talents:{...game.talents},talentPoints:talentPoints(),boon:game.boon?{type:game.boon.type,remaining:Math.max(0,game.boon.until-game.time)}:null,shrines:game.mapData[game.zone].shrines.length,skills:Object.fromEntries(Object.keys(SKILL_CONFIG).map(k=>[k,Math.round(skillRemaining(k)*10)/10])),synergies:{...game.synergies},event:game.worldEvent?.type||null,partyPeers:Object.keys(party.peers).length,partyState:party.state,quest:{...game.journal[game.zone]},combo:{count:game.combo.count,bonus:Math.min(.5,Math.max(0,game.combo.count-1)*.05)},bossVisible:!$('bossHud').classList.contains('hidden'),paused:game.paused}:null});window.addEventListener('pagehide',()=>{if(game.active&&!game.guest)saveGame();resetInputs()});window.addEventListener('online',()=>{if(cloudPending!==null&&!cloudConflict)cloudSchedule(300)});clearRetiredAccountCallback();cfConfigure();setInterval(refreshMailControls,1000);resize();requestAnimationFrame(loop);cloudRestoring=true;$('authSubmit').disabled=true;$('cfModeBtn').disabled=true;void globalThis.PetalUI.install({"schema":1,"version":"1.0.3","title":"回声纪事 · 云存档恢复","developer":"Petal Realms 开发者","introduction":"从花园的第一封来信出发，用你自己的路线连接探索、构筑与战斗。经典八区之外，还能解锁三片边境。","updatedAt":"2026-11-29T06:46:53Z","highlights":["遇到版本冲突时，在登录页点「继续云端进度」即可载入云端角色，本机待同步副本自动留档。","云端读请求短时失败会重试一次。查看存档和保存未改动的角色进度不会推进版本。","正式站使用新版邮箱云账号和不记进度的游客试玩。","剧情任务簿含 11 章、44 项主线与 990 项支线。可按区域、类型、状态或关键词筛选，每页九项。","查勘、援护、守望、采料、传令有独立目标。任务可在实地互认，玩家可选择撤护或固守，其他支线仍开放。","进入「任务」打开剧情任务簿。追踪后按 Y 或触屏按钮调查，驻守时在标记内保持防御。","新任务的奖励仅为经验和剧情记录；有每项与单日经验上限。经典远征与花瓣掉落保留。","修正角色与生物中心重合的分离、掉落到期判定及已退场生物的命中记录清理。"]})().then(async()=>{if(game.active)return;await cfResume()}).finally(()=>{cloudRestoring=false;$('authSubmit').disabled=false;$('cfModeBtn').disabled=false});window.addEventListener('online',()=>{if(cfPending&&!cfConflict){cfRetry=0;cfSchedule(300)}});
+window.PetalRealmsInfo=Object.freeze({version:globalThis.PetalRules.version,edition:'chronicle',ruleset:globalThis.PetalRules.version,randomState:()=>game.random?.snapshot()||null,snapshot:()=>game.active?{zone:game.zone,position:{x:game.p.x,y:game.p.y},mode:game.mode,movement:game.settings.movement,goal:game.goal?{...game.goal,owned:collectionOwned()}:null,level:game.p.level,hp:game.p.hp,slots:game.slots.length,deck:game.deck,backup:game.backupSlots.length,mobs:game.mapData[game.zone].living.length,rarities:rarity.length,bands:ZONE_BANDS.length,shots:game.friendlyShots.length,guardians:Object.keys(GUARDIANS).length,petals:Object.keys(pets).length,armor:game.p.armorLayers,orbitDirection:game.p.orbitDirection,petalState:game.equipped.map(e=>({hp:e.hp,cd:e.cd})),magnetRadius:magnetRadius(),bodyRadius:game.p.r,seen:Object.values(game.codex).filter(x=>x.seen).length,dashCooldown:game.p.dashCooldown,quality:game.settings.quality,talents:{...game.talents},talentPoints:talentPoints(),boon:game.boon?{type:game.boon.type,remaining:Math.max(0,game.boon.until-game.time)}:null,shrines:game.mapData[game.zone].shrines.length,skills:Object.fromEntries(Object.keys(SKILL_CONFIG).map(k=>[k,Math.round(skillRemaining(k)*10)/10])),synergies:{...game.synergies},event:game.worldEvent?.type||null,partyPeers:Object.keys(party.peers).length,partyState:party.state,quest:{...game.journal[game.zone]},combo:{count:game.combo.count,bonus:Math.min(.5,Math.max(0,game.combo.count-1)*.05)},bossVisible:!$('bossHud').classList.contains('hidden'),paused:game.paused}:null});window.addEventListener('pagehide',()=>{if(game.active&&!game.guest)saveGame();resetInputs()});window.addEventListener('online',()=>{if(cloudPending!==null&&!cloudConflict)cloudSchedule(300)});clearRetiredAccountCallback();cfConfigure();setInterval(refreshMailControls,1000);resize();requestAnimationFrame(loop);cloudRestoring=true;$('authSubmit').disabled=true;$('cfModeBtn').disabled=true;void globalThis.PetalUI.install({"schema":1,"version":"1.1.0","title":"岔路与黑潮","developer":"Petal Realms 开发者","introduction":"跟随花粉路标看见经典地图的岔路，或在黑潮里读懂巨型守卫的双节点护罩。用两套构筑在同一场地复盘。","updatedAt":"2026-11-29T22:53:05Z","highlights":["在「边境远征」启用扩区。花园和沙漠各有安全路线、生态支路与守卫场地。","生态事件可选择守势点亮信标或清除事件敌人。满仓时经验仍可结算，花瓣数量保持上限。","黑潮巨型守卫在 70% 和 35% 生命时换相。观察预警，沿节点压破护罩。","在「战术训练」进入花径构筑挑战。固定种子 1100，120 秒内击败 8 个敌人，主动技能共 4 次。","品质达到稀有的蜂刺、贝壳、飞翼分别显示琥珀刺、镜露、疾风籽的变体效果。","正式账号继续使用新版邮箱云端体系。游客退出或刷新后结束当次进度。云档冲突可继续云端并留存原本机副本。"]})().then(async()=>{if(game.active)return;await cfResume()}).finally(()=>{cloudRestoring=false;$('authSubmit').disabled=false;$('cfModeBtn').disabled=false});window.addEventListener('online',()=>{if(cfPending&&!cfConflict){cfRetry=0;cfSchedule(300)}});
 window.PetalAccountStatus=Object.freeze({accountId:()=>cfAccount?.id||null});window.addEventListener('pageshow',e=>{if(e.persisted&&cfAccount)location.reload()});
 })();</script>
 </body>
