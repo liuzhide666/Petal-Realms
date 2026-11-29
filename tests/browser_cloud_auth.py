@@ -1,57 +1,95 @@
-import os
-from playwright.sync_api import sync_playwright
-from pathlib import Path
+"""Retired identity provider fixture. Only existing-account migration is supported."""
 import json
-html=Path(__file__).resolve().parent.parent/'site/index.html'
-results=[];database={'revision':1,'payload':{'version':5,'zone':'garden','p':{'level':9,'xp':10,'kills':4,'hp':100},'bag':{'basic@0':5},'slots':[{'t':'basic','r':0}]*7}}
-uid='cc901c93-aaaa-4aa4-bbbb-2389d1e34a7a'
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from browser_assets import inline_assets
+
+HTML = inline_assets((Path(__file__).resolve().parent.parent / 'site/index.html').read_text())
+ORIGIN = 'https://petal-legacy-qa.invalid'
+UID = 'cc901c93-aaaa-4aa4-bbbb-2389d1e34a7a'
+payload = {
+    'version': 5, 'zone': 'garden', 'p': {'level': 9, 'xp': 10, 'kills': 4, 'hp': 100},
+    'bag': {'basic@0': 5}, 'slots': [{'t': 'basic', 'r': 0}] * 7,
+}
+database = {'revision': 2, 'payload': payload}
+requests = []
+checks = []
+
+def check(label, passed):
+    assert passed, label
+    checks.append(label)
+
 with sync_playwright() as pw:
- browser=pw.chromium.launch(headless=True,executable_path=os.environ.get('PETAL_CHROMIUM'),args=['--no-sandbox','--disable-dev-shm-usage'])
- context=browser.new_context(viewport={'width':1200,'height':760});page=context.new_page();errs=[]
- page.on('pageerror',lambda e:errs.append(str(e)))
- def handle(route):
-  req=route.request
-  headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,PATCH,OPTIONS','access-control-allow-headers':'apikey,authorization,content-type,prefer','content-type':'application/json'}
-  if req.method=='OPTIONS':return route.fulfill(status=200,headers=headers,body='{}')
-  url=req.url
-  if '/auth/v1/user' in url and req.method=='GET':
-   content={'id':uid,'email':'qa@example.invalid'}
-  elif '/auth/v1/token?grant_type=password' in url:
-   content={'access_token':'testing-access','refresh_token':'testing-refresh','user':{'id':uid},'expires_in':3600}
-  elif '/rest/v1/petal_realms_saves' in url and req.method=='GET':
-   content=[database]
-  elif '/rest/v1/petal_realms_saves' in url and req.method=='PATCH':
-   data=req.post_data_json
-   if str(database['revision']) in url:
-    database.update(data);content=[{'revision':database['revision']}]
-   else: content=[]
-  else: content={'error':'unhandled '+url}
-  route.fulfill(status=200,headers=headers,body=json.dumps(content))
- page.route('https://bfipozjqhzsbdvmisoct.supabase.co/**',handle)
- page.evaluate('''() => {const m=new Map();Object.defineProperty(window, 'localStorage', {value:{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),key:i=>Array.from(m.keys())[i]||null,get length(){return m.size}},configurable:true});}''')
- page.set_content(html.read_text(),wait_until='domcontentloaded')
- page.locator('#legacyAccounts').evaluate('(e)=>e.open=true');page.locator('#cloudModeBtn').click()
- page.locator('#authName').fill('qa@example.invalid')
- page.locator('#authPass').fill('temporary-mock-password')
- page.locator('#authSubmit').click()
- page.wait_for_timeout(1300)
- snap=page.evaluate('window.PetalRealmsInfo.snapshot()');
- results.append({'name':'mock_cloud_form_opens_saved_game','ok':bool(snap and snap['level']==9),'details':snap and {'level':snap['level'],'slots':snap['slots']}})
- results.append({'name':'mock_cloud_auth_active','ok':page.evaluate('window.PetalCloudStatus.isCloudLogin()')})
- # Logout then emulate a pending offline snapshot whose base revision has not changed.
- page.evaluate("document.getElementById('logoutBtn').click()");page.wait_for_timeout(200)
- page.evaluate('''(v) => { const u=v.uid; const snap={version:5,zone:'garden',p:{level:16,xp:10,kills:4,hp:100},bag:{'basic@0':5},slots:Array(8).fill({t:'basic',r:0})};localStorage.setItem('petal_realms_cloud_outbox_'+u,JSON.stringify({format:1,baseRevision:v.base,snapshot:snap,time:new Date().toISOString()}));localStorage.setItem('petal_realms_cloud_pending_'+u,'1');}''',{'uid':uid,'base':database['revision']})
- page.locator('#authPass').fill('temporary-mock-password');page.locator('#authSubmit').click();page.wait_for_timeout(1400)
- s2=page.evaluate('window.PetalRealmsInfo.snapshot()')
- results.append({'name':'pending_outbox_resume_on_equal_baseline','ok':bool(s2 and s2['level']==16),'level':s2 and s2['level']})
- results.append({'name':'replayed_outbox_cleared','ok':page.evaluate('''u => localStorage.getItem('petal_realms_cloud_outbox_'+u)===null''',uid)})
- # Remote version is now 2; emulating a stale base revision must not overwrite.
- page.evaluate("document.getElementById('logoutBtn').click()");page.wait_for_timeout(200)
- page.evaluate('''(u) => { const snap={version:5,zone:'garden',p:{level:99,xp:10,kills:4,hp:100}};localStorage.setItem('petal_realms_cloud_outbox_'+u,JSON.stringify({format:1,baseRevision:1,snapshot:snap,time:new Date().toISOString()}));localStorage.setItem('petal_realms_cloud_pending_'+u,'1');}''',uid)
- page.locator('#authPass').fill('temporary-mock-password');page.locator('#authSubmit').click();page.wait_for_timeout(400)
- results.append({'name':'stale_outbox_denied','ok':not page.evaluate('window.PetalCloudStatus.isCloudLogin()') and '基线' in page.locator('#authError').inner_text()})
- results.append({'name':'stale_outbox_preserved','ok':page.evaluate('''u => localStorage.getItem('petal_realms_cloud_outbox_'+u)!==null''',uid)})
- results.append({'name':'mock_cloud_ui_no_runtime_error','ok':not errs,'errors':errs})
- browser.close()
-print(json.dumps(results,ensure_ascii=False,indent=2))
-if not all(x['ok'] for x in results):raise SystemExit(1)
+    browser = pw.chromium.launch(
+        headless=True, executable_path=os.environ.get('PETAL_CHROMIUM'),
+        args=['--no-sandbox', '--disable-dev-shm-usage'],
+    )
+    page = browser.new_page()
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.route(ORIGIN+'/**', lambda route: route.fulfill(content_type='text/html', body=HTML))
+    page.route('**/api/session', lambda route: route.fulfill(json={'account': None}))
+
+    def legacy_request(route):
+        req = route.request
+        headers = {
+            'access-control-allow-origin': ORIGIN,
+            'access-control-allow-methods': 'GET,POST,OPTIONS',
+            'access-control-allow-headers': 'apikey,authorization,content-type',
+        }
+        if req.method == 'OPTIONS':
+            return route.fulfill(status=204, headers=headers)
+        requests.append((req.method, req.url))
+        if '/auth/v1/user' in req.url and req.method == 'GET':
+            response = {'id': UID}
+        elif '/auth/v1/token?grant_type=password' in req.url and req.method == 'POST':
+            response = {'access_token': 'test-only-access', 'refresh_token': 'test-only-refresh',
+                        'user': {'id': UID}, 'expires_in': 3600}
+        elif '/rest/v1/petal_realms_saves' in req.url and req.method == 'GET':
+            response = [database]
+        else:
+            return route.fulfill(status=400, headers=headers, json={'error': 'unhandled fixture request'})
+        return route.fulfill(headers=headers, json=response)
+
+    page.route('https://*.supabase.co/**', legacy_request)
+
+    def login():
+        page.locator('#welcomeContinue').click()
+        page.wait_for_function('!document.querySelector("#authSubmit").disabled')
+        if page.locator('#legacyAccounts').get_attribute('open') is None:
+            page.locator('#legacyAccounts summary').click()
+        page.locator('#cloudModeBtn').click()
+        page.locator('#authName').fill('qa@example.invalid')
+        page.locator('#authPass').fill('temporary-mock-password')
+        page.locator('#authSubmit').click()
+
+    page.goto(ORIGIN)
+    login()
+    page.locator('#cfMigrateForm').wait_for()
+    check('old cloud login opens migration', page.locator('#panelTitle').inner_text() == '旧角色迁移')
+    check('migration reads the old role', page.evaluate('PetalRealmsInfo.snapshot().level') == 9)
+    page.locator('#leaveBtn').click()
+    page.evaluate('''({uid, base, payload}) => {
+      localStorage.setItem('petal_realms_cloud_outbox_' + uid, JSON.stringify({
+        format: 1, baseRevision: base, snapshot: payload, time: new Date().toISOString(),
+      }));
+    }''', {'uid': UID, 'base': 2, 'payload': {**payload, 'p': {**payload['p'], 'level': 16}}})
+    page.locator('#welcomeDialog').wait_for()
+    login()
+    page.locator('#cfMigrateForm').wait_for()
+    check('matching local pending progress is available', page.evaluate('PetalRealmsInfo.snapshot().level') == 16)
+    page.locator('#leaveBtn').click()
+    check('leaving migration preserves the local pending record',
+          page.evaluate('uid=>localStorage.getItem("petal_realms_cloud_outbox_"+uid)!==null', UID))
+    check('old provider receives no gameplay save',
+          all(method == 'GET' or '/auth/v1/token?' in url for method, url in requests))
+    database['revision'] = 3
+    login()
+    page.wait_for_function('document.querySelector("#authError").textContent.includes("基线")')
+    check('stale pending revision cannot enter migration', page.locator('#cfMigrateForm').count() == 0)
+    check('old progress was never altered', database == {'revision': 3, 'payload': payload})
+    check('no browser errors', not errors)
+    browser.close()
+
+print(json.dumps({'passed': len(checks), 'checks': checks}, ensure_ascii=False))

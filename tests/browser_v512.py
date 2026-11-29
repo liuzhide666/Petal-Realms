@@ -27,22 +27,33 @@ with sync_playwright() as pw:
             for side, pixels in insets.items():
                 variant=variant.replace(f'env(safe-area-inset-{side})',f'{pixels}px')
         page.route('https://petal-qa.invalid/**',lambda r:r.fulfill(status=200,content_type='text/html',body=variant))
+        account={'id':'control-fixture','username':'control@example.invalid','displayName':'Controls fixture'}
+        cloud={'revision':1,'payload':{
+            'version':5,'zone':'garden','p':{'level':60,'xp':0,'kills':0,'hp':1000},'bag':{'rose@0':5},
+            'codex':{'guardianGarden':{'seen':True,'kills':1,'maxLevel':12}},
+            'slots':[{'t':'basic','r':0} for _ in range(10)],
+        }}
+
+        def saves(route):
+            if route.request.method == 'GET':
+                return route.fulfill(json={**cloud,'accountId':account['id']})
+            assert route.request.method == 'PUT'
+            assert route.request.post_data_json['expectedRevision'] == cloud['revision']
+            cloud['payload']=route.request.post_data_json['payload']
+            cloud['revision']+=1
+            return route.fulfill(json={'revision':cloud['revision']})
+
+        page.route('**/api/session',lambda route:route.fulfill(json={'account':account}))
+        page.route('**/api/save',saves)
+
         page.goto('https://petal-qa.invalid/')
         page.locator('#welcomeContinue').click()
-        page.wait_for_function('!document.getElementById("authSubmit").disabled')
         def check(name, condition):
             checks.append({'viewport':label,'test':name,'passed':bool(condition)})
             assert condition, f'{label}: {name}'
         check('legacy_entry_collapsed',not page.locator('#cloudModeBtn').is_visible())
         check('input_stays_selectable_at_16px',page.locator('#authName').evaluate('(e)=>getComputedStyle(e).userSelect==="text" && parseFloat(getComputedStyle(e).fontSize)>=16'))
         check('controls_unselectable',page.locator('#authSubmit').evaluate('(e)=>getComputedStyle(e).userSelect==="none"'))
-        page.locator('#localModeBtn').click()
-        page.evaluate("""localStorage.setItem('petal_realms_save_controlqa',JSON.stringify({version:5,zone:'garden',p:{level:60,xp:0,kills:0,hp:1000},bag:{'rose@0':5},codex:{guardianGarden:{seen:true,kills:1,maxLevel:12}},slots:Array.from({length:10},()=>({t:'basic',r:0}))}))""")
-        page.locator('#tabRegister').click()
-        page.locator('#authName').fill('controlqa')
-        page.locator('#authPass').fill('control-password-2026')
-        page.locator('#authConfirm').fill('control-password-2026')
-        page.locator('#authSubmit').click()
         page.wait_for_function('window.PetalRealmsInfo.snapshot()?.slots===10')
         page.locator('#bagBtn').click()
         page.locator('[data-equip="rose@0"]').click()
@@ -139,11 +150,11 @@ with sync_playwright() as pw:
         page.screenshot(path=str(OUT/f'v512_{label}_gameplay.png'))
         page.locator('#pauseBtn').click()
         page.locator('#manualSave').click()
+        page.wait_for_function('document.getElementById("saveText").textContent==="云端已同步"')
+        assert cloud['payload']['goal']['r'] == 1
         page.reload()
         page.locator('#welcomeContinue').click()
         page.wait_for_function('!document.getElementById("authSubmit").disabled')
-        page.locator('#localModeBtn').click()
-        page.locator('#authName').fill('controlqa');page.locator('#authPass').fill('control-password-2026');page.locator('#authSubmit').click()
         page.wait_for_function('window.PetalRealmsInfo.snapshot()?.goal?.r===1')
         check('goal_survives_save_and_login',True)
         check('no_runtime_errors',not errors)

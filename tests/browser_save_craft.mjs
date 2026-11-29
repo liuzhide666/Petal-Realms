@@ -5,8 +5,14 @@ const probe=`window.__saveCraftQA={
  start(){game.user='save-craft-fixture';game.guest=false;cfAccount=null;cloudSession=null;const a=baseSave();a.version=5;a.p.level=30;a.bag={'basic@7':44,'leaf@0':20,'rose@0':4,'basic@9':1};initGame(a);craftSelect='basic@7';showModal('craft');},
  state(){return{bag:{...game.bags},stored:(()=>{try{return JSON.parse(localStorage.getItem('petal_realms_save_'+game.user)||'null')}catch{return null}})(),busy:!!craftOperation,receipt:lastCraftReceipt,slots:JSON.stringify(game.slots),key:'petal_realms_save_'+game.user}},
  open:showModal,close:closeModal,save:manualSaveProgress,export:exportLocalProgress,
- loginGate(){logout();configureAccountMode(false);},
- damageLogin(){const key='petal_realms_save_'+game.user;logout();localStorage.setItem(key,'broken-login');localStorage.removeItem(key+'.previous');},
+ async legacyRecoveryFixture(){
+  const name='save-recovery-qa',salt='00000000000000000000000000000000';
+  const hash=await hashPass('QA-only-test-2468',salt);
+  localStorage.setItem(acctKey,JSON.stringify({[name]:{salt,hash}}));
+  const key='petal_realms_save_'+name;
+  localStorage.setItem(key,'broken-login');localStorage.removeItem(key+'.previous');
+  logout();
+ },
  reload(){initGame(readSave());showModal('craft');},
  storageFailure(on){if(on){this.original=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('QuotaExceededError')}}else if(this.original){Storage.prototype.setItem=this.original;this.original=null}},
  recover(){const key='petal_realms_save_'+game.user;localStorage.setItem(key+'.previous',JSON.stringify(currentSaveSnapshot()));localStorage.setItem(key,'broken');initGame(readSave());saveGame();return localStorage.getItem(key+'.damaged')},
@@ -50,10 +56,9 @@ try{for(const[label,width,height,mobile]of [['desktop',1280,800,false],['phone',
  s=await page.evaluate(()=>__saveCraftQA.state());check(label+' all failures are bounded and counted',s.bag['basic@0']===2&&s.receipt.spent===12&&s.receipt.failed===3);
  await page.locator('#craftSkip').click();check(label+' failed outcome explicitly says no new petals',(await page.locator('#craftReceipt').innerText()).includes('未生成新花瓣'));
  if(label==='desktop'){
-  await page.evaluate(()=>__saveCraftQA.loginGate());await page.locator('#welcomeContinue').click();await page.locator('#tabRegister').click();
-  await page.locator('#authName').fill('save-recovery-qa');await page.locator('#authPass').fill('QA-only-test-2468');await page.locator('#authConfirm').fill('QA-only-test-2468');await page.locator('#authSubmit').click();
-  await page.waitForFunction(()=>document.getElementById('gate').classList.contains('hidden'));
-  await page.evaluate(()=>__saveCraftQA.damageLogin());await page.locator('#welcomeContinue').click();await page.locator('#authName').fill('save-recovery-qa');await page.locator('#authPass').fill('QA-only-test-2468');await page.locator('#authSubmit').click();
+  await page.evaluate(()=>__saveCraftQA.legacyRecoveryFixture());await page.locator('#welcomeContinue').click();
+  await page.locator('#legacyAccounts summary').click();await page.locator('#localModeBtn').click();
+  await page.locator('#authName').fill('save-recovery-qa');await page.locator('#authPass').fill('QA-only-test-2468');await page.locator('#authSubmit').click();
   await page.locator('#localSaveRecovery').waitFor({state:'visible'});check('local login exposes recovery after detecting damage',(await page.locator('#authError').innerText()).includes('损坏'));
   await page.locator('#localSaveRecovery input').setInputFiles({name:'progress.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({kind:'petal-realms-local-save',format:1,payload}))});
   await page.locator('#confirmAccept').click();await page.waitForFunction(()=>document.getElementById('gate').classList.contains('hidden'));

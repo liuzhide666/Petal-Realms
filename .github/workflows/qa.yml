@@ -102,6 +102,7 @@ jobs:
         run: |
           python tests/browser_v59.py
           python tests/browser_v510.py
+          python tests/browser_cloud_auth.py
           python tests/browser_v511.py
           python tests/browser_v512.py
           python tests/browser_v513_visual.py
@@ -119,6 +120,7 @@ jobs:
           node tests/browser_journey.mjs
           node tests/browser_frontier.mjs
           node tests/browser_chronicle.mjs
+          node tests/browser_cloud_entry.mjs
       - name: Upload browser screenshots and assertion results
         if: always()
         uses: actions/upload-artifact@v4

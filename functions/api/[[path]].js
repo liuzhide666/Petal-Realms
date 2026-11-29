@@ -173,12 +173,12 @@ async function migrate(db,account,body) {
 
 export async function onRequest({request,env}) {
   try {
-    if(!env.PETAL_DB) fail(503,'云账号服务尚未就绪，可选择本机角色继续游玩。');
+    if(!env.PETAL_DB) fail(503,'云账号服务暂未就绪，可稍后重试或选择游客试玩。');
     const db=env.PETAL_DB, url=new URL(request.url), path=url.pathname.slice(5), method=request.method;
     if(!['GET','POST','PUT'].includes(method)) return reply({error:'请求方法不支持。'},405,{Allow:'GET, POST, PUT'});
     if(method!=='GET'&&request.headers.get('Origin')!==url.origin) fail(403,'请求来源不匹配。请从游戏主站重新操作。');
     if(method==='GET'&&path==='session') {const a=await accountFor(db,request);return reply({account:a?publicAccount(a):null});}
-    if(method==='GET'&&path==='health') {await db.prepare('SELECT id FROM players LIMIT 1').first();await verifyPasswordRuntime();return reply({ok:true,version:'1.0.0',provider:'cloudflare',passwordHash:'scrypt'});}
+    if(method==='GET'&&path==='health') {await db.prepare('SELECT id FROM players LIMIT 1').first();await verifyPasswordRuntime();return reply({ok:true,version:'1.0.1',provider:'cloudflare',passwordHash:'scrypt'});}
     const account=await accountFor(db,request);
     if(account&&['save','auth/password','auth/logout','migrate'].includes(path)&&request.headers.get('X-Petal-Account')!==account.id)
       fail(409,'此浏览器已切换到其他账号。已停止操作，请在当前标签页重新登录。');

@@ -1,4 +1,5 @@
 """Real local workerd + D1 acceptance. Never run this against production."""
+from browser_assets import open_legacy_local_login, seed_legacy_account
 import json
 import os
 import subprocess
@@ -162,11 +163,18 @@ try:
         page.evaluate('document.getElementById("leaveBtn").click()');page.locator('#gate').wait_for(state='visible')
         page.locator('#welcomeContinue').click()
 
-        # Real legacy local login, then explicit migration into an empty D1 account.
-        page.locator('#localModeBtn').click();page.locator('#tabRegister').click()
-        page.locator('#authName').fill('local'+stamp[-8:]);page.locator('#authPass').fill(password);page.locator('#authConfirm').fill(password);page.locator('#authSubmit').click()
-        page.wait_for_function('window.PetalRealmsInfo.snapshot() !== null')
-        page.evaluate('document.getElementById("pauseBtn").click()')
+        # A pre-existing browser account can migrate to D1. New local accounts cannot be created.
+        local_name='local'+stamp[-8:]
+        seed_legacy_account(page, local_name, password, {
+            'version':5,'zone':'garden','p':{'level':1,'xp':0,'kills':0,'hp':100},
+            'bag':{'basic@0':3},'slots':[{'t':'basic','r':0}],
+        })
+        page.reload();page.locator('#welcomeContinue').click()
+        page.wait_for_function('!document.getElementById("authSubmit").disabled')
+        open_legacy_local_login(page)
+        page.locator('#authName').fill(local_name);page.locator('#authPass').fill(password);page.locator('#authSubmit').click()
+        page.locator('#cfMigrateForm').wait_for()
+        check('old_account_opens_migration_without_gameplay',page.locator('#panelTitle').inner_text()=='旧角色迁移' and page.locator('#resumeBtn').count()==0)
         page.locator('#cfMigrateName').fill('migrate'+stamp[-8:]+'@example.com');page.locator('#cfMigratePassword').fill(password);page.locator('#cfMigrateConfirm').fill(password)
         page.locator('#cfMigrateForm button').click()
         page.locator('#confirmAccept').click()
