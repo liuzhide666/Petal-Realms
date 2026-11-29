@@ -54,6 +54,7 @@ async function withPage(run,{pending=true,initialMode='ready'}={}){
   }
   if(url.pathname==='/api/save'&&method==='PUT'){
    const data=req.postDataJSON();state.writes.push(data);
+   if(state.writeGate)await state.writeGate;
    if(state.mode==='reject-put')return route.fulfill({status:409,json:{error:'stale'}});
    if(data.expectedRevision!==state.revision)return route.fulfill({status:409,json:{error:'stale'}});
    state.cloud=data.payload;return route.fulfill({json:{revision:++state.revision,serverTime:Date.now()}});
@@ -166,6 +167,22 @@ try{
   await waitEntered(page);await page.locator('#pauseBtn').tap();await page.locator('#cfSaveNow').tap();
   await delay(1750);
   assert.equal(state.revision,106);assert.deepEqual(state.writes,[]);
+ },{pending:false});
+
+ await test('unchanged manual saves keep the same pending bytes while awaiting a cloud acknowledgment',async({page,state,read})=>{
+  await waitEntered(page);await page.locator('#pauseBtn').tap();
+  await page.locator('[data-panel="settings"]').tap();
+  let release;
+  state.writeGate=new Promise(resolve=>{release=resolve});
+  try{
+   await page.locator('#qualitySelect').selectOption('low');
+   const attempted=page.waitForRequest(r=>r.method()==='PUT'&&r.url().endsWith('/api/save'));
+   await page.locator('#cfSaveNow').tap();await attempted;
+   const firstRaw=await read(outbox);assert.ok(firstRaw);
+   await page.locator('#cfSaveNow').tap();assert.equal(await read(outbox),firstRaw);
+  }finally{state.writeGate=null;release();}
+  await page.waitForFunction(()=>document.querySelector('#saveText').textContent==='云端已同步');
+  assert.equal(state.revision,107);assert.equal(state.writes.length,1);
  },{pending:false});
 
  await test('failed login is sent once and retains the typed inputs',async({page,state})=>{

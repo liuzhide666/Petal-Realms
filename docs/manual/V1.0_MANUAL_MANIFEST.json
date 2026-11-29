@@ -7,8 +7,8 @@
   "completePages": 370,
   "retainedHistoricalTextAndDrawingStreams": true,
   "baselineSha256": "d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4",
-  "catalogSha256": "dd80c05aff83536c4bff58aa270dcaf77ccf66c51a0878e3ea5990808eb98b38",
-  "runtimeBundleSha256": "5d7de1ac7cbd129b252e827e096a99e8b61024d3d9f2b02521713c004b457d65",
+  "catalogSha256": "be7374fed5bc66fcc0554a501b9dc427279fcc4723da3769021bdc11a4f5711a",
+  "runtimeBundleSha256": "fcf2e367e1c44fd4bbee7de184d2ecff0efcd96af4b96065fcfc707b92c422ae",
   "runtimeFiles": {
     "docs/standard/V5.22_JOURNEY.md": "8b9c769e60cf703af8c7bcfd434fd4679ba3bacbcce41970153c1c2f4d0338d8",
     "docs/standard/V5.23_FRONTIER.md": "c27d6b0ad449522fbabf61874952bfb19b66568498b2db65e6aaeddcd12c0c41",
@@ -29,7 +29,7 @@
     "site/feedback.js": "7c3fefc54a3557bf98f777b85c7269131d78ae01fdcd61f0598a77cda4c6d4e0",
     "site/frontier-world.js": "cbbca06b9ebfae7bc8263068fc59b48358cb886403af931f217caf8ec2021d69",
     "site/frontier.js": "d5a44b0a2ef24ccf8736ed34891c5551b8d2434f1f203f593b632fc1a0bfba77",
-    "site/index.html": "39549f7b0044b77bf7d772a75e3c366da817cf8802076d0648b4f859fa367a1d",
+    "site/index.html": "6d9d00f599575d246e355445d0a15c09f46f0967fa5ccfcbcbd3b7faadb982da",
     "site/interface.js": "72f47d051d2645be738e7f65fb122a8028be6429b1ccb984c6008938cba140b8",
     "site/journey.js": "fe69d24c4cb3ef3d11fceaf6984cbd00a75d5c7535b43f737e8806818f464dc9",
     "site/release.json": "02df88fe434e55410f57e5eda8cec5dfc85d6e13aaada48deb702ebdd7577a47",
@@ -54,8 +54,8 @@
   "latinFontSha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
   "pdfs": {
     "Petal_Realms_Handbook.pdf": {
-      "bytes": 2999899,
-      "sha256": "581cc74f854d6b01c57c98d0898773b65e5ebbfbe566dc9e41b533139b21d875"
+      "bytes": 3000037,
+      "sha256": "f525355c37b0127f8f2ac1b81461ca370fa35676c8e84ca63d4ee09d1c6e561a"
     },
     "Petal_Realms_Player_Guide.pdf": {
       "bytes": 935605,

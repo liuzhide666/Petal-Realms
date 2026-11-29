@@ -728,9 +728,15 @@ function cfQueue(payload){
  try{
   const old=cfReadOutbox(cfAccount.id);
   if(old&&old.baseRevision!==cfRevision){cfConflict=true;$('saveText').textContent='本机待同步版本已变化：请导出并核对';return}
-  if(!old&&!cfConflict&&JSON.stringify(payload)===cfCloudBaseline){$('saveText').textContent='云端已同步';return}
-  const pending={format:1,owner:cfAccount.id,baseRevision:cfRevision,payload,time:new Date().toISOString()};
-  localStorage.setItem(cfOutboxKey(cfAccount.id),JSON.stringify(pending));cfPending=pending;
+  const content=JSON.stringify(payload);
+  if(!old&&!cfConflict&&content===cfCloudBaseline){$('saveText').textContent='云端已同步';return}
+  if(old&&JSON.stringify(old.payload)===content){
+   // Keep the same generation and timestamp while its request is in flight.
+   cfPending??=old;
+  }else{
+   const pending={format:1,owner:cfAccount.id,baseRevision:cfRevision,payload,time:new Date().toISOString()};
+   localStorage.setItem(cfOutboxKey(cfAccount.id),JSON.stringify(pending));cfPending=pending;
+  }
   $('saveText').textContent=cfConflict?'云存档冲突：请导出备份':'本机已保存，等待云同步';cfSchedule();
  }
  catch(e){$('saveText').textContent='待同步备份失败，请立即导出';console.warn(e.message)}
