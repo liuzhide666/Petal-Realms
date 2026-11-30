@@ -26,7 +26,7 @@ with sync_playwright() as p:
   check(label+' world timer restart',page.evaluate('window.__standardQA.restart()'));check(label+' transient state clear',page.evaluate('window.__standardQA.reset()'));check(label+' critical runtime',page.evaluate('window.__standardQA.combat()'));check(label+' frost movement runtime',page.evaluate('window.__standardQA.frostMotion()'))
   page.evaluate('window.__standardQA.open("craft");window.__standardQA.fixture()');page.locator('.craft-probability-details summary').click();check(label+' analysis panel',page.locator('#craftProbability').is_visible());check(label+' 95 percent budget', '12 张' in page.locator('#craftProbability').inner_text());check(label+' no page overflow',page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
   page.screenshot(path=str(OUT/f'v514_{label}_craft.png'))
-  page.locator('#panelClose').click();page.evaluate('window.__standardQA.open("probability")');check(label+' reward lab',page.locator('#panelBody').inner_text().find('协方差')>=0);page.screenshot(path=str(OUT/f'v514_{label}_lab.png'));page.locator('#panelClose').click()
+  page.locator('#panelClose').click();page.evaluate('window.__standardQA.open("probability")');reward=page.locator('#panelBody').inner_text();check(label+' joint reward and applied damage',all(x in reward for x in ('期望品质价值','标准差','单击预计扣血')));page.screenshot(path=str(OUT/f'v514_{label}_lab.png'));page.locator('#panelClose').click()
   check(label+' render RNG isolation',page.evaluate('window.__standardQA.rng()'))
   if not mobile:
    for zone in ['garden','ocean','desert','jungle','hel','ant','sewer','factory']:

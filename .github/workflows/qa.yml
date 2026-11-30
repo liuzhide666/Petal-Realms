@@ -145,3 +145,54 @@ jobs:
             artifacts/qa/v524_browser_chronicle.json
             artifacts/qa/input_continuity.json
           if-no-files-found: ignore
+  balance-preview:
+    if: github.event_name == 'push' && github.ref_name == 'balance/v110-rules-and-encounters'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    concurrency: petal-realms-balance-preview-fixture
+    env:
+      PETAL_BALANCE_PREVIEW: https://balance-v110-rules-and-encounters.petal-realms.pages.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Build candidate Worker
+        run: |
+          npm ci
+          npm run build:worker
+      - name: Wait for the exact isolated preview build
+        run: |
+          expected=$(sha256sum site/index.html | cut -d ' ' -f 1)
+          for attempt in $(seq 1 45); do
+            if curl -fsS --max-time 10 "$PETAL_BALANCE_PREVIEW/index.html" -o /tmp/petal-preview-index.html &&
+              test "$(sha256sum /tmp/petal-preview-index.html | cut -d ' ' -f 1)" = "$expected"; then
+              for asset in rules.js expansion.js chronicle.js frontier-world.js release.json; do
+                curl -fsS --max-time 15 "$PETAL_BALANCE_PREVIEW/$asset" -o /tmp/petal-preview-asset
+                cmp --silent "/tmp/petal-preview-asset" "site/$asset"
+              done
+              exit 0
+            fi
+            sleep 12
+          done
+          exit 1
+      - name: Install browser for preview smoke
+        run: |
+          npm install --no-save --package-lock=false playwright@1.58.0
+          npx playwright install --with-deps chromium
+      - name: Exercise the preview guest and isolated cloud-save paths
+        env:
+          PETAL_CONFIRMED_PREVIEW_D1: 9ec11aae-8c72-4e78-a32e-79b9525e7d1d
+        run: |
+          node tests/browser_live.mjs "$PETAL_BALANCE_PREVIEW"
+          node tests/preview_cloud_acceptance.mjs "$PETAL_BALANCE_PREVIEW"
+      - name: Preserve preview QA receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v110-balance-preview
+          path: |
+            artifacts/qa/live_browser.json
+            artifacts/qa/preview_cloud_acceptance.json
