@@ -45,6 +45,19 @@ window.__v110Verify = () => {
  keys.clear();
  out.checks.p0Move60Ticks = +(p.x - x0).toFixed(3);
 
+ out.checks.frameCadence = [30, 60, 120].map(refresh => {
+  ({ p } = setupClean('high'));
+  const start=p.x;
+  last=0;acc=0;keys.add('d');
+  for(let frame=1;frame<=refresh;frame++)loop(frame*1000/refresh);
+  keys.clear();
+  const before=p.x;
+  keys.add('d');
+  loop(16000);
+  keys.clear();
+  return {refresh,delta:+(before-start).toFixed(4),resumed:+(p.x-before).toFixed(4)};
+ });
+
  // 2. P0 Coincident-center deterministic separation
  ({ map, p } = setupClean('high'));
  const cx0 = p.x;
@@ -151,6 +164,9 @@ try {
 
  assert.equal(errors.length, 0, 'Page errors: ' + errors.join('; '));
  assert.equal(res.checks.p0Move60Ticks, 252, 'P0 60-tick movement must equal 252');
+ assert.deepEqual(res.checks.frameCadence,
+  [30,60,120].map(refresh=>({refresh,delta:252,resumed:0})),
+  'a full second executes 60 ticks at each cadence, without replaying the paused gap');
  assert.equal(res.checks.p0CoincidentSeparated, true, 'P0 coincident separation failed');
  assert.equal(res.checks.p0LethalFrameDropDelta, 0, 'P0 lethal-frame pickup must grant 0');
  assert.equal(res.checks.p0DiedOnce, true, 'P0 death trigger failed');

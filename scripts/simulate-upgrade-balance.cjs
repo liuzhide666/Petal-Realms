@@ -92,7 +92,7 @@ function wilson(successes, attempts) {
 }
 
 function attemptSample(p, seed) {
- const attempts = Math.max(200000, Math.ceil(400 / Math.min(baselineP, candidateP)));
+ const attempts = Math.max(100000, Math.ceil(600 / p));
  const stream = R.streams(seed);
  const rng = stream.craft;
  let successes = 0;

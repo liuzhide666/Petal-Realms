@@ -8,9 +8,22 @@ ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'artifacts/qa';OUT.mkdir(parents=True,exist_ok=True)
 html=(ROOT/'site/index.html').read_text()
 baseline=subprocess.check_output(['git','show','385d3fb72b7a9959a6e5b57702f6fe56c68f6921:site/index.html'],cwd=ROOT,text=True)
-for a,b in [('function mobCollider(','function mobSupportRadius(')]:
- assert html[html.index(a):html.index(b,html.index(a))]==baseline[baseline.index(a):baseline.index(b,baseline.index(a))],a+' changed in a visual release'
-probe=r'''
+# Preserve the historical collision geometry while allowing equivalent implementations.
+start=baseline.index('function mobCollider(')
+end=baseline.index('function mobSupportRadius(',start)
+reference=baseline[start:end].replace('function mobCollider(', 'function referenceMobCollider(',1)
+probe=reference+r'''
+window.__colliderQA=()=>{
+ let compared=0;
+ for(const [t,def] of Object.entries(mobs))for(const size of [.6,1,1.6])for(const facing of [undefined,.2,Math.PI/2]){
+  const mob={t,r:def.size*size,facing};
+  if(JSON.stringify(mobCollider(mob))!==JSON.stringify(referenceMobCollider(mob))){
+   throw Error('Collider geometry changed for '+t+' / '+size+' / '+facing);
+  }
+  compared++;
+ }
+ return compared;
+};
 window.__visualQA=(page=0)=>{game.zoom=1;game.settings.quality='high';game.time=2.4;game.p={x:-10000,y:-10000};ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#f1f0e3';ctx.fillRect(0,0,1000,870);ctx.fillStyle='#25493d';ctx.font='600 25px system-ui';ctx.textAlign='left';ctx.fillText('PETAL REALMS / CREATURE MATERIAL STUDY',32,40);ctx.font='14px system-ui';ctx.fillText('Synthetic poses. Dashed ellipses show gameplay body proxies; legs and wings are decorative.',32,66);
 const species=['ladybug','bee','spider','ant','beetle','crab','jelly','starfish','slime','mechaSpider','drone','wildFlower','scorpion','urchin','guardianGarden','guardianFactory'];
 let tested=0;const random=Math.random;Math.random=()=>{throw Error('Renderer consumed gameplay randomness')};
@@ -27,12 +40,13 @@ with sync_playwright() as p:
  page.locator('#welcomeContinue').click()
  page.wait_for_function('!document.getElementById("authSubmit").disabled')
  page.locator('#gate').evaluate('(e)=>e.remove()')
+ compared=page.evaluate('window.__colliderQA()')
  for n in range(2):
   result=page.evaluate('(n)=>window.__visualQA(n)',n)
   page.screenshot(path=str(OUT/f'v513_creatures_{n+1}.png'))
- assert result['tested']>=120 and not errors,errors
+ assert result['tested']>=120 and compared==3*result['tested'] and not errors,errors
  page.emulate_media(reduced_motion='reduce')
  motion=page.evaluate('window.__visualQA(0)')
  assert motion['reducedMotion'] and motion['phase']==0,motion
  b.close()
-print(json.dumps(result))
+print(json.dumps({**result,'colliderComparisons':compared}))

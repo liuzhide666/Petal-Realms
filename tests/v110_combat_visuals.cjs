@@ -8,6 +8,17 @@ const scope = vm.createContext({ Math: math, Number, Object, Array, String });
 vm.runInContext(fs.readFileSync('site/combat-visuals.js', 'utf8'), scope, { filename: 'site/combat-visuals.js' });
 const V = scope.PetalVisuals;
 
+const budget = { pressure: 0, time: 0, slow: 0, quietWindows: 0 };
+const frames = (count, elapsed) => {
+ for (let i = 0; i < count; i++) V.updateFramePressure(budget, elapsed);
+ return budget.pressure;
+};
+assert.equal(frames(30, 1000 / 30 + 1e-7), 1, 'a sustained slow window drops one rendering step');
+assert.equal(frames(135, 1000 / 30 + 1e-7), 4, 'slow frames cannot drop past the DPR floor');
+assert.equal(V.updateFramePressure(budget, 5000), 4, 'background gaps do not count as render pressure');
+assert.equal(frames(240, 1000 / 60 + 1e-7), 4, 'brief recovery does not cause oscillation');
+assert.equal(frames(60, 1000 / 60 + 1e-7), 3, 'sustained recovery restores one rendering step');
+
 // 1. Exact reference calibration: L=L0, Q=1 => r = r0 * clamp(s_t, a_t, b_t)
 assert.equal(V.bodyRadius({ r0: 33, L0: 20, L: 20, tier: 'ordinary', Q: 1 }), 33);
 assert.ok(Math.abs(V.bodyRadius({ r0: 33, L0: 20, L: 20, tier: 'elite', Q: 1 }) - 33 * 1.22) < 1e-9);

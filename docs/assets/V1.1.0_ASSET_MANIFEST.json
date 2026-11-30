@@ -46,6 +46,14 @@
       "diameterRatioVsOrdinary": "3.0x-3.8x (calibrated 3.80x at LV760 Blacktide)",
       "phases": ["Phase 1 (>70% HP intact carapace)", "Phase 2 (35-70% HP twin-node shield & weak seams)", "Phase 3 (<=35% HP molten cracked carapace)"],
       "provenance": "original-procedural"
+    },
+    {
+      "id": "terrain.branch.field_marks.v110",
+      "category": "regional-hazard-guidance",
+      "module": "site/index.html#drawBranchField",
+      "source": "site/expansion.js#branchState",
+      "members": ["safe lane", "rail lane", "shelter", "brace node", "direction chevrons"],
+      "provenance": "original-procedural"
     }
   ]
 }

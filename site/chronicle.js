@@ -145,11 +145,15 @@
   }
   return ids;
  }
- function previewXP(q,budget,need,day){
+ function dailyXPBudget(budget,need,day){
   day=Math.max(budget.day,day);const spent=day===budget.day?budget.xp:0;
+  const limit=Math.min(SIDE_CAP,Math.max(0,Math.floor(need*30/100)));
+  return {day,spent,limit,remain:Math.max(0,limit-spent)};
+ }
+ function previewXP(q,budget,need,currentDay){
+  const {day,spent,remain}=dailyXPBudget(budget,need,currentDay);
   if(need<=0)return {gain:0,day,spent};
   if(q.kind==='story')return {gain:Math.min(2500,q.baseXP,Math.max(1,Math.floor(need*12/100))),day,spent};
-  const remain=Math.max(0,Math.min(SIDE_CAP,Math.floor(need*30/100))-spent);
   const gain=Math.min(120,q.baseXP,Math.max(1,Math.floor(need/50)),remain);
   return {gain,day,spent:spent+gain};
  }
@@ -211,5 +215,5 @@
   return '在'+place+'完成一次合成结算（成功或失败均计）';
  }
  globalThis.PetalChronicle=Object.freeze({FORMAT,LIMIT,verbs,signals,catalog,fresh,copy,completed,canAccept,
-  accept,focus,cancel,apply,refresh,currentOptions,claim,previewXP,day,valid,preserves,label});
+  accept,focus,cancel,apply,refresh,currentOptions,claim,previewXP,dailyXPBudget,day,valid,preserves,label});
 })();

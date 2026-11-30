@@ -6,10 +6,13 @@ const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?
  process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright':'playwright');
 const probe=`window.frontierQA={
- init(payload={}){
+ init(payload={},seed){
   game.user='isolated-frontier';game.guest=false;cfAccount=null;cloudSession=null;
   const b=baseSave();
-  initGame({...b,...payload,p:{...b.p,...payload.p},settings:{...b.settings,...payload.settings}});
+  const random=crypto.getRandomValues;
+  if(seed!==undefined)crypto.getRandomValues=buffer=>{buffer[0]=seed;return buffer};
+  try{initGame({...b,...payload,p:{...b.p,...payload.p},settings:{...b.settings,...payload.settings}})}
+  finally{if(seed!==undefined)crypto.getRandomValues=random}
   game.nextSpawn=Infinity;game.nextEventAt=Infinity;saveGame();
  },
  show:showModal, go:transition, state(){
@@ -19,6 +22,75 @@ const probe=`window.frontierQA={
  },
  profile(){return JSON.stringify({save:currentSaveSnapshot(),p:game.p,seed:game.random.snapshot()})},
  move(x,y){game.p.x=x;game.p.y=y;game.camera.x=x-game.width/game.zoom/2;game.camera.y=y-viewHeight()/2;syncExpeditionTiles(game.mapData[game.zone]);render()},
+ stepAcrossClassicEdge(){
+  const map=game.mapData[game.zone],p=game.p;
+  const ys=[700,1200,1600,2100,2600,3100,3600,4200];
+  for(const y of ys){
+   this.move(6799,y);
+   if(map.rocks.every(o=>dist(o.x,o.y,6802,y)>o.r+p.r+8))break;
+  }
+  map.living=[];map.nextTileSync=Infinity;game.nextFrontierAt=Infinity;game.uiTime=0;
+  keys.add('d');
+  try{update(1/60);render()}finally{resetInputs()}
+  return {x:p.x,tier:$('zoneTier').textContent};
+ },
+ branchSample(x,y,time,defending=false,input='',withReinforcement=false){
+  const map=game.mapData[game.zone],p=game.p;
+  this.move(x,y);
+  game.time=time;game.nextFrontierAt=Infinity;game.frontierEvent=null;
+  game.uiTime=0;map.nextTileSync=Infinity;map.living=[];
+  map.branchHitCycle=undefined;map.branchBraceCycle=undefined;
+  p.lastHit=-100;p.lastDamage=null;p.hp=maxHP();p.dashIFrames=0;
+  if(withReinforcement)map.living.push({id:++mobUid,...classicActor('ant','soldier',x+205,y,F.random(42))});
+  const hp=p.hp;
+  if(defending)keys.add('shift');
+  if(input)keys.add(input);
+  update(1/60);update(1/60);
+  render();
+  resetInputs();
+  const ribbon=$('eventRibbon'),nav=$('navGuide');
+  const a=ribbon.getBoundingClientRect(),b=nav.getBoundingClientRect();
+  const overlap=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*
+   Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+  return {dx:p.x-x,dy:p.y-y,loss:(p.lastDamage?.amount||0)/hp,netLoss:(hp-p.hp)/hp,tier:$('zoneTier').textContent,
+   hint:ribbon.textContent,overlap,stun:map.living[0]?.stunUntil-game.time || 0};
+ },
+ offscreenTelegraph(){
+  const p=game.p,map=game.mapData[game.zone];
+  const x=game.camera.x-110,y=p.y;
+  const mob={...classicActor('garden','guardianGarden',x,y,F.random(42)),r:42,windup:.4,specialType:'nova'};
+  map.living=[mob];
+  const profile=specialProfileFor(mob),arcs=[],arc=ctx.arc;
+  ctx.arc=function(...args){arcs.push(args[2]);return arc.apply(this,args)};
+  try{render()}finally{ctx.arc=arc}
+  return {bodyOnScreen:visible(x,y,mob.r+35),warningOnScreen:arcs.includes(profile.radius)};
+ },
+ pilotPath(kind,seed){
+  const pilot=E.PILOT_ZONES[game.zone],p=game.p;
+  const safe=pilot.safeRoute.waypoints,risk=pilot.riskBranch.waypoints;
+  const retreat=pilot.guardianArena;
+  const points=kind==='portal'?safe:kind==='retreat'?[retreat,retreat.retreatPoint]:
+   [...safe.slice(0,safe.indexOf(risk[0])),...risk.slice(0,risk.indexOf(pilot.ecologyAnchor)+1)];
+  this.move(points[0].x,points[0].y);
+  game.random=PetalRules.streams(seed);game.portalCool=1e6;game.nextFrontierAt=Infinity;
+  p.dashIFrames=1e6;
+  let ticks=0,length=0;
+  if(kind==='retreat')keys.add('shift');
+  try {
+   for(const target of points.slice(1)){
+    const legStart=ticks;
+    while(dist(target.x,target.y,p.x,p.y)>8&&ticks-legStart<2400){
+     const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy);
+     joy.id=99;joy.dx=dx/d;joy.dy=dy/d;
+     const x=p.x,y=p.y;
+     update(1/60);ticks++;
+     length+=dist(x,y,p.x,p.y);
+    }
+    if(dist(target.x,target.y,p.x,p.y)>8)throw Error('Blocked at '+target.id);
+   }
+  } finally{resetInputs()}
+  return {zone:game.zone,kind,seed,ticks,seconds:ticks/60,worldUnits:length,label:points.at(-1).label};
+ },
  projection(){
   const out=[];
   for(const projection of ['classic','depth']){
@@ -231,7 +303,7 @@ const server=http.createServer((req,res)=>{
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const browser=await chromium.launch({headless:true,executablePath:process.env.PETAL_CHROMIUM,args:['--no-sandbox']});
-const checks=[],reports=[],errors=[],frames=[];
+const checks=[],reports=[],errors=[],frames=[],branchScenes=[],pilotRoutes=[];
 const out='artifacts/qa';fs.mkdirSync(out,{recursive:true});
 async function check(name,fn){
  try{await fn();checks.push({name,pass:true})}
@@ -374,6 +446,101 @@ try{
    assert.deepEqual(extended.ports,classic.ports);
   }
  });
+ await check('all eight classic HUDs survive movement across the old boundary',async()=>{
+  for(const zone of ['garden','desert','ocean','jungle','ant','sewer','factory','hel']){
+   await action('init',{zone,settings:{expeditions:true,quality:'low',movement:'keyboard'}});
+   const r=await action('stepAcrossClassicEdge');
+   assert.ok(r.x>=6800,JSON.stringify({zone,...r}));
+   assert.match(r.tier,/^扩展区域 · LV \d+–\d+$/,zone);
+  }
+ });
+ await check('all nine branch routes are available and their mechanics run in the game update',async()=>{
+  const fixtures=[
+   ['ocean',10740,4700,4,0,128,false,'',-67,0,0],
+   ['jungle',10780,5860,3,0,0,false,'d',252*.74,0,0],
+   ['ant',7400,4900,3,0,0,true,'',0,0,0],
+   ['sewer',7350,4850,3,0,110,false,'d',252*.66,0,0],
+   ['factory',7500,5000,3,0,0,false,'',90,0,0],
+   ['hel',7450,4950,4,170,0,false,'',0,0,.08],
+   ['canopy',5600,1450,3,0,0,false,'',0,95,0],
+   ['blacktide',6400,1600,5,155,0,false,'',0,0,.13],
+   ['eclipse',6800,5600,4,0,0,false,'',0,0,.12]
+  ];
+  for(const [zone,x,y,time,ox,oy,guard,input,vx,vy,loss] of fixtures){
+   const anchor={canopy:'jungle',blacktide:'ocean',eclipse:'hel'}[zone];
+   const level=200;
+   await action('init',{zone:anchor??zone,p:{level},guardians:{jungle:1,ocean:1,blacktide:1},settings:{
+    expeditions:true,quality:'low',projection:'depth',movement:'keyboard'
+   },...(anchor?{frontier:{ruleset:'frontier-1',site:zone}}:{})});
+   assert.equal((await action('state')).zone,zone);
+   await action('show','expedition');
+   const route=page.locator('[data-local-route]').first();
+   assert.ok(await route.isVisible(),zone);
+   await route.click();
+   const r=await action('branchSample',x+ox,y+oy,time,guard,input,zone==='ant');
+   assert.ok(Math.abs(r.dx-vx/30)<1e-8&&Math.abs(r.dy-vy/30)<1e-8,JSON.stringify({zone,...r}));
+   assert.ok(Math.abs(r.loss-loss)<1e-8,JSON.stringify({zone,...r}));
+   assert.match(r.hint,/生效.*秒/,zone);
+   assert.equal(r.overlap,0,zone);
+   if(zone==='ant')assert.ok(r.stun>2.9,JSON.stringify(r));
+   branchScenes.push({zone,...r});
+   if(['ocean','factory','blacktide'].includes(zone)){
+    await page.waitForFunction(()=>!document.getElementById('toast').classList.contains('show'));
+    await page.screenshot({path:out+'/v110_branch_'+zone+'_390x844.png'});
+   }
+   if(zone==='factory'){
+    const reverse=await action('branchSample',x,y,16);
+    assert.ok(Math.abs(reverse.dx+3)<1e-8,JSON.stringify(reverse));
+   }
+   if(zone==='hel'){
+    const shelter=await action('branchSample',x+121,y,time,false,'a');
+    assert.equal(shelter.loss,0,'entering shelter first must avoid the active pulse');
+   }
+   if(zone==='eclipse'){
+    assert.equal((await action('branchSample',x,y,time,true)).loss,0);
+   }
+  }
+ });
+ await check('low-quality warning remains visible when the attacking body is off-screen',async()=>{
+  await action('init',{settings:{quality:'low'}});
+  assert.deepEqual(await action('offscreenTelegraph'),{bodyOnScreen:false,warningOnScreen:true});
+ });
+ await check('guided pilot routes reach the old portal, first ecology site and retreat marker',async()=>{
+  for(const zone of ['garden','desert']){
+   const load=(expeditions,seed)=>action('init',{zone,settings:{expeditions,quality:'low',movement:'keyboard'}},seed);
+   for(const seed of [101,202,303]){
+    await load(false,seed);
+    const before=await action('pilotPath','portal',seed);
+    await load(true,seed);
+    const after=await action('pilotPath','portal',seed);
+    assert.ok(after.seconds<=before.seconds*1.20,JSON.stringify({before,after}));
+    pilotRoutes.push({before,after});
+   }
+   for(const kind of ['explore','retreat']){
+    await load(true,101);
+    pilotRoutes.push(await action('pilotPath',kind,101));
+   }
+  }
+ });
+ await check('branch warning stays inside five viewports and separate from navigation and player status',async()=>{
+  for(const [width,height] of [[320,568],[390,844],[568,320],[844,390],[1280,800]]){
+   await page.setViewportSize({width,height});
+   await action('init',{zone:'factory',settings:{expeditions:true,quality:'low',motion:'reduced'}});
+   await action('show','expedition');
+   await page.locator('[data-local-route="factory.field"]').click();
+   const branch=await action('branchSample',7500,5000,2);
+   assert.match(branch.hint,/预警/);
+   assert.equal(branch.overlap,0);
+   const layout=await page.evaluate(()=>{
+    const a=document.getElementById('eventRibbon').getBoundingClientRect();
+    const b=document.querySelector('.player-card').getBoundingClientRect();
+    return {fits:a.top>=0&&a.left>=0&&a.bottom<=innerHeight&&a.right<=innerWidth,
+     overlap:Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*
+      Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top))};
+   });
+   assert.deepEqual(layout,{fits:true,overlap:0},width+'x'+height);
+  }
+ });
  await check('cross-cell rock clearance uses the real radius, including giants',async()=>{
   assert.equal(await action('rockSeam'),158);
  });
@@ -435,7 +602,7 @@ try{
   console.log('RESOURCE_CYCLES '+JSON.stringify(r));
  });
 }finally{
- fs.writeFileSync(out+'/frontier_browser.json',JSON.stringify({checks,reports,frames,errors},null,2)+'\n');
+ fs.writeFileSync(out+'/frontier_browser.json',JSON.stringify({checks,reports,frames,branchScenes,pilotRoutes,errors},null,2)+'\n');
  console.log(JSON.stringify({passed:checks.filter(x=>x.pass).length,total:checks.length,reports,errors}));
  await browser.close();await new Promise(resolve=>server.close(resolve));
 }

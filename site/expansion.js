@@ -48,8 +48,7 @@
      pollenField,
      waypoint('garden.route.pollen', 8600, 3600, '高阶花粉台'),
      waypoint('garden.route.arena', 7900, 5600, '日照巨兽场')
-    ]),
-    rewardMultiplier: 1.35
+    ])
    }),
    ecologyAnchor: pollenField,
    ecologyBeacons: Object.freeze([
@@ -94,8 +93,7 @@
      sandField,
      waypoint('desert.route.relic', 8750, 3800, '圣甲虫遗迹'),
      waypoint('desert.route.arena', 8000, 5500, '赤砂蝎王盆地')
-    ]),
-    rewardMultiplier: 1.40
+    ])
    }),
    ecologyAnchor: sandField,
    ecologyBeacons: Object.freeze([
@@ -128,8 +126,8 @@
 
  function protectsRoute(zone, x, y, radius = 0) {
   if (!Object.hasOwn(PILOT_ZONES, zone)) {
-   const anchor = STAGE4_CLASSIC_ZONES[zone]?.branchPoint ?? FRONTIER_BRANCHES[zone]?.anchor;
-   return !!anchor && Math.hypot(x - anchor.x, y - anchor.y) <= 165 + radius;
+   const route = branchRoute(zone);
+   return !!route && nearPath(route.waypoints, x, y, 165 + radius);
   }
   const pilot = PILOT_ZONES[zone];
   const arena = pilot.guardianArena;
@@ -138,6 +136,53 @@
    nearPath([arena.retreatPoint, arena], x, y, 145 + radius) ||
    Math.hypot(x - arena.x, y - arena.y) <= arena.radius + radius ||
    pilot.ecologyBeacons.some(b => Math.hypot(x - b.x, y - b.y) <= 135 + radius);
+ }
+
+ const CLASSIC_FIELD_SPAWN = Object.freeze({ enabled:true, radius:420, slots:3, cooldown:72, playerClearance:310, population:112 });
+ const CLASSIC_FIELD_NAMES = Object.freeze({
+  garden:['野蜂岗','荆棘坡','老根围场'], desert:['风蚀台','砾石谷','赤砂台地'],
+  ocean:['碎珊瑚坪','远潮礁坪','深流岩床'], jungle:['落叶坡','盘根林','古树洼地'],
+  ant:['巡蚁外环','兵蚁岔道','旧巢前庭'], sewer:['干渠口','隔水廊','沉积池'],
+  factory:['停转机库','检修工区','旧熔铸场'], hel:['冷却碎岩','余烬坡','黑曜石台']
+ });
+ const FIELD_CENTERS = [[1700,810],[5070,4230],[1330,3460],[5040,1810],
+  [630,2530],[6060,2620],[2350,4220],[3930,730],[950,860],[6220,740],[6180,4270],[740,4250],
+  [4450,3900],[2270,1340],[5260,640],[3710,4340],[860,1840],[1720,2550]];
+
+ function classicFieldLevel(base, slot, cycle, seed) {
+  const quartile=(cycle+slot+seed%4)%4;
+  const offset=(7*Math.floor(cycle/4)+11*slot+(seed>>>2)%25)%25;
+  return base+25*quartile+offset;
+ }
+
+ function inClassicField(field, x, y, inset=0) {
+  const radius=field.radius-inset;
+  return radius>=0 && (x-field.x)**2+(y-field.y)**2<=radius**2;
+ }
+
+ // Leave entrances outside the danger radius and keep the route between them free of rocks.
+ function classicFields(zone, anchors, rocks) {
+  const names=CLASSIC_FIELD_NAMES[zone];
+  if(!CLASSIC_FIELD_SPAWN.enabled||!names)return [];
+  const {radius}=CLASSIC_FIELD_SPAWN, fields=[];
+  for(const [x,y] of FIELD_CENTERS){
+   if(fields.length===names.length)break;
+   if(protectsRoute(zone,x,y,radius+72))continue;
+   if(anchors.some(p=>Math.hypot(p.x-x,p.y-y)<radius+(p.r||0)+128)||
+    fields.some(p=>Math.hypot(p.x-x,p.y-y)<radius*2+200))continue;
+   const base=100*(fields.length+1), id=zone+'.field.'+base;
+   const heading=Math.atan2(CLASSIC_DIMS.y-y,CLASSIC_DIMS.x-x);
+   for(const shift of [0,.40,-.40,.8,-.8,1.2,-1.2]){
+    const dx=Math.cos(heading+shift),dy=Math.sin(heading+shift);
+    const approach=waypoint(id+'.approach',x+dx*(radius-64),y+dy*(radius-64),names[fields.length]+'入口');
+    const retreat=waypoint(id+'.retreat',x+dx*(radius+136),y+dy*(radius+136),'撤退路标');
+    if(rocks.some(o=>segmentDistanceSquared(o.x,o.y,approach,retreat)<=(o.r+45)**2)||
+     fields.some(f=>segmentDistanceSquared(f.x,f.y,approach,retreat)<=(f.radius+45)**2))continue;
+    fields.push({id,x,y,radius,base,label:names[fields.length],range:'Lv '+base+'–'+(base+99),approach,retreat});
+    break;
+   }
+  }
+  return fields;
  }
 
  // Variants share a stable item key with the base petal.
@@ -366,6 +411,22 @@
 
  // Stage 4: Remaining 4 classic zones (+23.5% W, +24.0% H, >= 25% reachable area) & 3 Frontier branches
  const STAGE4_CLASSIC_ZONES = Object.freeze({
+  ocean: Object.freeze({
+   id: 'ocean', name: '海洋',
+   expandedDims: Object.freeze({ width: 11520, height: 8640, x: 3400, y: 2500 }),
+   mechanic: 'reef_tide_window',
+   radius: 410,
+   approach: Object.freeze([-1050, 85]),
+   branchPoint: waypoint('ocean.branch.outer_reef', 10740, 4700, '外礁潮槽')
+  }),
+  jungle: Object.freeze({
+   id: 'jungle', name: '丛林',
+   expandedDims: Object.freeze({ width: 11520, height: 8640, x: 3400, y: 2500 }),
+   mechanic: 'root_lattice',
+   radius: 380,
+   approach: Object.freeze([-1060, -160]),
+   branchPoint: waypoint('jungle.branch.root_lattice', 10780, 5860, '树冠根网')
+  }),
   ant: Object.freeze({
    id: 'ant', name: '蚁穴',
    classicDims: CLASSIC_DIMS,
@@ -426,9 +487,41 @@
 
  // Each window starts with a local signal, followed by its active interval and recovery time.
  const BRANCH_WINDOWS = {
+  ocean: [16, 4, 5], jungle: [13, 3, 4],
   ant: [12, 3, 5], sewer: [14, 3, 5], factory: [13, 3, 5], hel: [15, 4, 3],
   canopy: [12, 3, 4], blacktide: [18, 5, 4], eclipse: [16, 4, 4]
  };
+
+ // The same shape and extents drive movement/harm and the persistent ground marks.
+ const BRANCH_FIELDS = Object.freeze({
+  ocean: Object.freeze({ shape: 'lane', size: 110, hint: '涨潮时走中央礁槽，外侧有逆流' }),
+  jungle: Object.freeze({ shape: 'brace', size: 115, hint: '根网收紧时到中央守势' }),
+  ant: Object.freeze({ shape: 'brace', size: 120, hint: '在断援节点守势，压制周围援兵' }),
+  sewer: Object.freeze({ shape: 'lane', size: 95, hint: '涨水时走中央栈道' }),
+  factory: Object.freeze({ shape: 'rail', size: 125, hint: '轨道推力随方向箭头，场边可绕行' }),
+  hel: Object.freeze({ shape: 'shelter', size: 120, hint: '退入中央避险台，冷却时恢复生命' }),
+  canopy: Object.freeze({ shape: 'wind', size: 0, hint: '保持守势抵消风切' }),
+  blacktide: Object.freeze({ shape: 'shelter', size: 120, hint: '进入中央礁湾避潮' }),
+  eclipse: Object.freeze({ shape: 'brace', size: 105, hint: '在共振台守势可避开脉冲' })
+ });
+
+ const BRANCH_ROUTES = Object.freeze(Object.fromEntries(
+  Object.entries({ ...STAGE4_CLASSIC_ZONES, ...FRONTIER_BRANCHES }).map(([zone, config]) => {
+   const anchor = config.branchPoint ?? config.anchor;
+   const [dx, dy] = config.approach ?? [-475, 225];
+   return [zone, Object.freeze({
+    id: config.id + '.field', name: config.anchor ? config.name : anchor.label,
+    waypoints: Object.freeze([
+     waypoint(anchor.id + '.trailhead', anchor.x + dx, anchor.y + dy, '支路入口／撤退标'),
+     waypoint(anchor.id + '.turn', anchor.x + Math.round(dx * .53), anchor.y + Math.round(dy * .25), '支路转角'),
+     anchor
+    ])
+   })];
+  })
+ ));
+ function branchRoute(zone) {
+  return Object.hasOwn(BRANCH_ROUTES, zone) ? BRANCH_ROUTES[zone] : null;
+ }
 
  function branchState(zone, x, y, time, defending = false) {
   if (!Object.hasOwn(BRANCH_WINDOWS, zone) || !Number.isFinite(time) || time < 0 ||
@@ -441,33 +534,46 @@
   const age = time % period, cycle = Math.floor(time / period);
   const end = warning + activeDuration;
   const phase = age < warning ? 'warning' : age < end ? 'active' : 'rest';
+  const field = BRANCH_FIELDS[zone], horizontal = field.shape === 'lane' || field.shape === 'rail';
+  const inField = horizontal ? Math.abs(y - anchor.y) <= field.size : distance <= field.size;
+  const direction = zone === 'factory' || zone === 'canopy' ? (cycle % 2 ? -1 : 1) : zone === 'ocean' ? -1 : 0;
   const state = { id: config.branchPoint ? anchor.id : config.id, name: anchor.label,
    mechanic: config.mechanic, x: anchor.x, y: anchor.y, radius: config.radius,
+   field, inField, direction,
    phase, cycle, remaining: (phase === 'warning' ? warning : phase === 'active' ? end : period) - age,
    speed: 1, pushX: 0, pushY: 0, damage: 0, heal: 0, suppress: false };
-  if (zone === 'hel' && phase === 'rest' && distance <= 120) state.heal = .025;
+  if (zone === 'hel' && phase === 'rest' && inField) state.heal = .025;
   if (phase !== 'active') return state;
-  if (zone === 'ant') {
-   state.suppress = defending && distance <= 120;
+  if (zone === 'ocean' && !inField) {
+   state.speed = .76;
+   state.pushX = direction * 67;
+  } else if (zone === 'jungle') {
+   state.speed = defending && inField ? 1 : .74;
+  } else if (zone === 'ant') {
+   state.suppress = defending && inField;
    state.speed = state.suppress ? 1 : .82;
-  } else if (zone === 'sewer' && Math.abs(y - anchor.y) > 95) {
+  } else if (zone === 'sewer' && !inField) {
    state.speed = .66;
-  } else if (zone === 'factory' && Math.abs(y - anchor.y) <= 125) {
-   state.pushX = cycle % 2 ? -90 : 90;
-  } else if (zone === 'hel' && distance > 120) {
+  } else if (zone === 'factory' && inField) {
+   state.pushX = direction * 90;
+  } else if (zone === 'hel' && !inField) {
    state.damage = .08;
   } else if (zone === 'canopy' && !defending) {
-   state.pushY = cycle % 2 ? -95 : 95;
-  } else if (zone === 'blacktide' && distance > 120) {
+   state.pushY = direction * 95;
+  } else if (zone === 'blacktide' && !inField) {
    state.speed = .70;
    state.damage = .13;
-  } else if (zone === 'eclipse' && (!defending || distance > 105)) {
+  } else if (zone === 'eclipse' && (!defending || !inField)) {
    state.damage = .12;
   }
   return state;
  }
 
  globalThis.PetalExpansion = Object.freeze({
+  CLASSIC_FIELD_SPAWN,
+  classicFields,
+  classicFieldLevel,
+  inClassicField,
   STAGE4_CLASSIC_ZONES,
   FRONTIER_BRANCHES,
   PILOT_ZONES,
@@ -476,6 +582,7 @@
   BOSS_PHASES,
   protectsSafeRoute,
   protectsRoute,
+  branchRoute,
   branchState,
   createEcologyEvent,
   ecologyPhase,

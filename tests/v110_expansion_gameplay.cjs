@@ -19,9 +19,9 @@ function section(start, stop) {
 // Use the playable legacy generator and the same chunk-loading filters as the game.
 // Combat, pruning, and rendering do not affect the generated rock positions.
 vm.runInContext(`
- const FW = PetalFrontierWorld, CH = PetalChronicle, E = PetalExpansion, TAU = Math.PI * 2;
+ const FW = PetalFrontierWorld, CH = PetalChronicle, TAU = Math.PI * 2;
  const rules = PetalFrontier, ROCK_GRID = new WeakMap(), GRID_SIZE = 150;
- let F = rules, enabled = false, mobUid = 0;
+ let F = rules, E = PetalExpansion, enabled = false, mobUid = 0;
  const game = { zone: null, mapData: {}, equipped: [], time: 0 };
  const dist = (x,y,a,b) => Math.hypot(x-a,y-b);
  const frontierEnabled = () => enabled, isFrontier = id => Object.hasOwn(F.regions, id);
@@ -30,13 +30,26 @@ vm.runInContext(`
  const clearSpawn = () => false, pruneExpeditionTiles = () => {}, activatePilotArena = () => {};
  ${section('const SEED=', 'const rarity=')}
  ${section('const zones={', 'const worldLayout=')}
+ ${section('function minZoneLevel(', 'function maxHP(')}
+ ${section('const ZONE_BANDS=', 'const BAND_THRESHOLDS=')}
  ${section('for(const [id,z] of Object.entries(F.regions))', 'Object.assign(worldLayout')}
  ${section('function buildMap(', 'function classicActor(')}
+ ${section('function classicSlots(', 'function clearSpawn(')}
  ${section('function createLandmarks(', '// Expedition adapters:')}
  ${section('function tilePosition(', 'function pruneExpeditionTiles(')}
  ${section('function chronicleAnchor(', 'function atChronicle(')}
- globalThis.readWorld = (zone, expeditions, seedSalt = 0) => {
-  F = { ...rules, terrainChunk: (id, ix, iy) => rules.terrainChunk(id, ix, iy, seedSalt) };
+ globalThis.readWorld = (zone, expeditions, seedSalt = 0, beforeExpansion = false) => {
+  const wing = { width: 9600, height: 7200, x: 3400, y: 2500 };
+  const previousWing = beforeExpansion && Object.hasOwn(rules.wings, zone);
+  F = { ...rules,
+   geometry: (id, on) => previousWing && on && id === zone ? wing : rules.geometry(id, on),
+   terrainChunk: (id, ix, iy) => {
+    const tile = rules.terrainChunk(id, ix, iy, seedSalt);
+    if (previousWing) tile.rocks = tile.rocks.filter(o => o.x < wing.width - 120 && o.y < wing.height - 120);
+    return tile;
+   }
+  };
+  E = beforeExpansion ? { ...PetalExpansion, protectsRoute: () => false } : PetalExpansion;
   enabled = expeditions;
   game.zone = zone;
   game.mapData = {};
@@ -105,6 +118,12 @@ const legacyWorlds = Object.fromEntries(Object.entries(legacyHashes).map(([zone,
  ]);
  return [zone, world];
 }));
+// The HUD calls bandLabel every few ticks after crossing the classic boundary.
+for (const zone of Object.keys(legacyWorlds)) {
+ const label = vm.runInContext(`enabled = true; game.zone = '${zone}';
+  game.p = { x: 7000, y: 2500 }; bandLabel(game.zone, 6);`, scope);
+ assert.match(label, /^扩展区域 · LV \d+–\d+$/, zone);
+}
 for (const zoneId of ['garden', 'desert']) {
  const pilot = E.PILOT_ZONES[zoneId];
  const legacy = legacyWorlds[zoneId];
@@ -218,44 +237,41 @@ assert.deepEqual([ch1.wave.length,ch1.wave.filter(m=>m.tier===1).length],[8,2]);
 assert.equal(Object.keys(E.VARIANT_PETALS).length, 3);
 
 
-// Stage 4 retains each original map and adds reachable, mechanically distinct branches.
-const branchWindows = { ant: 3, sewer: 3, factory: 3, hel: 4, canopy: 3, blacktide: 5, eclipse: 4 };
-for (const [id, z] of Object.entries(E.STAGE4_CLASSIC_ZONES)) {
- const legacy = legacyWorlds[id], world = scope.readWorld(id, true);
- assert.deepEqual(world.dims, z.expandedDims);
- assert.ok(world.dims.width >= legacy.dims.width * 1.2, `${id} width increase < 20%`);
- assert.ok(world.dims.height >= legacy.dims.height * 1.2, `${id} height increase < 20%`);
- assert.deepEqual(world.legacy, legacy.legacy);
- assert.deepEqual(world.sites, legacy.sites);
- assert.ok(world.addedRocks.length > 20);
- const { reachableArea: base } = E.verifyReachability(legacy.rocks, legacy.dims, []);
- const result = E.verifyReachability(world.rocks, world.dims, [z.branchPoint]);
- assert.equal(result.unreachable.length, 0, z.branchPoint.id);
- const ratio = result.reachableArea / base;
- assert.ok(ratio >= 1.25, `${id} traversable area ratio ${ratio} < 1.25`);
- measured[id] = [ratio];
-}
-
-for (const id of ['ocean', 'jungle']) {
- const legacy = legacyWorlds[id], world = scope.readWorld(id, true);
- const wing = { width: 9600, height: 7200, x: 3400, y: 2500 };
- assert.deepEqual([world.dims.width, world.dims.height], [11520, 8640]);
- assert.deepEqual(world.legacy, legacy.legacy);
- assert.deepEqual(world.sites, legacy.sites);
- assert.deepEqual(world.portals.filter(p => p.r === 68).map(p => [p.x, p.y]).join(), id === 'ocean' ? '9130,3300' : '9130,3330');
- const interior = world.rocks.filter(o => o.x < wing.width && o.y < wing.height);
- const { reachableArea: base } = E.verifyReachability(interior, wing, []);
- const ratio = E.verifyReachability(world.rocks, world.dims, []).reachableArea / base;
- assert.ok(ratio >= 1.25, `${id} traversable area ratio ${ratio} < 1.25`);
- measured[id] = [ratio];
-}
-
-assert.equal(Object.keys(E.FRONTIER_BRANCHES).length, 3);
-for (const [id, br] of Object.entries(E.FRONTIER_BRANCHES)) {
- const world = scope.readWorld(id, true);
- assert.deepEqual(world.dims, br.dims);
- const result = E.verifyReachability(world.rocks, world.dims, [br.anchor]);
- assert.equal(result.unreachable.length, 0, br.id);
+// Test the actual streamed terrain for the original seed and three independent layouts.
+const branchWindows = { ocean: 4, jungle: 3, ant: 3, sewer: 3, factory: 3, hel: 4, canopy: 3, blacktide: 5, eclipse: 4 };
+const routeMetrics = {};
+for (const [id, zone] of Object.entries({ ...E.STAGE4_CLASSIC_ZONES, ...E.FRONTIER_BRANCHES })) {
+ const route = E.branchRoute(id), anchor = zone.branchPoint ?? zone.anchor;
+ assert.equal(route.waypoints.at(-1), anchor);
+ assert.ok(Math.hypot(route.waypoints[0].x - anchor.x, route.waypoints[0].y - anchor.y) > zone.radius);
+ const distance = route.waypoints.slice(1).reduce((sum, p, index) =>
+  sum + Math.hypot(p.x - route.waypoints[index].x, p.y - route.waypoints[index].y), 0);
+ measured[id] = [];
+ routeMetrics[id] = { distance, seeds: [] };
+ const isWing = Object.hasOwn(F.wings, id);
+ const isFrontier = Object.hasOwn(F.regions, id);
+ for (const seed of layoutSeeds) {
+  const before = isWing || isFrontier ? scope.readWorld(id, true, seed, true) : legacyWorlds[id];
+  const world = scope.readWorld(id, true, seed);
+  assert.deepEqual(world.dims, zone.expandedDims ?? zone.dims);
+  assert.deepEqual(world.legacy, before.legacy);
+  assert.deepEqual(world.sites, before.sites);
+  assert.deepEqual(world.portals, before.portals);
+  assert.deepEqual(checkLegacySites(world, 24), checkLegacySites(before, 24));
+  assertClearSegments(route.waypoints, world.rocks, 94, `${id} branch seed ${seed}`);
+  if (!isFrontier) {
+   assert.ok(world.dims.width >= before.dims.width * 1.2, `${id} width increase < 20%`);
+   assert.ok(world.dims.height >= before.dims.height * 1.2, `${id} height increase < 20%`);
+  }
+  const { reachableArea: base } = E.verifyReachability(before.rocks, before.dims, []);
+  const result = E.verifyReachability(world.rocks, world.dims, [...world.portals, ...route.waypoints]);
+  assert.deepEqual(Array.from(result.unreachable), [], `${id} seed ${seed}`);
+  const ratio = result.reachableArea / base;
+  assert.ok(ratio >= (isFrontier ? 1 : 1.25), `${id} traversable area ratio ${ratio}`);
+  measured[id].push(ratio);
+  routeMetrics[id].seeds.push({ seed, beforeArea: base, afterArea: result.reachableArea,
+   addedWaypointsPerMillionUnits: route.waypoints.length * 1e6 / result.reachableArea });
+ }
 }
 
 function branchAt(id, time, dx = 0, dy = 0, defend = false) {
@@ -270,6 +286,10 @@ for (const [id, warning] of Object.entries(branchWindows)) {
 assert.equal(branchAt('ant', 3).speed, .82);
 assert.equal(branchAt('ant', 3, 0, 0, true).suppress, true);
 assert.equal(branchAt('ant', 3, 165, 0, true).suppress, false);
+assert.equal(branchAt('ocean', 4, 0, 110).speed, 1);
+assert.equal(branchAt('ocean', 4, 0, 110.01).pushX, -67);
+assert.equal(branchAt('jungle', 3).speed, .74);
+assert.equal(branchAt('jungle', 3, 0, 0, true).speed, 1);
 assert.equal(branchAt('sewer', 3, 0, 110).speed, .66);
 assert.equal(branchAt('sewer', 3).speed, 1);
 assert.equal(branchAt('factory', 3).pushX, 90);
@@ -288,3 +308,6 @@ const ratios = Object.entries(measured).map(([id, values]) => {
  return `${id} ${min === max ? min : min + '–' + max}×`;
 });
 console.log(`V1.1.0 expansion gameplay PASS: playable terrain, exact route clearances, distinct ecology inputs, branch windows and core state machines. Reachable area ${ratios.join(', ')}.`);
+if (process.env.PETAL_MAP_QA_REPORT) {
+ fs.writeFileSync(process.env.PETAL_MAP_QA_REPORT, JSON.stringify({ layoutSeeds, measured, routeMetrics }, null, 2) + '\n');
+}

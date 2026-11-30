@@ -8,8 +8,9 @@ function setup(){
  vm.runInNewContext(fs.readFileSync('site/rules.js','utf8'),c);
  const a=html.indexOf('function specialProfileFor('),b=html.indexOf('function resetEquip(',a);
  const wound=html.slice(html.indexOf('function updateAmberWound('),html.indexOf('const COMBAT_TONES='));
+ const field=html.slice(html.indexOf('function fieldAllows('),html.indexOf('function noteClassicDeath('));
  const start=html.indexOf('for(const mob of map.living)',html.indexOf('function update(dt)')),end=html.indexOf('// All hostile bodies',start);
- vm.runInNewContext(html.slice(a,b)+wound+'\nfunction tick(m,dt){const p=game.p,map={living:[m],rocks:[]};'+html.slice(start,end)+'}',c);
+ vm.runInNewContext(html.slice(a,b)+wound+field+'\nfunction tick(m,dt){const p=game.p,map={living:[m],rocks:[]};'+html.slice(start,end)+'}',c);
  const m={t:'beetle',x:300,y:0,speed:100,r:20,hp:100,max:100,hit:0,turn:2,shoot:0,calmed:0,stunUntil:11,chargeFor:.3,chargeVX:1,chargeVY:0,specialType:'charger',specialAt:100,windup:0};
  return {c,m};
 }

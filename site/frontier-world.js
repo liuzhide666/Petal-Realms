@@ -17,9 +17,10 @@
   eclipsePrime:{name:'原初守卫',ai:'chase',style:'guard',color:'#e6c4f6',art:'mechaSpider',size:66,speed:90,guardian:true,drop:['tideNeedle','lotusMirror','windScale']}
  });
  for(const data of Object.values(enemies)){Object.freeze(data.drop);Object.freeze(data)}
+ const lotusMirror=Object.freeze({incoming:.68,reload:3.8});
  const petals=Object.freeze({
   tideNeedle:Object.freeze({name:'潮针',glyph:'➷',color:'#8ee1ed',hp:28,dmg:22,cd:2.9,size:16,desc:'周期发射潮针，法术伤害；交战距离越远，越需要保持视野。'}),
-  lotusMirror:Object.freeze({name:'莲镜',glyph:'◈',color:'#b7bdf4',hp:44,dmg:8,cd:3.8,size:18,desc:'完整莲镜降低一次预警法术伤害并碎裂；普攻与环境伤害不触发反射。'}),
+  lotusMirror:Object.freeze({name:'莲镜',glyph:'◈',color:'#b7bdf4',hp:44,dmg:8,cd:lotusMirror.reload,size:18,desc:'完整时抵挡一次成功命中的法术伤害，承伤乘 '+lotusMirror.incoming+'，随后装填。法术属性的场地冲击也能触发。'}),
   windScale:Object.freeze({name:'风鳞',glyph:'❧',color:'#c0ecab',hp:26,dmg:11,cd:2.5,size:15,desc:'每片完整风鳞提高 3% 移速，最多 9%；破损时暂时失去加成。'})
  });
  const oldArt=Object.freeze({canopy:'jungle',blacktide:'ocean',eclipse:'hel'});
@@ -121,5 +122,5 @@
   ctx.textAlign='center';ctx.font='700 20px system-ui';ctx.lineWidth=4;ctx.strokeText(label,0,-218);ctx.fillText(label,0,-218);
   ctx.restore();
  }
- globalThis.PetalFrontierWorld=Object.freeze({enemies,petals,oldArt,actor,portalPlan,siteBoss,block,ground,markNode,creature,camp});
+ globalThis.PetalFrontierWorld=Object.freeze({enemies,petals,lotusMirror,oldArt,actor,portalPlan,siteBoss,block,ground,markNode,creature,camp});
 })();

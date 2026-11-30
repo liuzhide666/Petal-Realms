@@ -63,7 +63,7 @@ test('rare-event confidence intervals use a fixed attempt denominator and exact 
   assert.ok(arm.perAttempt, 'the replenished first-success sample conditions on a win and needs a separate fixed-attempt check');
   const { attempts, successes, expectedSuccesses, probability, craftDraws, ci95 } = arm.perAttempt;
   assert.ok(arm.trials >= 100000);
-  assert.ok(attempts >= 100000 && expectedSuccesses >= 200);
+  assert.ok(attempts >= 100000 && expectedSuccesses >= 600);
   close(expectedSuccesses, attempts * p);
   close(probability, successes / attempts);
   assert.equal(craftDraws, 2 * attempts - successes);

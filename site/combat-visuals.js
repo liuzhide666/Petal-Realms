@@ -20,6 +20,30 @@
  const THREAT_FLOOR = 1e-4;
  const MAX_SHAKE_CSS_PX = 6;
  const COLOSSUS_ART_SCALE = 1.25;
+ const MAX_FRAME_PRESSURE = 4;
+
+ function updateFramePressure(budget, elapsedMs) {
+  if (!(elapsedMs > 0) || elapsedMs > 250) {
+   budget.time = budget.slow = budget.quietWindows = 0;
+   return budget.pressure;
+  }
+  budget.time += elapsedMs;
+  if (elapsedMs > 25) budget.slow += elapsedMs;
+  if (budget.time < 1000) return budget.pressure;
+  const slowRatio = budget.slow / budget.time;
+  budget.time = budget.slow = 0;
+  if (slowRatio >= .35) {
+   budget.quietWindows = 0;
+   budget.pressure = Math.min(MAX_FRAME_PRESSURE, budget.pressure + 1);
+  } else {
+   budget.quietWindows = slowRatio < .05 ? budget.quietWindows + 1 : 0;
+   if (budget.quietWindows === 5) {
+    budget.quietWindows = 0;
+    budget.pressure = Math.max(0, budget.pressure - 1);
+   }
+  }
+  return budget.pressure;
+ }
 
  // Section 2.2: Hit feedback timing & impulse profiles (light: 70-120ms, heavy: 120-180ms).
  const HIT_PROFILES = Object.freeze({
@@ -773,6 +797,7 @@
   MAX_SHAKE_CSS_PX,
   HIT_PROFILES,
   FAMILY_MAP,
+  updateFramePressure,
   relativeThreat,
   bodyRadius,
   multiChunkKeys,

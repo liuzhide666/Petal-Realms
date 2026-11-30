@@ -1,7 +1,7 @@
 name: Petal Realms QA
 on:
   push:
-    branches: [main]
+    branches: [main, 'balance/**']
   pull_request:
 jobs:
   static-checks:
@@ -16,6 +16,7 @@ jobs:
       - name: Versioned probability rules
         run: |
           node scripts/build-rules.cjs --check
+          node scripts/build-runtime-catalog.cjs --check
           node tests/v514_probability.cjs
           node tests/v515_rules.cjs
           node tests/v516_workshop.cjs
@@ -79,6 +80,7 @@ jobs:
           node tests/v110_combat_visuals.cjs
           node tests/v110_expansion_gameplay.cjs
           node tests/upgrade_balance.cjs
+          node tests/balance_contract.cjs
   browser-v59:
     # Playwright 1.58.0 supports this image; ubuntu-latest moved to 26.04.
     runs-on: ubuntu-24.04
@@ -126,6 +128,7 @@ jobs:
           node tests/browser_chronicle.mjs
           node tests/browser_cloud_entry.mjs
           node tests/browser_action_bounds.mjs
+          node tests/browser_balance.mjs
           node tests/browser_cloud_conflict.mjs
           PETAL_QA_ENGINE=webkit node tests/browser_cloud_conflict.mjs
       - name: Upload browser screenshots and assertion results
@@ -136,6 +139,7 @@ jobs:
           path: |
             artifacts/qa/*.png
             artifacts/qa/screenshots/*.png
+            artifacts/qa/balance/*
             artifacts/qa/*_results.json
             artifacts/qa/*_browser.json
             artifacts/qa/v524_browser_chronicle.json

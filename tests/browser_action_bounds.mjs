@@ -14,7 +14,7 @@ const probe=`window.__actionBounds=()=>{
   game.guest=true;game.user='qa-action';
   initGame(null);game.paused=false;game.time=4;game.settings.movement='keyboard';
   game.nextSpawn=Infinity;game.nextEventAt=Infinity;game.portalCool=100;
-  const map=game.mapData[game.zone],enemy=map.living.find(m=>!mobs[m.t].guardian);
+  const map=game.mapData[game.zone],enemy=map.living.find(m=>!mobs[m.t].guardian&&!m.classicField);
   map.rocks=[];map.shrines=[];map.portals=[];map.living=[];
   game.slots=Array.from({length:6},()=>({t:'basic',r:0}));resetEquip();
   return {map,p:game.p,enemy};

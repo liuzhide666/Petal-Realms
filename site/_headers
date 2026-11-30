@@ -30,3 +30,9 @@
 
 /frontier-world.js
   Cache-Control: no-cache, must-revalidate
+
+/combat-visuals.js
+  Cache-Control: no-cache, must-revalidate
+
+/expansion.js
+  Cache-Control: no-cache, must-revalidate
