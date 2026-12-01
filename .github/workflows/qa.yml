@@ -131,6 +131,9 @@ jobs:
           node tests/browser_balance.mjs
           node tests/browser_cloud_conflict.mjs
           PETAL_QA_ENGINE=webkit node tests/browser_cloud_conflict.mjs
+      - name: Export the fixed balance replay and its measurements
+        if: startsWith(github.ref, 'refs/heads/balance/')
+        run: node scripts/replay-balance.mjs . artifacts/qa/balance/replay.json --evidence
       - name: Upload browser screenshots and assertion results
         if: always()
         uses: actions/upload-artifact@v4
@@ -139,7 +142,7 @@ jobs:
           path: |
             artifacts/qa/*.png
             artifacts/qa/screenshots/*.png
-            artifacts/qa/balance/*
+            artifacts/qa/balance/**
             artifacts/qa/*_results.json
             artifacts/qa/*_browser.json
             artifacts/qa/v524_browser_chronicle.json
