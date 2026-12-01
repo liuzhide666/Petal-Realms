@@ -151,9 +151,11 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-    concurrency: petal-realms-balance-preview-fixture
+    concurrency:
+      group: petal-realms-balance-preview-fixture
+      cancel-in-progress: true
     env:
-      PETAL_BALANCE_PREVIEW: https://balance-v110-rules-and-encounters.petal-realms.pages.dev
+      PETAL_BALANCE_PREVIEW: https://balance-v110-rules-and-encou.petal-realms.pages.dev
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v5
@@ -167,7 +169,7 @@ jobs:
         run: |
           expected=$(sha256sum site/index.html | cut -d ' ' -f 1)
           for attempt in $(seq 1 45); do
-            if curl -fsS --max-time 10 "$PETAL_BALANCE_PREVIEW/index.html" -o /tmp/petal-preview-index.html &&
+            if curl -fLsS --max-time 10 "$PETAL_BALANCE_PREVIEW/" -o /tmp/petal-preview-index.html &&
               test "$(sha256sum /tmp/petal-preview-index.html | cut -d ' ' -f 1)" = "$expected"; then
               for asset in rules.js expansion.js chronicle.js frontier-world.js release.json; do
                 curl -fsS --max-time 15 "$PETAL_BALANCE_PREVIEW/$asset" -o /tmp/petal-preview-asset
