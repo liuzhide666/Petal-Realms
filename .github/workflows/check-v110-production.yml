@@ -1,0 +1,50 @@
+name: Verify Petal Realms V1.1.0 production
+on:
+  push:
+    branches: ['qa/v110-production-smoke']
+permissions:
+  contents: read
+jobs:
+  production-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4b84f37e9e79e46529f54f50b0eb7a3771eb50b6
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Read current and previous public health
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          for (const [origin, expected] of [
+            ['https://petal-realms.pages.dev', '1.1.0'],
+            ['https://3f37d729.petal-realms.pages.dev', '1.0.3'],
+          ]) {
+            const response = await fetch(origin + '/api/health', { signal: AbortSignal.timeout(15000) });
+            assert.equal(response.status, 200, origin);
+            const health = await response.json();
+            assert.equal(health.ok, true, origin);
+            assert.equal(health.version, expected, origin);
+            const releaseResponse = await fetch(origin + '/release.json', { signal: AbortSignal.timeout(15000) });
+            assert.equal(releaseResponse.status, 200, origin);
+            const release = await releaseResponse.json();
+            assert.equal(release.version, health.version, origin);
+            console.log(JSON.stringify({ origin, http: response.status, ok: health.ok, healthVersion: health.version, releaseVersion: release.version }));
+          }
+          NODE
+      - name: Install the tested browser version
+        run: |
+          npm ci
+          npm install --no-save --package-lock=false playwright@1.58.0
+          npx playwright install --with-deps chromium
+      - name: Verify official release assets and guest play
+        run: node tests/browser_live.mjs https://petal-realms.pages.dev
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v110-production-verification
+          path: artifacts/qa/live_*
