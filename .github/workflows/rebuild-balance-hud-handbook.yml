@@ -1,0 +1,43 @@
+name: Rebuild source-bound balance handbook
+on:
+  push:
+    branches: ['build/v110-balance-hud-handbook']
+permissions:
+  contents: read
+jobs:
+  regenerate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    container: python:3.12-bookworm
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned browser and CJK font dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends fontconfig fonts-noto-cjk fonts-dejavu-core
+          python -m pip install playwright==1.58.0 PyMuPDF==1.26.7
+          python -m playwright install --with-deps chromium
+      - name: Regenerate and verify the source-bound catalogs and manuals
+        run: |
+          node scripts/build-runtime-catalog.cjs
+          python scripts/build-release-handbook.py
+          node scripts/build-rules.cjs --check
+          node scripts/build-runtime-catalog.cjs --check
+          node tests/js_syntax.cjs
+          node tests/manual_integrity.cjs
+          node tests/balance_contract.cjs
+          git diff --check
+      - name: Commit verified assets to the designated staging branch
+        run: |
+          test "$GITHUB_REF_NAME" = 'build/v110-balance-hud-handbook'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/manual/RUNTIME_CATALOG.json docs/manual/V1.1_MANUAL_MANIFEST.json site/Petal_Realms_Handbook.pdf site/Petal_Realms_Player_Guide.pdf
+          git commit -m 'Rebuild runtime catalog and handbooks for compact HUD clearance'
+          git push origin HEAD:refs/heads/build/v110-balance-hud-handbook
+          git rev-parse HEAD
