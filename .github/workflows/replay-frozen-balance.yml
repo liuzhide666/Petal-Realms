@@ -1,0 +1,33 @@
+name: Reproduce frozen balance evidence
+on:
+  push:
+    branches: ['qa/v110-balance-evidence']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d056c73810511710d55e521f1ea92b1c341658ff
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned browser
+        run: |
+          npm ci
+          npm install --no-save --package-lock=false playwright@1.58.0
+          npx playwright install --with-deps chromium
+      - name: Reproduce deterministic combat and economy
+        run: |
+          mkdir -p artifacts/qa/frozen
+          node scripts/build-runtime-catalog.cjs --check
+          node tests/balance_contract.cjs
+          node scripts/replay-balance.mjs . artifacts/qa/frozen/combat-replay.json
+          node scripts/simulate-upgrade-balance.cjs artifacts/qa/frozen/economy.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v110-frozen-combat-and-economy
+          path: artifacts/qa/frozen
