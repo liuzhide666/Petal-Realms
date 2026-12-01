@@ -1,0 +1,67 @@
+name: Rebuild and verify Desert entry assets
+on:
+  push:
+    branches: ['build/v110-desert-entry-assets']
+permissions:
+  contents: read
+jobs:
+  regenerate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned browser and CJK font dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fontconfig fonts-noto-cjk fonts-dejavu-core
+          set -eu
+          serif=$(fc-match -f '%{file}' 'Noto Serif CJK SC')
+          expected=5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d
+          if [ "$(sha256sum "$serif" | cut -d ' ' -f 1)" != "$expected" ]; then
+            expected=2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca
+            for ref in Serif2.003 Serif2.002 Serif2.001 Serif2.000 Serif1.001 main; do
+              uri="https://raw.githubusercontent.com/notofonts/noto-cjk/$ref/Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Regular.otf"
+              if curl -fsSL --max-time 30 "$uri" -o "$RUNNER_TEMP/NotoSerifCJKsc-Regular.otf" &&
+                [ "$(sha256sum "$RUNNER_TEMP/NotoSerifCJKsc-Regular.otf" | cut -d ' ' -f 1)" = "$expected" ]; then
+                sudo mv "$serif" "$RUNNER_TEMP/original-serif"
+                sudo install -m 0644 "$RUNNER_TEMP/NotoSerifCJKsc-Regular.otf" /usr/local/share/fonts/NotoSerifCJKsc-Regular.otf
+                fc-cache -f
+                break
+              fi
+            done
+          fi
+          for family in 'Noto Serif CJK SC' 'Noto Sans CJK SC'; do
+            matched=$(fc-match -f '%{file}' "$family")
+            sha256sum "$matched"
+          done
+          python -m pip install playwright==1.58.0 PyMuPDF==1.26.7
+          python -m playwright install --with-deps chromium
+      - name: Regenerate and verify the source-bound catalogs and manuals
+        run: |
+          node scripts/build-runtime-catalog.cjs
+          python scripts/build-release-handbook.py
+          node scripts/build-rules.cjs --check
+          node scripts/build-runtime-catalog.cjs --check
+          node tests/js_syntax.cjs
+          node tests/manual_integrity.cjs
+          node tests/balance_contract.cjs
+          npm install --no-save --package-lock=false playwright@1.58.0
+          node tests/browser_balance.mjs
+          git diff --check
+      - name: Commit verified assets to the designated staging branch
+        run: |
+          test "$GITHUB_REF_NAME" = 'build/v110-desert-entry-assets'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/manual/RUNTIME_CATALOG.json docs/manual/V1.1_MANUAL_MANIFEST.json site/Petal_Realms_Handbook.pdf site/Petal_Realms_Player_Guide.pdf
+          git commit -m 'Rebuild verified assets for the Desert training entry correction'
+          git push origin HEAD:refs/heads/build/v110-desert-entry-assets
+          git rev-parse HEAD
