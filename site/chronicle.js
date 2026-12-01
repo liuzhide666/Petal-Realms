@@ -36,9 +36,9 @@
   const visit=(zone,site)=>o('visit',zone,{site});
   const credit=(task)=>({type:'credit',task,count:1});
   for(const z of Object.values(regions)){
-   const zone=z.id,n=z.neighbor,title=(s)=>z.name+' · '+s;
+   const zone=z.id,n=z.neighbor,title=(s)=>z.name+' · '+s,pilot=source.pilotChapters[zone];
    const main=(part,name,text,prerequisite,stages,xp)=>add({id:m(zone,part),kind:'story',region:zone,site:'a',
-    arc:part,title:title(name),text,requires:prerequisite?[m(zone,prerequisite)]:[],stages,baseXP:xp+z.tier*19});
+    arc:part,title:title(pilot?.[part][0]||name),text:pilot?.[part][1]||text,requires:prerequisite?[m(zone,prerequisite)]:[],stages,baseXP:xp+z.tier*19});
    main('arrival','访信人',z.hook+'到营地和'+z.character+'谈一谈。',null,[[sig(zone,'a','listen')]],18);
    main('clue','寻找确证',z.character+'要用另一条实地证据核对传闻。可以观察物种、去第三站读标记，或交已有查勘记录。','arrival',
     [[o('scan',zone,{actor:z.sites[1].actor}),sig(zone,'c','trace'),credit(sid(zone,'b','survey',2))]],28);
@@ -47,7 +47,7 @@
    main('reply','写下回音','把决定变成行动，再把报告送回营地。外地的入营记录也可作为联络回执。','decision',
     [[sig(zone,'a','aid','shelter'),hold(zone,'d',4,'stand'),credit(sid(zone,'a','relief',3)),credit(sid(zone,'d','watch',3))],
      [sig(zone,'a','finish'),credit(m(n,'arrival'))]],54);
-   replies[zone]={shelter:z.shelter,stand:z.stand};
+   replies[zone]={shelter:pilot?.shelter||z.shelter,stand:pilot?.stand||z.stand};
    for(let i=0;i<z.sites.length;i++){
     const b=z.sites[i],next=z.sites[(i+1)%z.sites.length],far=z.sites[(i+3)%z.sites.length],site=b.id;
     const stage=(arc,n,label,text,objectives)=>add({id:sid(zone,site,arc,n),kind:'side',region:zone,site,arc,
@@ -145,11 +145,15 @@
   }
   return ids;
  }
- function previewXP(q,budget,need,day){
+ function dailyXPBudget(budget,need,day){
   day=Math.max(budget.day,day);const spent=day===budget.day?budget.xp:0;
+  const limit=Math.min(SIDE_CAP,Math.max(0,Math.floor(need*30/100)));
+  return {day,spent,limit,remain:Math.max(0,limit-spent)};
+ }
+ function previewXP(q,budget,need,currentDay){
+  const {day,spent,remain}=dailyXPBudget(budget,need,currentDay);
   if(need<=0)return {gain:0,day,spent};
   if(q.kind==='story')return {gain:Math.min(2500,q.baseXP,Math.max(1,Math.floor(need*12/100))),day,spent};
-  const remain=Math.max(0,Math.min(SIDE_CAP,Math.floor(need*30/100))-spent);
   const gain=Math.min(120,q.baseXP,Math.max(1,Math.floor(need/50)),remain);
   return {gain,day,spent:spent+gain};
  }
@@ -211,5 +215,5 @@
   return '在'+place+'完成一次合成结算（成功或失败均计）';
  }
  globalThis.PetalChronicle=Object.freeze({FORMAT,LIMIT,verbs,signals,catalog,fresh,copy,completed,canAccept,
-  accept,focus,cancel,apply,refresh,currentOptions,claim,previewXP,day,valid,preserves,label});
+  accept,focus,cancel,apply,refresh,currentOptions,claim,previewXP,dailyXPBudget,day,valid,preserves,label});
 })();

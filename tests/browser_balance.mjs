@@ -1,0 +1,296 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?
+ process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright':'playwright');
+const probe=`window.balanceQA={
+ init(zone,seed,expeditions=false,level=1){
+  resetInputs();game.guest=true;game.user='guest';cloudSession=null;cfAccount=null;
+  const next=crypto.getRandomValues;
+  crypto.getRandomValues=buffer=>{buffer[0]=seed;return buffer};
+  try{initGame({...baseSave(),zone,p:{level,xp:0,hp:100},settings:{...DEFAULT_SETTINGS,expeditions,quality:'low',motion:'reduce'}})}
+  finally{crypto.getRandomValues=next}
+  game.nextEventAt=Infinity;game.nextFrontierAt=Infinity;
+ },
+ map(){
+  const m=game.mapData[game.zone],safe=[...m.portals,...CH.catalog().regions[game.zone].sites.map(s=>chronicleAnchor(game.zone,s.id))];
+  const dims=F.geometry(game.zone,false),fields=m.classicFields;
+  const reach=E.verifyReachability(m.baseRocks||m.rocks,dims,fields.flatMap(f=>[f.approach,f.retreat,...f.slots.filter(s=>s.actor).map(s=>s.actor)]));
+  const candidates=safe.filter(p=>p.x<dims.width&&p.y<dims.height).map(p=>[p,...Array.from({length:12},(_,i)=>({
+   x:p.x+Math.cos(i*TAU/12)*Math.min(80,p.r-4),y:p.y+Math.sin(i*TAU/12)*Math.min(80,p.r-4)
+  }))]);
+  const safeReach=E.verifyReachability([...(m.baseRocks||m.rocks),...fields.map(f=>({x:f.x,y:f.y,r:f.radius}))],dims,candidates.flat());
+  const misses=new Set(safeReach.unreachable);
+  return {zone:game.zone,total:m.living.length,clearFields:reach.unreachable.length,safeMisses:candidates.filter(points=>points.every(p=>misses.has(p))).map(([p])=>p.name||p.to),
+   fields:fields.map(f=>({id:f.id,x:f.x,y:f.y,base:f.base,retreat:f.retreat,approach:f.approach,slots:f.slots.map(s=>s.actor&&{id:s.actor.id,type:s.actor.t,level:s.actor.level,cycle:s.cycle,rank:s.actor.rank,shape:s.actor.r,score:s.actor.dmg,life:s.actor.hp})}))};
+ },
+ move(x,y){
+  game.p.x=x;game.p.y=y;
+  followCamera(1);syncHud(true);render();
+ },
+ recycle(){
+  const m=game.mapData[game.zone],f=m.classicFields[0],s=f.slots[0],p=game.p,old=s.actor;
+  const tick=()=>{game.nextSpawn=0;update(1/60)};
+  p.x=old.x;p.y=old.y;
+  damageMob(old,1e6,old.x,old.y,true);
+  const cycle=s.cycle,position=[old.x,old.y],ready=s.readyAt,loot=game.drops.length;
+  game.time=ready-1;tick();
+  const before=s.actor===old&&s.cycle===cycle;
+  m.living=[];m.rocks=[];p.dashIFrames=200;p.x=f.x;p.y=f.y;
+  game.time=ready;tick();
+  const near=s.actor===old&&s.cycle===cycle;
+  p.x=cx;p.y=cy;tick();
+  return {before,near,loot,cycle,position,newCycle:s.cycle,idChanged:s.actor.id!==old.id,level:s.actor.level,total:m.living.length};
+ },
+ reentry(){
+  const residents=()=>game.mapData.garden.classicFields.flatMap(f=>f.slots.map(s=>[s.actor.id,s.actor.level,s.cycle]));
+  const original=residents();
+  transition('ocean');const outside=game.zone==='ocean';
+  transition('garden');const returned=JSON.stringify(residents())===JSON.stringify(original);
+  die();$('respawnBtn').click();
+  return {outside,returned,respawned:!game.dead&&JSON.stringify(residents())===JSON.stringify(original)};
+ },
+ perimeter(){
+  const map=game.mapData[game.zone],field=map.classicFields[0],mob=field.slots[0].actor,p=game.p;
+  map.living=[mob];map.rocks=[];game.nextSpawn=Infinity;game.equipped=[];game.time=12;
+  p.lastHit=-10;p.lastBody=-10;p.x=field.x+field.radius+3;p.y=field.y;
+  mob.x=mob.fieldX=field.x+field.radius-mobRockRadius(mob);mob.y=mob.fieldY=field.y;mob.dmg=3000;
+  mob.specialType='nova';mob.windup=.001;
+  game.bullets=[{x:p.x-11,y:p.y,vx:660,vy:0,r:8,life:2,dmg:3000,field}];
+  p.venomUntil=15;p.venomSource='边界实验';p.venomField=field;
+  const hp=p.hp;
+  update(1/60);
+  const outside={loss:hp-p.hp,bullets:game.bullets.length,venom:p.venomUntil,pending:mob.windup};
+  p.x=field.x+field.radius-100;p.lastBody=-10;p.lastHit=-10;mob.windup=.001;mob.dmg=20;
+  update(1/60);
+  return {outside,lawful:hp-p.hp,contained:E.inClassicField(field,mob.x,mob.y,mobRockRadius(mob))};
+ },
+ forecast(){
+  game.user='guest';game.guest=true;
+  const b=baseSave();
+  initGame({...b,zone:'blacktide',p:{level:760,xp:0,kills:0,hp:1e9},slots:[{t:'lotusMirror',r:5},{t:'lotusMirror',r:5}],bag:{},settings:{...b.settings,expeditions:true}},101);
+  const p=game.p,map=game.mapData.blacktide;
+  const m=FW.actor('blacktide','tideWarden',760,'guardian',.7,p.x+190,p.y,0,++mobUid);
+  map.living=[m];game.goal={t:'tideNeedle',r:7};p.lastHit=-100;
+  const state=()=>JSON.stringify({random:game.random.snapshot(),save:currentSaveSnapshot(),actor:m});
+  const before=state(),node=document.createElement('div'),raw=rawPetalDamage;
+  rawPetalDamage=()=>100;
+  try{for(let i=0;i<12;i++)node.innerHTML=renderProbabilityLab()}finally{rawPetalDamage=raw}
+  const safe=state()===before,drop=node.querySelector('[data-goal-chance]'),
+        predicted=Number(node.querySelector('[data-forecast-applied]').dataset.forecastApplied);
+  const amt=damageMob(m,100,m.x,m.y,true,'physical');
+  const next=PetalRules.rollCombatLoot(combatDropSource(m),game.random.loot);
+  const oracle=PetalRules.streams(game.random.seed);
+  for(let n=0;n<JSON.parse(before).random.counts.loot;n++)oracle.loot();
+  const matchingLoot=JSON.stringify(next)===JSON.stringify(PetalRules.rollCombatLoot(combatDropSource(m),oracle.loot));
+  game.bags['tideNeedle@7']=99999;node.innerHTML=renderProbabilityLab();
+  const full=Number(node.querySelector('[data-goal-chance]').dataset.goalChance);
+  m.hp=m.max;damageMob(m,1e7,m.x,m.y,true);
+  const phase2={phase:m.encounter.phase,hp:m.hp / m.max};
+  const guarded=[m.encounter.announceUntil-1/60,m.encounter.announceUntil,m.encounter.announceUntil+1/60].map(time=>{
+   game.time=time;return hitContext(m,'physical',true).blocking;
+  });
+  const afterPhase=m.encounter.phase;
+  const [lens,spare]=game.equipped;
+  game.time+=10;p.lastHit=-100;p.hp=maxHP();
+  const physical=damagePlayer(10,'普通碰撞');
+  const physicalUntouched=lens.cd===0&&spare.cd===0;
+  const bough=E.FRONTIER_BRANCHES.blacktide.anchor;
+  p.x=bough.x+160;p.y=bough.y;p.lastHit=-100;p.hp=maxHP();
+  let effect=null;
+  for(let t=0;t<80&&!effect;t+=.25){const b=E.branchState('blacktide',p.x,p.y,t,false);if(b?.damage)effect=b}
+  const start=p.hp;
+  updateBranchEffects(map,effect,1/60);
+  const after=p.hp,loss=start-after,firstReload=lens.cd,secondReload=spare.cd;
+  updateBranchEffects(map,effect,1/60);
+  const idempotent=p.hp===after&&spare.cd===0;
+  p.dashIFrames=.2;const immune=!damagePlayer(10,'闪避中的法术','arcane')&&spare.cd===0;
+  game.p.dashIFrames=0;game.p.lastHit=-100;game.talents.reload=5;
+  damagePlayer(10,'法术复测','arcane');
+  return {safe,full,matchingLoot,label:drop.querySelector('b').textContent,drop:Number(drop.dataset.goalChance),predicted,amt,phase2,afterPhase,guarded,
+   lotus:{physical,physicalUntouched,loss,base:effect.damage*start,firstReload,secondReload,idempotent,immune,talentReload:spare.cd}};
+ },
+ skillBoundary(){
+  const map=game.mapData[game.zone];map.living=[];
+  const p=game.p;game.time=30;game.trial={skillBudget:4,skillUses:{},activeSkills:0,activeHealing:0};
+  p.hp=maxHP();
+  const full=activeSkill('heal'),before=game.trial.skillBudget,fullCooldown=skillRemaining('heal');
+  p.hp-=2;
+  const healing=activeSkill('heal'),duplicate=activeSkill('heal');
+  game.time=game.skills.heal-1/60;p.hp-=2;
+  const early=activeSkill('heal');
+  game.time=game.skills.heal;
+  game.paused=true;const paused=activeSkill('heal');game.paused=false;
+  game.dead=true;const dead=activeSkill('heal');game.dead=false;
+  const ready=activeSkill('heal'),count=game.trial.activeSkills,healed=game.trial.activeHealing;
+  game.trial=null;
+  return {full,before,fullCooldown,healing,duplicate,early,paused,dead,ready,count,healed};
+ },
+ advancement(){
+  return [30,61,120,400,600,900,999].map(level=>{
+   const full=Object.fromEntries(Object.entries(TALENTS).map(([k,t])=>[k,t.max]));
+   game.talents=sanitizeTalents(full,level);
+   const maxed=talentBudget(level);game.talents=sanitizeTalents({},level);
+   return {level,maxed,empty:talentBudget(level),specialization:F.points(level),
+    daily:CH.dailyXPBudget({day:4,xp:77},level===999?0:xpNeed(level),5)};
+  })
+ },
+ trainingReady(){
+  const t=game.trial;
+  game.time=t.spawnAt;update(1/60);
+  const m=game.mapData[game.zone].living[0];
+  m.specialType='charger';m.windup=.9;updateBossHud();render();
+  return {level:m.level,radius:m.r,hp:m.max,damage:m.dmg,title:$('bossStat').textContent};
+ },
+ trialWin(){
+  const m=game.mapData[game.zone].living[0];
+  damageMob(m,1e6,m.x,m.y,true);
+  update(1/60);
+  return game.trial.result;
+ },
+ trialFail(){die();return game.trial.result},
+ saved:()=>JSON.stringify(currentSaveSnapshot()),
+ refresh:()=>syncHud(true),
+ show:showModal,
+};`;
+const html=fs.readFileSync('site/index.html','utf8').replaceAll('requestAnimationFrame(loop);','')
+ .replace('})();</script>',probe+'\n})();</script>');
+assert.ok(html.includes('window.balanceQA'));
+const server=http.createServer((req,res)=>{
+ const route=new URL(req.url,'http://localhost').pathname;
+ if(route==='/'){res.setHeader('Content-Type','text/html;charset=utf-8');res.end(html);return}
+ if(route==='/api/session'){res.setHeader('Content-Type','application/json');res.end('{"account":null}');return}
+ if(!/^\/[\w.-]+$/.test(route)||!fs.existsSync('site'+route)){res.writeHead(404);res.end();return}
+ const mimes={js:'text/javascript',json:'application/json'};
+ res.setHeader('Content-Type',mimes[route.split('.').pop()]||'application/octet-stream');
+ res.end(fs.readFileSync('site'+route));
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const browser=await chromium.launch({headless:true,executablePath:process.env.PETAL_CHROMIUM,args:['--no-sandbox']});
+const out='artifacts/qa/balance';
+const evidence={chromium:browser.version(),maps:[],cases:[]},errors=[];
+fs.mkdirSync(out,{recursive:true});
+const page=await browser.newPage({viewport:{width:1280,height:800}});
+page.on('pageerror',error=>errors.push(error.message));
+try{
+ await page.goto('http://127.0.0.1:'+server.address().port);
+ await page.waitForFunction(()=>window.balanceQA);
+ for(const zone of ['garden','desert','ocean','jungle','ant','sewer','factory','hel']){
+  for(const seed of [42,1100,20261201]){
+   for(const expeditions of [false,true]){
+    const map=await page.evaluate(([zone,seed,on])=>{balanceQA.init(zone,seed,on);return balanceQA.map()},[zone,seed,expeditions]);
+    evidence.maps.push({seed,expeditions,...map});
+    assert.deepEqual(map.fields.map(f=>f.base),[100,200,300],zone+' '+seed+' '+expeditions);
+    assert.equal(map.clearFields,0,zone);
+    assert.deepEqual(map.safeMisses,[],zone+' '+seed+' '+expeditions);
+    if(!expeditions)assert.equal(map.total,112,zone);
+    for(const f of map.fields){
+     assert.equal(f.slots.length,3);
+     for(const s of f.slots)assert.ok(s&&s.level>=f.base&&s.level<=f.base+99&&s.cycle===1,zone+' '+seed+' '+JSON.stringify(f));
+    }
+    if(expeditions){
+     const off=evidence.maps.at(-2);
+     assert.deepEqual(map.fields.map(f=>[f.x,f.y]),off.fields.map(f=>[f.x,f.y]),zone+' stable anchors');
+    }
+   }
+  }
+ }
+ const reentry=await page.evaluate(()=>{balanceQA.init('garden',1100,false,12);return balanceQA.reentry()});
+ evidence.cases.push({id:'BAL-12-reentry-respawn',...reentry});
+ assert.deepEqual(reentry,{outside:true,returned:true,respawned:true});
+ const lifecycle=await page.evaluate(()=>{balanceQA.init('garden',1100);return balanceQA.recycle()});
+ evidence.cases.push({id:'BAL-12-refresh',...lifecycle});
+ assert.ok(lifecycle.before&&lifecycle.near&&lifecycle.idChanged&&lifecycle.cycle+1===lifecycle.newCycle&&lifecycle.loot>=1);
+ const boundary=await page.evaluate(()=>{balanceQA.init('desert',1100);return balanceQA.perimeter()});
+ evidence.cases.push({id:'BAL-12-perimeter',...boundary});
+ assert.deepEqual(boundary.outside,{loss:0,bullets:0,venom:0,pending:0});
+ assert.ok(boundary.lawful>0&&boundary.contained);
+ for(const [width,height] of [[320,568],[390,844],[568,320],[844,390],[1280,800]]){
+  await page.setViewportSize({width,height});
+  await page.evaluate(()=>{balanceQA.init('garden',1100);balanceQA.show('map')});
+  assert.equal(await page.locator('[data-local-route^="garden.field"]').count(),3);
+  if(width===390||width===568||width===1280)await page.screenshot({path:out+'/map-'+width+'x'+height+'.png'});
+  await page.locator('[data-local-route="garden.field.300"]').click();
+  assert.match(await page.locator('#navGuide').textContent(),/老根围场/);
+  const slots=await page.locator('#slots').boundingBox();
+  assert.ok(slots&&slots.height<=110&&slots.y>height*.57,'combat HUD stays below the play area at '+width+'×'+height);
+  if(width===568||width===1280){
+   await page.evaluate(()=>{const field=balanceQA.map().fields[2];balanceQA.move(field.approach.x,field.approach.y)});
+   assert.match(await page.locator('#zoneTier').textContent(),/Lv 300–399/);
+   await page.waitForFunction(()=>!document.querySelector('#toast').classList.contains('show'));
+   await page.screenshot({path:out+'/field-'+width+'x'+height+'.png'});
+  }
+ }
+ for(const [width,height] of [[320,568],[390,844],[568,320],[844,390]]){
+  const phone=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:2});
+  phone.on('pageerror',error=>errors.push(error.message));
+  try{
+   await phone.goto('http://127.0.0.1:'+server.address().port);
+   await phone.waitForFunction(()=>window.balanceQA);
+   await phone.evaluate(()=>{balanceQA.init('garden',42,false,61);balanceQA.show('map')});
+   await phone.locator('[data-local-route="garden.field.200"]').tap();
+   const slots=await phone.locator('#slots').boundingBox();
+   assert.ok(slots&&slots.height<=125&&slots.y>height*.57&&slots.y+slots.height<=height,'touch HUD at '+width+'×'+height+' '+JSON.stringify(slots));
+   await phone.locator('#skillMenuBtn').tap();
+   const storm=await phone.locator('[data-active="storm"]').boundingBox();
+   assert.ok(storm&&storm.width>=44&&storm.height>=44,'touch skill target at '+width+'×'+height);
+   await phone.locator('[data-active="storm"]').tap();
+   await phone.evaluate(()=>balanceQA.refresh());
+   assert.equal(await phone.locator('[data-active="storm"]').isDisabled(),true);
+   evidence.cases.push({id:'touch-'+width+'x'+height,slotsHeight:slots.height,skill:[storm.width,storm.height]});
+  }finally{await phone.close()}
+ }
+ const forecast=await page.evaluate(()=>balanceQA.forecast());
+ evidence.cases.push({id:'BAL-01-02-04',...forecast});
+ assert.ok(forecast.safe&&forecast.matchingLoot);
+ assert.equal(forecast.full,0);
+ assert.equal(forecast.label,'0.787%');
+ assert.ok(Math.abs(forecast.drop-.007870574668398885)<1e-12);
+ assert.ok(Math.abs(forecast.amt-55.17705064993277)<1e-9);
+ assert.equal(forecast.predicted,forecast.amt);
+ assert.deepEqual(forecast.phase2,{phase:2,hp:.7});
+ assert.equal(forecast.afterPhase,2);
+ assert.deepEqual(forecast.guarded,['announcement','shield','shield']);
+ const l=forecast.lotus;
+ assert.ok(l.physical&&l.physicalUntouched&&l.idempotent&&l.immune);
+ assert.ok(Math.abs(l.loss-l.base*.68)<1e-9);
+ assert.equal(l.firstReload,3.8);
+ assert.equal(l.secondReload,0);
+ assert.ok(Math.abs(l.talentReload-2.85)<1e-9);
+ await page.evaluate(()=>balanceQA.init('garden',42,false,61));
+ const skills=await page.evaluate(()=>balanceQA.skillBoundary());
+ evidence.cases.push({id:'BAL-06',...skills});
+ assert.deepEqual(skills,{full:false,before:4,fullCooldown:0,healing:true,duplicate:false,early:false,paused:false,dead:false,ready:true,count:2,healed:4});
+ const progress=await page.evaluate(()=>balanceQA.advancement());
+ evidence.cases.push({id:'BAL-07-09',samples:progress});
+ assert.deepEqual(progress.map(p=>p.empty.available),[14,30,30,30,30,30,30]);
+ assert.deepEqual(progress.map(p=>p.daily.limit),[415,1344,2000,2000,2000,2000,0]);
+ assert.equal(progress.at(-1).maxed.earned,499);
+ assert.equal(progress.at(-1).maxed.spent,30);
+ assert.equal(progress.at(-1).specialization,312);
+ await page.evaluate(()=>{balanceQA.init('garden',42,false,61);balanceQA.show('trials')});
+ const main=await page.evaluate(()=>balanceQA.saved());
+ await page.locator('#trialBuild').selectOption('0');
+ await page.locator('[data-trial="desert"]').click();
+ await page.locator('#confirmAccept').click();
+ await page.waitForFunction(()=>document.querySelector('#saveText').textContent.includes('训练'));
+ const battle=await page.evaluate(()=>balanceQA.trainingReady());
+ evidence.cases.push({id:'BAL-03',...battle});
+ assert.equal(battle.level,52);assert.equal(battle.radius,122);assert.equal(battle.hp,6034);assert.equal(battle.damage,197);
+ assert.match(battle.title,/冲锋前摇/);
+ await page.screenshot({path:out+'/desert-training.png'});
+ assert.equal(await page.evaluate(()=>balanceQA.trialWin()),'won');
+ await page.locator('#compareTraining').click();
+ await page.evaluate(()=>balanceQA.trainingReady());
+ assert.equal(await page.evaluate(()=>balanceQA.trialFail()),'failed');
+ assert.match(await page.locator('#trialComparison').textContent(),/耐久损失/);
+ await page.locator('#exitTraining').click();
+ assert.equal(await page.evaluate(()=>balanceQA.saved()),main);
+ assert.deepEqual(errors,[]);
+ console.log('Balance browser PASS, '+evidence.maps.length+' map configurations, '+evidence.cases.length+' cases, 5 viewports; '+browser.version());
+}finally{
+ fs.writeFileSync(out+'/browser.json',JSON.stringify({...evidence,errors},null,2)+'\n');
+ await browser.close();await new Promise(resolve=>server.close(resolve));
+}

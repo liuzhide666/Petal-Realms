@@ -98,7 +98,26 @@
   atelier:['采料','观察可用材料，尝试合成或交实地样本。'],
   relay:['传令','辨认安全信号，跨地图走一程并带回回信。']
  });
+ const pilotChapters=Object.freeze({
+  garden:Object.freeze({
+   arrival:['借来的铃声','阿蕊听见东侧荆棘传回熟悉的铃声，真正的露铃却还缠着昨夜的露珠。回营地听她讲完，再决定追回谁的消息。'],
+   clue:['花粉上的潮痕','一束花粉在无风时仍朝海港倾斜。辨认针叶桥的蜜蜂，或在花蜜坡核对陶罐封蜡。已经交过查勘回执，也可以用旧记录比对。'],
+   decision:['护送回营，或留灯','荆棘支路的两盏信标能辨别回流方向。你可以让阿蕊先接人回营，或留下守望人，把最后一盏灯留给未签收的种子囊。'],
+   reply:['第二声属于归人','完成撤护或在籽囊仓守住回报点，再回营地交信。曾经到访海洋的入营回执也能确认信件已经渡过海门。'],
+   shelter:'阿蕊让来迟的人沿花粉路标退回营地。第二声铃声来自归队的人，种子囊被留在背阴处，等潮势缓和后再送。',
+   stand:'阿蕊借风声把哨响分成两声。一声从露铃台传来，另一声留给荆棘高台，能赶在花粉潮涌前抄回清晰的信号。'
+  }),
+  desert:Object.freeze({
+   arrival:['井盖下的刻度','原砂发现两队商旅用的是同一张井图，沙脊却已经走过了图上三格。回营地听他讲陶井下留下的最后一格。'],
+   clue:['风停时的井影','井壁的荧砂画出了峡谷出口。观察背风洼的蝎子或读陶井口的痕迹，旧查勘回执同样可以确认真正的风向。'],
+   decision:['收水与守标','沙幕次次掩过同一道石阶。可以陪原砂先撤水袋，也可以留在金纹架，看清风停时通向哪一侧。'],
+   reply:['给下一队的刻线','完成撤护或守住金纹架后交回记录。已经到访蚁穴的人，可以用入营回执确认接援地点。'],
+   shelter:'原砂沿背风脊把缺水的商旅带回陶井。井旁添了一道短刻线，路过的人知道沙幕合拢前要先折返。',
+   stand:'原砂撑着读风尺记下沙幕的短歇。下一队带着水袋穿过金纹架，赶在赤砂盆地重新伏风前到达。'
+  })
+ });
+ for(const chapter of Object.values(pilotChapters))Object.values(chapter).filter(Array.isArray).forEach(Object.freeze);
  for(const r of Object.values(regions)){r[7].forEach(Object.freeze);Object.freeze(r[7]);Object.freeze(r)}
  Object.values(arcs).forEach(Object.freeze);
- globalThis.PetalChronicleContent=Object.freeze({regions:Object.freeze(regions),arcs});
+ globalThis.PetalChronicleContent=Object.freeze({regions:Object.freeze(regions),arcs,pilotChapters});
 })();

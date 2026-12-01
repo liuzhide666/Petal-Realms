@@ -17,24 +17,28 @@
   eclipsePrime:{name:'原初守卫',ai:'chase',style:'guard',color:'#e6c4f6',art:'mechaSpider',size:66,speed:90,guardian:true,drop:['tideNeedle','lotusMirror','windScale']}
  });
  for(const data of Object.values(enemies)){Object.freeze(data.drop);Object.freeze(data)}
+ const lotusMirror=Object.freeze({incoming:.68,reload:3.8});
  const petals=Object.freeze({
   tideNeedle:Object.freeze({name:'潮针',glyph:'➷',color:'#8ee1ed',hp:28,dmg:22,cd:2.9,size:16,desc:'周期发射潮针，法术伤害；交战距离越远，越需要保持视野。'}),
-  lotusMirror:Object.freeze({name:'莲镜',glyph:'◈',color:'#b7bdf4',hp:44,dmg:8,cd:3.8,size:18,desc:'完整莲镜降低一次预警法术伤害并碎裂；普攻与环境伤害不触发反射。'}),
+  lotusMirror:Object.freeze({name:'莲镜',glyph:'◈',color:'#b7bdf4',hp:44,dmg:8,cd:lotusMirror.reload,size:18,desc:'完整时抵挡一次成功命中的法术伤害，承伤乘 '+lotusMirror.incoming+'，随后装填。法术属性的场地冲击也能触发。'}),
   windScale:Object.freeze({name:'风鳞',glyph:'❧',color:'#c0ecab',hp:26,dmg:11,cd:2.5,size:15,desc:'每片完整风鳞提高 3% 移速，最多 9%；破损时暂时失去加成。'})
  });
  const oldArt=Object.freeze({canopy:'jungle',blacktide:'ocean',eclipse:'hel'});
  function actor(id,t,level,kind,affix,x,y,at,uid){
   const d=enemies[t],s=F.monsterStats(level,kind,affix);
-  return {id:uid,t,art:d.art,x,y,r:d.size,level,rank:Math.min(7,Math.floor(level/135)),band:Math.min(6,Math.floor(level/145)),
+  const isColossus=t==='tideWarden';
+  const V=globalThis.PetalVisuals;
+  const bodyR=V?Math.round(V.bodyRadius({r0:isColossus?enemies.tidalCrab.size:d.size,L0:F.regions[id]?.range?.[0]||180,L:Math.max(1,level),tier:isColossus?'colossus':kind==='apex'?'guardian':kind,Q:isColossus?V.relativeThreat({ehp:s.hp,dps:s.arcane,refEhp:26000,refDps:450}):1})):d.size;
+  return {id:uid,t,art:d.art,x,y,r:bodyR,colossus:isColossus,level,rank:Math.min(7,Math.floor(level/135)),band:Math.min(6,Math.floor(level/145)),
    hp:s.hp,max:s.hp,dmg:s.contact,speed:d.speed,facing:0,a:0,turn:1.7,shoot:2.3,hit:0,calmed:0,home:{x,y},
    poisonTime:0,poison:0,stunUntil:0,chargeFor:0,specialAt:at+4+(uid%5)*.5,tier:kind==='ordinary'?0:1,
-   frontier:{zone:id,kind,affix,stats:s,style:d.style},encounter:d.guardian?F.encounter(kind==='apex'?2:1,x,y):null};
+   frontier:{zone:id,kind,affix,stats:s,style:d.style},encounter:d.guardian?F.encounter(kind==='apex'?2:1,x,y,isColossus?globalThis.PetalExpansion?.BOSS_PHASES:null):null};
  }
  function portalPlan(id,enabled) {
   if(!enabled)return [];
   const {width:w,height:h,x,y}=F.geometry(id,true);
-  if(id==='ocean') return [['blacktide',w-470,3300]];
-  if(id==='jungle')return [['canopy',w-470,3330]];
+  if(id==='ocean') return [['blacktide',9130,3300]];
+  if(id==='jungle')return [['canopy',9130,3330]];
   if(id==='canopy')return [['jungle',x-330,y],['blacktide',w-460,h*.76]];
   if(id==='blacktide')return [['ocean',x-330,y],['canopy',x-330,y+275],['jungle',x-330,y-275],['eclipse',w-480,h*.76]];
   if(id==='eclipse')return [['blacktide',x-330,y]];
@@ -77,6 +81,7 @@
   ctx.fillStyle='#fcfff4';ctx.textAlign='center';ctx.font='700 15px system-ui';ctx.fillText(n.done?'已压制':'守势压制',0,5);ctx.restore();
  }
  function creature(ctx,m,shape,time,reduced,low) {
+  if(globalThis.PetalVisuals&&globalThis.PetalVisuals.drawFamilyCreature(ctx,m,shape,time,reduced,low))return;
   const def=enemies[m.t],r=m.r,wing=def.style==='kite',shell=def.style==='guard',big=def.guardian;
   const color=def.color,pulse=reduced?0:Math.sin(time*3+(m.id||0));
   ctx.save();
@@ -117,5 +122,5 @@
   ctx.textAlign='center';ctx.font='700 20px system-ui';ctx.lineWidth=4;ctx.strokeText(label,0,-218);ctx.fillText(label,0,-218);
   ctx.restore();
  }
- globalThis.PetalFrontierWorld=Object.freeze({enemies,petals,oldArt,actor,portalPlan,siteBoss,block,ground,markNode,creature,camp});
+ globalThis.PetalFrontierWorld=Object.freeze({enemies,petals,lotusMirror,oldArt,actor,portalPlan,siteBoss,block,ground,markNode,creature,camp});
 })();

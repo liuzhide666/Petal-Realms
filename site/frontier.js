@@ -6,7 +6,7 @@
  const integer=(n,a,b)=>Number.isSafeInteger(n)?clamp(n,a,b):a;
  const ramp=(n,a,b)=>clamp((n-a)/(b-a));
  const base=Object.freeze({width:6800,height:5000,x:3400,y:2500});
- const sizes={ocean:[9600,7200],jungle:[9600,7200],canopy:[8120,6160],blacktide:[9600,7200],eclipse:[9600,7200]};
+ const sizes={garden:[9600,7200],desert:[9600,7200],ocean:[11520,8640],jungle:[11520,8640],ant:[8400,6200],sewer:[8400,6200],factory:[8400,6200],hel:[8400,6200],canopy:[8120,6160],blacktide:[9600,7200],eclipse:[9600,7200]};
  const kinds=Object.freeze({
   ordinary:Object.freeze([0,1,9,3,.095,.12]),
   elite:Object.freeze([.30,1.48,24,12,.135,.21]),
@@ -143,8 +143,8 @@
   return ()=>{x=(x+0x6d2b79f5)|0;let t=Math.imul(x^(x>>>15),1|x);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296};
  }
  function zoneSeed(id){let value=17;for(const c of id)value=Math.imul(value,31)+c.charCodeAt(0);return value}
- function terrainChunk(id,ix,iy) {
-  const r=random(zoneSeed(id)+ix*48611+iy*13309),w=geometry(id,true);
+ function terrainChunk(id,ix,iy,seedSalt=0) {
+  const r=random(zoneSeed(id)+ix*48611+iy*13309+seedSalt),w=geometry(id,true);
   function point(inset){return {x:ix*CHUNK+inset+r()*(CHUNK-2*inset),y:iy*CHUNK+inset+r()*(CHUNK-2*inset)}}
   const inside=p=>p.x>120&&p.y>120&&p.x<w.width-120&&p.y<w.height-120;
   const rocks=Array.from({length:5},()=>({...point(100),r:24+r()*32,a:r()*6.28,kind:Math.floor(r()*3)})).filter(inside);
@@ -170,11 +170,18 @@
   if(anomalies[c.id].shape==='band')return Math.abs(x-c.x)<=c.width&&Math.abs(y-c.y)<=c.r;
   return Math.hypot(x-c.x,y-c.y)<=c.r;
  }
- function encounter(index,x,y) {
-  return {index,x,y,phase:1,nodes:[{x:x-175,y:y+115,done:false},{x:x+175,y:y+115,done:false}],openUntil:0,primed:false};
+ function encounter(index,x,y,phases=null) {
+  return {index,x,y,phase:1,phases,announceUntil:0,nodes:[{x:x-175,y:y+115,done:false},{x:x+175,y:y+115,done:false}],openUntil:0,primed:false};
+ }
+ function advanceEncounter(e,h,time) {
+  if(!e.phases){e.phase=h<=.34?3:h<=.76+1e-12?2:1;return false}
+  const next=e.phases[e.phase+1];
+  if(!next||h>next.threshold+1e-12||time<e.announceUntil)return false;
+  e.phase=next.id;e.announceUntil=time+next.telegraph;
+  return true;
  }
  function encounterGuard(e,h,time) {
-  e.phase=h<=.34?3:h<=.76+1e-12?2:1;
+  advanceEncounter(e,h,time);
   if(e.phase!==2||e.index===0)return false;
   if(e.openUntil!==0&&e.openUntil<=time){
    for(const node of e.nodes)node.done=false;
@@ -183,7 +190,7 @@
   return time>=e.openUntil;
  }
  function openNode(e,p,time) {
-  if(e.phase!==2||e.index===0||time<e.openUntil)return false;
+  if(e.phase!==2||e.index===0||time<e.openUntil||time<e.announceUntil)return false;
   const node=e.nodes.find(n=>!n.done&&Math.hypot(n.x-p.x,n.y-p.y)<=68);
   if(!node)return false;
   node.done=true;
@@ -192,5 +199,5 @@
  }
  globalThis.PetalFrontier=Object.freeze({RULESET,CHUNK,LIMIT,SUPER,kinds,regions,wings,lines,anomalies,reference,points,gain,
   xpNeed,xpAward,migrateXP,progress,validRecord,enterable,resumeSite,anchor,preserves,geometry,routeLevel,monsterStats,dropCap,lootTails,liveDrop,previewDrop,
-  activeChunks,terrainChunk,zoneSeed,random,cast,hazardAt,encounter,encounterGuard,openNode});
+  activeChunks,terrainChunk,zoneSeed,random,cast,hazardAt,encounter,advanceEncounter,encounterGuard,openNode});
 })();

@@ -1,7 +1,7 @@
 name: Petal Realms QA
 on:
   push:
-    branches: [main]
+    branches: [main, 'balance/**']
   pull_request:
 jobs:
   static-checks:
@@ -16,6 +16,7 @@ jobs:
       - name: Versioned probability rules
         run: |
           node scripts/build-rules.cjs --check
+          node scripts/build-runtime-catalog.cjs --check
           node tests/v514_probability.cjs
           node tests/v515_rules.cjs
           node tests/v516_workshop.cjs
@@ -76,6 +77,10 @@ jobs:
           node tests/journey_math.cjs
           node tests/frontier.cjs
           node tests/chronicle.cjs
+          node tests/v110_combat_visuals.cjs
+          node tests/v110_expansion_gameplay.cjs
+          node tests/upgrade_balance.cjs
+          node tests/balance_contract.cjs
   browser-v59:
     # Playwright 1.58.0 supports this image; ubuntu-latest moved to 26.04.
     runs-on: ubuntu-24.04
@@ -119,9 +124,11 @@ jobs:
           node tests/browser_save_craft.mjs
           node tests/browser_journey.mjs
           node tests/browser_frontier.mjs
+          node tests/verify_v110_browser.mjs
           node tests/browser_chronicle.mjs
           node tests/browser_cloud_entry.mjs
           node tests/browser_action_bounds.mjs
+          node tests/browser_balance.mjs
           node tests/browser_cloud_conflict.mjs
           PETAL_QA_ENGINE=webkit node tests/browser_cloud_conflict.mjs
       - name: Upload browser screenshots and assertion results
@@ -131,8 +138,63 @@ jobs:
           name: v59-inventory-crafting-screenshots
           path: |
             artifacts/qa/*.png
+            artifacts/qa/screenshots/*.png
+            artifacts/qa/balance/*
             artifacts/qa/*_results.json
             artifacts/qa/*_browser.json
             artifacts/qa/v524_browser_chronicle.json
             artifacts/qa/input_continuity.json
           if-no-files-found: ignore
+  balance-preview:
+    if: github.event_name == 'push' && github.ref_name == 'balance/v110-rules-and-encounters'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    concurrency:
+      group: petal-realms-balance-preview-fixture
+      cancel-in-progress: true
+    env:
+      PETAL_BALANCE_PREVIEW: https://balance-v110-rules-and-encou.petal-realms.pages.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Build candidate Worker
+        run: |
+          npm ci
+          npm run build:worker
+      - name: Wait for the exact isolated preview build
+        run: |
+          expected=$(sha256sum site/index.html | cut -d ' ' -f 1)
+          for attempt in $(seq 1 45); do
+            if curl -fLsS --max-time 10 "$PETAL_BALANCE_PREVIEW/" -o /tmp/petal-preview-index.html &&
+              test "$(sha256sum /tmp/petal-preview-index.html | cut -d ' ' -f 1)" = "$expected"; then
+              for asset in rules.js expansion.js chronicle.js frontier-world.js release.json; do
+                curl -fsS --max-time 15 "$PETAL_BALANCE_PREVIEW/$asset" -o /tmp/petal-preview-asset
+                cmp --silent "/tmp/petal-preview-asset" "site/$asset"
+              done
+              exit 0
+            fi
+            sleep 12
+          done
+          exit 1
+      - name: Install browser for preview smoke
+        run: |
+          npm install --no-save --package-lock=false playwright@1.58.0
+          npx playwright install --with-deps chromium
+      - name: Exercise the preview guest and isolated cloud-save paths
+        env:
+          PETAL_CONFIRMED_PREVIEW_D1: 9ec11aae-8c72-4e78-a32e-79b9525e7d1d
+        run: |
+          node tests/browser_live.mjs "$PETAL_BALANCE_PREVIEW"
+          node tests/preview_cloud_acceptance.mjs "$PETAL_BALANCE_PREVIEW"
+      - name: Preserve preview QA receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v110-balance-preview
+          path: |
+            artifacts/qa/live_browser.json
+            artifacts/qa/preview_cloud_acceptance.json

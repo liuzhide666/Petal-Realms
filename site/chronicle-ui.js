@@ -17,8 +17,9 @@
   const {state,zone}=ctx,{regions,list,byRegion,replies,get}=CH.catalog();
   filters.zone??=state.pin?get(state.pin).region:zone;
   const n=Object.keys(state.active).length;
+  const daily=CH.dailyXPBudget(state.budget,ctx.currentNeed,ctx.day);
   if(!ctx.enabled){root.innerHTML='<p class="journey-notice">旧邮箱云角色的同步通道暂不支持剧情任务簿。请使用本机角色，或迁移到当前的云端角色。原有远征任务仍可游玩。</p>';return}
-  root.innerHTML='<div class="chronicle-book"><p class="journey-notice"><strong>'+state.done.length+' / '+list.length+' 项归档 · '+n+' / '+CH.LIMIT+' 项追踪栏</strong><br>先去当地营地访问联络人，也可以从任意支线开始。每一步完成其中一个方法即可。新任务只给经验与剧情记录，原来的远征花瓣奖励在「任务」。</p>'+
+  root.innerHTML='<div class="chronicle-book"><p class="journey-notice"><strong>'+state.done.length+' / '+list.length+' 项归档 · '+n+' / '+CH.LIMIT+' 项追踪栏</strong><br>今日支线经验剩余 <b id="chronicleDailyXP">'+daily.remain+' / '+daily.limit+' XP</b> · UTC 日更新。每步任选一个方法，远征花瓣奖励在「任务」。</p>'+
    '<div class="chronicle-filters"><label>区域<select id="chronicleZone">'+options({all:'全部区域',...Object.fromEntries(Object.values(regions).map(z=>[z.id,z.name+(ctx.access(z.id)?'':' · 未解锁')]))})+'</select></label>'+
    '<label>类型<select id="chronicleKind">'+options(groups)+'</select></label><label>状态<select id="chronicleStatus">'+options(statuses)+'</select></label>'+
    '<label>搜索<input id="chronicleSearch" type="search" placeholder="地点、剧情、编号" maxlength="60"></label></div>'+
@@ -41,6 +42,7 @@
   function card(q,s){
    const pin=state.pin===q.id,r=state.active[q.id],opts=r?CH.currentOptions(state,q.id):[];
    const type=q.kind==='story'?'主线':arcs[q.arc][0]+' · '+q.id.split('.').at(-1)+'/3';
+   const award=s==='done'||s==='locked'?null:CH.previewXP(q,state.budget,ctx.currentNeed,ctx.day);
    const objectives=(r?opts:q.stages[0].map(o=>({o,progress:0}))).map(({o,progress})=>'<li>'+describe(o,ctx)+(o.count>1&&r?' <b>('+progress+'/'+o.count+')</b>':'')+'</li>').join('');
    let actions='',hint='';
    if(s==='available')actions=button(q.id,'accept','接取'+(n?'':'并追踪'),n>=CH.LIMIT?'disabled':'');
@@ -51,13 +53,14 @@
     for(const {o} of choices)actions+=button(q.id,o.choice,CH.signals[o.choice],ctx.canChoose(o)?'':'disabled');
    }
    if(s==='ready'){
-    const {gain}=CH.previewXP(q,state.budget,ctx.currentNeed,ctx.day);
+    const {gain}=award;
     actions=button(q.id,'claim',gain?'归档并领取 '+gain+' XP':'归档任务');
     if(!gain)hint='<p>'+(ctx.currentNeed>0?'今日支线经验额度已满。现在仍可归档；也可留待额度重置。':'已达最高等级，任务仍可归档。')+'</p>';
    }
    if(s==='locked')hint='<p>'+(!ctx.access(q.region)?'先在「边境」解锁该区域。':'前置：'+q.requires.filter(id=>!CH.completed(state,id)).map(id=>get(id).title).join('、'))+'</p>';
    if(s==='done'&&q.kind==='story'&&q.arc==='reply')hint='<p class="chronicle-ending">'+replies[q.region][state.branches[q.region]]+'</p>';
    return '<article class="chronicle-card" data-quest="'+q.id+'"><header><div><small>'+type+' · '+(statuses[s]||'未解锁')+(pin?' · 正在追踪':'')+'</small><h3>'+q.title+'</h3></div></header><p>'+q.text+'</p>'+
+    (award?'<p class="chronicle-step" data-quest-xp="'+award.gain+'">基础奖励 '+q.baseXP+' XP · 按当前额度可领 '+award.gain+' XP</p>':'')+
     (s==='active'?'<p class="chronicle-step">步骤 '+(r.step+1)+' / '+q.stages.length+' · 以下任选其一</p>':'')+
     (objectives&&!['done','ready'].includes(s)?'<ul>'+objectives+'</ul>':'')+hint+
     (actions?'<div class="chronicle-actions">'+actions+'</div>':'')+'</article>';
