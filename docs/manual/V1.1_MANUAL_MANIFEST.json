@@ -7,8 +7,8 @@
   "completePages": 370,
   "retainedHistoricalTextAndDrawingStreams": true,
   "baselineSha256": "d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4",
-  "catalogSha256": "cf60542a1768c2a77a19fb96cb7ee55722cc957350df5c27aa94f403f0446a7c",
-  "runtimeBundleSha256": "83be8b0a2d54c382731f3c848e0e44570257d44287aec8154dbdf8df4ff24a8a",
+  "catalogSha256": "2dfa143585181c412a8610ef80633bea821b16ccf198737cf3927b6bb1d8fc58",
+  "runtimeBundleSha256": "f0e799207e70a064aaabb90e1523c7df2991a08d3e5b8bed3ff7192e66280908",
   "runtimeFiles": {
     "docs/standard/V5.22_JOURNEY.md": "8b9c769e60cf703af8c7bcfd434fd4679ba3bacbcce41970153c1c2f4d0338d8",
     "docs/standard/V5.23_FRONTIER.md": "c27d6b0ad449522fbabf61874952bfb19b66568498b2db65e6aaeddcd12c0c41",
@@ -31,13 +31,13 @@
     "site/feedback.js": "7c3fefc54a3557bf98f777b85c7269131d78ae01fdcd61f0598a77cda4c6d4e0",
     "site/frontier-world.js": "7044a976ad5aafcda5a8b547909205da2b2485c50ba111e2e8ea96eeff845adc",
     "site/frontier.js": "c1bbaee3ab6dfaf77de05256d44e3b15410bb1bf911f154d0695d1b09b01fe70",
-    "site/index.html": "5bd9087365b089d71b3247951acb2efead0eb9e168361663b9f74bb6e6d0ce66",
+    "site/index.html": "17bdb5042eea229f7dad4a9496edd771d1a3a5797f25663faf3d6417075b4849",
     "site/interface.js": "72f47d051d2645be738e7f65fb122a8028be6429b1ccb984c6008938cba140b8",
     "site/journey.js": "fe69d24c4cb3ef3d11fceaf6984cbd00a75d5c7535b43f737e8806818f464dc9",
     "site/release.json": "a468608c8e74e652a2e522d5f42d773837796b13b061198e705abad6b5b62f26",
     "site/rules.js": "3e82289462f9e09987ca96022019da9936c66950ead8387bd5097252a426ebe9",
     "site/save-store.js": "aef1b1f055c5588410932f7f2e470fcf59c8975cfbb0ff9b13c4d9a9e67e25f4",
-    "site/trials.js": "de242657f0865af5b5bd246535b01ddc1a431fc54741791f4e3a2deb7c8bd5d2",
+    "site/trials.js": "eb80359fb8313373929423227553d1ac27df797ad9e8c7aaf0b6c1a7bb758a6d",
     "site/workshop.js": "ecb9bf79ef5590e02a52c3a2d8adaac33e164a2245dbf9b4277d17e8e9f89004",
     "wrangler.jsonc": "8c1ecd2fb0e760a66abdb01c8e72145ab259c0146f6e5e8842a64fc411ea7d5f"
   },
@@ -48,16 +48,16 @@
       "index": 2
     },
     "NotoSerifCJKsc-Regular.otf": {
-      "file": "NotoSerifCJK-Regular.ttc",
-      "sha256": "5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d",
-      "index": 2
+      "file": "NotoSerifCJKsc-Regular.otf",
+      "sha256": "2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca",
+      "index": 0
     }
   },
-  "latinFontSha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
+  "latinFontSha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",
   "pdfs": {
     "Petal_Realms_Handbook.pdf": {
-      "bytes": 3046473,
-      "sha256": "0805db3731dd2cd0dd7fb33905f8c931980afd468250a7d4b5b47a1fc3cb4d29"
+      "bytes": 3046470,
+      "sha256": "69fc3955e41e4d9d61d901cfb8d8df8adbbb52abfc1bd48af5d1f240e7f0d5d6"
     },
     "Petal_Realms_Player_Guide.pdf": {
       "bytes": 971597,

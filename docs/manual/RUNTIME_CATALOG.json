@@ -111,8 +111,8 @@
     },
     {
       "path": "site/index.html",
-      "bytes": 416403,
-      "sha256": "5bd9087365b089d71b3247951acb2efead0eb9e168361663b9f74bb6e6d0ce66"
+      "bytes": 416420,
+      "sha256": "17bdb5042eea229f7dad4a9496edd771d1a3a5797f25663faf3d6417075b4849"
     },
     {
       "path": "site/interface.js",
@@ -141,8 +141,8 @@
     },
     {
       "path": "site/trials.js",
-      "bytes": 2494,
-      "sha256": "de242657f0865af5b5bd246535b01ddc1a431fc54741791f4e3a2deb7c8bd5d2"
+      "bytes": 2645,
+      "sha256": "eb80359fb8313373929423227553d1ac27df797ad9e8c7aaf0b6c1a7bb758a6d"
     },
     {
       "path": "site/workshop.js",
@@ -2924,17 +2924,17 @@
     {
       "path": "site/trials.js",
       "name": "add",
-      "line": 10
+      "line": 11
     },
     {
       "path": "site/trials.js",
       "name": "breached",
-      "line": 17
+      "line": 18
     },
     {
       "path": "site/trials.js",
       "name": "draw",
-      "line": 18
+      "line": 19
     },
     {
       "path": "site/workshop.js",
