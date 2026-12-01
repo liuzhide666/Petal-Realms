@@ -111,8 +111,8 @@
     },
     {
       "path": "site/index.html",
-      "bytes": 412558,
-      "sha256": "2a4c26b275009e952e3cd930d692ddb4978d292630826b097bb016cac4a126a9"
+      "bytes": 412622,
+      "sha256": "3d6758810b532e3dd80e6ae397cdc7532abc9bc55a1cf363e004f43d3ae04d32"
     },
     {
       "path": "site/interface.js",
