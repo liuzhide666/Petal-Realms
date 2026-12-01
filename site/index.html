@@ -1221,7 +1221,7 @@ function beginTrainingRound(loadout){
  game.guest=true;game.user='tactical-training';mobUid=0;initGame(build,seed);
  const seeded=type==='seeded'?E.createBuildChallenge(seed,build.zone):null;
  const plan=seeded?{breachRequired:false,spawns:seeded.wave.map(s=>({...s,x:cx+s.x,y:cy+s.y,role:s.t==='bee'?'flank':'frontline'}))}:
-  SOLO_TRAINING[type]?{breachRequired:false}:rules.plan(type,1,cx,cy);
+  type==='blacktide'?{breachRequired:false,spawns:[]}:rules.plan(type,1,cx,cy);
  game.trial={type,name:cfg.name,loadout,wave:1,cleared:0,phase:'warning',spawnAt:rules.limits.warning,
   baseLevel:type==='blacktide'?620:type==='desert'?52:level,rank:type==='desert'?5:rank,skillBudget:cfg.skills,activeSkills:0,damageDealt:0,damageTaken:0,activeHealing:0,passiveHealing:0,hits:0,received:0,durabilityLost:0,picks:0,slotTime:0,readyTime:0,skillUses:{},combatTime:0,
   breached:!cfg.breach,plan,result:null,times:[]};
@@ -1267,9 +1267,9 @@ function desertTrialStep(t,dt){
  const {time}=DESERT_TRAINING,map=game.mapData.desert;
  if(game.time>=time){finishTraining('failed','达到 '+time+' 秒训练时限');return}
  if(t.phase==='warning'&&game.time>=t.spawnAt){
-  const x=cx+265,y=cy;
+  const {t:target,x,y}=t.plan.spawns[0];
   if(dist(x,y,game.p.x,game.p.y)<210){t.spawnAt=game.time+1;return}
-  const boss=classicActor('desert','guardianDesert',x,y,F.random(trainingState.seed),{level:t.baseLevel,rank:t.rank});
+  const boss=classicActor('desert',target,x,y,F.random(trainingState.seed),{level:t.baseLevel,rank:t.rank});
   boss.id=++mobUid;map.living.push(boss);t.phase='combat';
  }
  if(t.phase!=='combat')return;

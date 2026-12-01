@@ -149,7 +149,7 @@ jobs:
             artifacts/qa/input_continuity.json
           if-no-files-found: ignore
   balance-preview:
-    if: github.event_name == 'push' && github.ref_name == 'balance/v110-rules-and-encounters'
+    if: github.event_name == 'push' && (github.ref_name == 'balance/v110-rules-and-encounters' || github.ref_name == 'balance/v110-acceptance')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -158,7 +158,7 @@ jobs:
       group: petal-realms-balance-preview-fixture
       cancel-in-progress: true
     env:
-      PETAL_BALANCE_PREVIEW: https://balance-v110-rules-and-encou.petal-realms.pages.dev
+      PETAL_BALANCE_PREVIEW: ${{ github.ref_name == 'balance/v110-acceptance' && 'https://balance-v110-acceptance.petal-realms.pages.dev' || 'https://balance-v110-rules-and-encou.petal-realms.pages.dev' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v5
@@ -174,7 +174,7 @@ jobs:
           for attempt in $(seq 1 45); do
             if curl -fLsS --max-time 10 "$PETAL_BALANCE_PREVIEW/" -o /tmp/petal-preview-index.html &&
               test "$(sha256sum /tmp/petal-preview-index.html | cut -d ' ' -f 1)" = "$expected"; then
-              for asset in rules.js expansion.js chronicle.js frontier-world.js release.json; do
+              for asset in rules.js expansion.js chronicle.js frontier-world.js trials.js release.json; do
                 curl -fsS --max-time 15 "$PETAL_BALANCE_PREVIEW/$asset" -o /tmp/petal-preview-asset
                 cmp --silent "/tmp/petal-preview-asset" "site/$asset"
               done

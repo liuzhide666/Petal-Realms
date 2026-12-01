@@ -226,12 +226,14 @@ const probe=`window.balanceQA={
  refresh:()=>syncHud(true),
  show:showModal,
 };`;
-const html=fs.readFileSync('site/index.html','utf8').replaceAll('requestAnimationFrame(loop);','')
+const originalHtml=fs.readFileSync('site/index.html','utf8');
+const html=originalHtml.replaceAll('requestAnimationFrame(loop);','')
  .replace('})();</script>',probe+'\n})();</script>');
 assert.ok(html.includes('window.balanceQA'));
 const server=http.createServer((req,res)=>{
  const route=new URL(req.url,'http://localhost').pathname;
  if(route==='/'){res.setHeader('Content-Type','text/html;charset=utf-8');res.end(html);return}
+ if(route==='/live'){res.setHeader('Content-Type','text/html;charset=utf-8');res.end(originalHtml);return}
  if(route==='/api/session'){res.setHeader('Content-Type','application/json');res.end('{"account":null}');return}
  if(!/^\/[\w.-]+$/.test(route)||!fs.existsSync('site'+route)){res.writeHead(404);res.end();return}
  const mimes={js:'text/javascript',json:'application/json'};
@@ -246,6 +248,42 @@ fs.mkdirSync(out,{recursive:true});
 const page=await browser.newPage({viewport:{width:1280,height:800}});
 page.on('pageerror',error=>errors.push(error.message));
 try{
+ for(const [width,height,mobile] of [[1280,800,false],[390,844,true]]){
+  const video=mobile?{}:{recordVideo:{dir:out+'/desert-live-video',size:{width:800,height:500}}};
+  const live=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,...video});
+  const runtimeErrors=[];
+  live.on('pageerror',error=>runtimeErrors.push(error.message));
+  try{
+   await live.goto('http://127.0.0.1:'+server.address().port+'/live');
+   await live.locator('#welcomeContinue').click();
+   await live.locator('#guestBtn').click();
+   const before=await live.evaluate(()=>PetalRealmsInfo.snapshot());
+   await live.locator('#pauseBtn').click();
+   await live.locator('#trainingFromPause').click();
+   await live.locator('#trialSamplePair').selectOption('burst-mobile');
+   await live.locator('[data-trial="desert"]').click();
+   await live.locator('#confirmAccept').click();
+   await live.waitForFunction(()=>PetalRealmsInfo.snapshot()?.level===61&&PetalRealmsInfo.snapshot()?.mobs===1,null,{timeout:8000});
+   if(!mobile){
+    await live.keyboard.press('z');
+    await live.waitForFunction(()=>PetalRealmsInfo.snapshot()?.skills.storm>0);
+   }
+   await live.locator('#pauseBtn').click();
+   await live.locator('#trialInspectTarget').click();
+   await live.locator('.contact-details summary').first().click();
+   await live.locator('[data-forecast-skill="storm"]').scrollIntoViewIfNeeded();
+   assert.match(await live.locator('[data-forecast-skill="storm"]').innerText(),/法术/);
+   await live.screenshot({path:out+'/live-desert-target-'+width+'.png'});
+   await live.locator('#trialBackToPause').click();
+   await live.locator('#exitTraining').click();
+   const after=await live.evaluate(()=>PetalRealmsInfo.snapshot());
+   assert.deepEqual([after.zone,after.level,after.slots,after.deck],[before.zone,before.level,before.slots,before.deck]);
+   evidence.cases.push({id:'BAL-03 real training entrance '+width+'x'+height});
+  }finally{
+   await live.close();
+   assert.deepEqual(runtimeErrors,[],'the unmodified live frame loop ran without an exception');
+  }
+ }
  await page.goto('http://127.0.0.1:'+server.address().port);
  await page.waitForFunction(()=>window.balanceQA);
  for(const zone of ['garden','desert','ocean','jungle','ant','sewer','factory','hel']){
