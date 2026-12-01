@@ -12,6 +12,7 @@ ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'artifacts/qa'
 OUT.mkdir(parents=True,exist_ok=True)
 BASE='http://127.0.0.1:8792'
+RELOAD_WORLD_SEED=1100
 checks=[]
 def api(page,path,method='GET',body=None):
     return page.evaluate("""async ({path,method,body})=>{const r=await fetch('/api/'+path,{method,credentials:'same-origin',headers:{'Content-Type':'application/json',...(window.PetalAccountStatus.accountId()?{'X-Petal-Account':window.PetalAccountStatus.accountId()}:{})},body:body===null?undefined:JSON.stringify(body)});return {status:r.status,data:await r.json()}}""",{'path':path,'method':method,'body':body})
@@ -38,6 +39,15 @@ try:
     with sync_playwright() as pw:
         browser=pw.chromium.launch(headless=True,executable_path=os.environ.get('PETAL_CHROMIUM'),args=['--no-sandbox','--disable-dev-shm-usage'])
         desktop=browser.new_context(viewport={'width':1280,'height':800},accept_downloads=True)
+        # Keep the real garden and frame loop while making the reload fixture repeatable.
+        desktop.add_init_script('''(() => {
+            const draw = crypto.getRandomValues.bind(crypto);
+            crypto.getRandomValues = values => {
+                if (!(values instanceof Uint32Array) || values.length !== 1) return draw(values);
+                values[0] = %d;
+                return values;
+            };
+        })();''' % RELOAD_WORLD_SEED)
         page=desktop.new_page()
         errors=[]; mail=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
@@ -55,6 +65,7 @@ try:
         recovery=page.locator('#cfRecoveryValue').input_value()
         check('recovery_code_provided_once',len(recovery)==64)
         page.wait_for_function('window.PetalRealmsInfo.snapshot() !== null')
+        check('reload_fixture_uses_the_fixed_garden_seed',page.evaluate('PetalRealmsInfo.randomState().seed')==RELOAD_WORLD_SEED)
         with page.expect_download() as download:
             page.locator('#cfDownloadRecovery').click()
         secret=json.loads(Path(download.value.path()).read_text())
@@ -83,10 +94,14 @@ try:
         check('swapping_loadout_shows_reload_countdowns',page.evaluate('window.PetalRealmsInfo.snapshot().petalState.every(p=>p.cd>0)'))
         page.screenshot(path=str(OUT/'v511_combat_reload.png'))
         try:
-            page.wait_for_function('window.PetalRealmsInfo.snapshot().petalState.every(p=>p.cd<=0)',timeout=45000)
+            page.wait_for_function('''() => {
+                const {hp,petalState}=PetalRealmsInfo.snapshot();
+                return hp<=0 || petalState.every(p=>p.cd<=0);
+            }''',timeout=45000)
         except Exception:
             print('RELOAD_DIAGNOSTIC',page.evaluate('window.PetalRealmsInfo.snapshot()'),flush=True)
             raise
+        check('player_survives_the_reload_fixture',page.evaluate('PetalRealmsInfo.snapshot().hp')>0)
         page.wait_for_function('!document.querySelector(".slot.reloading")')
         check('petals_return_after_reload',not page.locator('.slot.reloading').count())
         page.evaluate('document.getElementById("pauseBtn").click()')

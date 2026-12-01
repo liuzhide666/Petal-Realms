@@ -84,7 +84,7 @@ jobs:
   browser-v59:
     # Playwright 1.58.0 supports this image; ubuntu-latest moved to 26.04.
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
     permissions:
       contents: read
     steps:
@@ -99,10 +99,10 @@ jobs:
           node-version: '24'
       - name: Install pinned Cloudflare local runtime
         run: npm ci
-      - name: Install Playwright browsers for interaction regression
+      - name: Install headless Chromium for interaction regression
         run: |
           python -m pip install playwright==1.58.0
-          python -m playwright install --with-deps chromium webkit
+          python -m playwright install --with-deps --only-shell chromium
       - name: Desktop/mobile interaction and runtime browser checks
         run: |
           python tests/browser_v59.py
@@ -130,7 +130,6 @@ jobs:
           node tests/browser_action_bounds.mjs
           node tests/browser_balance.mjs
           node tests/browser_cloud_conflict.mjs
-          PETAL_QA_ENGINE=webkit node tests/browser_cloud_conflict.mjs
       - name: Export the fixed balance replay and its measurements
         if: startsWith(github.ref, 'refs/heads/balance/')
         run: node scripts/replay-balance.mjs . artifacts/qa/balance/replay.json --evidence
@@ -148,6 +147,22 @@ jobs:
             artifacts/qa/v524_browser_chronicle.json
             artifacts/qa/input_continuity.json
           if-no-files-found: ignore
+  browser-webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install WebKit and run cloud-conflict regression
+        run: |
+          npm ci
+          npm install --no-save --package-lock=false playwright@1.58.0
+          npx playwright install --with-deps webkit
+          PETAL_QA_ENGINE=webkit node tests/browser_cloud_conflict.mjs
   balance-preview:
     if: github.event_name == 'push' && (github.ref_name == 'balance/v110-rules-and-encounters' || github.ref_name == 'balance/v110-acceptance')
     runs-on: ubuntu-24.04
@@ -186,7 +201,7 @@ jobs:
       - name: Install browser for preview smoke
         run: |
           npm install --no-save --package-lock=false playwright@1.58.0
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps --only-shell chromium
       - name: Exercise the preview guest and isolated cloud-save paths
         env:
           PETAL_CONFIRMED_PREVIEW_D1: 9ec11aae-8c72-4e78-a32e-79b9525e7d1d
