@@ -1,0 +1,39 @@
+name: Verify the frozen V1.1.0 balance candidate
+on:
+  push:
+    branches: ['qa/v110-desert-evidence']
+permissions:
+  contents: read
+jobs:
+  chromium-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '0ecb312769631f4d546561a8ffb7f2991edee9b9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install the pinned Chromium integration environment
+        run: |
+          npm ci
+          npm install --no-save --package-lock=false playwright@1.58.0
+          npx playwright install --with-deps --only-shell chromium
+      - name: Verify the Desert launch control and archived systems
+        run: |
+          test "$(git rev-parse HEAD)" = '0ecb312769631f4d546561a8ffb7f2991edee9b9'
+          node tests/browser_balance.mjs
+          node tests/browser_action_bounds.mjs
+          node tests/browser_frontier.mjs
+          node tests/browser_chronicle.mjs
+          node tests/browser_cloud_conflict.mjs
+          node scripts/replay-balance.mjs . artifacts/qa/balance/replay.json --evidence
+          node scripts/simulate-upgrade-balance.cjs artifacts/qa/balance/economy.json
+      - name: Archive the source-bound browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v110-desert-candidate-evidence
+          path: artifacts/qa/balance/**
+          if-no-files-found: error
