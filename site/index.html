@@ -191,6 +191,7 @@ button:active{transform:translateY(1px)}.panel{background:linear-gradient(145deg
 .atlas-intro{padding:5px 2px 18px;max-width:65ch}.atlas-kicker{font-size:10px;letter-spacing:.22em;color:var(--atlas-gold)}.atlas-intro h3{font-size:24px;font-weight:650;letter-spacing:.025em;margin:7px 0;color:var(--atlas-paper)}.atlas-intro p{font-size:12px;line-height:1.85;color:var(--atlas-muted);margin:7px 0}
 .encounter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:13px}.encounter-card{margin:0;padding:17px;background:radial-gradient(ellipse at 0 0,#7c92612a,transparent 65%),linear-gradient(145deg,#294b3e,#15342e);border-color:var(--atlas-line);box-shadow:inset 0 1px #fff3cb0c,0 5px 18px #081c2026}.encounter-heading{display:flex;align-items:center;gap:12px}.encounter-heading h3{margin:0;font-size:16px}.creature-seal{display:grid;place-items:center;flex:none;width:43px;height:43px;border:1px solid #c9d6ad48;border-radius:15px 7px 15px 7px;background:#b8c69a10;color:var(--atlas-gold);font-size:25px}.encounter-moments{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--atlas-line);border-bottom:1px solid var(--atlas-line);padding:12px 0;margin:15px 0 10px;gap:12px}.encounter-moments small{display:block}.encounter-moments strong{font-size:24px;line-height:1.4;font-weight:600}.goal-chance{font-size:11px;margin:12px 0;color:var(--atlas-muted)}.goal-chance>div:first-child{display:flex;justify-content:space-between;gap:10px}.goal-chance b{color:var(--atlas-gold);font-variant-numeric:tabular-nums}.chance-track{height:4px;background:#061e2080;border-radius:5px;margin:7px 0;overflow:hidden}.chance-track i{display:block;height:100%;background:linear-gradient(90deg,#8bb69e,#e2d097)}
 .contact-details{border-top:1px solid var(--atlas-line);padding-top:10px}.contact-details summary{font-size:12px;color:var(--atlas-paper);cursor:pointer;min-height:30px;line-height:30px}.damage-table{width:100%;font-size:11px;border-collapse:collapse;margin:8px 0 12px;font-variant-numeric:tabular-nums}.damage-table th,.damage-table td{padding:7px 3px;border-bottom:1px solid var(--atlas-line);text-align:right}.damage-table th:first-child{text-align:left;font-weight:500}.contact-details small{display:block;font-size:10px;line-height:1.8}.atlas-notes{margin-top:18px;background:#112e2b80}
+.panel-nav[hidden]{display:none}
 .output-distribution{margin:14px 0 5px;padding-top:12px;border-top:1px solid var(--atlas-line)}.output-distribution h4{font-size:12px;color:var(--atlas-paper);margin:0 0 10px;font-weight:550}.distribution-bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.distribution-bin{text-align:center;min-width:0}.distribution-bin>div{height:66px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--atlas-line)}.distribution-bin i{display:block;width:70%;max-width:38px;background:linear-gradient(#e7d29c,#7aa68f);border-radius:4px 4px 0 0}.distribution-bin b,.distribution-bin small{display:block;font-size:10px;font-weight:500;margin-top:4px;line-height:1.5;font-variant-numeric:tabular-nums}
 @media(max-width:590px){.encounter-grid{gap:10px}.encounter-card{padding:14px}.atlas-intro h3{font-size:21px}.distribution-bars{gap:4px}.distribution-bin small{font-size:9px}.probability-grid>div strong{font-size:17px}}
 
@@ -1139,6 +1140,12 @@ const BLACKTIDE_TRAINING=Object.freeze({name:'黑潮深域 · 独立演练',desc
 const SEEDED_TRAINING=Object.freeze({name:'花径构筑挑战',description:'固定种子 1100，在限时场地击败 8 个敌人。以 78% 生命开场，最多施放 4 次主动技能。',health:.78,skills:4,time:120,seed:1100});
 const DESERT_TRAINING=Object.freeze({name:'赤砂蝎王 · 站位演练',description:'对战 Lv52 赤砂蝎王。让攻击外环接敌，冲锋前向侧面闪避，落招后再打。',
  health:1,skills:null,time:95,seed:520061,spacing:170});
+const CLASSIC_TRAINING_BUILDS={
+ burst:{name:'爆发',types:['stinger','stinger','claw','fang','prism','iris','basic','rose','magma','claw']},
+ guard:{name:'守势',types:['shell','gear','root','cactus','leaf','rose','glass','shell','soil','frost']},
+ mobile:{name:'机动',types:['wing','antenna','magnet','glass','missile','rose','prism','grape','bubble','basic']}
+};
+const CLASSIC_TRAINING_PAIRS={'burst-guard':['burst','guard'],'burst-mobile':['burst','mobile'],'guard-mobile':['guard','mobile']};
 const SOLO_TRAINING={blacktide:BLACKTIDE_TRAINING,seeded:SEEDED_TRAINING,desert:DESERT_TRAINING};
 function trainingConfig(type){return SOLO_TRAINING[type]||globalThis.PetalTrials.modes[type]}
 function trainingWaves(type){return type==='blacktide'?2:SOLO_TRAINING[type]?1:3}
@@ -1176,23 +1183,32 @@ async function startTraining(type,level,rank,loadout=null,preset=false){
  trainingStarting=true;const owner=game.user,session=craftSession;
  try{
   const compared=loadout===0||loadout===1;
-  if(!await askGame(cfg.name+'：'+(compared?'固定构筑 '+(loadout===0?'A':'B')+'，结算后可用另一构筑重复同一关卡。':'复制两套构筑，自由练习。')+'退出会恢复主线，不发放经验、花瓣或永久奖励。继续？'))return false;
+  const samplePair=(type==='seeded'||type==='desert')&&Object.hasOwn(CLASSIC_TRAINING_PAIRS,preset)?CLASSIC_TRAINING_PAIRS[preset]:null;
+  const pairing=samplePair?'临时使用 Lv61 的两套史诗构筑。':
+   type==='blacktide'&&preset?'临时使用 Lv619 的黑潮标准构筑。':'复制两套主线构筑。';
+  if(!await askGame(cfg.name+'：'+pairing+(compared?'固定构筑 '+(loadout===0?'A':'B')+'，结算后可用另一构筑重复同一关卡。':'可在训练中切换构筑。')+'退出会恢复主线，不发放经验、花瓣或永久奖励。继续？'))return false;
   if(owner!==game.user||session!==craftSession||!game.active||game.dead||modal!=='trials'||party.socket)return false;
   if(!game.guest&&!saveGame()){toast('无法保存主线，请先导出备份再进入训练');return false}
   trainingState={main:{...game,combo:{...game.combo},camera:{...game.camera},trial:null},mobUid,
    type,level:clamp(Math.trunc(Number(level)||1),1,993),rank:clamp(Math.trunc(Number(rank)||0),0,7),
-   seed:crypto.getRandomValues(new Uint32Array(1))[0],reports:[],preset};
+   seed:crypto.getRandomValues(new Uint32Array(1))[0],reports:[],preset,samplePair};
   if(cfg.seed!==undefined)trainingState.seed=cfg.seed;
   beginTrainingRound(compared?loadout:null);
   return true;
  }finally{trainingStarting=false}
 }
 function beginTrainingRound(loadout){
- const {main,type,level,rank,seed,preset}=trainingState,rules=globalThis.PetalTrials,cfg=trainingConfig(type);
+ const {main,type,level,rank,seed,preset,samplePair}=trainingState,rules=globalThis.PetalTrials,cfg=trainingConfig(type);
  const build=baseSave(),swap=loadout!==null&&loadout!==main.deck;
  build.p={level:main.p.level,xp:main.p.xp,kills:0,hp:main.p.hp};
  build.slots=swap?main.backupSlots:main.slots;build.backupSlots=swap?main.slots:main.backupSlots;
  build.settings=main.settings;build.talents=main.talents;build.bag={};build.deck=loadout??main.deck;
+ if(samplePair){
+  const sampleSlots=deck=>CLASSIC_TRAINING_BUILDS[samplePair[deck]].types.map(t=>({t,r:3}));
+  build.p.level=61;build.p.xp=0;
+  build.talents=Object.fromEntries(Object.entries(TALENTS).map(([id,t])=>[id,t.max]));
+  build.slots=sampleSlots(build.deck);build.backupSlots=sampleSlots(1-build.deck);
+ }
  if(type==='blacktide'){
   build.zone='blacktide';build.settings={...main.settings,projection:'depth',expeditions:true};
   if(preset){
@@ -1285,22 +1301,25 @@ function renderTrainingPanel(){
  const b=$('panelBody'),t=game.trial;
  if(t){
   const reports=trainingState.reports,other=t.loadout!==null?1-t.loadout:null;
+  const sample=trainingState.samplePair?.map(id=>CLASSIC_TRAINING_BUILDS[id].name);
   const retry=t.result&&other!==null&&!reports.some(row=>row.deck===other);
   const paired=t.result&&reports.length===2;
   $('panelTitle').textContent=t.result?(t.result==='won'?'训练完成':'训练结束'):t.name+' · 已暂停';
   b.innerHTML='<p class="journey-notice">'+(t.reason||'随时退出，返回主线现场。')+(t.result==='failed'&&damageCaption()?'<br>'+damageCaption():'')+'</p>'+
    (t.type==='seeded'?'<p class="notice">种子 '+SEEDED_TRAINING.seed+' · 120 秒时限 · 4 次主动技能</p>':'')+
+   (sample?'<p class="notice">临时配装 · Lv61 · 各 10 片史诗。A '+sample[0]+'，B '+sample[1]+'。</p>':'')+
    (paired?trainingComparison(reports):'<div class="inspection-grid"><div class="inspect-box"><strong>'+t.name+(t.loadout===null?'':' · 固定构筑 '+(t.loadout===0?'A':'B'))+'</strong>'+
    '完成 '+t.cleared+' / '+trainingWaves(t.type)+' 波 · 击败 '+game.p.kills+'<br>用时 '+(t.elapsed??game.time).toFixed(1)+' 秒'+
    '<br>有效伤害 '+Math.round(t.damageDealt)+'<br>有效输出/秒 '+(t.combatTime>0?(t.damageDealt/t.combatTime).toFixed(1):'—')+
    '<br>实际承伤 '+Math.round(t.damageTaken)+' · 主动治疗 '+Math.round(t.activeHealing)+
    (t.type==='blacktide'&&t.times.length?'<br>单场实战 '+t.times.map(n=>n.toFixed(1)+' 秒').join(' / '):'')+'<br>主动技能：已用 '+t.activeSkills+(t.skillBudget===null?' 次':' 次 · 剩余 '+t.skillBudget+' 次')+trialMetrics(t)+'</div></div>')+
    '<p class="notice">训练没有主线奖励。离开或刷新后结束本轮，训练成绩不会保存。</p><div class="route-list">'+
-   (!t.result?'<button id="resumeTraining">继续训练</button>'+
+   (!t.result?'<button id="resumeTraining">继续训练</button><button id="trialInspectTarget" type="button">检查训练目标</button>'+
     (t.type==='blacktide'?'<button id="trialProjection">切换经典 / 2.5D</button>':''):'')+
    (retry?'<button id="compareTraining" class="small-primary">同一试炼 · 改用构筑 '+(other===0?'A':'B')+'</button>':'')+
    '<button id="exitTraining">返回主线</button></div>';
   if($('resumeTraining'))$('resumeTraining').onclick=closeModal;
+  if($('trialInspectTarget'))$('trialInspectTarget').onclick=()=>showModal('probability');
   if($('trialProjection'))$('trialProjection').onclick=()=>{game.settings.projection=projectionFactor()===1?'depth':'classic';resize();closeModal()};
   if($('compareTraining'))$('compareTraining').onclick=()=>beginTrainingRound(other);
   $('exitTraining').onclick=exitTraining;return;
@@ -1310,6 +1329,8 @@ function renderTrainingPanel(){
   '<div class="setting-row"><label for="trialLevel">首波敌方等级（后两波各 +3）</label><input id="trialLevel" type="number" min="1" max="993" value="'+clamp(game.p.level,1,993)+'"></div>'+
   '<div class="setting-row"><label for="trialRank">敌方品质</label><select id="trialRank">'+rarity.slice(0,8).map((r,i)=>'<option value="'+i+'">'+r.en+' · '+r.name+'</option>').join('')+'</select></div>'+
   '<div class="setting-row"><label for="trialBuild">演练方式</label><select id="trialBuild"><option value="free">自由演练，可切换构筑</option><option value="0">对照试装，先用 A</option><option value="1">对照试装，先用 B</option></select></div>'+
+  '<div class="setting-row"><label for="trialSamplePair">花径与赤砂演练配装</label><select id="trialSamplePair"><option value="">使用主线构筑</option>'+
+   Object.entries(CLASSIC_TRAINING_PAIRS).map(([id,pair])=>'<option value="'+id+'">临时 Lv61 · '+pair.map(key=>CLASSIC_TRAINING_BUILDS[key].name).join(' / ')+'</option>').join('')+'</select></div>'+
   '<p class="notice">对照试装锁定当前构筑，结算后可用另一构筑重试。两轮共享敌人配置和随机种子；操作不同仍会改变战局。三波总时限 180 秒。</p>'+
   '<div class="inspection-grid">'+Object.entries({...globalThis.PetalTrials.modes,seeded:SEEDED_TRAINING,desert:DESERT_TRAINING}).map(([id,cfg])=>'<article class="inspect-box"><strong>'+cfg.name+'</strong><p>'+cfg.description+'</p><button type="button" data-trial="'+id+'">进入'+cfg.name+'</button></article>').join('')+
   '<article class="inspect-box"><strong>'+BLACKTIDE_TRAINING.name+'</strong><p>'+BLACKTIDE_TRAINING.description+'</p>'+
@@ -1320,7 +1341,7 @@ function renderTrainingPanel(){
  b.querySelectorAll('[data-trial]').forEach(btn=>btn.onclick=()=>{
   if(!$('trialLevel').reportValidity())return;
   const deck=$('trialBuild').value;
-  void startTraining(btn.dataset.trial,$('trialLevel').value,$('trialRank').value,deck==='free'?null:Number(deck));
+  void startTraining(btn.dataset.trial,$('trialLevel').value,$('trialRank').value,deck==='free'?null:Number(deck),$('trialSamplePair').value);
  });
 }
 function trainingComparison(reports){
@@ -1383,6 +1404,10 @@ function skillVisual(type,radius=game.p.r+30){const effects=game.skillEffects||(
 const SET_FAMILIES={assault:{name:'锐袭',types:['stinger','fang','claw','magma'],min:2},fortress:{name:'堡垒',types:['shell','gear','root','cactus'],min:2},nature:{name:'共生',types:['leaf','rose','nectar','starpetal'],min:2},artillery:{name:'远程',types:['missile','grape','lightning'],min:2},scout:{name:'游猎',types:['wing','magnet','antenna'],min:2}};
 function computeSynergies(slots){const result={};for(const [name,def]of Object.entries(SET_FAMILIES)){let count=slots.filter(s=>def.types.includes(s.t)).length;if(count>=def.min)result[name]=count>=4?2:1}return result}
 function syner(name){return game.synergies?.[name]||0}
+function stormReaches(m,range){
+ const p=game.p;
+ return !m.dead&&(!m.classicField||fieldAllows(m.classicField,p))&&dist(m.x,m.y,p.x,p.y)<=range+m.r;
+}
 function activeSkill(name){if(!game.active||game.paused||game.dead||!Object.hasOwn(SKILL_CONFIG,name))return false;
  if((game.skills[name]||0)>game.time)return false;
  if(game.trial?.skillBudget===0){toast('训练主动技能次数已用完');return false}
@@ -1393,7 +1418,7 @@ function activeSkill(name){if(!game.active||game.paused||game.dead||!Object.hasO
  game.skills[name]=game.time+cfg.cooldown;
  if(name==='storm'){
   for(const m of map.living){
-   if(m.dead||m.classicField&&!fieldAllows(m.classicField,p)||dist(m.x,m.y,p.x,p.y)>cfg.range+m.r)continue;
+   if(!stormReaches(m,cfg.range))continue;
    damageMob(m,cfg.damage,m.x,m.y,false,'arcane');m.stunUntil=game.time+(mobs[m.t].guardian?cfg.guardianStun:cfg.stun);
   }
   skillVisual(name,cfg.range);
@@ -1883,14 +1908,14 @@ function settleEcology(map,event,mode){
  const draft={...event},bag={...game.bags};
  const award=E.settleEcologyEvent(draft,mode,new Set(),bag,99999,game.time);
  if(!award.ok)return false;
- const xp=questXP(award.grantedXP);
+ const configuredXP=award.grantedXP,xp=questXP(configuredXP);
  if(!updateFrontierProgress({eventSlot:event.slot},{...xp.fields,bag})){
   event.retryAt=game.time+2;return false;
  }
  Object.assign(event,draft);game.bags=bag;installQuestXP(xp);
  cleanEcologyWave(map,event);
- map.ecologyReceipt={...award,rule:globalThis.PetalRules.version};
- toast(event.name+' · +'+award.grantedXP+' XP · '+(award.overflow?'满仓，花瓣未发放':'花瓣 +1'));
+ map.ecologyReceipt={...award,configuredXP,grantedXP:xp.creditedXP,rule:globalThis.PetalRules.version};
+ toast(event.name+' · '+(xp.creditedXP?'+'+xp.creditedXP+' XP':'经验已达上限')+' · '+(award.overflow?'满仓，花瓣未发放':'花瓣 +1'));
  return true;
 }
 function updateEcology(map){
@@ -2196,10 +2221,13 @@ function damagePlayer(dmg,source='战斗伤害',channel='physical'){if(!Number.i
  if(game.p.armorLayers>0){protectedDamage=Math.max(1,protectedDamage-rootedArmor());game.p.armorLayers--;floating(game.p.x,game.p.y-58,'护甲抵挡','#d6f7eb')}const applied=Math.min(Math.max(0,game.p.hp),protectedDamage);if(applied>0){game.p.lastDamage={source,amount:applied};if(game.trial){game.trial.damageTaken+=applied;game.trial.received++}}game.p.hp-=protectedDamage;game.p.lastHit=game.time;game.p.glow=.5;floating(game.p.x,game.p.y-35,'−'+Math.ceil(applied),'#ffb1a6');if(game.p.hp<=0){game.p.hp=0;die()}return true}
 function questXP(gain,hpPerLevel=30){
  const gained=globalThis.PetalJourney.awardExperience(game.p.level,game.p.xp,gain,modernXP);
- if(game.frontier?.growth&&gained.level===F.LIMIT)gained.xp=0;
+ const capsFrontierXP=game.frontier?.growth&&gained.level===F.LIMIT;
+ const overflow=capsFrontierXP?gained.xp:0;
+ if(capsFrontierXP)gained.xp=0;
+ const creditedXP=game.p.level>=F.LIMIT?0:Math.max(0,Math.min(gain,1e9-game.p.xp)-overflow);
  const levels=gained.level-game.p.level,capacity=slotCapacity(gained.level),expanded=capacity>game.slots.length;
  const extend=slots=>expanded?Array.from({length:capacity},(_,i)=>slots[i]||{t:'basic',r:0}):slots;
- return {levels,expanded,fields:{p:{...gained,kills:game.p.kills,hp:Math.min(maxHP(gained.level),game.p.hp+hpPerLevel*levels)},
+ return {levels,expanded,creditedXP,fields:{p:{...gained,kills:game.p.kills,hp:Math.min(maxHP(gained.level),game.p.hp+hpPerLevel*levels)},
   slots:extend(game.slots),backupSlots:extend(game.backupSlots)}};
 }
 function installQuestXP({fields,expanded}){
@@ -2305,11 +2333,13 @@ function syncChronicleHUD(){
  action.classList.toggle('hidden',!o);
  if(o){const label=(o.type==='choose'?'选择':o.type==='scan'?'观察':CH.signals[o.action])+' · Y';if(action.textContent!==label)action.textContent=label}
 }
+let chroniclePanelDay;
 function renderChronicle(){
  $('panelTitle').textContent='剧情任务簿';
+ chroniclePanelDay=CH.day(realmNow());
  globalThis.PetalChronicleUI.render($('panelBody'),{
   state:game.chronicle||CH.fresh(),zone:game.zone,enabled:chronicleAvailable(),access:canEnterRegion,
-  currentNeed:game.p.level>=999?0:modernXP(game.p.level),day:CH.day(realmNow()),actor:id=>mobs[id]?.name||id,
+  currentNeed:game.p.level>=999?0:modernXP(game.p.level),day:chroniclePanelDay,actor:id=>mobs[id]?.name||id,
   canChoose:atChronicle,action:updateChronicle,
   follow(id){
    if(!updateChronicle(id,'pin'))return;
@@ -2889,13 +2919,14 @@ function loop(now){
   if(acc>=step)acc%=step;
  }
  else acc=0;
+ if(modal==='chronicle'&&!document.hidden&&CH.day(realmNow())!==chroniclePanelDay)renderModal();
  if(!game.active||playing||canvasDirty){render();canvasDirty=false}
  requestAnimationFrame(loop);
 }
 let panelPositions=new Map();
 function resetInterfaceState(){cancelCraftPresentation();craftSession++;craftOperation=null;lastCraftReceipt=null;document.body.classList.remove('tools-open','skills-open');for(const id of ['toolsMenuBtn','skillMenuBtn'])$(id).setAttribute('aria-expanded','false');panelPositions.clear();$('panelBody').scrollTop=0;selectedSlot=0;selectedDeck=0;bagPreviewKey=null;craftSelect=null;bagSearch='';bagRarity='all';bagSort='rarity';craftSearch='';craftRarity='all';craftReadyOnly=false;workshopPolicy='balanced'}
-function showModal(type){if(legacyProgress)type='legacyMigration';else if(game.trial)type=game.trial.result?'trialResult':'pause';craftSession++;cancelCraftPresentation();if(modal)panelPositions.set(modal,$('panelBody').scrollTop);modal=type;game.paused=true;resetInputs();$('panelLayer').classList.remove('hidden');$('ui').inert=true;renderModal();$('panelBody').scrollTop=panelPositions.get(type)||0;$('panelClose').focus({preventScroll:true})}
-function closeModal(){if(legacyProgress){logout();return}craftSession++;if(game.trial?.result){exitTraining();return}cancelCraftPresentation();if(modal)panelPositions.set(modal,$('panelBody').scrollTop);document.body.classList.remove('tools-open');$('toolsMenuBtn').setAttribute('aria-expanded','false');modal=null;$('panelLayer').classList.add('hidden');$('ui').inert=false;resetInputs();if(!game.dead){game.paused=false;canvas.focus({preventScroll:true})}}
+function showModal(type){if(legacyProgress)type='legacyMigration';else if(game.trial?.result)type='trialResult';else if(game.trial&&type!=='probability')type='pause';craftSession++;cancelCraftPresentation();if(modal)panelPositions.set(modal,$('panelBody').scrollTop);modal=type;game.paused=true;resetInputs();$('panelLayer').classList.remove('hidden');$('ui').inert=true;renderModal();$('panelBody').scrollTop=panelPositions.get(type)||0;$('panelClose').focus({preventScroll:true})}
+function closeModal(){if(legacyProgress){logout();return}if(game.trial&&modal==='probability'){showModal('pause');return}craftSession++;if(game.trial?.result){exitTraining();return}cancelCraftPresentation();if(modal)panelPositions.set(modal,$('panelBody').scrollTop);document.body.classList.remove('tools-open');$('toolsMenuBtn').setAttribute('aria-expanded','false');modal=null;$('panelLayer').classList.add('hidden');$('ui').inert=false;resetInputs();if(!game.dead){game.paused=false;canvas.focus({preventScroll:true})}}
 function openPanel(type,index){if(!game.active||game.dead)return;selectedSlot=index??0;selectedDeck=0;craftSelect=null;showModal(type)}let selectedSlot=0,selectedDeck=0,bagPreviewKey=null,craftSelect=null,codexChoice=null,codexFilter='all';
 function commitLoadout(bag,slots,backupSlots){
  const hp=Math.min(game.p.hp,maxHP(game.p.level,slots));
@@ -3089,18 +3120,27 @@ function renderCraftAnalysis(rate,stock,locked,outputCapacity=5){
  const a=globalThis.PetalRules.craftAnalysis(rate,stock,5,Math.min(5,outputCapacity)),pct=n=>(n*100).toFixed(2)+'%';
  return '<section class="probability-panel" id="craftProbability" aria-label="合成概率分析"><div class="section-title">概率工坊 · 规则 '+globalThis.PetalRules.version+'</div><div class="probability-grid"><div><small>最多5次内至少成功一次</small><strong>'+pct(a.success)+'</strong></div><div><small>本批期望产出</small><strong>'+a.outputs.toFixed(3)+' 张</strong></div><div><small>耗尽当前可用材料前成功</small><strong>'+pct(a.completion)+'</strong></div><div><small>持续补充材料的平均消耗</small><strong>'+a.meanCost.toFixed(2)+' 张</strong></div></div><p>95%完成预算：'+(a.q95===null?'超过计算范围':a.q95+' 张')+'。这是概率预算，不保证成功。'+(locked?'当前材料已锁定，以上为解除保护后的理论值。':'')+'独立固定概率；失败损失均匀1–4张；不足5张或产物满仓停止。产物空位 '+outputCapacity+'；持续补料预算假定至少一个产物空位。批量仍最多5次。</p>'+renderCraftDistribution(a.outputMass)+'</section>';
 }
-const HIT_BLOCK_LABELS={announcement:'换相保护',shield:'破盾前免伤','phase-limit':'阶段限伤',field:'需进入高危区'};
+const HIT_BLOCK_LABELS={announcement:'换相保护',shield:'破盾前免伤','phase-limit':'阶段限伤',field:'需进入高危区','storm-range':'超出风暴范围'};
 function renderDamageForecast(m){
  const ready=game.equipped.filter(e=>e.cd<=0&&e.hp>0),copies=activeCopies('prism');
- if(!ready.length)return '<p>花瓣正在装填，暂无可用接触预测。</p>';
- const R=globalThis.PetalRules,context=hitContext(m,'physical',true);
- const rows=ready.map(e=>{
-  const a=R.hitMoments(outgoingHitPower(m,rawPetalDamage(e),'physical'),copies,context);
-  const reason=a.outcomes.find(row=>row.p>0&&row.blockedReason)?.blockedReason;
-  return '<tr><th scope="row">'+pets[e.t].name+'</th><td data-forecast-applied="'+a.mean+'">'+a.mean.toFixed(2)+'</td><td>'+(a.killChance*100).toFixed(1)+'%</td><td>'+(HIT_BLOCK_LABELS[reason]||'—')+'</td></tr>';
- }).join('');
- const defense=m.frontier?'物理抗性 '+(context.resistance*100).toFixed(1)+'%':'固定护甲 '+context.armor.toFixed(2);
- return '<details class="contact-details"><summary>单击预计扣血 · '+ready.length+' 片可用</summary><table class="damage-table"><thead><tr><th>花瓣</th><th>期望伤害</th><th>击杀率</th><th>判定</th></tr></thead><tbody>'+rows+'</tbody></table><small>物理接触 · '+defense+'。按当前耐久、天赋、套装、暴击和目标状态逐击计算，再以剩余生命封顶。</small></details>';
+ const R=globalThis.PetalRules,physical=hitContext(m,'physical',true),arcane=hitContext(m,'arcane',true);
+ const row=(name,condition,a,skill='')=>{
+  const reason=a.outcomes.find(outcome=>outcome.p>0&&outcome.blockedReason)?.blockedReason;
+  return '<tr'+(skill?' data-forecast-skill="'+skill+'"':'')+'><th scope="row">'+name+'<small>'+condition+'</small></th>'+
+   '<td data-forecast-applied="'+a.mean+'">'+a.mean.toFixed(2)+'</td><td>'+(a.killChance*100).toFixed(1)+'%</td>'+
+   '<td>'+(HIT_BLOCK_LABELS[reason]||'—')+'</td></tr>';
+ };
+ const contacts=ready.map(e=>row(petalName(e.t,e.r),'物理接触',R.hitMoments(outgoingHitPower(m,rawPetalDamage(e),'physical'),copies,physical)));
+ const spells=['storm','volley'].map(id=>{
+  const cfg=skillProfile(id),cooldown=skillRemaining(id),condition=id==='storm'?'法术 · 风暴命中':'法术 · 单枚散射命中';
+  const context=id==='storm'&&!stormReaches(m,cfg.range)?{...arcane,blocking:arcane.blocking||'storm-range'}:arcane;
+  return row(cfg.name,condition+(cooldown>0?' · 冷却 '+cooldown.toFixed(1)+' s':''),R.hitMoments(outgoingHitPower(m,cfg.damage,'arcane'),0,context),id);
+ });
+ const defense=m.frontier?'物理抗性 '+(physical.resistance*100).toFixed(1)+'% · 法术抗性 '+(arcane.resistance*100).toFixed(1)+'%':
+  '固定护甲 '+physical.armor.toFixed(2);
+ return '<details class="contact-details"><summary>单击预计扣血</summary><table class="damage-table"><thead><tr><th>来源与通道</th><th>期望伤害</th><th>击杀率</th><th>判定</th></tr></thead><tbody>'+
+  [...contacts,...spells].join('')+'</tbody></table><small>'+defense+'。接触与弹体按单次命中计算，目标剩余生命为上限。散射须实际命中，风暴按当前距离判定。</small>'+
+  (!ready.length?'<small>花瓣正在装填，当前无可用接触攻击。</small>':'')+'</details>';
 }
 function dropProbabilityText(chance){
  return chance>0&&chance<.00001?'低于 0.001%':(chance*100).toFixed(3)+'%';
@@ -3108,22 +3148,31 @@ function dropProbabilityText(chance){
 function renderProbabilityLab(){
  const map=game.mapData[game.zone],p=game.p,near=map.living.filter(m=>!m.dead).sort((a,b)=>dist(a.x,a.y,p.x,p.y)-dist(b.x,b.y,p.x,p.y)).slice(0,6);
  const goal=game.goal,R=globalThis.PetalRules,now=realmNow();
- let html='<div class="atlas-intro"><span class="atlas-kicker">FIELD ATLAS</span><h3>看清每一次选择</h3><p>当前区域 · '+zones[game.zone].name+'。以下为合格击败的掉落分布，品质指数为 1.72^r。</p>'+(goal?'<p>追踪目标：<b>'+rarity[goal.r].name+' '+pets[goal.t].name+'</b> · 精确品质、至少一片。</p>':'<p>在背包设置收集目标可查看指定花瓣的掉落机会。</p>')+'</div><div class="encounter-grid">';
+ let html='<div class="atlas-intro"><span class="atlas-kicker">FIELD ATLAS</span><h3>看清每一次选择</h3>'+
+  (game.trial?'<p>独立演练 · '+game.trial.name+' · 无战利品</p><div class="route-list"><button id="trialBackToPause" type="button">返回训练暂停</button></div>':
+   '<p>当前区域 · '+zones[game.zone].name+'。以下为合格击败的掉落分布，品质指数为 1.72^r。</p>'+
+   (goal?'<p>追踪目标：<b>'+rarity[goal.r].name+' '+pets[goal.t].name+'</b> · 精确品质、至少一片。</p>':'<p>在背包设置收集目标可查看指定花瓣的掉落机会。</p>'))+
+  '</div><div class="encounter-grid">';
  for(const m of near){
   const spec=mobs[m.t],source=combatDropSource(m),direct=source.delivery==='inventory';
   const cooldown=direct?Math.max(0,(game.frontier?.cooldowns?.[game.zone]||0)-now):0;
-  const profile=R.describeDrop({...source,eligible:!game.trial&&!cooldown,queued:m.pendingGuardianReward,
-   accepts:(type,rank)=>(game.bags[inventoryKey(type,rank)]||0)<99999});
-  const stats=profile.moments((_,rank)=>rarity[rank].scale),target=goal?profile.target(goal.t,goal.r):null;
-  html+='<article class="probability-panel encounter-card"><div class="encounter-heading"><span class="creature-seal" aria-hidden="true">'+(spec.guardian?'✦':'❋')+'</span><div><h3>'+spec.name+'</h3><small>'+rarity[m.rank||0].en+' · LV '+m.level+' · '+Math.round(dist(m.x,m.y,p.x,p.y))+'</small></div></div><div class="encounter-moments"><div><small>期望品质价值</small><strong>'+stats.mean.toFixed(2)+'</strong></div><div><small>标准差</small><strong>'+Math.sqrt(stats.variance).toFixed(2)+'</strong></div></div>';
-  if(target)html+='<div class="goal-chance" data-goal-chance="'+target.probAtLeastOne+'"><div><span>至少获得一片 · 期望 '+target.expectedCount.toFixed(3)+' 片</span><b>'+dropProbabilityText(target.probAtLeastOne)+'</b></div><div class="chance-track" aria-hidden="true"><i style="width:'+(target.probAtLeastOne*100)+'%"></i></div></div>';
-  const delivery=game.trial?'训练 · 无战利品':direct
-   ?'一件直入背包 · 240 秒首领奖励间隔'+(cooldown?' · 剩余 '+Math.ceil(cooldown/1000)+' 秒':' · 需对应库存空位')
-   :'地面掉落'+(spec.guardian?' · 含守卫额外掉落':'');
-  html+='<p class="drop-families">掉落：'+[...new Set(spec.drop)].map(t=>pets[t].name).join('、')+' · '+delivery+'</p>'+renderDamageForecast(m)+'</article>';
+  html+='<article class="probability-panel encounter-card"><div class="encounter-heading"><span class="creature-seal" aria-hidden="true">'+(spec.guardian?'✦':'❋')+'</span><div><h3>'+spec.name+'</h3><small>'+rarity[m.rank||0].en+' · LV '+m.level+' · '+Math.round(dist(m.x,m.y,p.x,p.y))+'</small></div></div>';
+  if(!game.trial){
+   const profile=R.describeDrop({...source,eligible:!cooldown,queued:m.pendingGuardianReward,
+    accepts:(type,rank)=>(game.bags[inventoryKey(type,rank)]||0)<99999});
+   const stats=profile.moments((_,rank)=>rarity[rank].scale),target=goal?profile.target(goal.t,goal.r):null;
+   html+='<div class="encounter-moments"><div><small>期望品质价值</small><strong>'+stats.mean.toFixed(2)+'</strong></div><div><small>标准差</small><strong>'+Math.sqrt(stats.variance).toFixed(2)+'</strong></div></div>';
+   if(target)html+='<div class="goal-chance" data-goal-chance="'+target.probAtLeastOne+'"><div><span>'+(direct?'至少入库一片':'地面至少掉落一片')+' · 期望 '+target.expectedCount.toFixed(3)+' 片</span><b>'+dropProbabilityText(target.probAtLeastOne)+'</b></div><div class="chance-track" aria-hidden="true"><i style="width:'+(target.probAtLeastOne*100)+'%"></i></div></div>';
+   const delivery=direct
+    ?'一件直入背包 · 240 秒首领奖励间隔'+(cooldown?' · 剩余 '+Math.ceil(cooldown/1000)+' 秒':' · 需对应库存空位')
+    :'地面掉落'+(spec.guardian?' · 含守卫额外掉落':'');
+   html+='<p class="drop-families">掉落：'+[...new Set(spec.drop)].map(t=>pets[t].name).join('、')+' · '+delivery+'</p>';
+  }
+  html+=renderDamageForecast(m)+'</article>';
  }
  if(!near.length)html+='<p class="notice">附近暂无可分析的对手。</p>';
- html+='</div><div class="probability-panel atlas-notes"><h3>构筑与概率</h3><p>暴击率 '+(R.criticalChance(activeCopies('prism'))*100).toFixed(2)+'% · 普通敌人霜冻减速 '+((1-R.slowFactor(activeCopies('frost')))*100).toFixed(0)+'% · 守卫减半。</p><p>可持久掉落最高 Super。地面掉落要拾取后入库。预览读取当前战斗状态。</p><small>规则 '+R.version+'</small></div>';
+ html+='</div><div class="probability-panel atlas-notes"><h3>构筑与概率</h3><p>暴击率 '+(R.criticalChance(activeCopies('prism'))*100).toFixed(2)+'% · 普通敌人霜冻减速 '+((1-R.slowFactor(activeCopies('frost')))*100).toFixed(0)+'% · 守卫减半。</p>'+
+  (!game.trial?'<p>可持久掉落最高 Super。地面掉落要拾取后入库。</p>':'')+'<small>规则 '+R.version+'</small></div>';
  return html;
 }
 // Dialogs yield to the browser. Recheck the owner and view before continuing.
@@ -3218,6 +3267,7 @@ function renderModal(){
  const focus=document.activeElement,inside=$('panelBody').contains(focus)||$('panelFooter').contains(focus),position=$('panelBody').scrollTop;
  const identity=focus?.id,attributes=['data-equip','data-craft','data-slot','data-deck','data-policy','data-talent'],key=attributes.find(k=>focus?.hasAttribute(k)),value=key?focus.getAttribute(key):null;
  renderModalContents();if(modal==='craft'&&lastCraftReceipt)globalThis.PetalFeedback.renderCraft($('craftReceiptMount'),lastCraftReceipt,{color:rarity[lastCraftReceipt.rank+(lastCraftReceipt.success?1:0)].hex,motion:motionReduced()?'reduced':'auto'});paintPetalIcons($('panelBody'));paintCreatureIcons($('panelBody'));renderPanelFooter();$('panelBody').scrollTop=position;
+ if($('trialBackToPause'))$('trialBackToPause').onclick=closeModal;
  const target=identity?$(identity):key?$('panelBody').querySelector('['+key+'="'+CSS.escape(value)+'"]'):null;
  if(target&&!target.disabled&&!target.hidden&&focus!==document.activeElement)target.focus({preventScroll:true});else if(inside&&!focus.isConnected)$('panelClose').focus({preventScroll:true});
 }
@@ -3304,7 +3354,7 @@ function claimQuestReward(id){
  if(!game.guest&&!commitSave(draft)){toast('未领取：本机保存失败，奖励和进度保留原样；请导出备份后重试。');return false}
  game.bags=draft.bag;game.journal=draft.journal;installQuestXP(xp);
  renderModal();syncHud(true);
- toast('任务奖励：'+pets[q.petal].name+' × 2'+(levels?' · 升至 LV '+game.p.level:'')+(expanded?' · 双构筑槽位已解锁':''));
+ toast('任务奖励：'+pets[q.petal].name+' × 2'+(xp.creditedXP?' · +'+xp.creditedXP+' XP':'')+(levels?' · 升至 LV '+game.p.level:'')+(expanded?' · 双构筑槽位已解锁':''));
  return true;
 }
 function renderQuestJournal(b){
@@ -3315,7 +3365,8 @@ function renderQuestJournal(b){
   if(!frontierEnabled()&&isFrontier(id))continue;
   const j=game.journal[id],q=QUESTS[id],r=questReward(id),ready=j.kills>=q.goal,full=(game.bags[r.key]||0)>globalThis.PetalJourney.stackLimit-2;
   const route=expeditionRoute(game.zone,id);
-  html+='<article class="inspect-box"><strong>'+z.name+(id===game.zone?' · 当前':'')+'</strong><progress aria-label="'+z.name+'任务进度" max="'+q.goal+'" value="'+Math.min(j.kills,q.goal)+'"></progress><p>击败 '+Math.min(j.kills,q.goal)+' / '+q.goal+' · 守卫 '+(game.guardians[id]||0)+'</p><p>奖励：'+rarity[r.rank].name+' '+pets[q.petal].name+' × 2'+' · 实发 '+(game.p.level>=999?0:r.xp)+' XP'+(full?' · 需该品质库存预留两张容量':'')+'</p><div class="route-list"><button class="small-primary" type="button" data-claim="'+id+'" '+(!ready||j.claimed||full?'disabled':'')+'>'+(j.claimed?'已领取':!ready?'尚未完成':full?'需 2 张库存空位':'领取奖励')+'</button>'+(id!==game.zone&&route.length>1?'<button type="button" data-nav="'+id+'">追踪 · '+(route.length-1)+' 次传送</button>':'')+'</div></article>';
+  const xp=j.claimed?'':' · '+(ready?'可领 ':'完成后可领 ')+questXP(r.xp).creditedXP+' / '+r.xp+' XP';
+  html+='<article class="inspect-box"><strong>'+z.name+(id===game.zone?' · 当前':'')+'</strong><progress aria-label="'+z.name+'任务进度" max="'+q.goal+'" value="'+Math.min(j.kills,q.goal)+'"></progress><p>击败 '+Math.min(j.kills,q.goal)+' / '+q.goal+' · 守卫 '+(game.guardians[id]||0)+'</p><p>奖励：'+rarity[r.rank].name+' '+pets[q.petal].name+' × 2'+xp+(full?' · 需该品质库存预留两张容量':'')+'</p><div class="route-list"><button class="small-primary" type="button" data-claim="'+id+'" '+(!ready||j.claimed||full?'disabled':'')+'>'+(j.claimed?'已领取':!ready?'尚未完成':full?'需 2 张库存空位':'领取奖励')+'</button>'+(id!==game.zone&&route.length>1?'<button type="button" data-nav="'+id+'">追踪 · '+(route.length-1)+' 次传送</button>':'')+'</div></article>';
  }
  b.innerHTML=html+'</div>';
  $('chronicleOpen').onclick=()=>showModal('chronicle');$('journalMap').onclick=()=>showModal('map');$('journalCodex').onclick=()=>showModal('codex');

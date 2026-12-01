@@ -80,7 +80,16 @@ const probe=`window.balanceQA={
   try{for(let i=0;i<12;i++)node.innerHTML=renderProbabilityLab()}finally{rawPetalDamage=raw}
   const safe=state()===before,drop=node.querySelector('[data-goal-chance]'),
         predicted=Number(node.querySelector('[data-forecast-applied]').dataset.forecastApplied);
+  const stormRow=node.querySelector('[data-forecast-skill="storm"]');
+  const arcane=stormRow?Number(stormRow.querySelector('[data-forecast-applied]').dataset.forecastApplied):null;
+  const arcaneLabel=stormRow?.textContent??'';
   const amt=damageMob(m,100,m.x,m.y,true,'physical');
+  const beforeStorm=m.hp;
+  const cast=activeSkill('storm'),actualStorm=beforeStorm-m.hp;
+  const originalX=m.x;m.x=p.x+skillProfile('storm').range+m.r+1;
+  node.innerHTML=renderProbabilityLab();
+  const outsideStorm=node.querySelector('[data-forecast-skill="storm"]')?.textContent??'';
+  m.x=originalX;
   const next=PetalRules.rollCombatLoot(combatDropSource(m),game.random.loot);
   const oracle=PetalRules.streams(game.random.seed);
   for(let n=0;n<JSON.parse(before).random.counts.loot;n++)oracle.loot();
@@ -109,8 +118,50 @@ const probe=`window.balanceQA={
   p.dashIFrames=.2;const immune=!damagePlayer(10,'闪避中的法术','arcane')&&spare.cd===0;
   game.p.dashIFrames=0;game.p.lastHit=-100;game.talents.reload=5;
   damagePlayer(10,'法术复测','arcane');
-  return {safe,full,matchingLoot,label:drop.querySelector('b').textContent,drop:Number(drop.dataset.goalChance),predicted,amt,phase2,afterPhase,guarded,
+  return {safe,full,matchingLoot,label:drop.querySelector('b').textContent,drop:Number(drop.dataset.goalChance),predicted,amt,
+   arcane,arcaneLabel,cast,actualStorm,outsideStorm,phase2,afterPhase,guarded,
    lotus:{physical,physicalUntouched,loss,base:effect.damage*start,firstReload,secondReload,idempotent,immune,talentReload:spare.cd}};
+ },
+ hitSources(){
+  const R=globalThis.PetalRules;
+  const init=(zone,type,item,gap)=>{
+   if(zone==='blacktide'){
+    const save=baseSave();
+    initGame({...save,zone,p:{level:61,xp:0,hp:100},settings:{...save.settings,expeditions:true}},1100);
+   }else this.init(zone,1100,false,61);
+   const map=game.mapData[game.zone],p=game.p;
+   map.rocks=[];map.portals=[];map.nextTileSync=Infinity;game.nextSpawn=Infinity;
+   game.nextEventAt=game.nextFrontierAt=Infinity;
+   if(zone==='blacktide')p.x+=700;
+   const x=p.x+gap,y=p.y;
+   const m=zone==='blacktide'?FW.actor(zone,type,620,'champion',.65,x,y,game.time,++mobUid):
+    {...classicActor(zone,type,x,y,F.random(1100),{level:61,rank:0}),id:++mobUid};
+   Object.assign(m,{speed:0,shoot:Infinity,specialAt:Infinity});
+   const e={...game.equipped[0],t:item,r:0,hp:pets[item].hp,shotWait:0,x:p.x+92,y:p.y};
+   game.equipped=[e];map.living=[m];
+   return m;
+  };
+  const observed=(m,ticks)=>{
+   const hit=damageMob,hits=[];
+   damageMob=(...args)=>{
+    const applied=hit(...args);
+    if(args[0]===m&&applied>0)hits.push({channel:args[5]??'physical',raw:args[1],applied});
+    return applied;
+   };
+   try{for(let i=0;i<ticks;i++)update(1/60)}finally{damageMob=hit}
+   return hits;
+  };
+  const melee=init('garden','bee','basic',92);
+  melee.dmg=.5;melee.hp=melee.max=1e6;
+  const contact=observed(melee,1);
+  const ranged=init('blacktide','trenchRay','tideNeedle',320);
+  const arcane=hitContext(ranged,'arcane',true);
+  const shots=observed(ranged,60);
+  const predictedShot=shots.length?R.resolveHitAmount(outgoingHitPower(ranged,shots[0].raw,'arcane'),arcane).applied:null;
+  const poisoned=init('blacktide','trenchRay','basic',320);
+  poisoned.poison=12;poisoned.poisonTime=1;
+  const poison=observed(poisoned,2);
+  return {contact,shots,predictedShot,poison};
  },
  skillBoundary(){
   const map=game.mapData[game.zone];map.living=[];
@@ -137,6 +188,25 @@ const probe=`window.balanceQA={
     daily:CH.dailyXPBudget({day:4,xp:77},level===999?0:xpNeed(level),5)};
   })
  },
+ rollover(){
+  const clock=Date.now,day=21300;
+  let time=(day+1)*86400000-1;
+  Date.now=()=>time;
+  try{
+   game.chronicle=CH.fresh();game.chronicle.budget={day,xp:415};
+   showModal('chronicle');
+   const search=$('chronicleSearch');
+   search.value='s.garden.b.survey.1';
+   search.dispatchEvent(new Event('input'));search.focus();
+   const inspect=()=>({remaining:$('chronicleDailyXP').textContent,
+    award:Number($('chronicleCards').querySelector('[data-quest-xp]').dataset.questXp),
+    search:$('chronicleSearch').value,focused:document.activeElement.id});
+   const before=inspect(),snapshot=currentSaveSnapshot();
+   time++;
+   loop(performance.now());
+   return {before,after:inspect(),stateUnchanged:JSON.stringify(snapshot)===JSON.stringify(currentSaveSnapshot())};
+  }finally{Date.now=clock;closeModal()}
+ },
  trainingReady(){
   const t=game.trial;
   game.time=t.spawnAt;update(1/60);
@@ -151,6 +221,7 @@ const probe=`window.balanceQA={
   return game.trial.result;
  },
  trialFail(){die();return game.trial.result},
+ buildSample:()=>({level:game.p.level,deck:game.deck,slots:game.slots,backup:game.backupSlots,guest:game.guest}),
  saved:()=>JSON.stringify(currentSaveSnapshot()),
  refresh:()=>syncHud(true),
  show:showModal,
@@ -250,6 +321,10 @@ try{
  assert.ok(Math.abs(forecast.drop-.007870574668398885)<1e-12);
  assert.ok(Math.abs(forecast.amt-55.17705064993277)<1e-9);
  assert.equal(forecast.predicted,forecast.amt);
+ assert.ok(forecast.cast&&forecast.arcane>0,'single-hit forecast covers a ready spell');
+ assert.match(forecast.arcaneLabel,/法术/);
+ assert.ok(Math.abs(forecast.arcane-forecast.actualStorm)<1e-9,'storm forecast equals real spell damage');
+ assert.match(forecast.outsideStorm,/超出风暴范围/);
  assert.deepEqual(forecast.phase2,{phase:2,hp:.7});
  assert.equal(forecast.afterPhase,2);
  assert.deepEqual(forecast.guarded,['announcement','shield','shield']);
@@ -259,6 +334,15 @@ try{
  assert.equal(l.firstReload,3.8);
  assert.equal(l.secondReload,0);
  assert.ok(Math.abs(l.talentReload-2.85)<1e-9);
+ const hitSources=await page.evaluate(()=>balanceQA.hitSources());
+ evidence.cases.push({id:'BAL-02 multi-hit, automatic shot, periodic damage',...hitSources});
+ assert.equal(hitSources.contact.length,10);
+ assert.ok(hitSources.contact.every(hit=>hit.channel==='physical'));
+ assert.equal(hitSources.shots.length,1);
+ assert.equal(hitSources.shots[0].channel,'arcane');
+ assert.equal(hitSources.shots[0].applied,hitSources.predictedShot);
+ assert.equal(hitSources.poison.length,2);
+ assert.ok(hitSources.poison.every(hit=>hit.channel==='arcane'&&hit.raw===.2));
  await page.evaluate(()=>balanceQA.init('garden',42,false,61));
  const skills=await page.evaluate(()=>balanceQA.skillBoundary());
  evidence.cases.push({id:'BAL-06',...skills});
@@ -270,6 +354,14 @@ try{
  assert.equal(progress.at(-1).maxed.earned,499);
  assert.equal(progress.at(-1).maxed.spent,30);
  assert.equal(progress.at(-1).specialization,312);
+ await page.evaluate(()=>balanceQA.init('garden',42,false,30));
+ const rollover=await page.evaluate(()=>balanceQA.rollover());
+ evidence.cases.push({id:'BAL-09 live daily rollover',...rollover});
+ assert.deepEqual([rollover.before.remaining,rollover.after.remaining],['0 / 415 XP','415 / 415 XP']);
+ assert.equal(rollover.before.award,0);
+ assert.ok(rollover.after.award>0&&rollover.stateUnchanged);
+ assert.equal(rollover.after.search,rollover.before.search);
+ assert.equal(rollover.after.focused,'chronicleSearch');
  await page.evaluate(()=>{balanceQA.init('garden',42,false,61);balanceQA.show('trials')});
  const main=await page.evaluate(()=>balanceQA.saved());
  await page.locator('#trialBuild').selectOption('0');
@@ -281,6 +373,15 @@ try{
  assert.equal(battle.level,52);assert.equal(battle.radius,122);assert.equal(battle.hp,6034);assert.equal(battle.damage,197);
  assert.match(battle.title,/冲锋前摇/);
  await page.screenshot({path:out+'/desert-training.png'});
+ await page.evaluate(()=>balanceQA.show('pause'));
+ await page.locator('#trialInspectTarget').click({timeout:3000});
+ assert.match(await page.locator('#panelBody').innerText(),/独立演练.*无战利品/);
+ assert.ok(await page.locator('#panelLayer .panel-nav').isHidden());
+ assert.ok(await page.locator('[data-forecast-skill="volley"]').count());
+ await page.locator('.contact-details summary').first().click();
+ await page.screenshot({path:out+'/desert-target-forecast.png'});
+ await page.locator('#trialBackToPause').click();
+ await page.locator('#resumeTraining').click();
  assert.equal(await page.evaluate(()=>balanceQA.trialWin()),'won');
  await page.locator('#compareTraining').click();
  await page.evaluate(()=>balanceQA.trainingReady());
@@ -288,6 +389,30 @@ try{
  assert.match(await page.locator('#trialComparison').textContent(),/耐久损失/);
  await page.locator('#exitTraining').click();
  assert.equal(await page.evaluate(()=>balanceQA.saved()),main);
+ await page.evaluate(()=>{balanceQA.init('garden',42,false,12);balanceQA.show('trials')});
+ const beforePreset=await page.evaluate(()=>balanceQA.saved());
+ await page.locator('#trialBuild').selectOption('0');
+ await page.locator('#trialSamplePair').selectOption('guard-mobile');
+ await page.locator('[data-trial="desert"]').click();
+ await page.locator('#confirmAccept').click();
+ await page.waitForFunction(()=>document.querySelector('#saveText').textContent.includes('训练'));
+ const preset=await page.evaluate(()=>balanceQA.buildSample());
+ assert.equal(preset.level,61);
+ assert.equal(preset.guest,true);
+ assert.equal(preset.slots.length,10);
+ assert.deepEqual(preset.slots.map(s=>s.r),Array(10).fill(3));
+ assert.deepEqual(preset.backup.map(s=>s.r),Array(10).fill(3));
+ assert.ok(preset.slots.some(s=>s.t==='shell')&&preset.backup.some(s=>s.t==='wing'));
+ await page.evaluate(()=>balanceQA.trainingReady());
+ assert.equal(await page.evaluate(()=>balanceQA.trialFail()),'failed');
+ await page.locator('#compareTraining').click();
+ const other=await page.evaluate(()=>balanceQA.buildSample());
+ assert.deepEqual(other.slots,preset.backup);
+ assert.deepEqual(other.backup,preset.slots);
+ await page.evaluate(()=>balanceQA.show('pause'));
+ await page.locator('#exitTraining').click();
+ assert.equal(await page.evaluate(()=>balanceQA.saved()),beforePreset);
+ evidence.cases.push({id:'BAL-06 temporary comparison',level:preset.level,deckA:preset.slots,deckB:other.slots});
  assert.deepEqual(errors,[]);
  console.log('Balance browser PASS, '+evidence.maps.length+' map configurations, '+evidence.cases.length+' cases, 5 viewports; '+browser.version());
 }finally{
