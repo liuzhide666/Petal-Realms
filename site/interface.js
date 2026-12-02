@@ -5,7 +5,8 @@ let fallback=null,news=null,checkedAt=null,loading=null,welcomeResolve=null,aski
 function closeWelcome(){if($('welcomeDialog').open)$('welcomeDialog').close()}
 function paintNews(state){
  const root=$('releaseHighlights');root.replaceChildren();const x=news||fallback;if(!x)return;
- $('releaseVersion').textContent='V'+x.version+(x.buildId?' · '+x.buildId:'');$('releaseTitle').textContent=x.title;
+ $('releaseVersion').textContent='V'+x.version;$('releaseTitle').textContent=x.title;
+ const build=$('releaseBuild');build.hidden=!x.buildId;build.textContent=x.buildId?'构建 '+x.buildId:'';
  $('developerName').textContent=x.developer;$('developerIntro').textContent=x.introduction;
  $('releaseDate').textContent='公告更新：'+new Date(x.updatedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})+'（北京时间）';
  for(const text of x.highlights){const li=document.createElement('li');li.textContent=text;root.append(li)}

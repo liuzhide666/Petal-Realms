@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "version": "1.1.0",
-  "buildId": "pollen-route-preview.1",
+  "buildId": "pollen-route-preview.2",
   "title": "花粉寻径 · 路线与战斗反馈候选",
   "developer": "Petal Realms 开发者",
   "introduction": "在花园营地练习守势点亮信标或清场，再沿花粉路标前往密蕊花丛。返营后可以查看实际战斗与事件结算。",
-  "updatedAt": "2026-12-02T14:20:00Z",
+  "updatedAt": "2026-12-02T14:45:06Z",
   "highlights": [
     "花园增加花粉寻径。可先练习两种走法，再出发实战。两种实战方式共用一次生态结算。",
     "信标点亮、结算和返营出现花瓣效果。闪电花瓣产生有效连锁伤害时，会在命中之间画出电弧。",

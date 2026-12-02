@@ -111,13 +111,13 @@
     },
     {
       "path": "site/index.html",
-      "bytes": 433222,
-      "sha256": "0f2a59bdc373d26f08d810f39732896c17137870fced7ed99de02306b33c8a61"
+      "bytes": 433254,
+      "sha256": "5a7599fd7e3f05bde5dcaf1babee4e5785cafa96d66a7492f4cd26b1a591b1e2"
     },
     {
       "path": "site/interface.js",
-      "bytes": 4144,
-      "sha256": "0730c002f9c2a7f4b8135425639ea76236150474f9747cd44fe64f946a1448af"
+      "bytes": 4219,
+      "sha256": "2e667bf680d51d0f7c120ef79de3dcced0128e4bc4297ee616b53227826dbf5d"
     },
     {
       "path": "site/journey.js",
@@ -127,7 +127,7 @@
     {
       "path": "site/release.json",
       "bytes": 1824,
-      "sha256": "65b954aa6cda580301d69abbf7f477b8877c8bd1c2b1be70632e158ef0a7bb36"
+      "sha256": "247697460d7ebfa4fa65e4a79d022508cd28dbe42d5311962e10d64b1f5868bd"
     },
     {
       "path": "site/route-challenges.css",
@@ -2844,27 +2844,27 @@
     {
       "path": "site/interface.js",
       "name": "refresh",
-      "line": 14
+      "line": 15
     },
     {
       "path": "site/interface.js",
       "name": "welcome",
-      "line": 20
+      "line": 21
     },
     {
       "path": "site/interface.js",
       "name": "ask",
-      "line": 26
+      "line": 27
     },
     {
       "path": "site/interface.js",
       "name": "install",
-      "line": 31
+      "line": 32
     },
     {
       "path": "site/interface.js",
       "name": "buildIdentity",
-      "line": 43
+      "line": 44
     },
     {
       "path": "site/journey.js",

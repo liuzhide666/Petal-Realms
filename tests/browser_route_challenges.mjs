@@ -178,7 +178,7 @@ try{
  const [download]=await Promise.all([observe.waitForEvent('download'),observe.locator('#pollenDownload').click()]);
  const review=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
  assert.equal(review.eventId,home.event.id);
- assert.equal(review.release.buildId,'pollen-route-preview.1');
+ assert.equal(review.release.buildId,'pollen-route-preview.2');
  assert.equal(review.reward.clueCredited,true);
  assert.equal(review.reward.grantedXP,home.run.reward.grantedXP);
  assert.ok(review.observationSeconds>review.encounterSeconds&&review.observationSeconds>0);
