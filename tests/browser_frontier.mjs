@@ -572,6 +572,23 @@ try{
   assert.equal(r.stock,99999);assert.equal(r.receipt.grantedItem,0);
   assert.ok(r.receipt.grantedXP>=130&&r.unchanged);
  });
+ await check('a maximum-level ecology receipt reports only the reward actually credited',async()=>{
+  await action('init',{zone:'desert',p:{level:999,xp:0},settings:{expeditions:true}});
+  const r=await action('ecology','explore'),state=await action('state');
+  assert.equal(state.level,999);assert.equal(state.xp,0);
+  assert.equal(r.receipt.grantedXP,0);
+  assert.ok(r.receipt.configuredXP>=155);
+  assert.equal(r.receipt.grantedItem,1);
+  assert.ok(r.unchanged);
+  const profile={zone:'desert',p:{level:998,xp:0},settings:{expeditions:true},frontier:{ruleset:'frontier-1',growth:true}};
+  await action('init',profile);
+  profile.p.xp=(await action('state')).need-3;
+  await action('init',profile);
+  const finish=await action('ecology','explore'),capped=await action('state');
+  assert.equal(capped.level,999);assert.equal(capped.xp,0);
+  assert.equal(finish.receipt.grantedXP,3);
+  assert.ok(finish.receipt.configuredXP>=155&&finish.unchanged);
+ });
  await check('gear variants change combat at the rarity gate while saving the original item IDs',async()=>{
   const slots=[{t:'stinger',r:2},{t:'shell',r:2},{t:'wing',r:2}];
   await action('init',{p:{level:30},slots,settings:{movement:'keyboard'}});

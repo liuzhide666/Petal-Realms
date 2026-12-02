@@ -3,10 +3,68 @@
 const colors={storm:'#efe1a2',volley:'#a2dbea',barrier:'#b7dbed',heal:'#b7e5ab',overdrive:'#f4cb82'};
 function ring(c,r,color,width=2){c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke()}
 function leaf(c,x,y,angle,size,color){c.save();c.translate(x,y);c.rotate(angle);c.fillStyle=color;c.beginPath();c.ellipse(0,0,size,size*.4,0,0,TAU);c.fill();c.restore()}
+function petal(c,x,y,angle,size,fill,vein){
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(size,size);
+ c.beginPath();c.moveTo(-1,0);
+ c.bezierCurveTo(-.32,-.94,.96,-.9,1,.02);c.bezierCurveTo(.74,.7,-.48,.65,-1,0);
+ c.closePath();c.fillStyle=fill;c.fill();
+ c.strokeStyle=vein;c.lineWidth=.1;
+ c.beginPath();c.moveTo(-.72,.05);c.quadraticCurveTo(-.03,-.28,.54,-.06);c.stroke();c.restore();
+}
+function petalBurst(c,r,q,{low,reduced}){
+ const count=reduced?5:low?7:17,spread=reduced?.58:.24+q*.87;
+ ring(c,r*spread,'#fbdcaa',reduced?2:2.6);
+ for(let i=0;i<count;i++){
+  const a=i*2.39996+(reduced?0:q*.7),d=r*spread*(.48+.52*((i*13)%17)/16);
+  const fill=['#ffd3da','#ffe7ac','#9de8bf','#fff2d2'][i%4];
+  petal(c,Math.cos(a)*d,Math.sin(a)*d,a+.8,4+i%4,fill,'#fff8e3');
+ }
+}
+function bolt(c,e,q,{low,reduced}){
+ const dx=e.endX-e.x,dy=e.endY-e.y,d=Math.hypot(dx,dy);
+ if(!Number.isFinite(d)||d<1)return;
+ const count=low||reduced?4:7;
+ c.rotate(Math.atan2(dy,dx));c.beginPath();c.moveTo(0,0);
+ for(let i=1;i<count;i++){
+  const width=Math.min(16,d*.18),jitter=(i%2?1:-1)*width*(.45+.55*(i*7%5)/4);
+  c.lineTo(d*i/count,jitter);
+ }
+ c.lineTo(d,0);
+ if(!low&&!reduced){
+  c.strokeStyle='#a294f06e';c.lineWidth=11-5*q;c.stroke();
+ }
+ c.strokeStyle='#c2b6ff';c.lineWidth=4-1.7*q;c.stroke();
+ c.strokeStyle='#fff3e9';c.lineWidth=1.6;c.stroke();
+ if(!reduced){
+  c.strokeStyle='#e1cbff';c.lineWidth=1.2;
+  for(let i=1;i<=3;i++){
+   const x=d*i/4,y=i%2?-1:1;
+   c.beginPath();c.moveTo(x,0);c.lineTo(x+d*.08,y*12);c.lineTo(x+d*.17,y*6);c.stroke();
+  }
+ }
+}
+function beacon(c,point,time,{done=false,low=false,reduced=false}={}){
+ c.save();c.translate(point.x,point.y);
+ const core=done?'#ecfbc0':'#ffddb5',edge=done?'#bce9ad':'#e7b4ca';
+ c.fillStyle='#203c32';c.beginPath();c.ellipse(0,0,31,16,0,0,TAU);c.fill();
+ c.strokeStyle=edge;c.lineWidth=1.8;c.stroke();
+ const rise=done?2:0;
+ c.strokeStyle=core;c.lineWidth=2;c.beginPath();c.moveTo(0,8);c.quadraticCurveTo(-4,-8,0,-24-rise);c.stroke();
+ const count=low||reduced?3:5;
+ for(let i=0;i<count;i++){
+  const a=i*TAU/count+(reduced?0:time*.35),d=done?17:12;
+  petal(c,Math.cos(a)*d,-22+Math.sin(a)*d*.65,a,9,edge,core);
+ }
+ c.fillStyle=core;c.beginPath();c.arc(0,-22-rise,done?6:4,0,TAU);c.fill();
+ c.restore();
+}
 function draw(c,e,time,{low=false,reduced=false}={}){
- const age=time-e.start;if(age<0||age>=e.duration)return false;const q=age/e.duration,color=colors[e.type];if(!color)return false;
+ const age=time-e.start;if(age<0||age>=e.duration)return false;const q=age/e.duration,color=colors[e.type];
+ if(!color&&e.type!=='petals'&&e.type!=='lightning')return false;
  c.save();c.translate(e.x,e.y);c.globalAlpha=(1-q)*.75;c.lineCap='round';
- if(e.type==='storm'){
+ if(e.type==='petals')petalBurst(c,e.radius,q,{low,reduced});
+ else if(e.type==='lightning')bolt(c,e,q,{low,reduced});
+ else if(e.type==='storm'){
   // This is an afterimage of the instantaneous hit radius, not another damage wave.
   ring(c,e.radius,color,1.7);const count=low||reduced?3:7;
   for(let i=0;i<count;i++){c.save();c.rotate(i*TAU/count+(reduced?0:q*1.8));c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.arc(0,0,e.radius*.76,i*.07,.6+i*.07);c.stroke();c.restore()}
@@ -33,5 +91,5 @@ function buffs(c,p,state,time,{low=false,reduced=false}={}){
  c.restore();return active.length;
 }
 function projectile(c,s){c.save();c.translate(s.x,s.y);c.rotate(Math.atan2(s.vy,s.vx));c.fillStyle=colors.volley;c.strokeStyle='#ebf2d5';c.lineWidth=1.3;c.beginPath();c.moveTo(s.radius+1,0);c.lineTo(-s.radius,-s.radius*.65);c.lineTo(-s.radius*.5,0);c.lineTo(-s.radius,s.radius*.65);c.closePath();c.fill();c.stroke();c.restore()}
-globalThis.PetalEffects=Object.freeze({draw,buffs,projectile});
+globalThis.PetalEffects=Object.freeze({draw,buffs,projectile,beacon});
 })();

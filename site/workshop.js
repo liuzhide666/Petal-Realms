@@ -18,7 +18,8 @@ function plan(bag,slots,defs,policy){
 function release(x){
  const text=s=>typeof s==='string'&&s.length>0&&s.length<=240&&!/[<>\x00-\x08]/.test(s);
  if(!x||x.schema!==1||!/^\d+\.\d+\.\d+$/.test(x.version)||!text(x.title)||!text(x.developer)||!text(x.introduction)||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(x.updatedAt)||!Number.isFinite(Date.parse(x.updatedAt))||!Array.isArray(x.highlights)||!x.highlights.length||x.highlights.length>20||!x.highlights.every(text))return null;
- return {schema:1,version:x.version,title:x.title,developer:x.developer,introduction:x.introduction,updatedAt:x.updatedAt,highlights:[...x.highlights]};
+ if(x.buildId!==undefined&&(typeof x.buildId!=='string'||!/^[a-z0-9][a-z0-9.-]{0,63}$/.test(x.buildId)))return null;
+ return {schema:1,version:x.version,buildId:x.buildId??null,title:x.title,developer:x.developer,introduction:x.introduction,updatedAt:x.updatedAt,highlights:[...x.highlights]};
 }
 globalThis.PetalWorkshop=Object.freeze({plan,release,weights});
 })();
