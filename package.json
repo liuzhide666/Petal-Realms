@@ -1,7 +1,7 @@
 {
   "name": "petal-realms",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "scripts": {
     "test:api": "node --test tests/cloudflare_api.test.mjs",

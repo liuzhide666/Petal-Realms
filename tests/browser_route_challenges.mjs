@@ -5,6 +5,7 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 
 const require=createRequire(import.meta.url);
+const release=JSON.parse(fs.readFileSync('site/release.json','utf8'));
 const {chromium}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES
  ?process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright':'playwright');
 const probe=`window.routeQA={
@@ -178,7 +179,7 @@ try{
  const [download]=await Promise.all([observe.waitForEvent('download'),observe.locator('#pollenDownload').click()]);
  const review=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
  assert.equal(review.eventId,home.event.id);
- assert.equal(review.release.buildId,'pollen-route-preview.2');
+ assert.deepEqual(review.release,{version:release.version,buildId:release.buildId});
  assert.equal(review.reward.clueCredited,true);
  assert.equal(review.reward.grantedXP,home.run.reward.grantedXP);
  assert.ok(review.observationSeconds>review.encounterSeconds&&review.observationSeconds>0);

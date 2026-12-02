@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "scope": "Active executable assets, versions, rules and named declarations; lexical anchors omit anonymous callbacks.",
   "fileCount": 32,
   "files": [
@@ -21,28 +21,28 @@
     },
     {
       "path": "docs/standard/mechanisms.json",
-      "bytes": 202170,
-      "sha256": "e700d4c27503bbc680c3c8a0ee856bef52c98221be6d9b2ddbed0c97bd1bce13"
+      "bytes": 202162,
+      "sha256": "1998a73529ea75bdbb726dc3dbdd56e1a2968b4e64a6d7916f06a72539881ef7"
     },
     {
       "path": "docs/standard/ruleset.json",
       "bytes": 760,
-      "sha256": "8a56621f8f3dedec7b97b93dbc45913f7872df6a015f006400462f587c5b2da5"
+      "sha256": "ddfbfb3e8f1c0eff67111b67058d6ad3cf5fd54930ce9d304bb97a83c90a2e6d"
     },
     {
       "path": "functions/api/[[path]].js",
       "bytes": 16873,
-      "sha256": "38a63148e170a5195d55b565b55f9e8e4eb2c5ec85c6d7b0a225fe3b099c5713"
+      "sha256": "eab518173e4b83a5f348c702d35fa1b3caec652b72ab2855690b56c604b44da6"
     },
     {
       "path": "package-lock.json",
       "bytes": 49447,
-      "sha256": "25c33a7ac5defe20e3b49873f9fb8a64c40532b37db12b3591d5b44599631b7e"
+      "sha256": "f928b3852dd85e407fe4d672ec98fb26d90d5e5f5b25c71ab124481a24723891"
     },
     {
       "path": "package.json",
       "bytes": 588,
-      "sha256": "ccf6f9ef10417ad1c2d2b9c2823a46d2817bb9c9549722e14bc9c1141120ac36"
+      "sha256": "fc2399766924fb6ff94335870dc0b166eae5495e8c8bf6cb7d172f8a1a7787de"
     },
     {
       "path": "site/_headers",
@@ -111,8 +111,8 @@
     },
     {
       "path": "site/index.html",
-      "bytes": 433254,
-      "sha256": "5a7599fd7e3f05bde5dcaf1babee4e5785cafa96d66a7492f4cd26b1a591b1e2"
+      "bytes": 433230,
+      "sha256": "66fdaf659037035d6bdf5ea81aaf7b7014c264a295c971a151914ca485d28525"
     },
     {
       "path": "site/interface.js",
@@ -126,8 +126,8 @@
     },
     {
       "path": "site/release.json",
-      "bytes": 1824,
-      "sha256": "247697460d7ebfa4fa65e4a79d022508cd28dbe42d5311962e10d64b1f5868bd"
+      "bytes": 1924,
+      "sha256": "7ed0d69fb7cfbea9c18b629bd7547371e8c2bab642015d2ed664d2973f079f33"
     },
     {
       "path": "site/route-challenges.css",
@@ -142,7 +142,7 @@
     {
       "path": "site/rules.js",
       "bytes": 12053,
-      "sha256": "3e82289462f9e09987ca96022019da9936c66950ead8387bd5097252a426ebe9"
+      "sha256": "ea00b819ea94cf34f5965bbe40239469c4c067ec2ab7ae1f47115ae0371c79c6"
     },
     {
       "path": "site/save-store.js",
@@ -5877,7 +5877,7 @@
     ]
   },
   "rules": {
-    "version": "1.1.0",
+    "version": "1.1.1",
     "critical": {
       "perCopy": 0.15,
       "cap": 0.6,
@@ -5921,8 +5921,8 @@
   "mechanismContracts": {
     "standard": "PR-STD-003",
     "edition": "3.5",
-    "ruleset": "1.1.0",
-    "scope": "V1.1.0 expedition candidate and accumulated rules; original proposals retain P status",
+    "ruleset": "1.1.1",
+    "scope": "V1.1.1 Pollen Route and accumulated rules; original proposals retain P status",
     "records": [
       {
         "id": "M001",

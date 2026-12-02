@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const read=path=>fs.readFileSync(path,'utf8');
+const json=path=>JSON.parse(read(path));
+const {version}=json('package.json');
+const lock=json('package-lock.json');
+const release=json('site/release.json');
+const html=read('site/index.html');
+const api=read('functions/api/[[path]].js');
+
+assert.equal(lock.version,version);
+assert.equal(lock.packages[''].version,version);
+assert.equal(release.version,version);
+assert.equal(json('docs/standard/ruleset.json').version,version);
+assert.equal(json('docs/standard/mechanisms.json').ruleset,version);
+assert.equal(api.match(/\bok:true,version:'([0-9.]+)',provider:'cloudflare'/)?.[1],version);
+const embedded=html.match(/PetalUI\.install\((\{[^\n]+?\})\)\(\)\.then/);
+assert.ok(embedded,'Opening dialog needs a bundled release announcement');
+assert.deepEqual(JSON.parse(embedded[1]),release);
+const references=[...html.matchAll(/(?:src|href)="[^"?]+\?v=([^"]+)"/g)];
+assert.ok(references.length>=20,'Versioned assets must appear in the page');
+for(const reference of references)assert.equal(reference[1],version,reference[0]);
+console.log('Release identity matches the Worker, public files, bundled announcement and versioned assets');
