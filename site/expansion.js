@@ -222,6 +222,7 @@
    Object.freeze({ kind: 'oasisPulse', name: '背风涌泉', warning: 4, combatGoal: 5, exploreBeacons: 2, xp: 155, petal: 'cactus' })
   ])
  });
+ const ecologySlot = time => Math.floor(time / 480000);
 
  function createEcologyEvent(zone, seed, slot, startTime = 0) {
   if (!Object.hasOwn(ECOLOGY_CATALOG, zone) || !Number.isSafeInteger(seed) ||
@@ -579,6 +580,7 @@
   PILOT_ZONES,
   VARIANT_PETALS,
   ECOLOGY_CATALOG,
+  ecologySlot,
   BOSS_PHASES,
   protectsSafeRoute,
   protectsRoute,

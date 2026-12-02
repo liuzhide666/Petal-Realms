@@ -5,7 +5,7 @@ let fallback=null,news=null,checkedAt=null,loading=null,welcomeResolve=null,aski
 function closeWelcome(){if($('welcomeDialog').open)$('welcomeDialog').close()}
 function paintNews(state){
  const root=$('releaseHighlights');root.replaceChildren();const x=news||fallback;if(!x)return;
- $('releaseVersion').textContent='V'+x.version;$('releaseTitle').textContent=x.title;
+ $('releaseVersion').textContent='V'+x.version+(x.buildId?' · '+x.buildId:'');$('releaseTitle').textContent=x.title;
  $('developerName').textContent=x.developer;$('developerIntro').textContent=x.introduction;
  $('releaseDate').textContent='公告更新：'+new Date(x.updatedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})+'（北京时间）';
  for(const text of x.highlights){const li=document.createElement('li');li.textContent=text;root.append(li)}
@@ -40,5 +40,6 @@ function install(feed){
  setInterval(()=>{if(!document.hidden&&$('welcomeDialog').open)void refresh()},60000);
  return welcome;
 }
-globalThis.PetalUI=Object.freeze({install,welcome,refresh,ask});
+function buildIdentity(){return fallback?{version:fallback.version,buildId:fallback.buildId}:null;}
+globalThis.PetalUI=Object.freeze({install,welcome,refresh,ask,buildIdentity});
 })();

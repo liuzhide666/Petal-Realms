@@ -36,3 +36,15 @@
 
 /expansion.js
   Cache-Control: no-cache, must-revalidate
+
+/effects.js
+  Cache-Control: no-cache, must-revalidate
+
+/chronicle-content.js
+  Cache-Control: no-cache, must-revalidate
+
+/route-challenges.js
+  Cache-Control: no-cache, must-revalidate
+
+/route-challenges.css
+  Cache-Control: no-cache, must-revalidate

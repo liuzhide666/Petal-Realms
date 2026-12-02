@@ -1,6 +1,6 @@
 # Petal Realms · 花瓣之境
 
-当前源码版本为 **V1.1.0 · 岔路与黑潮**，处于候选验证。正式站运行 V1.0.3。[正式入口](https://petal-realms.pages.dev/) · [V1.1.0 验证与回退](docs/qa/V1.1.0_CONTINUATION.md)
+正式站为 **V1.1.0 · 岔路与黑潮**。本分支的花粉寻径构建标识为 `pollen-route-preview.1`。在花园的路线卡可练习守势点灯与清场，实战返营后可下载本次复盘。[正式入口](https://petal-realms.pages.dev/) · [花粉寻径候选验收](docs/qa/V1.2_POLLEN_ROUTE.md)
 
 在「边境远征」开启扩区，再用世界地图追踪花园或沙漠的支路。战术训练提供黑潮守卫双构筑演练和种子 1100 的花径挑战。花瓣变体可在背包工作台查看。
 

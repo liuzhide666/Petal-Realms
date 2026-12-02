@@ -4,7 +4,7 @@ const start=h.indexOf('// V5.7 independent original tuning:'),end=h.indexOf('fun
 const creature={t:'wasp',x:100,y:100,hp:200,max:200,rank:3,tier:1,r:20,level:18};
 const c={console,Math,Date,TAU:Math.PI*2,W:6800,H:5000,mobs:{wasp:{guardian:false},ant:{drop:['basic'],hp:50,dmg:10},soldier:{hp:90,dmg:12,size:18,speed:90},mantis:{hp:95,dmg:14,size:18,speed:90}},zones:{garden:{drop:0,mob:['ant']}},
 game:{active:true,paused:false,dead:false,time:12,zone:'garden',skills:{},skillBuffs:{},synergies:{},p:{x:100,y:100,hp:50,level:11,angle:0,r:20},mapData:{garden:{living:[creature],rocks:[],portals:[]}},friendlyShots:[],bullets:[],drops:[],particles:[]},
-maxHP:()=>100,petalDamageMultiplier:()=>1,damageMob:(m,d)=>{m.hp-=d},pulse:()=>{},floating:()=>{},toast:()=>{},screenFx:()=>{},
+maxHP:()=>100,petalDamageMultiplier:()=>1,damageMob:(m,d)=>{m.hp-=d},activePollenRoute:()=>null,pulse:()=>{},floating:()=>{},toast:()=>{},screenFx:()=>{},
 clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),dist:(a,b,c,d)=>Math.hypot(a-c,b-d),nearbyRocks:()=>[],spawnMob:()=>{},mobUid:1};
 vm.createContext(c);vm.runInContext(h.slice(start,end),c);const run=e=>vm.runInContext(e,c);let n=0;function ok(v,msg){assert.ok(v,msg);n++}
 for(const [mob,type] of [['wasp','sniper'],['scorpion','venom'],['beetle','charger'],['queenAnt','summon'],['ember','nova'],['barrel','shield']])ok(run("traitOf("+JSON.stringify(mob)+")")===type,'special type '+mob);

@@ -14,6 +14,7 @@ check(W.plan({a:2,b:2},['c','c'],defs,'sustain').slots.every(x=>x==='b'),'sustai
 for(const invalid of [{a:-1},{a:Infinity},{a:1.5},{unknown:1}])assert.throws(()=>W.plan(invalid,['a'],defs,'attack'));
 assert.throws(()=>W.plan({},['a'],defs,'unknown'));
 const feed=JSON.parse(fs.readFileSync('site/release.json'));check(W.release(feed)!==null,'bundled announcement validates');
+check(W.release(feed).buildId===feed.buildId&&W.release({...feed,buildId:7})===null,'build identity validation');
 for(const bad of [null,{...feed,version:'<img src=x>'},{...feed,highlights:['<script>']},{...feed,updatedAt:'yesterday'},{...feed,highlights:new Array(21).fill('x')}])check(W.release(bad)===null,'untrusted feed rejected');
 console.log(JSON.stringify({passed,scope:'pure planner conservation and announcement boundary'}));
 
