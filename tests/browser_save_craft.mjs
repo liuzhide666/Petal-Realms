@@ -12,7 +12,8 @@ const probe=`window.__saveCraftQA={
  failOnly(){game.bags={'basic@0':14};game.random.craft=()=>.99;craftSelect='basic@0';showModal('craft');},
  protect(){game.protectedPetals['basic@7']=true;renderModal();},
  source(){game.bags['basic@7']=5;renderModal();},
- ordinary(n){game.bags={'basic@0':n};craftSelect='basic@0';renderModal();}
+ ordinary(n){game.bags={'basic@0':n};craftSelect='basic@0';renderModal();},
+ region(stock){game.journal.garden.kills=12;game.bags['leaf@1']=stock;showModal('quests');}
 };`;
 const html=fs.readFileSync(root+'/index.html','utf8').replaceAll('requestAnimationFrame(loop);','').replace('})();</script>',probe+'\n})();</script>');
 const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost');if(u.pathname.startsWith('/api/')){res.setHeader('Content-Type','application/json');res.end('{"account":null}');return}const f=u.pathname==='/'?null:path.join(root,path.basename(u.pathname));if(f&&!fs.existsSync(f)){res.writeHead(404);res.end();return}res.setHeader('Content-Type',u.pathname.endsWith('.js')?'text/javascript':u.pathname.endsWith('.css')?'text/css':u.pathname.endsWith('.json')?'application/json':'text/html;charset=utf-8');res.end(f?fs.readFileSync(f):html)});
@@ -55,6 +56,13 @@ try{for(const[label,width,height,mobile]of [['desktop',1280,800,false],['phone',
  await page.evaluate(()=>__saveCraftQA.start());await page.evaluate(()=>__saveCraftQA.failOnly());await page.locator('#allCraft').click();await page.locator('#confirmAccept').click();await page.waitForFunction(()=>!!__saveCraftQA.state().receipt);
  s=await page.evaluate(()=>__saveCraftQA.state());check(label+' all failures are bounded and counted',s.bag['basic@0']===2&&s.receipt.spent===12&&s.receipt.failed===3);
  await page.locator('#craftSkip').click();check(label+' failed outcome explicitly says no new petals',(await page.locator('#craftReceipt').innerText()).includes('未生成新花瓣'));
+ await page.evaluate(()=>__saveCraftQA.region(99998));
+ check(label+' regional award requires two open places',await page.locator('[data-claim="garden"]').isDisabled());
+ await page.evaluate(()=>__saveCraftQA.region(0));
+ await page.locator('[data-claim="garden"]').click();
+ check(label+' regional claim records exact inventory', (await page.evaluate(()=>__saveCraftQA.state())).bag['leaf@1']===2);
+ check(label+' claimed regional card shows credited EXP and item count',await page.locator('[data-region-receipt="garden"]').count()===1);
+ check(label+' credited regional reward can be reviewed',/60 XP.*2 片/.test(await page.locator('[data-region-receipt="garden"]').innerText()));
  check(label+' no runtime errors',errors.length===0);await page.close();
 }
 console.log(JSON.stringify({passed:checks.length,total:checks.length}));

@@ -1638,7 +1638,7 @@ function commitSave(snapshot){
  return true;
 }
 function manualSaveProgress(){const saved=saveGame();toast(game.guest?'游客进度不会保存':saved?(cfAccount||cloudSession?'本机已保存；云端状态请查看存档提示':'本机进度已保存'):'保存失败，请立即导出当前进度');return saved}
-function initGame(saved,trainingSeed=null){if(!game.active)recentTrialReports.length=0;game.trial=null;game.pollenRoute=null;game.skillEffects=[];resetInterfaceState();leaveParty();const seed=trainingSeed??crypto.getRandomValues(new Uint32Array(1))[0];game.random=globalThis.PetalRules.streams(seed);game.time=0;game.nextSpawn=1.3;const a=saved&&typeof saved==='object'?saved:baseSave();
+function initGame(saved,trainingSeed=null){if(!game.active)recentTrialReports.length=0;game.trial=null;game.pollenRoute=null;game.regionReceipts={};game.skillEffects=[];resetInterfaceState();leaveParty();const seed=trainingSeed??crypto.getRandomValues(new Uint32Array(1))[0];game.random=globalThis.PetalRules.streams(seed);game.time=0;game.nextSpawn=1.3;const a=saved&&typeof saved==='object'?saved:baseSave();
 game.chronicle=trainingSeed===null&&a.chronicle&&CH.valid(a.chronicle)?CH.copy(a.chronicle):null;
 game.chronicleElapsed=0;game.chronicleHolds={};globalThis.PetalChronicleUI.reset();
 game.zone=classicZones.has(a.zone)?a.zone:'garden';game.mapData={};game.p=newPlayer();
@@ -3887,6 +3887,7 @@ function claimQuestReward(id){
  const draft={...currentSaveSnapshot(),...xp.fields,bag:{...game.bags,[r.key]:n+2},journal:{...game.journal,[id]:{...j,claimed:true}}};
  if(!game.guest&&!commitSave(draft)){toast('未领取：本机保存失败，奖励和进度保留原样；请导出备份后重试。');return false}
  game.bags=draft.bag;game.journal=draft.journal;installQuestXP(xp);
+ game.regionReceipts[id]={xp:xp.creditedXP,type:q.petal,rank:r.rank,count:2};
  renderModal();syncHud(true);
  toast('任务奖励：'+pets[q.petal].name+' × 2'+(xp.creditedXP?' · +'+xp.creditedXP+' XP':'')+(levels?' · 升至 LV '+game.p.level:'')+(expanded?' · 双构筑槽位已解锁':''));
  return true;
@@ -3899,8 +3900,9 @@ function renderQuestJournal(b){
   if(!frontierEnabled()&&isFrontier(id))continue;
   const j=game.journal[id],q=QUESTS[id],r=questReward(id),ready=j.kills>=q.goal,full=(game.bags[r.key]||0)>globalThis.PetalJourney.stackLimit-2;
   const route=expeditionRoute(game.zone,id);
+  const receipt=game.regionReceipts[id];
   const xp=j.claimed?'':' · '+(ready?'可领 ':'完成后可领 ')+questXP(r.xp).creditedXP+' / '+r.xp+' XP';
-  html+='<article class="inspect-box"><strong>'+z.name+(id===game.zone?' · 当前':'')+'</strong><progress aria-label="'+z.name+'任务进度" max="'+q.goal+'" value="'+Math.min(j.kills,q.goal)+'"></progress><p>击败 '+Math.min(j.kills,q.goal)+' / '+q.goal+' · 守卫 '+(game.guardians[id]||0)+'</p><p>奖励：'+rarity[r.rank].name+' '+pets[q.petal].name+' × 2'+xp+(full?' · 需该品质库存预留两张容量':'')+'</p><div class="route-list"><button class="small-primary" type="button" data-claim="'+id+'" '+(!ready||j.claimed||full?'disabled':'')+'>'+(j.claimed?'已领取':!ready?'尚未完成':full?'需 2 张库存空位':'领取奖励')+'</button>'+(id!==game.zone&&route.length>1?'<button type="button" data-nav="'+id+'">追踪 · '+(route.length-1)+' 次传送</button>':'')+'</div></article>';
+  html+='<article class="inspect-box"><strong>'+z.name+(id===game.zone?' · 当前':'')+'</strong><progress aria-label="'+z.name+'任务进度" max="'+q.goal+'" value="'+Math.min(j.kills,q.goal)+'"></progress><p>击败 '+Math.min(j.kills,q.goal)+' / '+q.goal+' · 守卫 '+(game.guardians[id]||0)+'</p><p>奖励：'+rarity[r.rank].name+' '+pets[q.petal].name+' × 2'+xp+(full?' · 需该品质库存预留两张容量':'')+'</p>'+(receipt?'<p data-region-receipt="'+id+'">已到账 '+receipt.xp+' XP · '+rarity[receipt.rank].name+' '+pets[receipt.type].name+' '+receipt.count+' 片</p>':'')+'<div class="route-list"><button class="small-primary" type="button" data-claim="'+id+'" '+(!ready||j.claimed||full?'disabled':'')+'>'+(j.claimed?'已领取':!ready?'尚未完成':full?'需 2 张库存空位':'领取奖励')+'</button>'+(id!==game.zone&&route.length>1?'<button type="button" data-nav="'+id+'">追踪 · '+(route.length-1)+' 次传送</button>':'')+'</div></article>';
  }
  b.innerHTML=html+'</div>';
  $('chronicleOpen').onclick=()=>showModal('chronicle');$('journalMap').onclick=()=>showModal('map');$('journalCodex').onclick=()=>showModal('codex');
