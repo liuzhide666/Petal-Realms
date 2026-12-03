@@ -1,13 +1,14 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const html=fs.readFileSync('site/index.html','utf8'),start=html.indexOf('async function cfFlush('),end=html.indexOf('function cfConfigure(',start);
+const syncStatus=html.slice(html.indexOf("let cfSyncNote="),html.indexOf('function cfQueue('));
 function setup(error){
  const pending={owner:'A',baseRevision:1,payload:{version:5}};
- const raw=JSON.stringify(pending),schedules=[],status={textContent:''};let stored=raw;
- const c={cfBusy:false,cfConflict:false,cfAccount:{id:'A'},cfPending:pending,cfEpoch:1,cfRevision:1,cfRetry:0,cfCloudBaseline:null,
+ const raw=JSON.stringify(pending),schedules=[],status={textContent:''},panel={textContent:''};let stored=raw;
+ const c={cfBusy:false,cfConflict:false,cfAccount:{id:'A',displayName:'Fixture'},cfPending:pending,cfEpoch:1,cfRevision:1,cfRetry:0,cfCloudBaseline:null,game:{trial:null},
   cfAPI:async()=>{if(error)throw error;return {revision:2}},cfOutboxKey:id=>'outbox-'+id,
   localStorage:{getItem:()=>stored,setItem:(k,v)=>{stored=v},removeItem:()=>{stored=null}},
-  $:()=>status,cfSchedule:delay=>schedules.push(delay??1500)};
- vm.runInNewContext(html.slice(start,end),c);return {c,pending,raw,schedules,status,stored:()=>stored};
+  $:id=>id==='cfAccountStatus'?panel:status,cfSchedule:delay=>schedules.push(delay??1500)};
+ vm.runInNewContext(syncStatus+html.slice(start,end),c);return {c,pending,raw,schedules,status,panel,stored:()=>stored};
 }
 for(const status of [400,401,403,409,413])test('save '+status+' preserves outbox without automatic retry',async()=>{
  const t=setup(Object.assign(Error('rejected'),{status}));await t.c.cfFlush();
@@ -27,6 +28,8 @@ test('successful in-flight save rebases and schedules the newer generation',asyn
 });
 test('successful current generation clears only matching outbox',async()=>{
  const t=setup();await t.c.cfFlush();assert.equal(t.c.cfPending,null);assert.equal(t.stored(),null);assert.equal(t.schedules.length,0);
+ assert.equal(t.status.textContent,'云端已同步');
+ assert.match(t.panel.textContent,/云端版本 2/);
 });
 
 test('weak network and superseding input keep the latest snapshot until the second commit',async()=>{
