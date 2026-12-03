@@ -40,8 +40,10 @@ try{for(const[label,width,height,mobile]of [['desktop',1280,800,false],['phone',
  check(label+' finished run can be reread on main',/四面楚歌/.test(await page.locator('#panelBody').innerText())&&/训练完成/.test(await page.locator('#panelBody').innerText()));
  await page.evaluate(()=>__trialQA.pause());await page.locator('#trainingFromPause').click();await page.locator('[data-trial="laststand"]').click();await page.locator('#confirmAccept').click();await page.waitForFunction(()=>__trialQA.trial()?.type==='laststand');
  check(label+' backwater starts at 35 percent HP',await page.evaluate(()=>PetalRealmsInfo.snapshot().hp)===35);
+ check(label+' warning labels the remaining and total skill budget',/剩余技能 3\/3/.test(await page.locator('#eventRibbon').innerText()));
  const skill=await page.evaluate(()=>__trialQA.skills());check(label+' shared skill budget cannot be exceeded',skill.budget===0&&skill.denied&&skill.cooldown===0);
  check(label+' exhausted training skills are not labeled ready',await page.locator('[data-active="overdrive"]').isDisabled()&&/次数用尽/.test(await page.locator('[data-active="overdrive"]').innerText()));
+ check(label+' exhausted budget is visible in the warning',/剩余技能 0\/3/.test(await page.locator('#eventRibbon').innerText()));
  await page.evaluate(()=>{__trialQA.advance(.5);__trialQA.fatal()});check(label+' fatal hit ends trial',(await page.evaluate(()=>__trialQA.trial())).result==='failed');const visuals=await page.evaluate(()=>__trialQA.visuals());check(label+' terminal trial clears active visual state',visuals.effects===0&&visuals.buffs.length===0);
  await page.locator('#exitTraining').focus();await page.keyboard.press('Enter');
  check(label+' new deliberate keyboard action returns main progress',await page.evaluate(()=>__trialQA.snapshot())===original);

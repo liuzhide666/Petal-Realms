@@ -1244,7 +1244,9 @@ function beginTrainingRound(loadout){
  game.trial={runId:'trial-'+(++trialSequence),type,name:cfg.name,loadout,wave:1,cleared:0,phase:'warning',spawnAt:rules.limits.warning,
   buildSource:samplePair?'classic-preset':type==='blacktide'&&preset?'blacktide-preset':'main-copy',
   skillLimit:cfg.skills,
-  baseLevel:type==='blacktide'?620:type==='desert'?52:level,rank:type==='desert'?5:rank,skillBudget:cfg.skills,activeSkills:0,damageDealt:0,damageTaken:0,activeHealing:0,passiveHealing:0,hits:0,received:0,durabilityLost:0,picks:0,slotTime:0,readyTime:0,skillUses:{},combatTime:0,
+  baseLevel:type==='blacktide'?620:type==='desert'?52:level,rank:type==='desert'?5:rank,
+  skillBudget:cfg.skills,activeSkills:0,damageDealt:0,combatDamage:0,firstHitTick:null,
+  damageTaken:0,activeHealing:0,passiveHealing:0,hits:0,received:0,durabilityLost:0,picks:0,slotTime:0,readyTime:0,skillUses:{},combatTime:0,
   breached:!cfg.breach,plan,result:null,times:[]};
  game.nextSpawn=Infinity;game.nextEventAt=Infinity;game.p.hp=Math.max(1,Math.round(maxHP()*cfg.health));
  game.p.r=bodyRadius();$('saveText').textContent='训练 · 不写主线';$('userBadge').textContent=cfg.name;
@@ -1270,11 +1272,14 @@ function recordTrialResult(result,reason,outcome=result){
  if(!t)return null;
  if(t.report)return t.report;
  t.result=result;t.reason=reason;t.elapsed=game.time;
+ const ecology=t.type==='pollen'?game.mapData.garden.ecology:null;
  const report=Object.freeze({
   schema:1,ruleVersion:globalThis.PetalRules.version,buildId:globalThis.PetalUI.buildIdentity()?.buildId??null,
   runId:t.runId,type:t.type,name:t.name,seed:trainingState.seed,buildSource:t.buildSource,level:game.p.level,
   deck:t.loadout,result,reason,outcome,cleared:t.cleared,waves:trainingWaves(t.type),phase:t.phase,kills:game.p.kills,
   method:t.method??null,elapsedTicks:Math.round(t.elapsed*60),combatTicks:Math.round(t.combatTime*60),
+  firstHitTick:t.firstHitTick,combatDamage:t.combatDamage,
+  objectives:ecology?Object.freeze({lit:ecology.exploreDone,beacons:ecology.exploreBeacons,kills:ecology.combatDone,goal:ecology.combatGoal}):null,
   hpPercent:game.p.hp/maxHP()*100,damageTaken:t.damageTaken,damageDealt:t.damageDealt,activeSkills:t.activeSkills,
   activeHealing:t.activeHealing,passiveHealing:t.passiveHealing,hits:t.hits,received:t.received,picks:t.picks,
   durabilityLost:t.durabilityLost,slotTime:t.slotTime,readyTime:t.readyTime,skillLimit:t.skillLimit,skillBudget:t.skillBudget,
@@ -1355,9 +1360,11 @@ function trialResultLabel(result){
 }
 function trialReportDetails(report){
  const combatTime=report.combatTicks/60;
+ const objective=report.objectives;
  return '完成 '+report.cleared+' / '+report.waves+' 波 · 击败 '+report.kills+
+  (objective?'<br>信标 '+objective.lit+'/'+objective.beacons+' · 清场 '+objective.kills+'/'+objective.goal:'')+
   '<br>总用时 '+(report.elapsedTicks/60).toFixed(1)+' 秒 · 作战用时 '+combatTime.toFixed(1)+' 秒'+
-  '<br>有效伤害 '+Math.round(report.damageDealt)+' · 有效输出/秒 '+(combatTime>0?(report.damageDealt/combatTime).toFixed(1):'—')+
+  '<br>有效伤害 '+Math.round(report.damageDealt)+' · 作战输出/秒 '+(combatTime>0?(report.combatDamage/combatTime).toFixed(1):'—')+
   '<br>实际承伤 '+Math.round(report.damageTaken)+' · 主动治疗 '+Math.round(report.activeHealing)+
   (report.times.length?'<br>单场实战 '+report.times.map(n=>n.toFixed(1)+' 秒').join(' / '):'')+
   '<br>主动技能：已用 '+report.activeSkills+(report.skillBudget===null?' 次':' 次 · 剩余 '+report.skillBudget+'/'+report.skillLimit)+
@@ -1505,9 +1512,14 @@ function stormReaches(m,range){
  const p=game.p;
  return !m.dead&&(!m.classicField||fieldAllows(m.classicField,p))&&dist(m.x,m.y,p.x,p.y)<=range+m.r;
 }
+function skillRestriction(name){
+ if(game.trial?.skillBudget===0)return '训练次数用尽';
+ const remaining=skillRemaining(name);
+ return remaining>0?'冷却 '+Math.ceil(remaining)+'s':null;
+}
 function activeSkill(name){if(!game.active||game.paused||game.dead||!Object.hasOwn(SKILL_CONFIG,name))return false;
- if((game.skills[name]||0)>game.time)return false;
- if(game.trial?.skillBudget===0){toast('训练主动技能次数已用完');return false}
+ const unavailable=skillRestriction(name);
+ if(unavailable){toast(SKILL_CONFIG[name].name+' · '+unavailable);return false}
  const cfg=skillProfile(name),p=game.p,map=game.mapData[game.zone];
  if(name==='heal'&&cfg.heal<=0){toast('生命已满，无需治疗 · 未消耗冷却');return false}
  const t=game.trial,route=activePollenRoute();
@@ -1531,7 +1543,8 @@ function activeSkill(name){if(!game.active||game.paused||game.dead||!Object.hasO
  if(name==='barrier'){game.skillBuffs.barrier=game.time+cfg.duration;pulse(p.x,p.y,'#cde3fb',12)}
  if(name==='heal'){p.hp+=cfg.heal;if(t)t.activeHealing+=cfg.heal;if(route)route.healing+=cfg.heal;floating(p.x,p.y-60,'+'+Math.round(cfg.heal*10)/10+' HP','#affbcd')}
  if(name==='overdrive'){game.skillBuffs.overdrive=game.time+cfg.duration;pulse(p.x,p.y,'#ffe19b',16)}
- if(name!=='storm')skillVisual(name);toast('主动技能 · '+cfg.name);return true
+ if(name!=='storm')skillVisual(name);
+ updateSkillDock();toast('主动技能 · '+cfg.name);return true;
 }
 function skillRemaining(name){return Math.max(0,(game.skills[name]||0)-game.time)}
 const WORLD_EVENTS={swarm:{name:'群落入侵',duration:24,weight:28},treasure:{name:'稀有花瓣雨',duration:25,weight:18},bloodmoon:{name:'危险狂潮',duration:30,weight:21},renewal:{name:'复苏季风',duration:24,weight:18},meteor:{name:'落星预警',duration:21,weight:15}};
@@ -2679,7 +2692,15 @@ function damageMob(m,dmg,x,y,quiet=false,channel='physical'){
  if(m.dead||game.dead||!fieldAllows(m.classicField,game.p))return 0;
  const hit=globalThis.PetalRules.resolveHitAmount(outgoingHitPower(m,dmg,channel),hitContext(m,channel));
  if(hit.damage<=0)return 0;
- const applied=hit.applied,route=activePollenRoute();if(route){route.effectiveDamage+=applied;if(route.stage==='encounter')route.encounterDamage+=applied}if(game.trial){game.trial.damageDealt+=applied;if(applied>0)game.trial.hits++}m.hp-=hit.damage;announceGiantPhase(m);m.hit=.12;m.aggroUntil=game.time+8;if(applied>0&&!quiet)floating(x,y,'−'+Math.round(applied),'#fff4c2');if(!quiet)combatFeedback(m,x,y,applied);if(m.hp<=0){
+ const applied=hit.applied,route=activePollenRoute();if(route){route.effectiveDamage+=applied;if(route.stage==='encounter')route.encounterDamage+=applied}if(game.trial){
+  const trial=game.trial;
+  trial.damageDealt+=applied;
+  if(trial.phase==='combat')trial.combatDamage+=applied;
+  if(applied>0){
+   trial.hits++;
+   trial.firstHitTick??=Math.round(game.time*60);
+  }
+ }m.hp-=hit.damage;announceGiantPhase(m);m.hit=.12;m.aggroUntil=game.time+8;if(applied>0&&!quiet)floating(x,y,'−'+Math.round(applied),'#fff4c2');if(!quiet)combatFeedback(m,x,y,applied);if(m.hp<=0){
  const settled=m.frontier&&m.encounter&&!game.trial;
  if(settled&&!settleFrontierGuardian(m)){m.hp=1;m.settleRetryAt=game.time+2;return applied}
  m.dead=true;noteClassicDeath(m);if(settled){pulse(m.x,m.y,mobs[m.t].color,14);return applied}
@@ -3208,13 +3229,13 @@ function desertRetreatPoint(){
  if(dist(arena.x,arena.y,p.x,p.y)>arena.radius+580&&dist(point.x,point.y,p.x,p.y)>450)return null;
  return {...point,r:32};
 }
-function updateSkillDock(){let active=0;const descriptions=[];for(const btn of document.querySelectorAll('[data-active]')){const id=btn.dataset.active,r=skillRemaining(id),remaining=Math.max(0,(game.skillBuffs[id]||0)-game.time),label=SKILL_CONFIG[id];btn.disabled=r>0||game.trial?.skillBudget===0;btn.dataset.state=remaining>0?'active':r>0?'cooldown':'ready';btn.style.setProperty('--skill-ready',Math.max(0,1-r/effectiveSkillCooldown(id))*100+'%');const text=remaining>0?'生效 '+remaining.toFixed(1)+'s · 冷却 '+Math.ceil(r)+'s':game.trial?.skillBudget===0?'训练次数用尽':r>0?'冷却 '+Math.ceil(r)+'s':'就绪';if(btn.querySelector('small').textContent!==text)btn.querySelector('small').textContent=text;btn.setAttribute('aria-label',label.name+' · '+text);if(remaining>0){active++;descriptions.push(label.name+' '+remaining.toFixed(1)+'秒')}}$('skillMenuBtn').textContent=active?'技能 · '+active+'生效':'技能';$('skillMenuBtn').setAttribute('aria-label','技能'+(descriptions.length?' · '+descriptions.join('，'):''));const names=Object.entries(SET_FAMILIES).filter(([id])=>syner(id)).map(([id,v])=>v.name+' '+syner(id)+'级');$('synergyLabel').textContent='套装：'+(names.join(' · ')||'尚未激活');const e=game.worldEvent,t=game.trial,c=game.frontierEvent,eco=game.mapData[game.zone].ecology;
+function updateSkillDock(){let active=0;const descriptions=[];for(const btn of document.querySelectorAll('[data-active]')){const id=btn.dataset.active,r=skillRemaining(id),remaining=Math.max(0,(game.skillBuffs[id]||0)-game.time),label=SKILL_CONFIG[id];const unavailable=skillRestriction(id);btn.disabled=!!unavailable;btn.dataset.state=remaining>0?'active':r>0?'cooldown':'ready';btn.style.setProperty('--skill-ready',Math.max(0,1-r/effectiveSkillCooldown(id))*100+'%');const text=remaining>0?'生效 '+remaining.toFixed(1)+'s · 冷却 '+Math.ceil(r)+'s':(unavailable||'就绪');if(btn.querySelector('small').textContent!==text)btn.querySelector('small').textContent=text;btn.setAttribute('aria-label',label.name+' · '+text);if(remaining>0){active++;descriptions.push(label.name+' '+remaining.toFixed(1)+'秒')}}$('skillMenuBtn').textContent=active?'技能 · '+active+'生效':'技能';$('skillMenuBtn').setAttribute('aria-label','技能'+(descriptions.length?' · '+descriptions.join('，'):''));const names=Object.entries(SET_FAMILIES).filter(([id])=>syner(id)).map(([id,v])=>v.name+' '+syner(id)+'级');$('synergyLabel').textContent='套装：'+(names.join(' · ')||'尚未激活');const e=game.worldEvent,t=game.trial,c=game.frontierEvent,eco=game.mapData[game.zone].ecology;
  const stage=eco&&E.ecologyPhase(eco,game.time),near=eco&&dist(game.p.x,game.p.y,eco.x,eco.y)<780;
  const ecoNotice=near&&['warning','active','settled'].includes(stage);
  const branch=!t&&frontierEnabled()?E.branchState(game.zone,game.p.x,game.p.y,game.time):null;
  $('eventRibbon').classList.toggle('hidden',!e&&!t&&!c&&!ecoNotice&&!branch);
  if(t?.type==='pollen'){
-  $('eventRibbon').textContent=t.phase==='return'?'花粉寻径练习 · 返回营地':
+  $('eventRibbon').textContent=t.phase==='return'?(t.method==='explore'?'信标 '+eco.exploreDone+'/'+eco.exploreBeacons:'清场 '+eco.combatDone+'/'+eco.combatGoal)+' · 返回营地':
    stage==='warning'?'花粉寻径练习 · '+Math.ceil(eco.warningUntil-game.time)+'秒后开始':
    '练习 · 守势信标 '+eco.exploreDone+'/'+eco.exploreBeacons+' 或 击败 '+eco.combatDone+'/'+eco.combatGoal+' · '+Math.max(0,Math.ceil(eco.expiresAt-game.time))+'秒';
   return;
@@ -3231,7 +3252,7 @@ function updateSkillDock(){let active=0;const descriptions=[];for(const btn of d
  if(branch){
   $('eventRibbon').textContent=branch.name+(branch.damage||game.zone==='blacktide'?' ◈ 法术':'')+' · '+BRANCH_PHASE_LABELS[branch.phase]+' '+Math.ceil(branch.remaining)+'秒 · '+branch.field.hint;
   return;
- }if(t){$('eventRibbon').textContent=t.name+' · '+t.wave+'/'+trainingWaves(t.type)+'波 · '+(t.plan.breachRequired?(t.breached?'突破✓ · ':['向右突破','向下突破','向左突破','向上突破'][((Math.round(t.plan.opening/(Math.PI/2))%4)+4)%4]+' · '):'')+(t.phase==='warning'?'预警 '+Math.max(0,t.spawnAt-game.time).toFixed(1)+'s':'剩余 '+game.mapData[game.zone].living.filter(m=>!m.dead).length)+(t.skillBudget!==null?' · 技能 '+t.skillBudget+'次':'');$('saveText').textContent='训练 · 不写主线'}else if(e)$('eventRibbon').textContent='事件 · '+WORLD_EVENTS[e.type].name+' · '+Math.ceil(e.until-game.time)+'s';}
+ }if(t){$('eventRibbon').textContent=t.name+' · '+t.wave+'/'+trainingWaves(t.type)+'波 · '+(t.plan.breachRequired?(t.breached?'突破✓ · ':['向右突破','向下突破','向左突破','向上突破'][((Math.round(t.plan.opening/(Math.PI/2))%4)+4)%4]+' · '):'')+(t.phase==='warning'?'预警 '+Math.max(0,t.spawnAt-game.time).toFixed(1)+'s':'剩余 '+game.mapData[game.zone].living.filter(m=>!m.dead).length)+(t.skillLimit!==null?' · 剩余技能 '+t.skillBudget+'/'+t.skillLimit+(t.phase==='warning'?' · 预警可用':''):'');$('saveText').textContent='训练 · 不写主线'}else if(e)$('eventRibbon').textContent='事件 · '+WORLD_EVENTS[e.type].name+' · '+Math.ceil(e.until-game.time)+'s';}
 function syncHud(force=false){if(!game.active)return;const p=game.p,z=zones[game.zone],band=regionBand(p.x,p.y);syncChronicleHUD();syncPollenHUD();updateSkillDock();updateCollectionGoal();$('partyBtn').classList.toggle('hidden',!cloudSession);$('orbitBtn').textContent='环绕 '+(p.orbitDirection===-1?'↺':'↻')+' H';$('orbitBtn').setAttribute('aria-label','反转花瓣环绕方向，当前'+(p.orbitDirection===-1?'逆时针':'顺时针'));$('hpFill').style.width=clamp(p.hp/maxHP()*100,0,100)+'%';$('xpFill').style.width=(p.level>=999?100:clamp(p.xp/modernXP(p.level)*100,0,100))+'%';$('hpText').textContent=Math.ceil(p.hp)+' / '+Math.ceil(maxHP())+' HP';$('xpText').textContent=p.level>=999?(game.frontier?.growth?'荣誉 '+game.frontier.honor:'等级已满'):Math.floor(p.xp)+' / '+modernXP(p.level)+' XP';$('levelBadge').textContent='LV '+p.level;$('kills').textContent='击败 '+p.kills+(game.combo.count>=2?' · 连杀 '+game.combo.count:'');$('bodyDamage').textContent='本体伤害 '+Math.round(9+p.level*.4);$('slotSummary').textContent='花瓣 × '+game.slots.length;$('zoneLabel').textContent=game.trial?game.trial.name:z.name+' '+z.en;$('zoneFlavor').textContent=game.trial?'独立演练 · 主线已暂停':z.flavor;const field=game.mapData[game.zone].classicFields?.find(f=>dist(p.x,p.y,f.x,f.y)<f.radius+200);$('zoneTier').textContent=game.trial?rarity[game.trial.rank].en+' · LV '+(game.trial.baseLevel+(game.trial.type==='blacktide'?0:(game.trial.wave-1)*3)):field?field.range+' · '+(fieldAllows(field,p)?'高危 · 可循撤退标记':'前方高危区'):bandLabel(game.zone,band);$('modeTag').textContent=game.mode==='attack'?'攻击姿态 · 花瓣外扩':game.mode==='defend'?'防御姿态 · 脱战修复花瓣':'自由姿态 · 花瓣环绕';$('zoneLabel').style.color=z.accent;$('progression').textContent='LV '+p.level+' · '+game.slots.length+'/10 花瓣槽 · 视野 '+Math.round(100/game.zoom)+'%'+(game.slots.length<10?' · 下个槽 LV '+SLOT_MILESTONES.find(s=>s.slots>game.slots.length).level:'');const talent=talentBudget();$('talentBtn').textContent='天赋 X'+(talent.available?' · '+talent.available+' 点':'');const tag=$('shrineTag');tag.classList.toggle('hidden',!game.boon);if(game.boon){tag.textContent=SHRINE_TYPES[game.boon.type].name+' · '+Math.ceil(Math.max(0,game.boon.until-game.time))+' 秒'}$('deckLabel').textContent='构筑 '+(game.deck?'B':'A')+' · 按 R 切换 · '+(game.deckCooldown>0?'冷却 '+game.deckCooldown.toFixed(1)+' 秒':'就绪');const j=game.journal[game.zone],q=QUESTS[game.zone],done=j.kills>=q.goal;const qi=$('questStrip');qi.classList.toggle('hidden',!!game.trial);qi.innerHTML='<strong>'+(j.claimed?'✓ 已完成':'✦ 地区任务 · '+(done?'可领取':'进行中'))+'</strong>击败 '+Math.min(j.kills,q.goal)+' / '+q.goal+' 只本区怪物<div class="quest-progress"><i style="width:'+Math.min(100,j.kills/q.goal*100)+'%"></i></div>';$('dashTag').classList.remove('hidden');$('dashTag').textContent='闪避 Q · '+(p.dashCooldown>0?p.dashCooldown.toFixed(1)+'s':'就绪');const local=localWaypoint();$('navGuide').classList.toggle('hidden',!local&&(!game.navTarget||game.navTarget===game.zone));if(local)$('navGuide').textContent=routeCaption();else if(game.navTarget&&game.navTarget!==game.zone)$('navGuide').textContent='导航到 '+zones[game.navTarget].name+' · 下一站 '+zones[nextHop(game.zone,game.navTarget)]?.name;
 for(let i=0;i<game.equipped.length;i++){const dom=$('slot'+i),e=game.equipped[i];if(dom&&e){const state=e.cd>0?e.cd.toFixed(1)+'s':Math.ceil(e.hp/(pets[e.t].hp*rarity[e.r].scale)*100)+'%';dom.querySelector('.slot-state').textContent=state;dom.classList.toggle('reloading',e.cd>0);dom.setAttribute('aria-label','槽位 '+(i+1)+' '+petalName(e.t,e.r)+' '+(e.cd>0?'装填 ':'耐久 ')+state+'，点击配装');dom.querySelector('.cooldown').style.width=(e.cd>0?clamp(e.cd/(e.reloadTotal||petalReloadTime(e.t,e.r))*100,0,100):0)+'%';dom.querySelector('.durability').style.width=clamp(e.hp/(pets[e.t].hp*rarity[e.r].scale)*100,0,100)+'%'}}
 let near=null,best=620*(1+specialization('trace'));for(const m of game.mapData[game.zone].living){if(m.dead)continue;const d=dist(m.x,m.y,p.x,p.y);if(d<best){best=d;near=m}}game.nearest=near;const node=$('mobTarget');node.classList.toggle('hidden',!near);if(near){const data=mobs[near.t];node.innerHTML='<strong style="color:'+data.color+'">'+data.name+(near.tier?' ★ 精英':'')+' · '+rarity[near.rank||0].en+' · LV '+near.level+'</strong><span class="stat">攻击 '+Math.round(near.dmg)+' · 生命 '+Math.ceil(near.hp)+' / '+near.max+'</span>';}updateBossHud();minimap()}
