@@ -6,6 +6,10 @@
  const statuses={all:'全部状态',available:'可接取',active:'进行中',ready:'可结算',done:'已完成'};
  let filters;
  const reset=()=>{filters={zone:null,kind:'all',status:'all',search:'',page:1}};
+ function reveal(id){
+  const task=CH.catalog().get(id);
+  if(task)filters={zone:task.region,kind:'all',status:'all',search:id,page:1};
+ }
  reset();
  const options=rows=>Object.entries(rows).map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');
  const button=(id,action,text,extra='')=>'<button type="button" data-task="'+id+'" data-action="'+action+'" '+extra+'>'+text+'</button>';
@@ -50,7 +54,8 @@
     actions=button(q.id,'follow','前往目标')+(pin?button(q.id,'pin','已追踪','disabled'):button(q.id,'pin','设为追踪'))+button(q.id,'cancel','放弃本项');
     const choices=opts.filter(({o})=>o.type==='choose');
     if(choices.length)hint='<p>抵达营地再选择。撤护与固守都可继续主线；确认后记入本章。</p>';
-    for(const {o} of choices)actions+=button(q.id,o.choice,CH.signals[o.choice],ctx.canChoose(o)?'':'disabled');
+    if(choices.length&&q.region==='ocean')hint='<p>疏散后可在漂灯埠接应。固守后可在蓝盐滩守势。两种选择都能继续本章。</p>';
+    for(const {o} of choices)actions+=button(q.id,o.choice,'确认'+(q.region==='ocean'&&o.choice==='shelter'?'疏散':CH.signals[o.choice]),ctx.canChoose(o)?'':'disabled');
    }
    if(s==='ready'){
     const {gain}=award;
@@ -60,7 +65,8 @@
    if(s==='locked')hint='<p>'+(!ctx.access(q.region)?'先在「边境」解锁该区域。':'前置：'+q.requires.filter(id=>!CH.completed(state,id)).map(id=>get(id).title).join('、'))+'</p>';
    if(s==='done'&&q.kind==='story'&&q.arc==='reply')hint='<p class="chronicle-ending">'+replies[q.region][state.branches[q.region]]+'</p>';
    return '<article class="chronicle-card" data-quest="'+q.id+'"><header><div><small>'+type+' · '+(statuses[s]||'未解锁')+(pin?' · 正在追踪':'')+'</small><h3>'+q.title+'</h3></div></header><p>'+q.text+'</p>'+
-    (award?'<p class="chronicle-step" data-quest-xp="'+award.gain+'">基础奖励 '+q.baseXP+' XP · 按当前额度可领 '+award.gain+' XP</p>':'')+
+    (award?'<p class="chronicle-step" data-quest-xp="'+award.gain+'">基础奖励 '+q.baseXP+' XP · 等级上限 '+CH.levelXPMaximum(q,ctx.currentNeed)+' XP'+
+     (q.kind==='story'?'':' · 今日余额 '+daily.remain+' XP')+' · 当前可领取 '+award.gain+' XP</p>':'')+
     (s==='active'?'<p class="chronicle-step">步骤 '+(r.step+1)+' / '+q.stages.length+' · 以下任选其一</p>':'')+
     (objectives&&!['done','ready'].includes(s)?'<ul>'+objectives+'</ul>':'')+hint+
     (actions?'<div class="chronicle-actions">'+actions+'</div>':'')+'</article>';
@@ -80,5 +86,5 @@
   }
   update();
  }
- globalThis.PetalChronicleUI=Object.freeze({render,reset});
+ globalThis.PetalChronicleUI=Object.freeze({render,reset,reveal});
 })();

@@ -109,6 +109,30 @@
   })
  });
 
+ const CLASSIC_PASSAGES = Object.freeze({
+  garden: Object.freeze([PILOT_ZONES.garden.safeRoute]),
+  ocean: Object.freeze([
+   Object.freeze({
+    id:'ocean.safe.return_garden',name:'北潮回程 · 返回花园',portalTo:'garden',
+    waypoints:Object.freeze([
+     waypoint('ocean.return.camp',3400,2500,'漂灯埠'),
+     waypoint('ocean.return.shallows',2728,2156,'向西北走 · 浅潮带'),
+     waypoint('ocean.return.bend',1936,2068,'潮纹弯道'),
+     waypoint('ocean.return.shelf',1144,2068,'西门外缘'),
+     gate('ocean.return.garden',340,690,'花园西门')
+    ])
+   }),
+   Object.freeze({
+    id:'ocean.guide.jungle',name:'珊瑚回廊 · 前往丛林',portalTo:'jungle',
+    waypoints:Object.freeze([
+     waypoint('ocean.jungle.camp',3400,2500,'漂灯埠 · 回撤方向'),
+     waypoint('ocean.jungle.shelf',4796,3652,'斜潮台 · 先看沿线敌人'),
+     gate('ocean.jungle.gate',2040,1400,'丛林东南门')
+    ])
+   })
+  ])
+ });
+
  function segmentDistanceSquared(x, y, a, b) {
   const dx = b.x - a.x, dy = b.y - a.y;
   const lengthSquared = dx * dx + dy * dy;
@@ -578,6 +602,7 @@
   STAGE4_CLASSIC_ZONES,
   FRONTIER_BRANCHES,
   PILOT_ZONES,
+  CLASSIC_PASSAGES,
   VARIANT_PETALS,
   ECOLOGY_CATALOG,
   ecologySlot,

@@ -11,7 +11,9 @@ const probe=`window.__saveCraftQA={
  corrupt(){const key='petal_realms_save_'+game.user;localStorage.removeItem(key+'.previous');localStorage.setItem(key,'broken');try{readSave();return false}catch{return localStorage.getItem(key)==='broken'}},
  failOnly(){game.bags={'basic@0':14};game.random.craft=()=>.99;craftSelect='basic@0';showModal('craft');},
  protect(){game.protectedPetals['basic@7']=true;renderModal();},
- source(){game.bags['basic@7']=5;renderModal();}
+ source(){game.bags['basic@7']=5;renderModal();},
+ ordinary(n){game.bags={'basic@0':n};craftSelect='basic@0';renderModal();},
+ region(stock){game.journal.garden.kills=12;game.bags['leaf@1']=stock;showModal('quests');}
 };`;
 const html=fs.readFileSync(root+'/index.html','utf8').replaceAll('requestAnimationFrame(loop);','').replace('})();</script>',probe+'\n})();</script>');
 const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost');if(u.pathname.startsWith('/api/')){res.setHeader('Content-Type','application/json');res.end('{"account":null}');return}const f=u.pathname==='/'?null:path.join(root,path.basename(u.pathname));if(f&&!fs.existsSync(f)){res.writeHead(404);res.end();return}res.setHeader('Content-Type',u.pathname.endsWith('.js')?'text/javascript':u.pathname.endsWith('.css')?'text/css':u.pathname.endsWith('.json')?'application/json':'text/html;charset=utf-8');res.end(f?fs.readFileSync(f):html)});
@@ -21,6 +23,13 @@ try{for(const[label,width,height,mobile]of [['desktop',1280,800,false],['phone',
  const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('#welcomeContinue').click();await page.waitForFunction(()=>!document.querySelector('#authSubmit').disabled);
  await page.clock.install({time:new Date('2026-10-26T00:00:00Z')});await page.clock.pauseAt(new Date('2026-10-26T00:01:00Z'));
+ await page.evaluate(()=>__saveCraftQA.start());
+ for(const [stock,attempts,probability] of [[5,1,'64.00%'],[8,4,'82.88%']]){
+  await page.evaluate(n=>__saveCraftQA.ordinary(n),stock);
+  check(label+' available '+stock+' stock gives '+attempts+' attempts',await page.locator('#craftAttempts').textContent()==='现有材料 · 最多尝试 '+attempts+' 次');
+  await page.locator('.craft-probability-details summary').click();
+  check(label+' current stock probability uses real inventory',await page.locator('#craftProbability').innerText().then(t=>t.includes(probability)));
+ }
  await page.evaluate(()=>__saveCraftQA.start());
  check(label+' adjacent material and action columns',await page.locator('.craft-layout').evaluate(e=>{const a=e.querySelector('.craft-library').getBoundingClientRect(),b=e.querySelector('.craft-workbench').getBoundingClientRect();return a.right<=b.left&&Math.abs(a.top-b.top)<2}));
  check(label+' no panel horizontal overflow',await page.locator('#panelBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
@@ -47,6 +56,13 @@ try{for(const[label,width,height,mobile]of [['desktop',1280,800,false],['phone',
  await page.evaluate(()=>__saveCraftQA.start());await page.evaluate(()=>__saveCraftQA.failOnly());await page.locator('#allCraft').click();await page.locator('#confirmAccept').click();await page.waitForFunction(()=>!!__saveCraftQA.state().receipt);
  s=await page.evaluate(()=>__saveCraftQA.state());check(label+' all failures are bounded and counted',s.bag['basic@0']===2&&s.receipt.spent===12&&s.receipt.failed===3);
  await page.locator('#craftSkip').click();check(label+' failed outcome explicitly says no new petals',(await page.locator('#craftReceipt').innerText()).includes('未生成新花瓣'));
+ await page.evaluate(()=>__saveCraftQA.region(99998));
+ check(label+' regional award requires two open places',await page.locator('[data-claim="garden"]').isDisabled());
+ await page.evaluate(()=>__saveCraftQA.region(0));
+ await page.locator('[data-claim="garden"]').click();
+ check(label+' regional claim records exact inventory', (await page.evaluate(()=>__saveCraftQA.state())).bag['leaf@1']===2);
+ check(label+' claimed regional card shows credited EXP and item count',await page.locator('[data-region-receipt="garden"]').count()===1);
+ check(label+' credited regional reward can be reviewed',/60 XP.*2 片/.test(await page.locator('[data-region-receipt="garden"]').innerText()));
  check(label+' no runtime errors',errors.length===0);await page.close();
 }
 console.log(JSON.stringify({passed:checks.length,total:checks.length}));

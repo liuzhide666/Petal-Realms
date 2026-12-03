@@ -130,6 +130,7 @@ jobs:
           node tests/browser_action_bounds.mjs
           node tests/browser_balance.mjs
           node tests/browser_route_challenges.mjs
+          node tests/browser_safe_passage.mjs
           node tests/browser_cloud_conflict.mjs
       - name: Export the fixed balance replay and its measurements
         if: startsWith(github.ref, 'refs/heads/balance/')
