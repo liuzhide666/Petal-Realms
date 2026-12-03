@@ -3,10 +3,14 @@ Requires PyMuPDF and Playwright Chromium; CJK fonts are verified by SHA-256, nev
 The historical page-copy PDF deliberately carries no prior whole-document credentials.
 """
 import argparse,hashlib,html,json,re,subprocess
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 import fitz
 ROOT=Path(__file__).resolve().parents[1]
-VERSION=json.loads((ROOT/'package.json').read_text())['version']; DATE=json.loads((ROOT/'site/release.json').read_text())['updatedAt'][:10]
+VERSION=json.loads((ROOT/'package.json').read_text())['version']
+RELEASE_TIME=json.loads((ROOT/'site/release.json').read_text())['updatedAt']
+DATE=datetime.fromisoformat(RELEASE_TIME.replace('Z','+00:00')).astimezone(ZoneInfo('Asia/Shanghai')).date().isoformat()
 EXPECTED_BASE='d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4'
 FONT_HASHES={'NotoSansCJKsc-Regular.otf':'2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b','NotoSerifCJKsc-Regular.otf':'2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca'}
 COLLECTION_HASHES={'NotoSansCJK-Regular.ttc':'b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a','NotoSerifCJK-Regular.ttc':'5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d'}

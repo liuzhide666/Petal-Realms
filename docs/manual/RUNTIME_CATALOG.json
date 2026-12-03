@@ -111,8 +111,8 @@
     },
     {
       "path": "site/index.html",
-      "bytes": 453824,
-      "sha256": "8c572995e06a4288972146f7a011e5a5b8b5b5710507937cbe1cd564c179b97d"
+      "bytes": 453819,
+      "sha256": "8ce4c34ae5e9b6890926e5a15a9502594b5266acf14efc7d527d4e0865fdb9f7"
     },
     {
       "path": "site/interface.js",
@@ -126,8 +126,8 @@
     },
     {
       "path": "site/release.json",
-      "bytes": 920,
-      "sha256": "d8d47a39a142dcbf8e4fb293d408d279291ea7520629715d8307d08ce76406c1"
+      "bytes": 915,
+      "sha256": "1aed3ea2b1aa17015cd688293cc31ae20799030725edbb5f8374c0ecb5c62f1e"
     },
     {
       "path": "site/route-challenges.css",
