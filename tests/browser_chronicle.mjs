@@ -6,8 +6,8 @@ const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES
  ?process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright':'playwright');
 const probe=`window.__chronicleQA={
- init(source){
-  game.guest=false;game.user='chronicle-fixture';const a=source||baseSave();
+ init(source,user='chronicle-fixture'){
+  game.guest=false;game.user=user;const a=source||baseSave();
   a.settings.movement='keyboard';initGame(a);saveGame();this.quiet()
  },
  quiet(){game.nextSpawn=Infinity;game.nextEventAt=Infinity;game.mapData[game.zone].living=[]},
@@ -21,6 +21,17 @@ const probe=`window.__chronicleQA={
   const map=game.mapData[game.zone],portal=map.portals.find(p=>p.to===to);
   game.p.x=portal.x;game.p.y=portal.y;game.portalCool=0;
   for(let i=0;i<160&&game.zone!==to;i++)updatePortals(1/60,map);this.quiet()
+ },
+ leavePortal(to){
+  const map=game.mapData[game.zone],gate=map.portals.find(p=>p.to===to),p=game.p;
+  const {x,y}=p;game.portalCool=0;p.x=gate.x;p.y=gate.y;
+  for(let i=0;i<53;i++)updatePortals(1/60,map);
+  p.x=x;p.y=y;updatePortals(1/60,map);return game.portalPassage.phase;
+ },
+ nearbyJelly(){
+  const p=game.p,mob=classicActor('ocean','jelly',p.x+150,p.y,F.random(296));
+  mob.id=++mobUid;game.mapData.ocean.living.push(mob);
+  syncHud(true);
  },
  async craft(fail=false){
   const key=fail?'rose@0':'basic@7';
@@ -134,8 +145,64 @@ try {
  const training=call('trial');await page.locator('#confirmAccept').click();assert.equal(await training,true);assert.equal((await state()).state,null);await call('failTrial');
  assert.deepEqual((await state()).state,beforeTrial);
  checks.push('real drop pickup, real crafting including rollback, and training isolation');
- await call('show','chronicle');await search(craft);
- await search('');await page.screenshot({path:artifacts+'/v524_chronicle_desktop.png',animations:'disabled'});
+
+ const sea='m.ocean.',mailStart='s.ocean.a.relay.1',mail='s.ocean.a.relay.2';
+ const chapter=async suffix=>{
+  const id=sea+suffix;
+  await call('show','chronicle');await search(id);await task(id,'accept');
+  assert.ok((await state()).state?.active[id],JSON.stringify(await state()));
+  if((await state()).state.pin!==id)await task(id,'pin');
+  await close();
+ };
+ for(const choice of ['shelter','stand']){
+  const seaStart={...progress,zone:'ocean',p:{...progress.p,level:25,xp:0}};
+  await call('init',seaStart,'chronicle-ocean-'+choice);
+  await chapter('arrival');await field('ocean');await track();await task(sea+'arrival','claim');
+  await close();
+  await chapter('clue');
+  if(choice==='shelter'){
+   assert.equal(await page.locator('#chronicleAct').isVisible(),false);
+   await call('nearbyJelly');
+   assert.match(await page.locator('#chronicleAct').innerText(),/观察附近.*水母/);
+   await page.keyboard.press('y');
+  }else await field('ocean','c');
+  await track();await task(sea+'clue','claim');await close();
+  await chapter('decision');await field('ocean');
+  await task(sea+'decision',choice);await task(sea+'decision','claim');await close();
+  await chapter('reply');await track();
+  assert.match(await page.locator('[data-ocean-branch]').innerText(),choice==='stand'?/固守.*蓝盐滩/:/疏散.*漂灯埠/);
+  await close();
+  if(choice==='stand'){
+   await call('site','ocean','d');await call('step',315);
+   assert.equal((await state()).state.active[sea+'reply'].step,0);
+   await page.keyboard.down('Shift');await call('step',330);await page.keyboard.up('Shift');
+  }else await field('ocean');
+  assert.equal((await state()).state.active[sea+'reply'].step,1);
+  await field('ocean');await track();await task(sea+'reply','claim');
+  assert.match(await page.locator('.chronicle-ending').innerText(),choice==='stand'?/浮标/:/散船/);
+  assert.equal((await state()).state.done.includes(mail),false);
+  if(choice==='stand')await page.screenshot({path:artifacts+'/ocean_chronicle_reply.png',animations:'disabled'});
+ }
+ checks.push('Ocean observed jelly and shell sluice evidence, shelter and defense branches, and separate local receipts');
+ await task(mailStart,'inspect');await task(mailStart,'accept');await close();
+ await field('ocean');await call('site','ocean','b');await call('step',20);await track();await task(mailStart,'claim');
+ await search(mail);await task(mail,'accept');await close();
+ assert.equal(await call('leavePortal','jungle'),'left');
+ assert.equal((await state()).state.active[mail].step,0);
+ await track();await task(mail,'cancel');await task(mail,'accept');await close();
+ await call('travel','jungle');
+ assert.equal((await state()).state.active[mail].step,1);
+ await field('jungle','b');assert.equal((await state()).state.active[mail].step,1);
+ await track();
+ assert.match(await page.locator('[data-ocean-relay-step="1"]').innerText(),/树皮台/);
+ await close();await field('jungle');await track();await task(mail,'claim');
+ const delivered=(await state()).disk;
+ await call('init',delivered,'chronicle-ocean-stand');
+ assert.ok((await state()).state.done.includes(mail));
+ assert.ok((await state()).state.done.includes(sea+'reply'));
+ checks.push('Ocean letters advance only through a real portal and the Jungle receiver, including cancel, retry and readback');
+ await call('show','chronicle');await search(mail);
+ await page.screenshot({path:artifacts+'/v524_chronicle_desktop.png',animations:'disabled'});
  const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  mobile.on('pageerror',e=>errors.push(e.message));await mobile.goto(url);
  await mobile.locator('#welcomeContinue').tap();await mobile.evaluate(()=>__chronicleQA.init());

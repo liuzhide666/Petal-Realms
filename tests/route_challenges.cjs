@@ -4,7 +4,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const context = vm.createContext({});
-for (const name of ['frontier', 'expansion', 'effects', 'route-challenges']) {
+for (const name of ['frontier', 'expansion', 'effects', 'route-challenges', 'trials']) {
  const path = 'site/' + name + '.js';
  if (fs.existsSync(path)) vm.runInContext(fs.readFileSync(path, 'utf8'), context, { filename: path });
 }
@@ -90,4 +90,58 @@ test('Petal bursts and lightning use bounded lifetimes, including reduced motion
  }
  assert.ok(calls.includes('bezierCurveTo'));
  assert.ok(calls.includes('lineTo'));
+});
+
+test('The desert survey and ecology routes preserve stable anchors and settlement authority', () => {
+ ((routes, expansion) => {
+ const assert=(value,label)=>{if(!value)throw Error(label)};
+ const pilot=expansion.PILOT_ZONES.desert, plan=routes.desert;
+ const survey=routes.begin('survey',10,'desert');
+ assert(plan?.id==='desert.sandveil_walk','Desert route needs its own stable ID');
+ assert(routes.pathFor(survey).length===pilot.safeRoute.waypoints.length-1,'Survey ends at the ridge before the portal');
+ assert(routes.pathFor(survey).at(-1).label==='背风脊','The existing ridge is the survey destination');
+ const event=expansion.createEcologyEvent('desert',42,14,10);
+ assert(!routes.bindEvent(survey,event,10),'Survey cannot authorize an ecology reward');
+ assert(!routes.begin('survey',10,'garden'),'Only desert has a survey loop');
+ assert(routes.retreat(survey,'surveyed',19)&&routes.finish(survey,34),'Survey returns to camp');
+ const analysis=routes.report(survey);
+ assert(analysis.zoneId==='desert'&&analysis.eventId===null&&analysis.reward===null,'Survey result has no ecology settlement');
+ const run=routes.begin('explore',10,'desert');
+ assert(routes.pathFor(run).at(-1)===pilot.ecologyAnchor,'Guidance reaches the actual ecology anchor');
+ assert(routes.returnPath(100,run).at(-1)===plan.entry,'Retreat is the actual reverse approach');
+ assert(!routes.bindEvent(run,expansion.createEcologyEvent('garden',42,14,11),11),'Other-zone events cannot attach');
+ assert(routes.bindEvent(run,event,11),'Bind the one live event');
+ assert(routes.settleRun(run,{mode:'explore',eventId:event.eventId,grantedXP:155,grantedItem:1},30),'Keep the real receipt');
+ assert(routes.finish(run,45)&&routes.report(run).routeId===plan.id,'Correct route identifier');
+ const practice=routes.practiceEvent(731,3400,2500,'desert');
+ assert(practice.zone==='desert'&&practice.beacons[0].id===pilot.ecologyBeacons[0].id,'Practice reuses the same local template');
+})(routes,expansion);
+});
+
+test('A side retreat crosses the displayed charge corridor, including on a diagonal', () => {
+ const trials=context.PetalTrials;
+ const diagonal=Math.SQRT1_2;
+ const lane={x:0,y:0,dx:diagonal,dy:diagonal,reach:340,halfWidth:127};
+ assert.equal(trials.chargeLaneContains(lane,90,90),true);
+ assert.equal(trials.chargeLaneContains(lane,90-130*diagonal,90+130*diagonal),false);
+ assert.equal(trials.sideExit(lane,90-130*diagonal,90+130*diagonal),true);
+ assert.equal(trials.sideExit(lane,400,400),false);
+});
+
+test('Sand crossing has two consistent warning and gust boundaries', () => {
+ const event=routes.practiceEvent(732,3400,2500,'desert');
+ const start=event.warningUntil;
+ assert.equal(event.kind,'sandVeil');
+ const sand=time=>expansion.sandVeilState(event,time);
+ assert.equal(sand(start-1/60).phase,'warning');
+ assert.equal(sand(start).phase,'gust');
+ assert.equal(sand(start+2).phase,'rest');
+ assert.equal(sand(start+10).phase,'warning');
+ assert.equal(sand(start+14).wave,2);
+ assert.equal(sand(start+16),null);
+ const gust=sand(start);
+ assert.equal(expansion.inSandVeil(gust,event.x,event.y+gust.halfWidth),true);
+ assert.equal(expansion.inSandVeil(gust,event.x,event.y+gust.halfWidth+.01),false);
+ assert.equal(expansion.inSandVeil(gust,event.x+event.radius+.01,event.y),false);
+ for(const beacon of event.beacons)assert.equal(expansion.inSandVeil(gust,beacon.x,beacon.y),false);
 });

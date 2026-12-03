@@ -3,10 +3,14 @@ Requires PyMuPDF and Playwright Chromium; CJK fonts are verified by SHA-256, nev
 The historical page-copy PDF deliberately carries no prior whole-document credentials.
 """
 import argparse,hashlib,html,json,re,subprocess
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 import fitz
 ROOT=Path(__file__).resolve().parents[1]
-VERSION=json.loads((ROOT/'package.json').read_text())['version']; DATE=json.loads((ROOT/'site/release.json').read_text())['updatedAt'][:10]
+VERSION=json.loads((ROOT/'package.json').read_text())['version']
+RELEASE_TIME=json.loads((ROOT/'site/release.json').read_text())['updatedAt']
+DATE=datetime.fromisoformat(RELEASE_TIME.replace('Z','+00:00')).astimezone(ZoneInfo('Asia/Shanghai')).date().isoformat()
 EXPECTED_BASE='d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4'
 FONT_HASHES={'NotoSansCJKsc-Regular.otf':'2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b','NotoSerifCJKsc-Regular.otf':'2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca'}
 COLLECTION_HASHES={'NotoSansCJK-Regular.ttc':'b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a','NotoSerifCJK-Regular.ttc':'5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d'}
@@ -169,13 +173,15 @@ def main():
   para('花园营地的「花粉寻径」可以独立练习。保持守势点亮两盏信标或击败事件生物，完成后回营。练习结束恢复主线，实战可沿地图标记前往密蕊花丛。场地周边约为 Lv67–70，返营后可查看承伤、耐久、技能次数、确认拾取和实际奖励。'),
   para('已接取花园纪事线索的角色，可用任一条实战走法补齐实地证据。路线复盘可以下载为 JSON，内含观察与交战秒数、确认拾取、事件奖励及构建标识。'),
   para('信标点亮与回营会出现花瓣环，连锁伤害会形成短暂电弧。降低动效时保留信标状态、方向、对比色和电弧轮廓。'),
+  para('沙漠营地可选择背风脊短线或沙幕峡谷实战。短线沿陶井的背风弯辨路，到脊线后回营。实战可守势点亮两个信标或清场。遇到沙幕过境时，避开两次横向风砂伤害带，沿带外或在风停时通行。'),
+  para('海洋疏散与固守各能完成当地回音。到漂灯埠接应，或在蓝盐滩守势后回营。带信任务独立归档，实际从海洋东南门到丛林，并在树皮台确认接应。'),
   para('从「边境远征」打开扩区后，在本区地图选择路线。花园和沙漠各有主道、风险支路、守卫场与撤退点。进入标记内可点亮信标或迎战事件敌人，同一个八分钟结算槽只兑付一次。满仓时发放经验并保留原库存数量。'),
   para('无需开启扩区，八张经典地图均有 Lv100–199、Lv200–299、Lv300–399 三档高危区。在地图选择带等级的地点，先到撤退路标，再进标出的高危边界。低等级角色可以沿营地、任务站和旧门之间的通路避开高危区。退出边界后，该区居民的接触、弹体与毒素停止威胁角色。'),
   para('「概率与战术」显示地面掉落和直发机会。「单击预计扣血」涵盖物理接触、花瓣风暴和单枚散射。黑潮直发需留库存，间隔四分钟。莲镜抵挡一次法术后装填，法术场地冲击也可触发。'),
   para('其余六个经典区和三个边境区各有支路。地图从入口指到场地，中途标出撤退方向。实线或虚线边界与倒计时对应本区机制。海洋和下水道可走中央通道，工厂和云脊沿箭头识别推力方向，蚁穴、丛林和星蚀在指定节点保持守势，地狱和黑潮可退入圆形避险区。'),
   para('均衡画质在持续慢帧时逐级降低装饰、远处细节、阴影和画布像素密度。帧间隔稳定后逐级恢复。伤害、碰撞、支路预警和装备结算依照同一套模拟规则。'),
   table(['稀有及以上变体','用途与代价'],[[v['name'],v['detail']] for v in expansion['variants'].values()]),
-  para('花径种子 1100，初始生命 78%，120 秒内用最多 4 次技能击败 8 个敌人。赤砂演练面对 Lv52 蝎王，冲锋前侧闪，再用外环接敌。两场均可临时试装 Lv61 史诗爆发、守势或机动构筑。暂停可查目标扣血。'))
+  para('花径种子 1100，初始生命 78%，120 秒内用最多 4 次技能击败 8 个敌人。赤砂演练面对 Lv52 蝎王，冲锋前侧闪，再用外环接敌。侧撤记录取实际离带与碰撞结果。黑潮战报另列分波初末生命、可用花瓣与破罩窗口实扣。'))
  eng+=section('S8-01 剧情图、日经验与存档不变量',
   para('可执行内容表是 site/chronicle-content.js。稳定编号分为 m.区域.阶段 和 s.区域.站点.支线.段。必做依赖和可选互认边合在一起检查无环。每一步从可用目标中任选一个；既有证据可直接推进，但不会触发同一个任务两次领奖。'),
   para('N 是当前等级升一级的完整经验需求，B 是当天已经发放的支线经验。主线基数是 18 / 28 / 30 / 54 + 19T，T 为区域风险号。实际经验取基数、2,500 和 max(1, floor(0.12N)) 三者最小值。'),

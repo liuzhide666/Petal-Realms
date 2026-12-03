@@ -81,6 +81,7 @@ jobs:
           node tests/v110_expansion_gameplay.cjs
           node tests/upgrade_balance.cjs
           node tests/balance_contract.cjs
+          node --test tests/route_challenges.cjs
   browser-v59:
     # Playwright 1.58.0 supports this image; ubuntu-latest moved to 26.04.
     runs-on: ubuntu-24.04
@@ -133,7 +134,7 @@ jobs:
           node tests/browser_safe_passage.mjs
           node tests/browser_cloud_conflict.mjs
       - name: Export the fixed balance replay and its measurements
-        if: startsWith(github.ref, 'refs/heads/balance/')
+        if: startsWith(github.ref, 'refs/heads/balance/') || github.head_ref == 'content/v120-sandveil'
         run: node scripts/replay-balance.mjs . artifacts/qa/balance/replay.json --evidence
       - name: Upload browser screenshots and assertion results
         if: always()

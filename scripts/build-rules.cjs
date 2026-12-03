@@ -12,4 +12,18 @@ assert.match(source,pattern);const output=source.replace(pattern,'const config=f
 if(process.argv.includes('--check'))assert.equal(source,output,'Regenerate site/rules.js using node scripts/build-rules.cjs');else fs.writeFileSync(p,output);
 console.log('Versioned ruleset generation/conformance PASS');
 
-const hp='site/index.html',html=fs.readFileSync(hp,'utf8');let next=html;for(const [key,weight]of Object.entries(config.events)){const re=new RegExp('('+key+':\\{name:[^}]+weight:)\\d+');assert.match(next,re);next=next.replace(re,'$1'+weight)}if(process.argv.includes('--check'))assert.equal(html,next,'World event profile diverged');else fs.writeFileSync(hp,next);
+const hp='site/index.html',html=fs.readFileSync(hp,'utf8');
+let next=html;
+for(const [key,weight]of Object.entries(config.events)){
+ const re=new RegExp('('+key+':\\{name:[^}]+weight:)\\d+');
+ assert.match(next,re);
+ next=next.replace(re,'$1'+weight);
+}
+const release=JSON.parse(fs.readFileSync('site/release.json','utf8'));
+assert.equal(release.version,config.version);
+const install=/PetalUI\.install\(\{[^\n]+\}\)\(\)/;
+assert.match(next,install);
+const embedded=JSON.stringify(release).replace(/[<>&\u2028\u2029]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+next=next.replace(install,()=>`PetalUI.install(${embedded})()`);
+if(process.argv.includes('--check'))assert.equal(html,next,'World event settings or the embedded release announcement differ');
+else fs.writeFileSync(hp,next);
