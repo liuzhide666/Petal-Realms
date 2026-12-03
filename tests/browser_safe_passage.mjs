@@ -31,6 +31,10 @@ const probe = `window.passageQA = {
  },
  routes(){return localRoutes().map(route=>({id:route.id,waypoints:route.waypoints,portalTo:route.portalTo}))},
  effects(){return game.skillEffects.map(({type,x,y,duration})=>({type,x,y,duration}))},
+ rejectSave(){
+  game.guest=false;game.user='passage-storage-fixture';
+  Storage.prototype.setItem=()=>{throw Error('QuotaExceededError')};
+ },
  gardenApproach(){return E.PILOT_ZONES.garden.safeRoute.waypoints},
  geometry(){
   const m=game.mapData[game.zone];
@@ -142,18 +146,24 @@ try {
     await page.evaluate(() => passageQA.start('ant'));
     await point('garden', -1);
     assert.equal(await step(54), 'garden', 'the legacy Ant Hell destination works');
-    for(const [width,height,level,count] of [[568,320,1,6],[844,390,5,7],[320,568,12,8],[390,844,20,9],[1280,800,30,10]]){
+    await page.evaluate(()=>{passageQA.start('ocean');passageQA.rejectSave()});
+    await point('garden', -1);
+    assert.equal(await step(54), 'ocean', 'a rejected local save keeps the player on the current map');
+    assert.equal(await phase(), 'rejected');
+    for(const [width,height] of [[568,320],[844,390],[320,568],[390,844],[1280,800]]){
       const narrow=await browser.newPage({viewport:{width,height},hasTouch:width<900,isMobile:width<900,reducedMotion:'reduce'});
       await narrow.goto('http://127.0.0.1:'+server.address().port);
       await narrow.locator('#welcomeContinue').click();
-      await narrow.evaluate(level=>passageQA.start('garden',1100,level),level);
-      const bounds=await narrow.locator('#slots .slot').evaluateAll(slots=>slots.map(slot=>{
-        const {width,height,left,right,bottom}=slot.getBoundingClientRect();
-        return {width,height,left,right,bottom};
-      }));
-      assert.equal(bounds.length,count);
-      assert.ok(bounds.every(b=>b.width>=44&&b.height>=44&&b.left>=0&&b.right<=width&&b.bottom<=height),
-        'tap targets and all '+count+' slots fit '+width+'x'+height+': '+JSON.stringify(bounds));
+      for(const [level,count] of [[1,6],[5,7],[12,8],[20,9],[30,10]]){
+        await narrow.evaluate(level=>passageQA.start('garden',1100,level),level);
+        const bounds=await narrow.locator('#slots .slot').evaluateAll(slots=>slots.map(slot=>{
+          const {width,height,left,right,bottom}=slot.getBoundingClientRect();
+          return {width,height,left,right,bottom};
+        }));
+        assert.equal(bounds.length,count);
+        assert.ok(bounds.every(b=>b.width>=44&&b.height>=44&&b.left>=0&&b.right<=width&&b.bottom<=height),
+          'tap targets and all '+count+' slots fit '+width+'x'+height+': '+JSON.stringify(bounds));
+      }
       await narrow.close();
     }
     console.log('Safe passage gate states and unchanged hold boundaries passed');
