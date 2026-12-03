@@ -1,0 +1,33 @@
+name: V1.1.2 production smoke
+on:
+  push:
+    branches: [qa/v112-production-smoke]
+permissions:
+  contents: read
+jobs:
+  production-guest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 261b02b1b3fc98fdd439e799a24be0e31feebf60
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install release smoke runner
+        run: |
+          npm ci
+          npm install --no-save --package-lock=false playwright@1.58.0
+          npx playwright install --with-deps --only-shell chromium
+      - name: Verify immutable source tree and public production guest
+        run: |
+          test "$(git rev-parse HEAD^{tree})" = ba78a96080cfb676a8903e05ddf8617cc3db7859
+          node tests/browser_live.mjs https://petal-realms.pages.dev
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v112-production-guest
+          path: artifacts/qa/live_browser.json
+          if-no-files-found: ignore
