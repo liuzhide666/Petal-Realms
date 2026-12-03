@@ -12,7 +12,7 @@ const probe=`window.routeQA={
  state(){
   const m=game.mapData[game.zone],r=game.pollenRoute,e=m.ecology;
   return {time:game.time,p:{x:game.p.x,y:game.p.y,hp:game.p.hp,level:game.p.level},run:r,dead:game.dead,settings:game.settings,
-   event:e&&{id:e.eventId,stage:E.ecologyPhase(e,game.time),warningUntil:e.warningUntil,beacons:e.beacons,lit:e.exploreDone,
+   event:e&&{id:e.eventId,kind:e.kind,stage:E.ecologyPhase(e,game.time),warningUntil:e.warningUntil,beacons:e.beacons,lit:e.exploreDone,
     kills:e.combatDone,required:e.combatGoal,targets:m.living.filter(a=>a.ecologyId===e.eventId&&!a.dead).map(a=>({id:a.id,x:a.x,y:a.y,hp:a.hp}))},
    bag:game.bags,slot:game.frontier?.eventSlot,fx:game.skillEffects.map(f=>f.type),marker:localWaypoint()?.id,
    training:game.trial&&{type:game.trial.type,phase:game.trial.phase,method:game.trial.method,result:game.trial.result},
@@ -34,12 +34,13 @@ const probe=`window.routeQA={
   followCamera(1);syncHud(true);render();
   return {n,d:Math.hypot(point.x-game.p.x,point.y-game.p.y),dead:game.dead,point:point.id,...this.state()};
  },
- plan(){return pollenRoutes.garden},
- build(level=85){
+ plan(zone='garden'){return pollenRoutes.plans[zone]},
+ build(level=85,zone='garden',expanded=true){
   const save=baseSave();
   save.p={level,xp:0,kills:0,hp:10000};
   save.slots=Array.from({length:10},(_,i)=>({t:i%2?'lightning':'stinger',r:3}));
-  save.settings={...DEFAULT_SETTINGS,expeditions:true,quality:'high'};
+  save.zone=zone;
+  save.settings={...DEFAULT_SETTINGS,expeditions:expanded,quality:'high'};
   initGame(save);
  },
  needGardenClue(){
@@ -115,7 +116,7 @@ async function choose(page,mode){
  await page.locator('[data-pollen-choice="'+mode+'"]').click();
  const next=await state(page);
  assert.equal(next.run.stage,'outbound');
- assert.equal(next.settings.expeditions,true);
+ if(mode!=='survey')assert.equal(next.settings.expeditions,true);
 }
 try{
  const observe=await guest({width:1280,height:800},1100);
@@ -233,6 +234,80 @@ try{
   await page.close();
  }
  names.push('Four mobile viewports, real touch entry, 44 CSS-pixel controls');
+
+ const sandPlan=await (async()=>{
+  const page=await guest({width:1280,height:800},1100);
+  try{return await page.evaluate(()=>routeQA.plan('desert'))}finally{await page.close()}
+ })();
+ for(const seed of [1100,2219,4529]){
+  const ridge=await guest({width:844,height:390},seed,true);
+  await ridge.evaluate(()=>routeQA.build(12,'desert',false));
+  const before=await state(ridge);
+  await choose(ridge,'survey');
+  await travel(ridge,sandPlan.surveyRoute.slice(1));
+  const lookout=await state(ridge);
+  assert.equal(lookout.run.stage,'return');
+  assert.equal(lookout.run.eventId,null);
+  await travel(ridge,[...sandPlan.surveyRoute].reverse());
+  const after=await state(ridge);
+  assert.equal(after.run.outcome,'surveyed');
+  assert.equal(after.run.stage,'report');
+  assert.equal(after.settings.expeditions,false);
+  assert.equal(after.run.reward,null);
+  assert.deepEqual(after.bag,before.bag);
+  await ridge.close();
+ }
+ names.push('Desert terrain: a round trip from camp to the leeward ridge, three world seeds, expansion disabled');
+
+ const sand=await guest({width:1280,height:800},2219);
+ await sand.evaluate(()=>routeQA.build(85,'desert'));
+ await sand.locator('#routeJourney').click();
+ await sand.screenshot({path:out+'/sandveil_choices.png'});
+ const beforePractice=await state(sand);
+ await sand.locator('#pollenPractice').click();
+ await sand.locator('#confirmAccept').click();
+ await sand.waitForFunction(()=>routeQA.state().training?.type==='sandveil');
+ const drill=await state(sand);
+ assert.equal(drill.event.kind,'sandVeil');
+ await sand.screenshot({path:out+'/sandveil_warning.png'});
+ await tick(sand,Math.ceil(drill.event.warningUntil*60)+1);
+ await sand.keyboard.down('Shift');
+ for(const point of drill.event.beacons)await walk(sand,point,78);
+ await sand.keyboard.up('Shift');
+ assert.equal((await state(sand)).training.phase,'return');
+ await walk(sand,{id:'camp',x:drill.p.x,y:drill.p.y});
+ assert.equal((await state(sand)).training.result,'won');
+ await sand.locator('#exitTraining').click();
+ if(await sand.locator('#panelClose').isVisible())await sand.locator('#panelClose').click();
+ assert.deepEqual((await state(sand)).bag,beforePractice.bag);
+ assert.equal((await state(sand)).slot,beforePractice.slot);
+ names.push('Desert sand warning, two beacons and camp return in isolated practice');
+ await choose(sand,'explore');
+ await travel(sand,sandPlan.approach.slice(1));
+ const arrival=await state(sand);
+ const waiting=Math.ceil((arrival.event.warningUntil-arrival.time)*60)+1;
+ if(waiting>0)await tick(sand,waiting);
+ await sand.keyboard.down('Shift');
+ for(const beacon of sandPlan.beacons)await walk(sand,beacon,105);
+ await sand.keyboard.up('Shift');
+ const paid=await state(sand);
+ assert.equal(paid.run.stage,'return',JSON.stringify({p:paid.p,event:paid.event}));
+ assert.equal(paid.run.reward.mode,'explore');
+ assert.equal(paid.run.reward.exploreDone,2);
+ assert.equal(paid.run.reward.grantedItem,1);
+ assert.equal(paid.bag[paid.run.reward.petal+'@1'],1);
+ assert.equal(paid.run.eventId,paid.event.id);
+ await travel(sand,[...sandPlan.approach].reverse());
+ assert.equal((await state(sand)).run.stage,'report');
+ await sand.locator('#routeJourney').click();
+ await sand.screenshot({path:out+'/sandveil_receipt.png'});
+ await sand.locator('[data-pollen-choice="explore"]').click();
+ assert.equal((await state(sand)).run.survey,true);
+ assert.deepEqual((await state(sand)).bag,paid.bag);
+ assert.equal(await sand.evaluate(()=>routeQA.forecastStable()),true);
+ await sand.close();
+ names.push('Desert live beacon route, ecology receipt, return, and same-slot reward protection');
+
  assert.deepEqual(errors,[]);
  fs.writeFileSync(out+'/route_challenges_browser.json',JSON.stringify({status:'passed',browser:browser.version(),checks:names},null,2)+'\n');
  console.log('Route challenges browser PASS:',names.join(' · '));

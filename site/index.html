@@ -325,7 +325,7 @@ body[data-visual="field"] .item-card small[style]{background:#183a2b;padding:2px
   <div id="top"><div class="player-card glass"><div class="player-title"><b id="userBadge">冒险者</b><span id="levelBadge" class="tiny-level">LV 1</span></div><div class="meter health-meter"><i id="hpFill"></i></div><div class="player-sub"><span id="hpText">100 / 100 HP</span><span id="kills">击败 0</span></div><div class="meter xp-meter"><i id="xpFill"></i></div><div class="player-sub"><span id="xpText">0 / 45 XP</span><span id="saveText">本地存档</span></div><div class="player-sub"><span id="bodyDamage">本体伤害 9</span><span id="slotSummary">花瓣 × 6</span></div></div><div class="zone-card glass"><small>当前区域 · BIOME</small><strong id="zoneLabel">花园 GARDEN</strong><p id="zoneFlavor">青草与晨光</p><span id="modeTag">自由移动 · 花瓣环绕</span><span id="zoneTier">安全区 · LV 1–3</span></div></div>
   <div id="questStrip" class="glass interactive hidden" title="点击打开探索任务"></div><div id="shrineTag" class="glass hidden" role="status"></div><div id="dashTag" class="glass hidden">闪避 Q · 就绪</div>
   <div id="eventRibbon" class="hidden"></div><div id="synergyLabel">当前构筑：无套装</div><div id="partyTag" class="hidden"></div><div id="bossHud" class="glass hidden" aria-live="off"><div id="bossTitle"></div><div class="boss-meter"><i id="bossFill"></i></div><div id="bossStat"></div></div><div id="navGuide" class="glass hidden"></div><div id="mobTarget" class="glass hidden" aria-live="off"></div>
-  <div id="right"><div class="minimap-shell glass"><div class="map-heading"><span>局部地图</span><b id="mapClock">N ↑</b></div><canvas id="minimap" width="376" height="250" title="点击打开世界地图"></canvas></div><div id="sideBtns"><button id="mapBtn" class="side-btn" type="button">地图 M</button><button id="bagBtn" class="side-btn" type="button">背包 B</button><button id="probabilityBtn" class="side-btn tool-btn" type="button">概率战术</button><button id="craftBtn" class="side-btn" type="button">合成 C</button><button id="codexBtn" class="side-btn" type="button">图鉴 J</button><button id="questBtn" class="side-btn" type="button">任务 T</button><button id="statsBtn" class="side-btn" type="button">属性 K</button><button id="talentBtn" class="side-btn" type="button">天赋 X</button><button id="partyBtn" class="side-btn" type="button">联机房间 P</button><button id="helpBtn" class="side-btn" type="button">帮助 ?</button><button id="skillMenuBtn" class="side-btn" type="button" aria-expanded="false">技能</button><button id="toolsMenuBtn" class="side-btn" type="button" aria-expanded="false">更多</button><button id="pauseBtn" class="side-btn" type="button">暂停</button><button id="orbitBtn" class="side-btn" type="button">环绕 ↻ H</button><button id="deckBtn" class="side-btn" type="button">切换 R</button><button id="logoutBtn" class="side-btn" type="button">退出登录</button></div><div id="chronicleHud" class="glass hidden"><button id="chronicleTrack" type="button"></button><button id="chronicleAct" class="hidden" type="button"></button></div><button id="routeJourney" class="hidden interactive" type="button"><span class="route-bloom" aria-hidden="true">✿</span><span><strong>花粉寻径</strong><small id="routeJourneyStatus">观察双信标或清场</small></span></button></div>
+  <div id="right"><div class="minimap-shell glass"><div class="map-heading"><span>局部地图</span><b id="mapClock">N ↑</b></div><canvas id="minimap" width="376" height="250" title="点击打开世界地图"></canvas></div><div id="sideBtns"><button id="mapBtn" class="side-btn" type="button">地图 M</button><button id="bagBtn" class="side-btn" type="button">背包 B</button><button id="probabilityBtn" class="side-btn tool-btn" type="button">概率战术</button><button id="craftBtn" class="side-btn" type="button">合成 C</button><button id="codexBtn" class="side-btn" type="button">图鉴 J</button><button id="questBtn" class="side-btn" type="button">任务 T</button><button id="statsBtn" class="side-btn" type="button">属性 K</button><button id="talentBtn" class="side-btn" type="button">天赋 X</button><button id="partyBtn" class="side-btn" type="button">联机房间 P</button><button id="helpBtn" class="side-btn" type="button">帮助 ?</button><button id="skillMenuBtn" class="side-btn" type="button" aria-expanded="false">技能</button><button id="toolsMenuBtn" class="side-btn" type="button" aria-expanded="false">更多</button><button id="pauseBtn" class="side-btn" type="button">暂停</button><button id="orbitBtn" class="side-btn" type="button">环绕 ↻ H</button><button id="deckBtn" class="side-btn" type="button">切换 R</button><button id="logoutBtn" class="side-btn" type="button">退出登录</button></div><div id="chronicleHud" class="glass hidden"><button id="chronicleTrack" type="button"></button><button id="chronicleAct" class="hidden" type="button"></button></div><button id="routeJourney" class="hidden interactive" type="button"><span class="route-bloom" aria-hidden="true">✿</span><span><strong id="routeJourneyName">花粉寻径</strong><small id="routeJourneyStatus">观察双信标或清场</small></span></button></div>
   <div id="bottom"><button id="collectionGoal" class="hidden" type="button"></button><div id="hints">鼠标/WASD 移动 · 左键攻击 · 右键防御 · Q 闪避 · R 换装 · T 任务 · X 天赋</div><div id="deckLabel">当前构筑 A · 按 R 切换备用构筑</div><div class="slots glass" id="slots"></div><div id="reserveStrip" aria-label="备用构筑花瓣"></div><div id="progression">LV 1 · 6 个花瓣槽</div></div>
   <div id="portalBanner" class="hidden"><div id="portalMessage"></div><div id="portalStatus" class="portal-sr" role="status"></div><div id="portalProgress" role="progressbar" aria-label="传送留驻进度" aria-valuemin="0" aria-valuemax="100"><div id="portalFill"></div></div></div>
   <div id="toast" role="status" aria-live="polite"></div>
@@ -1177,7 +1177,10 @@ const CLASSIC_TRAINING_BUILDS={
 };
 const CLASSIC_TRAINING_PAIRS={'burst-guard':['burst','guard'],'burst-mobile':['burst','mobile'],'guard-mobile':['guard','mobile']};
 const POLLEN_TRAINING=Object.freeze({name:'花园 · 花粉寻径练习',description:'守势点亮两盏信标或击败事件生物，然后返回营地。',health:1,skills:null,seed:731});
-const SOLO_TRAINING={blacktide:BLACKTIDE_TRAINING,seeded:SEEDED_TRAINING,desert:DESERT_TRAINING,pollen:POLLEN_TRAINING};
+const SANDVEIL_TRAINING=Object.freeze({...POLLEN_TRAINING,seed:732,name:'沙漠 · 背风寻径练习',
+ description:'从营地读懂沙幕预警，守势点亮信标或清场，再到原点返营。'});
+const SOLO_TRAINING={blacktide:BLACKTIDE_TRAINING,seeded:SEEDED_TRAINING,desert:DESERT_TRAINING,pollen:POLLEN_TRAINING,sandveil:SANDVEIL_TRAINING};
+function isRouteTraining(type){return type==='pollen'||type==='sandveil'}
 function trainingConfig(type){return SOLO_TRAINING[type]||globalThis.PetalTrials.modes[type]}
 function trainingWaves(type){return type==='blacktide'?2:SOLO_TRAINING[type]?1:3}
 const blacktidePresets=Object.freeze([
@@ -1248,12 +1251,12 @@ function beginTrainingRound(loadout){
    build.backupSlots=blacktidePresets[1-(loadout||0)].map(([t,r])=>({t,r}));
   }
  }
- if(type==='desert')build.zone='desert';
+ if(type==='desert'||type==='sandveil')build.zone='desert';
  if(type==='pollen')build.zone='garden';
  game.guest=true;game.user='tactical-training';mobUid=0;initGame(build,seed);
  const seeded=type==='seeded'?E.createBuildChallenge(seed,build.zone):null;
  const plan=seeded?{breachRequired:false,spawns:seeded.wave.map(s=>({...s,x:cx+s.x,y:cy+s.y,role:s.t==='bee'?'flank':'frontline'}))}:
-  type==='blacktide'||type==='pollen'?{breachRequired:false,spawns:[]}:rules.plan(type,1,cx,cy);
+  type==='blacktide'||isRouteTraining(type)?{breachRequired:false,spawns:[]}:rules.plan(type,1,cx,cy);
  game.trial={runId:'trial-'+(++trialSequence),type,name:cfg.name,loadout,wave:1,cleared:0,phase:'warning',spawnAt:rules.limits.warning,
   buildSource:samplePair?'classic-preset':type==='blacktide'&&preset?'blacktide-preset':'main-copy',
   skillLimit:cfg.skills,
@@ -1263,7 +1266,7 @@ function beginTrainingRound(loadout){
   breached:!cfg.breach,plan,result:null,times:[]};
  game.nextSpawn=Infinity;game.nextEventAt=Infinity;game.p.hp=Math.max(1,Math.round(maxHP()*cfg.health));
  game.p.r=bodyRadius();$('saveText').textContent='训练 · 不写主线';$('userBadge').textContent=cfg.name;
- if(type==='pollen')game.mapData.garden.ecology=pollenRoutes.practiceEvent(seed,cx,cy);
+ if(isRouteTraining(type))game.mapData[game.zone].ecology=pollenRoutes.practiceEvent(seed,cx,cy,game.zone);
  syncHud(true);toast(cfg.name+' · '+(SOLO_TRAINING[type]?cfg.description:cfg.breach?'按顶部提示方向突破并清敌':'35%生命开局 · 主动技能共3次'));
 }
 function exitTraining(){
@@ -1285,7 +1288,7 @@ function recordTrialResult(result,reason,outcome=result){
  if(!t)return null;
  if(t.report)return t.report;
  t.result=result;t.reason=reason;t.elapsed=game.time;
- const ecology=t.type==='pollen'?game.mapData.garden.ecology:null;
+ const ecology=isRouteTraining(t.type)?game.mapData[game.zone].ecology:null;
  const report=Object.freeze({
   schema:1,ruleVersion:globalThis.PetalRules.version,buildId:globalThis.PetalUI.buildIdentity()?.buildId??null,
   runId:t.runId,type:t.type,name:t.name,seed:trainingState.seed,buildSource:t.buildSource,level:game.p.level,
@@ -1314,7 +1317,7 @@ function updateTraining(dt){
  if(t.type==='blacktide'){blacktideTrialStep();return}
  if(t.type==='seeded'){seededTrialStep(t,dt);return}
  if(t.type==='desert'){desertTrialStep(t,dt);return}
- if(t.type==='pollen'){pollenTrialStep(t,dt);return}
+ if(isRouteTraining(t.type)){pollenTrialStep(t,dt);return}
  const rules=globalThis.PetalTrials,map=game.mapData[game.zone];
  if(game.time>=rules.limits.time){finishTraining('failed','超过180秒训练时限','timeout');return}
  if(t.phase==='warning'&&game.time>=t.spawnAt){
@@ -1833,34 +1836,37 @@ function bindLocalRoutes(root){
 const pollenRoutes=globalThis.PetalRouteChallenges;
 function activePollenRoute(){
  const run=game.pollenRoute;
- return !game.trial&&game.zone===pollenRoutes.garden.zoneId&&run&&run.stage!=='report'?run:null;
+ return !game.trial&&run?.zoneId===game.zone&&run.stage!=='report'?run:null;
 }
-function setPollenWaypoint(waypoints){
- game.localRoute={zone:game.zone,index:0,route:{id:pollenRoutes.garden.id,name:pollenRoutes.garden.name,waypoints}};
+function visiblePollenRoute(){
+ const run=game.pollenRoute,localPlan=pollenRoutes.plans[game.zone];
+ if(localPlan)return {plan:localPlan,run:run?.zoneId===game.zone?run:null};
+ return run?.stage==='report'?{plan:pollenRoutes.plans[run.zoneId],run}:null;
+}
+function setPollenWaypoint(plan,waypoints,index=0){
+ game.localRoute={zone:game.zone,index,route:{id:plan.id,name:plan.name,waypoints}};
  game.navTarget=null;
  updateLocalRoute();
 }
 function startPollenRoute(choice){
- const plan=pollenRoutes.garden;
- if(game.zone!==plan.zoneId||game.trial||cloudSession||dist(game.p.x,game.p.y,plan.entry.x,plan.entry.y)>240)return;
- if(!frontierEnabled()&&!setFrontierEnabled(true))return;
- const run=pollenRoutes.begin(choice,game.time);
+ const plan=pollenRoutes.plans[game.zone];
+ if(!plan||game.trial||cloudSession||dist(game.p.x,game.p.y,plan.entry.x,plan.entry.y)>240)return;
+ if(choice!=='survey'&&!frontierEnabled()&&!setFrontierEnabled(true))return;
+ const run=pollenRoutes.begin(choice,game.time,plan.zoneId);
  if(!run)return;
  run.id=crypto.randomUUID();
  run.level=game.p.level;
  game.pollenRoute=run;
  const old=game.mapData[game.zone].ecology,slot=E.ecologySlot(realmNow());
- if(slot<=(game.frontier?.eventSlot||0)||old?.slot===slot&&E.ecologyPhase(old,game.time)==='expired'){
-  game.pollenRoute.survey=true;
- }
- setPollenWaypoint(plan.approach);
+ run.survey=choice!=='survey'&&(slot<=(game.frontier?.eventSlot||0)||old?.slot===slot&&E.ecologyPhase(old,game.time)==='expired');
+ setPollenWaypoint(plan,pollenRoutes.pathFor(run));
  closeModal();
  syncHud(true);
 }
 function pollenReturn(run){
- const points=pollenRoutes.garden.approach;
- const last=run.eventId?points.length-1:run.waypoint;
- setPollenWaypoint(pollenRoutes.returnPath(last));
+ const plan=pollenRoutes.plans[run.zoneId],points=pollenRoutes.pathFor(run);
+ const last=run.outcome==='cleared'?points.length-1:run.waypoint;
+ setPollenWaypoint(plan,pollenRoutes.returnPath(last,run));
 }
 function abortPollenRoute(reason='withdrew'){
  const run=activePollenRoute();
@@ -1869,12 +1875,15 @@ function abortPollenRoute(reason='withdrew'){
 function advancePollenRoute(map){
  const run=activePollenRoute();
  if(!run)return;
- const {entry,destination,approach,id}=pollenRoutes.garden;
+ const plan=pollenRoutes.plans[run.zoneId],{entry,id}=plan;
+ const approach=pollenRoutes.pathFor(run),destination=approach.at(-1);
+ if((run.stage==='outbound'||run.stage==='encounter')&&game.localRoute?.route.id===id){
+  run.waypoint=Math.max(run.waypoint,game.localRoute.index-1);
+ }
  if(run.stage==='outbound'){
-  if(game.localRoute?.route.id===id)run.waypoint=Math.max(run.waypoint,game.localRoute.index);
-  if(dist(game.p.x,game.p.y,destination.x,destination.y)<=145){
+  if(dist(game.p.x,game.p.y,destination.x,destination.y)<=(run.choice==='survey'?100:145)){
    run.waypoint=approach.length-1;
-   if(run.survey&&E.ecologySlot(realmNow())<=(game.frontier?.eventSlot||0))abortPollenRoute('surveyed');
+   if(run.choice==='survey'||run.survey&&E.ecologySlot(realmNow())<=(game.frontier?.eventSlot||0))abortPollenRoute('surveyed');
    else if(E.ecologyPhase(map.ecology,game.time)==='expired'&&map.ecology.slot===E.ecologySlot(realmNow()))abortPollenRoute(run.survey?'surveyed':'expired');
   }
  }else if(run.stage==='encounter'){
@@ -1883,7 +1892,7 @@ function advancePollenRoute(map){
  }else if(run.stage==='return'&&dist(game.p.x,game.p.y,entry.x,entry.y)<=115&&pollenRoutes.finish(run,game.time)){
   if(game.localRoute?.route.id===id)game.localRoute=null;
   showFieldEffect('petals',entry.x,entry.y,{radius:75});
-  toast('花粉寻径 · 已返营，打开路线查看复盘');
+  toast(plan.name+' · 已返营，打开路线查看复盘');
  }
 }
 function pollenObjective(){
@@ -1894,36 +1903,51 @@ function pollenObjective(){
 function pollenStatus(run){
  if(run.stage==='report')return '查看本次复盘';
  const point=pollenObjective()||localWaypoint();
- if(run.stage==='return')return point?'回营 · '+point.label:'沿反向路标回营';
- if(run.stage==='outbound')return point?point.label:'寻找密蕊花丛';
+ if(run.stage==='return'){
+  const r=run.reward;
+  const progress=r?(r.mode==='explore'?'信标 '+r.exploreDone+'/'+r.exploreBeacons:'清场 '+r.combatDone+'/'+r.combatGoal)+' · ':'';
+  return progress+(point?'回营 · '+point.label:'沿反向路标回营');
+ }
+ if(run.stage==='outbound')return point?point.label:'前往'+pollenRoutes.pathFor(run).at(-1).label;
  const event=game.mapData[game.zone].ecology;
  if(event&&event.eventId===run.eventId){
   const phase=E.ecologyPhase(event,game.time);
   if(phase==='warning')return event.name+' · '+Math.ceil(event.warningUntil-game.time)+'秒后开始';
   if(phase==='active')return (run.choice==='explore'?'信标 '+event.exploreDone+'/'+event.exploreBeacons:'清场 '+event.combatDone+'/'+event.combatGoal)+' · '+Math.ceil(event.expiresAt-game.time)+'秒';
  }
- return '抵达密蕊花丛';
+ return '抵达'+pollenRoutes.plans[run.zoneId].destination.label;
 }
 function syncPollenHUD(){
  const button=$('routeJourney');
  if(!button)return;
- const run=game.pollenRoute,show=!game.trial&&(game.zone===pollenRoutes.garden.zoneId&&!cloudSession||run?.stage==='report');
+ const view=visiblePollenRoute();
+ const show=!game.trial&&!cloudSession&&!!view;
  button.classList.toggle('hidden',!show);
  if(!show)return;
- const text=run?pollenStatus(run):'观察双信标或清场';
+ const {plan,run}=view;
+ if($('routeJourneyName').textContent!==plan.name)$('routeJourneyName').textContent=plan.name;
+ const symbol=button.querySelector('.route-bloom');
+ if(symbol.textContent!==plan.symbol)symbol.textContent=plan.symbol;
+ const text=run?pollenStatus(run):plan.zoneId==='desert'?'背风脊勘察或沙幕峡谷实战':'观察双信标或清场';
  button.dataset.routeState=run?.stage||'idle';
  if($('routeJourneyStatus').textContent!==text)$('routeJourneyStatus').textContent=text;
 }
 function renderPollenRoute(){
- const root=$('panelBody'),plan=pollenRoutes.garden,run=game.pollenRoute,atCamp=game.zone===plan.zoneId&&dist(game.p.x,game.p.y,plan.entry.x,plan.entry.y)<=240;
+ const view=visiblePollenRoute();
+ if(!view)return;
+ const root=$('panelBody'),{run,plan}=view,atCamp=game.zone===plan.zoneId&&dist(game.p.x,game.p.y,plan.entry.x,plan.entry.y)<=240;
+ const region=zones[plan.zoneId].name,desert=plan.zoneId==='desert';
  const live=run&&run.stage!=='report';
  const step=!run?0:run.stage==='outbound'?(run.waypoint<=1?0:1):run.stage==='encounter'?2:3;
- const outcome={cleared:'事件已结算',expired:'活动已到期',withdrew:'主动撤退',defeated:'战斗中倒地',left:'离开花园',surveyed:'勘察结束'};
- const names={explore:'信标观察',combat:'清场'};
- const note=run?.survey?'该时段的事件已结束。本趟提供找路与撤退练习。':'两种方法共用同一次生态结算。';
- $('panelTitle').textContent='花园 · '+plan.name;
+ const outcome={cleared:'事件已结算',expired:'活动已到期',withdrew:'主动撤退',defeated:'战斗中倒地',left:'离开'+region,surveyed:'勘察结束'};
+ const names={explore:'信标观察',combat:'清场',survey:'背风脊勘察'};
+ const note=run?.choice==='survey'?'勘察于返营时记录成果。沙幕峡谷的活动有独立奖励。':
+  run?.survey?'该时段的事件已结束。本趟提供找路与撤退练习。':'信标与清场共用同一次生态结算。';
+ $('panelTitle').textContent=region+' · '+plan.name;
  const steps=['入营','寻迹','选择','返营'].map((s,i)=>'<li'+(i===step?' aria-current="step"':'')+'>'+s+'</li>').join('');
- let detail='<p>从花园营地沿花粉岔口前往密蕊花丛。旧海门从岔口走主路。</p>'+
+ let detail=desert?'<p>从沙漠营地经陶井背风弯到读风尺岔口。沿背风脊勘察可直接返营，走砂痕岔道可到沙幕断崖参加生态事件。</p>'+
+  '<p>先看沙幕倒计时和返营标记。现场事件结束后可沿来路撤回。</p>':
+  '<p>从花园营地沿花粉岔口前往密蕊花丛。旧海门从岔口走主路。</p>'+
   '<p>扩区实战附近有 Lv67–70 的敌人。第一次来可以在营地练习两种走法，主线进度独立保留。</p>';
  if(run){
   const stats=run.reward;
@@ -1942,7 +1966,7 @@ function renderPollenRoute(){
   }
   if(report?.effectiveDps!==null&&report?.effectiveDps!==undefined)facts.push(['场地有效 DPS',round(report.effectiveDps)]);
   detail='<p>'+names[run.choice]+' · '+note+'</p><dl class="route-receipt">'+facts.map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
-  if(stats?.clueCredited)detail+='<p>已将本次实地证据记入花园纪事。</p>';
+  if(stats?.clueCredited)detail+='<p>已将本次实地证据记入'+region+'纪事。</p>';
   if(run.endReason&&run.endReason!=='camp'&&run.reward)detail+='<p>事件奖励已结算，返程在'+(run.endReason==='defeated'?'倒地':'切图')+'时结束。</p>';
  }
  let actions='';
@@ -1952,32 +1976,44 @@ function renderPollenRoute(){
    (run.stage==='return'?'':'<button type="button" id="pollenWithdraw">沿路线撤回营地</button>')+'</div>';
  }else if(atCamp&&!cloudSession){
   const label=frontierEnabled()?(run?'再次出发':'从营地出发'):'启用扩区并出发';
-  actions='<div class="route-list"><button class="small-primary" type="button" id="pollenPractice">在营地练习</button></div>'+
-   '<div class="route-paths"><article class="route-path"><strong>实战 · 信标观察</strong><p>保持防御，分别走到两盏信标旁。</p><button type="button" data-pollen-choice="explore">'+label+'</button></article>'+
+  actions='<div class="route-list"><button class="small-primary" type="button" id="pollenPractice">在营地练习</button>'+
+   (desert?'<button type="button" id="sandveilGuardianPractice">赤砂站位演练</button>':'')+'</div>'+
+   '<div class="route-paths">'+(desert?'<article class="route-path"><strong>短线 · 背风脊勘察</strong><p>在陶井辨路，从背风脊沿标记回营。</p><button type="button" data-pollen-choice="survey">沿背风脊勘察</button></article>':'')+
+   '<article class="route-path"><strong>实战 · 信标观察</strong><p>保持防御，分别走到两盏信标旁。</p><button type="button" data-pollen-choice="explore">'+label+'</button></article>'+
    '<article class="route-path"><strong>实战 · 清场</strong><p>击败带有事件标记的生物，注意花瓣装填。</p><button type="button" data-pollen-choice="combat">'+label+'</button></article></div>';
  }else{
-  actions='<div class="route-list"><button type="button" id="pollenCamp">追踪花园营地</button></div>';
+  actions='<div class="route-list"><button type="button" id="pollenCamp">追踪'+region+'营地</button></div>';
  }
  root.innerHTML='<section class="route-story" aria-labelledby="panelTitle"><ol class="route-steps">'+steps+'</ol>'+detail+actions+
-  '<div class="route-list"><button type="button" id="pollenChronicle">查看花园纪事</button><button type="button" id="pollenMap">打开地图</button>'+
+  '<div class="route-list"><button type="button" id="pollenChronicle">查看'+region+'纪事</button><button type="button" id="pollenMap">打开地图</button>'+
   (run?.stage==='report'?'<button type="button" id="pollenDownload">下载复盘</button>':'')+'</div></section>';
  root.querySelectorAll('[data-pollen-choice]').forEach(button=>button.onclick=()=>startPollenRoute(button.dataset.pollenChoice));
- if($('pollenResume'))$('pollenResume').onclick=closeModal;
+ if($('pollenResume'))$('pollenResume').onclick=()=>{
+  if(game.localRoute?.route.id!==plan.id){
+   if(run.stage==='return')pollenReturn(run);
+   else setPollenWaypoint(plan,pollenRoutes.pathFor(run),run.waypoint);
+  }
+  closeModal();syncHud(true);
+ };
  if($('pollenPractice'))$('pollenPractice').onclick=()=>{
   showModal('trials');
-  void startTraining('pollen',game.p.level,0);
+  void startTraining(desert?'sandveil':'pollen',game.p.level,0);
+ };
+ if($('sandveilGuardianPractice'))$('sandveilGuardianPractice').onclick=()=>{
+  showModal('trials');
+  void startTraining('desert',52,5,null,'guard-mobile');
  };
  if($('pollenSwitch'))$('pollenSwitch').onclick=()=>{run.choice=run.choice==='explore'?'combat':'explore';closeModal();syncHud(true)};
  if($('pollenWithdraw'))$('pollenWithdraw').onclick=()=>{abortPollenRoute();closeModal();syncHud(true)};
  if($('pollenCamp'))$('pollenCamp').onclick=()=>{
-  if(game.zone===plan.zoneId)setPollenWaypoint([plan.entry]);else{game.localRoute=null;game.navTarget=plan.zoneId}
+  if(game.zone===plan.zoneId)setPollenWaypoint(plan,[plan.entry]);else{game.localRoute=null;game.navTarget=plan.zoneId}
   closeModal();syncHud(true);
  };
  $('pollenChronicle').onclick=()=>showModal('chronicle');
  $('pollenMap').onclick=()=>showModal('map');
  if($('pollenDownload'))$('pollenDownload').onclick=()=>cfDownload({
   ...pollenRoutes.report(run),release:globalThis.PetalUI.buildIdentity()
- },'Petal_Realms_Pollen_Route.json');
+ },desert?'Petal_Realms_Sandveil_Route.json':'Petal_Realms_Pollen_Route.json');
 }
 function activateDimensions(id){
  const d=F.geometry(id,frontierEnabled()||(isFrontier(id)&&game.user==='tactical-training'));
@@ -2192,7 +2228,7 @@ function lightEcologyBeacon(event){
  return true;
 }
 function pollenTrialStep(trial,dt){
- const map=game.mapData.garden,event=map.ecology;
+ const map=game.mapData[game.zone],event=map.ecology;
  if(trial.phase==='return'){
   if(dist(game.p.x,game.p.y,cx,cy)<=110)finishTraining('won',(trial.method==='explore'?'信标观察':'清场')+'完成 · 已返营');
   return;
@@ -2225,7 +2261,8 @@ function settleEcology(map,event,mode){
  Object.assign(event,draft);game.bags=bag;installQuestXP(xp);
  if(clueCredited)game.chronicle=chronicle;
  cleanEcologyWave(map,event);
- map.ecologyReceipt={...award,petal:event.petal,clueCredited,configuredXP,grantedXP:xp.creditedXP,rule:globalThis.PetalRules.version};
+ map.ecologyReceipt={...award,petal:event.petal,clueCredited,configuredXP,grantedXP:xp.creditedXP,rule:globalThis.PetalRules.version,
+  exploreDone:event.exploreDone,exploreBeacons:event.exploreBeacons,combatDone:event.combatDone,combatGoal:event.combatGoal};
  if(!game.trial)showFieldEffect('petals',game.p.x,game.p.y,{radius:96});
  toast(event.name+' · '+(xp.creditedXP?'+'+xp.creditedXP+' XP':'经验已达上限')+' · '+(award.overflow?'满仓，花瓣未发放':'花瓣 +1'));
  return true;
@@ -2243,7 +2280,7 @@ function updateEcology(map){
   e=map.ecology=E.createEcologyEvent(zone,F.zoneSeed(zone),slot,game.time);phase='warning';
  }
  const run=activePollenRoute();
- if(run&&dist(p.x,p.y,e.x,e.y)<=440)pollenRoutes.bindEvent(run,e,game.time);
+ if(run&&!run.survey&&dist(p.x,p.y,e.x,e.y)<=440)pollenRoutes.bindEvent(run,e,game.time);
  if(phase!=='active')return;
  prepareEcologyWave(map,e);
  if(game.mode==='defend')lightEcologyBeacon(e);
@@ -2300,9 +2337,9 @@ function drawBranchField(branch){
 }
 function drawLocalTerrain(map){
  drawClassicFields(map);
- if(game.trial?.type==='pollen'){
+ if(isRouteTraining(game.trial?.type)){
   drawEcologyMarkers(map.ecology);
-  if(game.trial.phase==='return'&&visible(cx,cy,145))drawFieldMark({x:cx,y:cy},'返回花园营地','#d7edbd',45);
+  if(game.trial.phase==='return'&&visible(cx,cy,145))drawFieldMark({x:cx,y:cy},'返回'+zones[game.zone].name+'营地','#d7edbd',45);
   return;
  }
  if(!frontierEnabled()||game.trial)return;
@@ -2323,12 +2360,34 @@ function drawLocalTerrain(map){
  }
  drawEcologyMarkers(map.ecology);
 }
+function drawSandveilSignal(event){
+ if(!visible(event.x,event.y,180))return;
+ const {x,y}=event,low=game.settings.quality==='low',reduced=motionReduced();
+ ctx.save();ctx.translate(x,y);
+ ctx.strokeStyle='#ffe2a8';ctx.fillStyle='#f3d6a1';ctx.lineWidth=3;ctx.lineCap='round';
+ for(let i=0;i<3;i++){
+  const left=-68+i*22,line=-18+i*18;
+  ctx.beginPath();ctx.moveTo(left,line);ctx.lineTo(left+116,line);
+  ctx.lineTo(left+100,line-9);ctx.moveTo(left+116,line);ctx.lineTo(left+100,line+9);ctx.stroke();
+ }
+ if(!reduced&&!low){
+  ctx.globalAlpha=.62;
+  for(let i=0;i<18;i++){
+   const offset=(game.time*(33+i%4*8)+i*43)%220-110;
+   const line=i*31%112-56;
+   ctx.fillRect(offset,line,4+i%3,1.5);
+  }
+ }
+ ctx.restore();
+ drawFieldMark({x,y},'沙幕预警 · '+Math.ceil(event.warningUntil-game.time)+'秒', '#ffe2a8',100);
+}
 function drawEcologyMarkers(event){
  if(!event)return;
  const phase=E.ecologyPhase(event,game.time);
  if(phase!=='warning'&&phase!=='active')return;
  const color=phase==='warning'?'#ffddab':'#bef1da';
  if(visible(event.x,event.y,event.radius))circle(event.x,event.y,event.radius,color+'16',color,2);
+ if(phase==='warning'&&event.kind==='sandVeil')drawSandveilSignal(event);
  for(const point of event.beacons){
   const done=event.beaconVisits.includes(point.id);
   if(visible(point.x,point.y,128)){
@@ -2354,14 +2413,16 @@ function drawPassageTrail(){
 function drawPollenTrail(){
  const run=activePollenRoute(),local=game.localRoute,objective=pollenObjective();
  const point=objective||localWaypoint();
- if(!run||!point||(!objective&&local?.route.id!==pollenRoutes.garden.id)||!visible(point.x,point.y,165))return;
+ if(!run||!point)return;
+ const plan=pollenRoutes.plans[run.zoneId];
+ if((!objective&&local?.route.id!==plan.id)||!visible(point.x,point.y,165))return;
  const home=run.stage==='return',color=home?'#cdecb7':'#ffe0b3';
  ctx.save();ctx.translate(point.x,point.y);
  ctx.lineWidth=3;ctx.strokeStyle=color;ctx.fillStyle=home?'#314d3b':'#4a3a3c';
  ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(24,0);ctx.lineTo(0,30);ctx.lineTo(-24,0);
  ctx.closePath();ctx.fill();ctx.stroke();
  ctx.textAlign='center';ctx.font='700 15px system-ui';ctx.fillStyle=color;
- ctx.fillText(home?'回':'✿',0,6);
+ ctx.fillText(home?'回':plan.symbol,0,6);
  ctx.restore();
 }
 function drawClassicFields(map){
@@ -2796,7 +2857,7 @@ function damageCaption(){
  const amount=hit.amount>=1?Math.round(hit.amount*10)/10:'不足 1';
  return '最后伤害：'+hit.source+' · '+amount+' HP';
 }
-function die(){if(game.trial){game.p.hp=0;finishTraining('failed','训练中生命耗尽','defeated');return}const pollen=activePollenRoute();if(pollen)pollenRoutes.interrupt(pollen,'defeated',game.time);if(game.localRoute?.route.id===pollenRoutes.garden.id)game.localRoute=null;game.skillEffects=[];game.hitEffects=[];game.skillBuffs={};game.worldEvent=null;game.dead=true;game.paused=true;game.boon=null;game.combo.count=0;game.combo.until=0;game.p.hp=0;game.mode='normal';resetInputs();$('deathCause').textContent=damageCaption();$('deathDesc').textContent='本次已经击败 '+game.p.kills+' 个生物。你将从 '+zones[game.zone].name+' 的安全点重新开始，装备和物品不会丢失。';$('death').classList.remove('hidden');saveGame()}
+function die(){if(game.trial){game.p.hp=0;finishTraining('failed','训练中生命耗尽','defeated');return}const pollen=activePollenRoute();if(pollen)pollenRoutes.interrupt(pollen,'defeated',game.time);if(pollen&&game.localRoute?.route.id===pollenRoutes.plans[pollen.zoneId].id)game.localRoute=null;game.skillEffects=[];game.hitEffects=[];game.skillBuffs={};game.worldEvent=null;game.dead=true;game.paused=true;game.boon=null;game.combo.count=0;game.combo.until=0;game.p.hp=0;game.mode='normal';resetInputs();$('deathCause').textContent=damageCaption();$('deathDesc').textContent='本次已经击败 '+game.p.kills+' 个生物。你将从 '+zones[game.zone].name+' 的安全点重新开始，装备和物品不会丢失。';$('death').classList.remove('hidden');saveGame()}
 function moveInput(){let dx=0,dy=0;if(keys.has('w')||keys.has('arrowup'))dy-=1;if(keys.has('s')||keys.has('arrowdown'))dy+=1;if(keys.has('a')||keys.has('arrowleft'))dx-=1;if(keys.has('d')||keys.has('arrowright'))dx+=1;if(joy.id!==null){dx=joy.dx;dy=joy.dy}else if(!dx&&!dy&&pointer.active&&game.settings.movement!=='keyboard'){const [ox,oy]=game.giantCamera?proj(game.p.x,game.p.y):[game.width/2,game.height/2];const mx=pointer.x-ox,my=pointer.y-oy,d=Math.hypot(mx,my);if(d>53){dx=mx/d*clamp((d-53)/95,0,1);dy=my/d*clamp((d-53)/95,0,1)}}const l=Math.hypot(dx,dy);return l>1?{dx:dx/l,dy:dy/l}:{dx,dy}}
 // V5.9: world-space petal geometry and directional creature collision silhouettes.
 // Distances remain in world units at any device zoom, keeping gameplay deterministic.
@@ -3354,9 +3415,9 @@ function updateSkillDock(){let active=0;const descriptions=[];for(const btn of d
  const ecoNotice=near&&['warning','active','settled'].includes(stage);
  const branch=!t&&frontierEnabled()?E.branchState(game.zone,game.p.x,game.p.y,game.time):null;
  $('eventRibbon').classList.toggle('hidden',!e&&!t&&!c&&!ecoNotice&&!branch);
- if(t?.type==='pollen'){
+ if(isRouteTraining(t?.type)){
   $('eventRibbon').textContent=t.phase==='return'?(t.method==='explore'?'信标 '+eco.exploreDone+'/'+eco.exploreBeacons:'清场 '+eco.combatDone+'/'+eco.combatGoal)+' · 返回营地':
-   stage==='warning'?'花粉寻径练习 · '+Math.ceil(eco.warningUntil-game.time)+'秒后开始':
+   stage==='warning'?eco.name+' · '+Math.ceil(eco.warningUntil-game.time)+'秒后开始':
    '练习 · 守势信标 '+eco.exploreDone+'/'+eco.exploreBeacons+' 或 击败 '+eco.combatDone+'/'+eco.combatGoal+' · '+Math.max(0,Math.ceil(eco.expiresAt-game.time))+'秒';
   return;
  }
@@ -3909,9 +3970,10 @@ function renderQuestJournal(b){
  }
  b.innerHTML=html+'</div>';
  $('chronicleOpen').onclick=()=>showModal('chronicle');$('journalMap').onclick=()=>showModal('map');$('journalCodex').onclick=()=>showModal('codex');
- if(game.zone==='garden'&&!cloudSession){
+ const routePlan=pollenRoutes.plans[game.zone];
+ if(routePlan&&!cloudSession){
   const pollen=document.createElement('button');
-  pollen.type='button';pollen.textContent='花粉寻径';pollen.onclick=()=>showModal('pollenRoute');
+  pollen.type='button';pollen.textContent=routePlan.name;pollen.onclick=()=>showModal('pollenRoute');
   $('chronicleOpen').after(pollen);
  }
  b.querySelectorAll('[data-claim]').forEach(button=>button.onclick=()=>claimQuestReward(button.dataset.claim));
