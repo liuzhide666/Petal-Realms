@@ -303,6 +303,17 @@ body[data-visual="field"] .item-card small[style]{background:#183a2b;padding:2px
  #hints,#deckLabel,#progression,#synergyLabel,body[data-hud="compact"] #reserveStrip{display:none}
  #skillDock{bottom:calc(66px + env(safe-area-inset-bottom))}
 }
+@media(max-width:590px) and (orientation:portrait) and (pointer:coarse){
+ body:is([data-slots="7"],[data-slots="8"],[data-slots="9"],[data-slots="10"]) #slots{
+  grid-template-columns:repeat(5,minmax(0,1fr))
+ }
+ #slots .slot,body[data-hud="compact"] #slots .slot{width:100%;min-width:0;min-height:44px}
+}
+@media(max-height:570px) and (orientation:landscape) and (pointer:coarse){
+ body[data-slots="6"] #slots{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #slots .slot,body[data-hud="compact"] #slots .slot{width:100%;min-width:0;min-height:44px}
+ #portalBanner{top:calc(143px + env(safe-area-inset-top));bottom:auto;max-width:min(238px,44vw)}
+}
 </style>
 <link rel="stylesheet" href="feedback.css?v=1.1.1">
 <link rel="stylesheet" href="chronicle.css?v=1.1.1">
@@ -2326,6 +2337,20 @@ function drawEcologyMarkers(event){
   }
  }
 }
+function drawPassageTrail(){
+ const active=game.localRoute;
+ if(active?.zone!==game.zone||!active.route.portalTo)return;
+ const next=localWaypoint(),prev=active.route.waypoints[active.index-1];
+ if(!next)return;
+ ctx.save();
+ ctx.strokeStyle='#d0f2d0a6';ctx.lineWidth=3;ctx.setLineDash([11,12]);
+ if(prev){
+  ctx.beginPath();ctx.moveTo(prev.x,prev.y);ctx.lineTo(next.x,next.y);ctx.stroke();
+ }
+ ctx.setLineDash([]);
+ if(visible(next.x,next.y,130))drawFieldMark(next,next.label,'#d0f2d0',28);
+ ctx.restore();
+}
 function drawPollenTrail(){
  const run=activePollenRoute(),local=game.localRoute,objective=pollenObjective();
  const point=objective||localWaypoint();
@@ -2549,7 +2574,7 @@ function damagePlayer(dmg,source='战斗伤害',channel='physical'){if(!Number.i
   const lens=game.equipped.find(e=>e.t==='lotusMirror'&&e.cd<=0&&e.hp>0);
   if(lens){
    protectedDamage*=FW.lotusMirror.incoming;wearPetal(lens,lens.hp);
-   showFieldEffect('barrier',game.p.x,game.p.y,{radius:game.p.r+18,duration:.44});
+   showFieldEffect('refraction',game.p.x,game.p.y,{radius:game.p.r+18,duration:.44});
    floating(game.p.x,game.p.y-63,'莲镜 · 法术折射 '+lens.reloadTotal.toFixed(1)+'s','#cce4fb');
   }
  }
@@ -3070,7 +3095,7 @@ function updatePortals(dt,map){
   const back=game.mapData[game.zone].portals.find(gate=>gate.to===from);
   paintPortalStatus({phase:'arrived',portal:back,label:'已抵达 '+zones[close.to].name,
    details:back?' · 地图可查返往 '+zones[from].name+' 的门':'',until:game.time+2.3});
-  showFieldEffect('petals',game.p.x,game.p.y,{radius:72,duration:.4});
+  showFieldEffect('portal',game.p.x,game.p.y,{radius:72,duration:.52});
  }else{
   game.portalTimer=0;game.portalTarget=null;
   paintPortalStatus({phase:'rejected',portal:close,label:'暂未传送 · 请查看存档或解锁提示',until:game.time+1.25});
@@ -3090,7 +3115,7 @@ const rocksInView=map.rocks.filter(o=>visible(o.x,o.y,o.r*2+10));
  if(isFrontier()&&visible(cx,cy,280))FW.camp(ctx,cx,cy,game.trial?'黑潮演练营':'扎营安全区');
  for(const portal of map.portals)if(visible(portal.x,portal.y,105))drawPortal(portal);
 for(const loot of game.drops)if(visible(loot.x,loot.y,40))drawLoot(loot);if(game.worldEvent?.meteors)for(const hit of game.worldEvent.meteors){ctx.save();ctx.strokeStyle='#ff8c67';ctx.lineWidth=3;ctx.setLineDash([7,6]);ctx.beginPath();ctx.arc(hit.x,hit.y,hit.r,0,TAU);ctx.stroke();ctx.restore()}
- for(const m of map.living)if(visible(m.x,m.y,m.r+35)){drawMob(m);if(game.settings.showHitboxes)drawMobHitbox(m)}
+ for(const m of map.living)if(visible(m.x,m.y,m.r+35)){drawMob(m);if(game.settings.showHitboxes||game.trial?.type==='desert'&&m.t==='guardianDesert'&&dist(m.x,m.y,game.p.x,game.p.y)<285)drawMobHitbox(m)}
 for(const b of game.bullets)if(visible(b.x,b.y,20)){circle(b.x,b.y,b.r+4,b.color+'45');circle(b.x,b.y,b.r,b.color,'#fff2d9',1)}
 for(const s of game.friendlyShots)if(visible(s.x,s.y,24)){if(s.t==='skill'){globalThis.PetalEffects.projectile(ctx,s);continue}
  if(s.t==='tideNeedle'){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(Math.atan2(s.vy,s.vx));ctx.strokeStyle='#bdf7fd';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-16,0);ctx.lineTo(9,0);ctx.stroke();ctx.restore();continue}circle(s.x,s.y,s.radius+4,s.t==='missile'?'#ffb77655':'#b79afa55');circle(s.x,s.y,s.radius,s.t==='missile'?'#ffdb81':'#a18bda','#fff2e3',1)}
@@ -3100,7 +3125,7 @@ drawRemotePlayers();if(game.settings.orbitGuide){const e=game.equipped.find(e=>e
   if(dist(o.x,o.y,game.p.x,game.p.y)<o.r*2.2||map.living.some(m=>m.arcCast&&dist(o.x,o.y,m.arcCast.x,m.arcCast.y)<o.r+142))ctx.globalAlpha=.42;
   FW.block(ctx,o,game.zone,motionReduced());ctx.restore();
  }
-drawLocalTerrain(map);drawPollenTrail();const retreat=desertRetreatPoint();if(retreat&&visible(retreat.x,retreat.y,130))drawFieldMark(retreat,retreat.label,"#d8edb8",retreat.r);drawCombatTelegraphs(map);drawFrontierMarkers(map);drawChronicleMarker();if(globalThis.PetalVisuals&&game.hitEffects?.length){for(const fx of game.hitEffects)if(visible(fx.x,fx.y,100))globalThis.PetalVisuals.drawHitFeedback(ctx,fx,game.time,{low:game.settings.quality==='low',reduced:motionReduced()})}
+drawLocalTerrain(map);drawPassageTrail();drawPollenTrail();const retreat=desertRetreatPoint();if(retreat&&visible(retreat.x,retreat.y,130))drawFieldMark(retreat,retreat.label,"#d8edb8",retreat.r);drawCombatTelegraphs(map);drawFrontierMarkers(map);drawChronicleMarker();if(globalThis.PetalVisuals&&game.hitEffects?.length){for(const fx of game.hitEffects)if(visible(fx.x,fx.y,100))globalThis.PetalVisuals.drawHitFeedback(ctx,fx,game.time,{low:game.settings.quality==='low',reduced:motionReduced()})}
 const particleStep=game.settings.quality==='low'||framePressure()>=1?2:1;if(game.settings.particles)for(let i=0;i<game.particles.length;i+=particleStep){const f=game.particles[i];if(!visible(f.x,f.y,f.r))continue;ctx.globalAlpha=clamp(f.life/f.max,0,1);circle(f.x,f.y,f.r,f.color)}ctx.globalAlpha=1;for(const f of game.floats){if(!visible(f.x,f.y,36))continue;ctx.globalAlpha=clamp(f.life/.85,0,1);ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillStyle='#182624';ctx.fillText(f.text,f.x+1,f.y+1);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y)}ctx.globalAlpha=1;ctx.restore();if(!fieldMode()&&game.settings.quality!=='low')globalThis.PetalArt.lighting(ctx,FW.oldArt[game.zone]||game.zone,game.width,game.height,game.time,motionReduced());drawNavArrow();}
 function drawRegionBands(id){if(fieldMode()){ctx.save();ctx.setLineDash([7,18]);for(let i=1;i<7;i++){const k=BAND_THRESHOLDS[i-1]*Math.SQRT2;ctx.beginPath();ctx.ellipse(cx,cy,cx*k,cy*k,0,0,TAU);ctx.strokeStyle=rarity[i].hex+'29';ctx.lineWidth=1.5;ctx.stroke()}ctx.restore();return}ctx.save();for(let i=6;i>=1;i--){const k=BAND_THRESHOLDS[i-1]*Math.SQRT2;ctx.beginPath();ctx.ellipse(cx,cy,cx*k,cy*k,0,0,TAU);ctx.strokeStyle=rarity[i].hex+'48';ctx.lineWidth=2.2;ctx.setLineDash([10,20]);ctx.stroke()}ctx.setLineDash([]);ctx.font='700 21px system-ui';ctx.textAlign='center';for(let i=0;i<7;i++){const rho=(i===0?.07:(BAND_THRESHOLDS[i-1]+(BAND_THRESHOLDS[i]??.92))/2)*Math.SQRT2;const x=clamp(cx+cx*rho,140,W-160);ctx.fillStyle='#122b2bc9';ctx.fillRect(x-102,cy-17,204,30);ctx.fillStyle=rarity[i].hex;ctx.fillText(ZONE_BANDS[i].title,x,cy+5)}ctx.restore()}
 function drawDecor(d,zone){ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a);const s=d.s;ctx.lineWidth=1.8;if(fieldMode()){ctx.globalAlpha=.25;ctx.fillStyle=globalThis.PetalArt.fieldColors[zone][1];ctx.beginPath();ctx.ellipse(0,0,s,s*.44,0,0,TAU);ctx.fill();ctx.restore();return}if(zone==='garden'||zone==='jungle'){ctx.strokeStyle=zone==='garden'?'#d1e4a78a':'#9acb89a0';ctx.beginPath();ctx.moveTo(0,s*.7);ctx.lineTo(-s*.45,-s*.45);ctx.moveTo(0,s*.7);ctx.lineTo(s*.4,-s*.67);ctx.stroke();if(d.type===0){circle(0,-s*.5,2.1,'#f7dcb5')}}else if(zone==='ocean'){ctx.strokeStyle='#bbe6e9a3';ctx.beginPath();ctx.arc(0,0,s*.62,0,TAU*.8);ctx.stroke();if(d.type===2)circle(2,0,2,'#e5f4ecaa')}else if(zone==='desert'){ctx.strokeStyle='#fff0b56a';ctx.beginPath();ctx.arc(0,0,s,Math.PI*.15,Math.PI*.85);ctx.stroke()}else if(zone==='hel'){ctx.strokeStyle='#ffb38a70';ctx.beginPath();ctx.moveTo(-s,0);ctx.lineTo(0,s*.2);ctx.lineTo(s,-s*.8);ctx.stroke()}else if(zone==='factory'){ctx.fillStyle='#b7c5c459';ctx.fillRect(-s*.5,-s*.5,s,s);if(d.type===0){circle(0,0,s*.3,'#3e5b5c')}}else{ctx.strokeStyle=zone==='ant'?'#e6c99d90':'#a1bfb16f';ctx.beginPath();ctx.moveTo(-s,0);ctx.lineTo(s,0);ctx.moveTo(0,-s*.4);ctx.lineTo(0,s*.4);ctx.stroke()}ctx.restore()}

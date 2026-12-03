@@ -1,6 +1,7 @@
 /* Original Canvas 2D skill marks. Pure presentation, no timers, state writes or RNG. */
 (()=>{'use strict';const TAU=Math.PI*2;
-const colors={storm:'#efe1a2',volley:'#a2dbea',barrier:'#b7dbed',heal:'#b7e5ab',overdrive:'#f4cb82'};
+const colors={storm:'#efe1a2',volley:'#a2dbea',barrier:'#b7dbed',heal:'#b7e5ab',overdrive:'#f4cb82',
+ portal:'#b9f1e2',refraction:'#d5ecff'};
 function ring(c,r,color,width=2){c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke()}
 function leaf(c,x,y,angle,size,color){c.save();c.translate(x,y);c.rotate(angle);c.fillStyle=color;c.beginPath();c.ellipse(0,0,size,size*.4,0,0,TAU);c.fill();c.restore()}
 function petal(c,x,y,angle,size,fill,vein){
@@ -31,12 +32,12 @@ function bolt(c,e,q,{low,reduced}){
  }
  c.lineTo(d,0);
  if(!low&&!reduced){
-  c.strokeStyle='#a294f06e';c.lineWidth=11-5*q;c.stroke();
+  c.strokeStyle='#81cbf37a';c.lineWidth=11-5*q;c.stroke();
  }
- c.strokeStyle='#c2b6ff';c.lineWidth=4-1.7*q;c.stroke();
- c.strokeStyle='#fff3e9';c.lineWidth=1.6;c.stroke();
+ c.strokeStyle='#b2e4ff';c.lineWidth=4-1.7*q;c.stroke();
+ c.strokeStyle='#effbff';c.lineWidth=1.6;c.stroke();
  if(!reduced){
-  c.strokeStyle='#e1cbff';c.lineWidth=1.2;
+  c.strokeStyle='#caedff';c.lineWidth=1.2;
   for(let i=1;i<=3;i++){
    const x=d*i/4,y=i%2?-1:1;
    c.beginPath();c.moveTo(x,0);c.lineTo(x+d*.08,y*12);c.lineTo(x+d*.17,y*6);c.stroke();
@@ -64,6 +65,19 @@ function draw(c,e,time,{low=false,reduced=false}={}){
  c.save();c.translate(e.x,e.y);c.globalAlpha=(1-q)*.75;c.lineCap='round';
  if(e.type==='petals')petalBurst(c,e.radius,q,{low,reduced});
  else if(e.type==='lightning')bolt(c,e,q,{low,reduced});
+ else if(e.type==='portal'){
+  const radius=e.radius*(reduced?.85:.42+.63*q);
+  ring(c,radius,color,3);ring(c,radius*.72,'#e6fbec',1.5);
+  if(!low&&!reduced)for(let i=0;i<6;i++){
+   const angle=i*TAU/6;
+   leaf(c,Math.cos(angle)*radius,Math.sin(angle)*radius,angle,5,color);
+  }
+ }else if(e.type==='refraction'){
+  c.strokeStyle=color;c.lineWidth=2.8;
+  for(let i=0;i<3;i++){
+   c.beginPath();c.arc(0,0,e.radius*(.67+i*.13),-Math.PI*.83,-Math.PI*.17);c.stroke();
+  }
+ }
  else if(e.type==='storm'){
   // This is an afterimage of the instantaneous hit radius, not another damage wave.
   ring(c,e.radius,color,1.7);const count=low||reduced?3:7;

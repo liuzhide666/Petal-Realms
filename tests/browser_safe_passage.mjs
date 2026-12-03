@@ -30,6 +30,7 @@ const probe = `window.passageQA = {
   return game.zone;
  },
  routes(){return localRoutes().map(route=>({id:route.id,waypoints:route.waypoints,portalTo:route.portalTo}))},
+ effects(){return game.skillEffects.map(({type,x,y,duration})=>({type,x,y,duration}))},
  gardenApproach(){return E.PILOT_ZONES.garden.safeRoute.waypoints},
  geometry(){
   const m=game.mapData[game.zone];
@@ -125,6 +126,7 @@ try {
     await point('garden', -0.1);
     assert.equal(await step(53), 'ocean');
     assert.equal(await phase(), 'holding');
+    assert.ok(!(await page.evaluate(()=>passageQA.effects())).some(cue=>cue.type==='portal'));
     assert.match(await page.locator('#portalMessage').innerText(), /花园/);
     await point('garden', 0.1);
     assert.equal(await step(1), 'ocean');
@@ -133,11 +135,27 @@ try {
     assert.equal(await step(53), 'ocean', 'leaving clears the gate hold');
     assert.equal(await step(1), 'garden', 'tick 54 transfers to the existing destination');
     assert.equal(await phase(), 'arrived');
+    const cue=(await page.evaluate(()=>passageQA.effects())).find(effect=>effect.type==='portal');
+    assert.ok(cue&&cue.duration<=.6, 'successful transfer creates its own short arrival ripple');
     assert.equal(await step(1), 'garden');
     assert.match(await page.locator('#portalMessage').innerText(), /已抵达 花园/);
     await page.evaluate(() => passageQA.start('ant'));
     await point('garden', -1);
     assert.equal(await step(54), 'garden', 'the legacy Ant Hell destination works');
+    for(const [width,height,level,count] of [[568,320,1,6],[844,390,5,7],[320,568,12,8],[390,844,20,9],[1280,800,30,10]]){
+      const narrow=await browser.newPage({viewport:{width,height},hasTouch:width<900,isMobile:width<900,reducedMotion:'reduce'});
+      await narrow.goto('http://127.0.0.1:'+server.address().port);
+      await narrow.locator('#welcomeContinue').click();
+      await narrow.evaluate(level=>passageQA.start('garden',1100,level),level);
+      const bounds=await narrow.locator('#slots .slot').evaluateAll(slots=>slots.map(slot=>{
+        const {width,height,left,right,bottom}=slot.getBoundingClientRect();
+        return {width,height,left,right,bottom};
+      }));
+      assert.equal(bounds.length,count);
+      assert.ok(bounds.every(b=>b.width>=44&&b.height>=44&&b.left>=0&&b.right<=width&&b.bottom<=height),
+        'tap targets and all '+count+' slots fit '+width+'x'+height+': '+JSON.stringify(bounds));
+      await narrow.close();
+    }
     console.log('Safe passage gate states and unchanged hold boundaries passed');
   }
 } finally {
