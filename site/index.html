@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary">
 <meta property="og:url" content="https://petal-realms.pages.dev/">
 <meta name="application-name" content="Petal Realms">
-<title>花瓣之境 · Petal Realms V1.1.0</title>
+<title>花瓣之境 · Petal Realms</title>
 <style>
 /* V5.4 guardian encounter panel; the overlay does not intercept input. */
 #bossHud{position:absolute;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(320px,34vw);box-sizing:border-box;border-radius:14px;padding:10px 14px;text-align:center;background:rgba(24,36,35,.91);color:#f7dfd3;box-shadow:0 8px 25px #07161655;z-index:3}
@@ -742,14 +742,27 @@ function cfReadOutbox(id,raw=localStorage.getItem(cfOutboxKey(id))){
  catch{throw Error('本机待同步存档无法安全读取。请导出备份核对，云端尚未被覆盖。')}
 }
 function cfSchedule(delay=1500){if(cfTimer||cfConflict||!cfAccount)return;cfTimer=setTimeout(()=>{cfTimer=null;void cfFlush()},delay)}
+let cfSyncNote='';
+function cfSyncStatus(message){
+ if(message!==undefined)cfSyncNote=message;
+ if(!cfAccount||game.trial)return;
+ if(cfSyncNote)$('saveText').textContent=cfSyncNote;
+ const row=$('cfAccountStatus');
+ if(!row)return;
+ const revision=cfRevision===null?'尚无云端版本':'云端版本 '+cfRevision;
+ const state=cfConflict?'版本冲突 · 请导出待同步副本':
+  cfBusy&&cfPending?'正在上传本机进度':cfSyncNote||'等待确认';
+ const text='账号：'+cfAccount.displayName+' · '+state+' · '+revision;
+ if(row.textContent!==text)row.textContent=text;
+}
 function cfQueue(payload){
  if(!cfAccount||cfLoggingOut)return;
- if(cfLockId!==cfAccount.id){cfConflict=true;$('saveText').textContent='同步权限已变化：请导出后重新登录';return}
+ if(cfLockId!==cfAccount.id){cfConflict=true;cfSyncStatus('同步权限已变化：请导出后重新登录');return}
  try{
   const old=cfReadOutbox(cfAccount.id);
-  if(old&&old.baseRevision!==cfRevision){cfConflict=true;$('saveText').textContent='本机待同步版本已变化：请导出并核对';return}
+  if(old&&old.baseRevision!==cfRevision){cfConflict=true;cfSyncStatus('本机待同步版本已变化：请导出并核对');return}
   const content=JSON.stringify(payload);
-  if(!old&&!cfConflict&&content===cfCloudBaseline){$('saveText').textContent='云端已同步';return}
+  if(!old&&!cfConflict&&content===cfCloudBaseline){cfSyncStatus('云端已同步');return}
   if(old&&JSON.stringify(old.payload)===content){
    // Keep the same generation and timestamp while its request is in flight.
    cfPending??=old;
@@ -757,26 +770,26 @@ function cfQueue(payload){
    const pending={format:1,owner:cfAccount.id,baseRevision:cfRevision,payload,time:new Date().toISOString()};
    localStorage.setItem(cfOutboxKey(cfAccount.id),JSON.stringify(pending));cfPending=pending;
   }
-  $('saveText').textContent=cfConflict?'云存档冲突：请导出备份':'本机已保存，等待云同步';cfSchedule();
+  cfSyncStatus(cfConflict?'云存档冲突：请导出备份':'本机已保存，等待云同步');cfSchedule();
  }
- catch(e){$('saveText').textContent='待同步备份失败，请立即导出';console.warn(e.message)}
+ catch(e){cfSyncStatus('待同步备份失败，请立即导出');console.warn(e.message)}
 }
 async function cfFlush(){
  if(cfBusy||cfConflict||!cfAccount||!cfPending)return;
- const epoch=cfEpoch,account=cfAccount,pending=cfPending;let uploaded=false;cfBusy=true;
+ const epoch=cfEpoch,account=cfAccount,pending=cfPending;let uploaded=false;cfBusy=true;cfSyncStatus();
  try{
   const result=await cfAPI('save',{method:'PUT',body:{expectedRevision:pending.baseRevision,payload:pending.payload}});
   if(epoch!==cfEpoch||cfAccount?.id!==account.id)return;
   cfRevision=result.revision;cfCloudBaseline=JSON.stringify(pending.payload);cfRetry=0;uploaded=true;
-  if(cfPending===pending){if(localStorage.getItem(cfOutboxKey(account.id))!==JSON.stringify(pending)){cfConflict=true;$('saveText').textContent='本机待同步记录已变化，请核对';return}localStorage.removeItem(cfOutboxKey(account.id));cfPending=null;$('saveText').textContent='云端已同步'}
+  if(cfPending===pending){if(localStorage.getItem(cfOutboxKey(account.id))!==JSON.stringify(pending)){cfConflict=true;cfSyncStatus('本机待同步记录已变化，请核对');return}localStorage.removeItem(cfOutboxKey(account.id));cfPending=null;cfSyncStatus('云端已同步')}
   else if(cfPending){cfPending={...cfPending,baseRevision:cfRevision};localStorage.setItem(cfOutboxKey(account.id),JSON.stringify(cfPending))}
  }catch(e){
   if(epoch!==cfEpoch)return;
-  if(e.status===409){cfConflict=true;$('saveText').textContent='云存档冲突：已阻止覆盖'}
-  else $('saveText').textContent=e.status===401?'登录已失效：请导出后重新登录':e.status>=400&&e.status<500&&e.status!==408&&e.status!==429?'存档未同步：请导出备份并核对':'本机已保存，稍后重试云同步';
+  if(e.status===409){cfConflict=true;cfSyncStatus('云存档冲突：已阻止覆盖')}
+  else cfSyncStatus(e.status===401?'登录已失效：请导出后重新登录':e.status>=400&&e.status<500&&e.status!==408&&e.status!==429?'存档未同步：请导出备份并核对':'本机已保存，稍后重试云同步');
   const retryable=!e.status||e.status===408||e.status===429||e.status>=500;
   if(!cfConflict&&retryable&&cfRetry++<6)cfSchedule(Math.max((Number(e.retryAfter)||0)*1000,Math.min(30000,2000*2**cfRetry)));
- }finally{if(epoch===cfEpoch){cfBusy=false;if(uploaded&&cfPending&&!cfConflict&&cfRetry===0)cfSchedule()}}
+ }finally{if(epoch===cfEpoch){cfBusy=false;cfSyncStatus();if(uploaded&&cfPending&&!cfConflict&&cfRetry===0)cfSchedule()}}
 }
 function cfConfigure(){
  cfMode=true;$('cfRecoverForm')?.remove();$('authForm').style.display='block';
@@ -826,16 +839,16 @@ function cfValidateCloudCopy(id,data){
  validateLocalProgress(data.payload);
 }
 function cfOpenCloudRole(account,data,pending){
- cfEpoch++;cfAccount=account;cfRevision=data.revision;cfPending=pending;cfConflict=false;cfRetry=0;cfBusy=false;
+ cfEpoch++;cfAccount=account;cfRevision=data.revision;cfPending=pending;cfConflict=false;cfRetry=0;cfBusy=false;cfSyncNote='';
  if(cfTimer){clearTimeout(cfTimer);cfTimer=null}
  cloudSession=null;cloudPending=null;game.user='cf-'+account.id;game.guest=false;
  legacyProgress=null;initGame(pending?.payload||data.payload);cfHideConflict();
  $('authPass').value='';$('authConfirm').value='';$('authError').textContent='';
  // Compare the normalized game state. Opening an existing role is a read, even for older save formats.
  cfCloudBaseline=!pending&&data.revision!==null?JSON.stringify(currentSaveSnapshot()):null;
- if(pending){$('saveText').textContent='本机已保存，等待云同步';cfSchedule(300)}
+ if(pending){cfSyncStatus('本机已保存，等待云同步');cfSchedule(300)}
  else if(data.revision===null)saveGame();
- else $('saveText').textContent='云端已同步';
+ else cfSyncStatus('云端已同步');
  if($('cfRecoveryCard'))game.paused=true;
 }
 async function cfEnter(account,resumeEpoch=null){
@@ -949,8 +962,8 @@ function cfPanelControls(){
  if(game.trial)return;
  const b=$('panelBody');if(!b||game.guest)return;
  if(cfAccount&&['pause','settings'].includes(modal)){
-  b.insertAdjacentHTML('beforeend','<section class="backup-controls"><strong>账号与存档</strong><p id="cfAccountStatus" class="notice"></p><div class="route-list"><button id="cfSaveNow">立即同步</button><button id="cfBackupPending">导出待同步备份</button><button id="cfExportProgress">导出角色进度</button><button id="cfArchivePending" type="button" hidden>导出本机冲突副本</button></div><label class="field">导入兼容的角色备份（保留回退副本）<input id="cfImportProgress" type="file" accept=".json,application/json"></label><button id="cfRestoreProgress" class="ghost" type="button">恢复导入前进度</button><form id="cfPasswordForm"><label class="field">当前密码<input id="cfOldPassword" type="password" autocomplete="current-password" required></label><label class="field">新密码<input id="cfNewPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><label class="field">确认新密码<input id="cfConfirmPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><button type="submit" class="primary">修改密码</button><p id="cfPasswordStatus" class="notice" role="status"></p></form></section>');
-  $('cfAccountStatus').textContent='账号：'+cfAccount.displayName+' · '+(cfConflict?'发生版本冲突，已停止上传':cfPending?'本机有待同步进度':'云端版本 '+(cfRevision??'尚未建立'));
+  b.insertAdjacentHTML('beforeend','<section class="backup-controls"><strong>账号与存档</strong><p id="cfAccountStatus" class="notice" role="status"></p><div class="route-list"><button id="cfSaveNow">立即同步</button><button id="cfBackupPending">导出待同步备份</button><button id="cfExportProgress">导出角色进度</button><button id="cfArchivePending" type="button" hidden>导出本机冲突副本</button></div><label class="field">导入兼容的角色备份（保留回退副本）<input id="cfImportProgress" type="file" accept=".json,application/json"></label><button id="cfRestoreProgress" class="ghost" type="button">恢复导入前进度</button><form id="cfPasswordForm"><label class="field">当前密码<input id="cfOldPassword" type="password" autocomplete="current-password" required></label><label class="field">新密码<input id="cfNewPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><label class="field">确认新密码<input id="cfConfirmPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><button type="submit" class="primary">修改密码</button><p id="cfPasswordStatus" class="notice" role="status"></p></form></section>');
+  cfSyncStatus();
   $('cfSaveNow').onclick=()=>{if(saveGame())void cfFlush()};$('cfBackupPending').onclick=()=>{if(!cfExportPending())toast('本机没有待同步备份')};
   $('cfExportProgress').onclick=exportLocalProgress;
   $('cfArchivePending').hidden=!localStorage.getItem(cfConflictBackupKey(cfAccount.id));
@@ -1247,7 +1260,8 @@ function exitTraining(){
  $('death').classList.add('hidden');
  $('userBadge').textContent=cfAccount?cfAccount.username.split('@')[0].slice(0,18):game.user||'游客';
  showModal('pause');$('panelTitle').focus({preventScroll:true});syncHud(true);
- $('saveText').textContent=cfAccount?(cfConflict?'云存档冲突：请备份核对':cfPending?'本机已保存，等待云同步':'云端已同步'):game.guest?'游客不存档':'主线已恢复 · 本机存档';
+ if(cfAccount)cfSyncStatus();
+ else $('saveText').textContent=game.guest?'游客不存档':'主线已恢复 · 本机存档';
  toast('已返回主线 · 恢复冒险前可查看最近战报');
  return true;
 }

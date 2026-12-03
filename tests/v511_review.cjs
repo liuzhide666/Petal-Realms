@@ -4,7 +4,7 @@ const extract=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)))
 test('a stale snapshot never borrows another outbox revision',()=>{
  const original=JSON.stringify({format:1,owner:'A',baseRevision:2,payload:{p:{level:20}}});let raw=original;
  const ctx={cfAccount:{id:'A'},cfRevision:1,cfPending:null,cfConflict:false,cfLoggingOut:false,cfLockId:'A',
-  cfOutboxKey:id=>'outbox_'+id,cfReadOutbox:()=>JSON.parse(raw),localStorage:{setItem:(k,v)=>{raw=v}},$:()=>({textContent:''}),cfSchedule:()=>{},console};
+  cfOutboxKey:id=>'outbox_'+id,cfReadOutbox:()=>JSON.parse(raw),localStorage:{setItem:(k,v)=>{raw=v}},cfSyncStatus:()=>{},cfSchedule:()=>{},console};
  vm.runInNewContext(extract('function cfQueue(','async function cfFlush('),ctx);
  ctx.cfQueue({p:{level:3}});assert.equal(raw,original);assert.equal(ctx.cfConflict,true);
 });

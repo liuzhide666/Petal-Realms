@@ -22,7 +22,7 @@ const mime={html:'text/html',js:'text/javascript',css:'text/css',json:'applicati
 const html=fs.readFileSync('site/index.html','utf8').replaceAll('requestAnimationFrame(loop);','');
 const assertions=[];
 
-async function withPage(run,{pending=true,initialMode='ready'}={}){
+async function withPage(run,{pending=true,initialMode='ready',nextAnnouncement=false}={}){
  const context=await browser.newContext({viewport:{width:390,height:760},isMobile:true,hasTouch:true,acceptDownloads:true});
  const page=await context.newPage();page.setDefaultTimeout(7000);
  const state={mode:initialMode,revision:106,cloud:structuredClone(originalCloud),resolving:false,reads:[],writes:[],downloads:[],errors:[],logins:0};
@@ -60,6 +60,10 @@ async function withPage(run,{pending=true,initialMode='ready'}={}){
    state.cloud=data.payload;return route.fulfill({json:{revision:++state.revision,serverTime:Date.now()}});
   }
   if(url.pathname.startsWith('/api/'))return route.abort();
+  if(nextAnnouncement&&url.pathname==='/release.json'){
+   const release=JSON.parse(fs.readFileSync('site/release.json','utf8'));
+   return route.fulfill({json:{...release,version:'1.9.9',buildId:'petal-realms-1.9.9'}});
+  }
   const name=url.pathname==='/'?'index.html':url.pathname.slice(1);
   if(!mime[name.split('.').at(-1)]||!fs.existsSync('site/'+name))return route.fulfill({status:404});
   return route.fulfill({body:name==='index.html'?html:fs.readFileSync('site/'+name),contentType:mime[name.split('.').at(-1)]});
@@ -95,6 +99,14 @@ const waitOutcome=page=>page.waitForFunction(()=>PetalRealmsInfo.snapshot()?.lev
  ['cfCloudChoiceStatus','authError'].some(id=>document.getElementById(id)?.textContent.includes('连接正式站云服务失败')));
 
 try{
+ await test('older tab title follows the loaded build while announcement can advance',async({page})=>{
+  const release=JSON.parse(fs.readFileSync('site/release.json','utf8'));
+  await page.locator('#gateNews').click();
+  await page.waitForFunction(()=>document.querySelector('#releaseVersion').textContent==='V1.9.9');
+  assert.match(await page.title(),new RegExp('V'+release.version.replaceAll('.','\\.')+'$'));
+  assert.match(await page.locator('#releaseState').innerText(),new RegExp('V'+release.version.replaceAll('.','\\.')));
+ },{pending:true,nextAnnouncement:true});
+
  await test('revision 59/106: preserve pending through a dropped read and resume cloud without a download',async({page,state,read,chooseCloud})=>{
   const summary=page.locator('#cfConflictSummary');
   assert.match(await summary.innerText(),/LV 8.*版本 59[\s\S]*LV 9.*版本 106/s);
@@ -112,10 +124,13 @@ try{
   await page.locator('#pauseBtn').tap();
   await page.locator('#cfSaveNow').tap();
   await page.locator('[data-panel="settings"]').tap();
+  await page.locator('#qualitySelect').focus();
   await page.locator('#qualitySelect').selectOption('low');
   await page.waitForFunction(()=>document.querySelector('#saveText').textContent==='云端已同步');
   assert.equal(state.writes.length,1);assert.equal(state.writes[0].expectedRevision,106);
   assert.equal(state.revision,107);assert.equal(state.cloud.p.level,9);assert.equal(state.cloud.settings.quality,'low');
+  assert.match(await page.locator('#cfAccountStatus').innerText(),/云端版本 107/, 'the open settings show the acknowledged revision');
+  assert.equal(await page.locator('#qualitySelect').evaluate(el=>el===document.activeElement),true);
   const downloadPromise=page.waitForEvent('download');
   await page.locator('#cfArchivePending').tap();
   const downloaded=JSON.parse(fs.readFileSync(await (await downloadPromise).path(),'utf8'));

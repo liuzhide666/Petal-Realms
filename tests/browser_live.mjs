@@ -37,6 +37,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   await context.route('**/*',route=>{if(!['GET','HEAD'].includes(route.request().method())){writes.push(route.request().url());return route.abort()}return route.continue()});
   await page.goto(origin.href);await page.locator('#welcomeContinue').click();await page.waitForFunction(()=>!document.querySelector('#authSubmit').disabled);
+  check(label+' current tab title', (await page.title()).endsWith('V'+expected));
   check(label+' current runtime',await page.evaluate(version=>PetalRealmsInfo.version===version,expected));
   check(label+' no new local account option',await page.locator('#localModeBtn').isHidden());
   check(label+' no connection error',!(await page.locator('#authError').innerText()).trim());

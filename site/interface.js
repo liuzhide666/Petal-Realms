@@ -10,7 +10,9 @@ function paintNews(state){
  $('developerName').textContent=x.developer;$('developerIntro').textContent=x.introduction;
  $('releaseDate').textContent='公告更新：'+new Date(x.updatedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})+'（北京时间）';
  for(const text of x.highlights){const li=document.createElement('li');li.textContent=text;root.append(li)}
- $('releaseState').textContent=state;$('refreshRelease').disabled=!!loading;
+ const updateAvailable=news&&fallback&&(news.version!==fallback.version||news.buildId!==fallback.buildId);
+ $('releaseState').textContent=state+(updateAvailable?' · 当前运行 V'+fallback.version+'，公告版本 V'+news.version:'');
+ $('refreshRelease').disabled=!!loading;
 }
 async function refresh(){
  if(loading)return loading;
@@ -31,6 +33,7 @@ function ask(message,title='请确认本次操作'){
 }
 function install(feed){
  fallback=globalThis.PetalWorkshop.release(feed);if(!fallback)throw Error('Invalid bundled announcement');
+ document.title='花瓣之境 · Petal Realms V'+fallback.version;
  $('welcomeContinue').onclick=closeWelcome;$('welcomeClose').onclick=closeWelcome;$('refreshRelease').onclick=refresh;
  $('welcomeDialog').addEventListener('close',()=>{welcomeResolve?.resolve();welcomeResolve=null;if(lastFocus?.isConnected&&!lastFocus.closest('.hidden'))lastFocus.focus({preventScroll:true})});
  $('confirmAccept').onclick=()=>{$('confirmDialog').close('accept')};$('confirmCancel').onclick=()=>{$('confirmDialog').close('cancel')};
