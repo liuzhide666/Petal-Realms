@@ -15,7 +15,8 @@ const probe=`window.routeQA={
    event:e&&{id:e.eventId,kind:e.kind,stage:E.ecologyPhase(e,game.time),warningUntil:e.warningUntil,beacons:e.beacons,lit:e.exploreDone,
     kills:e.combatDone,required:e.combatGoal,targets:m.living.filter(a=>a.ecologyId===e.eventId&&!a.dead).map(a=>({id:a.id,x:a.x,y:a.y,hp:a.hp}))},
    bag:game.bags,slot:game.frontier?.eventSlot,fx:game.skillEffects.map(f=>f.type),marker:localWaypoint()?.id,
-   training:game.trial&&{type:game.trial.type,phase:game.trial.phase,method:game.trial.method,result:game.trial.result},
+   training:game.trial&&{type:game.trial.type,phase:game.trial.phase,method:game.trial.method,result:game.trial.result,
+    charges:game.trial.chargeReads},
    clueReady:game.chronicle&&CH.currentOptions(game.chronicle,'m.garden.clue').length===0};
  },
  tick(count){
@@ -35,12 +36,26 @@ const probe=`window.routeQA={
   return {n,d:Math.hypot(point.x-game.p.x,point.y-game.p.y),dead:game.dead,point:point.id,...this.state()};
  },
  plan(zone='garden'){return pollenRoutes.plans[zone]},
- build(level=85,zone='garden',expanded=true){
+ sandSample(wave,dy){
+  const event=game.mapData[game.zone].ecology;
+  game.p.x=event.x;game.p.y=event.y+dy;
+  game.time=event.warningUntil+(wave===1?0:14)-1/120;
+  const before=game.p.hp;
+  this.tick(1);
+  return {loss:before-game.p.hp,cap:maxHP(),hitWave:event.sandHitWave,lastDamage:game.p.lastDamage?.source};
+ },
+ aimDesertCharge(distance){
+  const boss=game.mapData.desert.living.find(m=>m.t==='guardianDesert');
+  game.p.x=boss.x-distance;game.p.y=boss.y;
+  boss.specialAt=game.time;
+  return this.tick(1);
+ },
+ build(level=85,zone='garden',expanded=true,quality='high'){
   const save=baseSave();
   save.p={level,xp:0,kills:0,hp:10000};
   save.slots=Array.from({length:10},(_,i)=>({t:i%2?'lightning':'stinger',r:3}));
   save.zone=zone;
-  save.settings={...DEFAULT_SETTINGS,expeditions:expanded,quality:'high'};
+  save.settings={...DEFAULT_SETTINGS,expeditions:expanded,quality,...(quality==='low'?{motion:'reduce'}:{})};
   initGame(save);
  },
  needGardenClue(){
@@ -254,7 +269,10 @@ try{
   assert.equal(after.run.stage,'report');
   assert.equal(after.settings.expeditions,false);
   assert.equal(after.run.reward,null);
-  assert.deepEqual(after.bag,before.bag);
+  assert.equal(after.slot,before.slot,'A ridge survey cannot settle an ecology event');
+  const gained=Object.fromEntries(Object.entries(after.bag)
+   .filter(([key,n])=>n!==(before.bag[key]??0)).map(([key,n])=>[key,n-(before.bag[key]??0)]));
+  assert.deepEqual(gained,after.run.looted,'Ordinary pickups are recorded separately from survey rewards');
   await ridge.close();
  }
  names.push('Desert terrain: a round trip from camp to the leeward ridge, three world seeds, expansion disabled');
@@ -266,7 +284,7 @@ try{
  const beforePractice=await state(sand);
  await sand.locator('#pollenPractice').click();
  await sand.locator('#confirmAccept').click();
- await sand.waitForFunction(()=>routeQA.state().training?.type==='sandveil');
+ await sand.waitForFunction(()=>routeQA.state().training?.type==='sandveil',null,{polling:30});
  const drill=await state(sand);
  assert.equal(drill.event.kind,'sandVeil');
  await sand.screenshot({path:out+'/sandveil_warning.png'});
@@ -298,15 +316,78 @@ try{
  assert.equal(paid.bag[paid.run.reward.petal+'@1'],1);
  assert.equal(paid.run.eventId,paid.event.id);
  await travel(sand,[...sandPlan.approach].reverse());
- assert.equal((await state(sand)).run.stage,'report');
+ const back=await state(sand);
+ assert.equal(back.run.stage,'report');
+ assert.equal(back.run.reward.eventId,paid.event.id);
  await sand.locator('#routeJourney').click();
  await sand.screenshot({path:out+'/sandveil_receipt.png'});
  await sand.locator('[data-pollen-choice="explore"]').click();
  assert.equal((await state(sand)).run.survey,true);
- assert.deepEqual((await state(sand)).bag,paid.bag);
+ assert.deepEqual((await state(sand)).bag,back.bag);
  assert.equal(await sand.evaluate(()=>routeQA.forecastStable()),true);
  await sand.close();
  names.push('Desert live beacon route, ecology receipt, return, and same-slot reward protection');
+
+ for(const [seed,retreat] of [[1100,true],[2219,false]]){
+  const boss=await guest({width:844,height:390},seed);
+  await boss.evaluate(()=>routeQA.build(61,'desert',false));
+  const original=await state(boss);
+  await boss.locator('#routeJourney').click();
+  await boss.locator('#sandveilGuardianPractice').click();
+  await boss.locator('#confirmAccept').click();
+  await boss.waitForFunction(()=>routeQA.state().training?.type==='desert',null,{polling:30});
+  await tick(boss,94);
+  const initial=await boss.evaluate(()=>routeQA.aimDesertCharge(190));
+  const warning=initial.training.charges[0];
+  assert.ok(warning.startedInLane,JSON.stringify(warning));
+  assert.equal(warning.launchTick,null);
+  if(retreat){
+   await boss.screenshot({path:out+'/desert_charge_warning.png'});
+   await boss.keyboard.down('s');
+   await boss.keyboard.press('q');
+   await tick(boss,35);
+   await boss.keyboard.up('s');
+  }
+  let last;
+  for(let i=0;i<120;i++){
+   last=await tick(boss,1);
+   if(last.training.charges[0].outcome)break;
+  }
+  const read=last.training.charges[0];
+  assert.ok(read.recoveryTick>read.launchTick&&read.launchTick>read.warningTick,JSON.stringify(read));
+  if(retreat){
+   assert.equal(read.outcome,'read',JSON.stringify(read));
+   assert.equal(read.contactTicks,0);
+   assert.ok(last.fx.includes('petals'));
+   await boss.screenshot({path:out+'/desert_charge_retreat.png'});
+  }else{
+   assert.equal(read.outcome,'missed',JSON.stringify(read));
+   assert.ok(read.contactTicks>0,JSON.stringify(read));
+   assert.ok(last.p.hp<initial.p.hp);
+  }
+  await boss.keyboard.press('Escape');
+  await boss.locator('#exitTraining').click();
+  assert.deepEqual((await state(boss)).bag,original.bag);
+  await boss.close();
+ }
+ names.push('Desert boss warns, lunges and recovers; only a collision-free side exit records success');
+
+ const wind=await guest({width:568,height:320},4529);
+ await wind.evaluate(()=>routeQA.build(85,'desert',true,'low'));
+ await wind.locator('#routeJourney').click();await wind.locator('#pollenPractice').click();
+ await wind.locator('#confirmAccept').click();
+ await wind.waitForFunction(()=>routeQA.state().training?.type==='sandveil',null,{polling:30});
+ assert.equal((await wind.evaluate(()=>routeQA.sandSample(1,110))).loss,0);
+ const gust=await wind.evaluate(()=>routeQA.sandSample(1,0));
+ assert.equal(gust.hitWave,1);assert.match(gust.lastDamage,/风砂/);
+ assert.ok(Math.abs(gust.loss-gust.cap*.06)<1e-9,JSON.stringify(gust));
+ assert.equal((await wind.evaluate(()=>routeQA.sandSample(1,0))).loss,0);
+ const secondGust=await wind.evaluate(()=>routeQA.sandSample(2,0));
+ assert.equal(secondGust.hitWave,2);assert.ok(secondGust.loss>0);
+ assert.match(await wind.locator('#eventRibbon').innerText(),/风砂伤害带 2\/2/);
+ await wind.screenshot({path:out+'/sandveil_gust_landscape.png'});
+ await wind.close();
+ names.push('Sand gusts apply physical damage in the displayed strip once per wave');
 
  assert.deepEqual(errors,[]);
  fs.writeFileSync(out+'/route_challenges_browser.json',JSON.stringify({status:'passed',browser:browser.version(),checks:names},null,2)+'\n');

@@ -285,8 +285,20 @@ const probe=`window.frontierQA={
    }
   }
   const report={result:t.result,cleared:t.cleared,elapsed:t.elapsed,times:t.times,loss:t.damageTaken,
-    damage:t.damageDealt,preset:trainingState.preset,miss,deck:t.loadout,sources};
+    damage:t.damageDealt,preset:trainingState.preset,miss,deck:t.loadout,sources,tideWaves:t.report?.tideWaves};
   resetInputs();return report;
+ },
+ failedTide(){
+  const t=game.trial,map=game.mapData[game.zone];
+  for(let i=0;i<7200&&!t.result;i++){
+   const p=game.p,boss=map.living.find(a=>!a.dead);
+   if(boss){
+    const dx=boss.x-p.x,dy=boss.y-p.y,d=Math.hypot(dx,dy)||1;
+    joy.id=99;joy.dx=dx/d;joy.dy=dy/d;
+   }
+   update(1/60);
+  }
+  resetInputs();return t.report;
  }
 };`;
 const html=fs.readFileSync('site/index.html','utf8').replaceAll('requestAnimationFrame(loop);','')
@@ -411,7 +423,29 @@ try{
   assert.ok(await page.locator('#trialComparison').isVisible());
   await page.locator('#exitTraining').click();
   assert.equal(await action('profile'),main);
-  for(const r of reports){assert.equal(r.result,'won',JSON.stringify(r));assert.equal(r.cleared,2)}
+  for(const r of reports){
+   assert.equal(r.result,'won',JSON.stringify(r));assert.equal(r.cleared,2);
+   assert.deepEqual(r.tideWaves.map(w=>w.target),['trenchRay','tideWarden']);
+   assert.ok(r.tideWaves.every(w=>w.entryTick<w.endTick&&w.hp>0&&w.ready>0&&w.endHP>0));
+   const duel=r.tideWaves[1];
+   assert.deepEqual(duel.events.filter(e=>e.kind==='phase').map(e=>e.phase),[2,3]);
+   assert.ok(duel.events.some(e=>e.kind==='node'&&e.count===2));
+   assert.ok(duel.events.some(e=>e.kind==='shield-open'&&e.untilTick>e.tick)&&duel.windowDamage>0);
+  }
+  for(const deck of [0,1]){
+   await action('show','trials');await page.locator('#blacktidePreset').click();await page.locator('#confirmAccept').click();
+   await page.waitForFunction(()=>document.querySelector('#zoneLabel').textContent.includes('黑潮'),null,{polling:30});
+   if(deck===1){
+    const a=await action('run');assert.equal(a.result,'won');
+    await page.locator('#compareTraining').click();
+   }
+   const failed=await action('failedTide');
+   assert.equal(failed.deck,deck);
+   assert.equal(failed.result,'failed',JSON.stringify(failed));
+   assert.equal(failed.outcome,'defeated',JSON.stringify(failed));
+   assert.ok(failed.lastDamage&&failed.tideWaves[0].target==='trenchRay');
+   await page.locator('#exitTraining').click();assert.equal(await action('profile'),main);
+  }
  });
  await check('mobile expedition panel and projection setting are accessible',async()=>{
   page=await setup({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});

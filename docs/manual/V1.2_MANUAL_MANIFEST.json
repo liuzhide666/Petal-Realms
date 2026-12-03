@@ -1,0 +1,69 @@
+{
+  "version": "1.2.0",
+  "date": "2026-12-04",
+  "historicalPages": 354,
+  "guidePages": 9,
+  "engineeringPages": 7,
+  "completePages": 371,
+  "retainedHistoricalTextAndDrawingStreams": true,
+  "baselineSha256": "d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4",
+  "catalogSha256": "b824b52e16c584cb75b8ba779f5f081cdd1bddf294b154fcc33d8d4626e6f7a7",
+  "runtimeBundleSha256": "14c83e9777b597d65bd84eb1c427366a3fae966d31f8855539e96321992b9037",
+  "runtimeFiles": {
+    "docs/standard/V5.22_JOURNEY.md": "8b9c769e60cf703af8c7bcfd434fd4679ba3bacbcce41970153c1c2f4d0338d8",
+    "docs/standard/V5.23_FRONTIER.md": "c27d6b0ad449522fbabf61874952bfb19b66568498b2db65e6aaeddcd12c0c41",
+    "docs/standard/V5.24_CHRONICLE.md": "0c744760b9d527c0123529d5c7a3e9b9fe932ab702c5e4de7da7f0147880a24b",
+    "docs/standard/mechanisms.json": "0d4de2311930d5a530f74ddb3192529e0d5e7c1adb2344b6e5741c1387af96b9",
+    "docs/standard/ruleset.json": "e77750405c5dc652432d89e54e0eff0e3035a178804ab747754971da960121e2",
+    "functions/api/[[path]].js": "72b9a3706b9f4a7231c6a47040442ac221fac1a693d51f07c063bd356f62154d",
+    "package-lock.json": "2577aa616373b37791b9e7596a80b4fbf78db1249531886139dd42f0bd496831",
+    "package.json": "98328c1e6d09c0ba3c9bc358702c66390fb1670067f1bc0a215e486156bc3b22",
+    "site/_headers": "93e97675dd22ea4b2b1e0d857f9b90dc1819f2c36dfff3482239f850d863f2d5",
+    "site/art.js": "7e08cf7ba93478d6d393dc326a0c3c70f909c7f3023a31511b6280b44d73ce9e",
+    "site/chronicle-content.js": "f6c9f3898c9d41a747854a226ca5cb89caa6ff2bf9f580bbf56bccf61aba5f16",
+    "site/chronicle-ui.js": "a337a2d6ef8b2fd284bba5a1778ae2d8507afd76589dd3b4592f8424133ba441",
+    "site/chronicle.css": "067ba74c03f977471b726694b01c16c560b9fa3e0a7788849782c52fd1729b04",
+    "site/chronicle.js": "e62268dac46cd563392fadc92fb0614c0fe5ca2ce1a0d6cf36142b86b85aeed3",
+    "site/combat-visuals.js": "4a285a76977ec626af6e49fb842a1f3de18e0044c4ede73bedd11248a90924e2",
+    "site/effects.js": "eb4b0ad46ed54c33c16e0d4e1d1cc3bf3453e213a26156b13ed15273899efeab",
+    "site/expansion.js": "131d8b286d4b6b2f1e34fc3736e806de665733ca0e4ec45a033d63bd6246538e",
+    "site/feedback.css": "9f48d962ee7d9930e73445c46874d05cebf21b6d4bed014e113e27535ba35ed4",
+    "site/feedback.js": "7c3fefc54a3557bf98f777b85c7269131d78ae01fdcd61f0598a77cda4c6d4e0",
+    "site/frontier-world.js": "7044a976ad5aafcda5a8b547909205da2b2485c50ba111e2e8ea96eeff845adc",
+    "site/frontier.js": "c1bbaee3ab6dfaf77de05256d44e3b15410bb1bf911f154d0695d1b09b01fe70",
+    "site/index.html": "8c572995e06a4288972146f7a011e5a5b8b5b5710507937cbe1cd564c179b97d",
+    "site/interface.js": "57a439ee330d0cefc58b39189b2500e0b5753c2e129634a6a34f73ee007a5a41",
+    "site/journey.js": "fe69d24c4cb3ef3d11fceaf6984cbd00a75d5c7535b43f737e8806818f464dc9",
+    "site/release.json": "d8d47a39a142dcbf8e4fb293d408d279291ea7520629715d8307d08ce76406c1",
+    "site/route-challenges.css": "36c39f7b530806dcd509a05d769ec887379617cd006bbaef5b6517c08ab3686b",
+    "site/route-challenges.js": "fddc02fef4b5d565590432348cd53f17520c27275fdec9051fd3162dc88ec3c9",
+    "site/rules.js": "75a2a1e50553a80e62d773a6cc9f81d7fc7b974e98321e0a879a4572ae300edb",
+    "site/save-store.js": "aef1b1f055c5588410932f7f2e470fcf59c8975cfbb0ff9b13c4d9a9e67e25f4",
+    "site/trials.js": "532f6fc0d9792e90bded0505176756af360553a99abc93ff9993f60b46a65872",
+    "site/workshop.js": "7d6083bdf915809c1961ccfca5d22dcf43fde10657828b867f630ab1126fec2f",
+    "wrangler.jsonc": "8c1ecd2fb0e760a66abdb01c8e72145ab259c0146f6e5e8842a64fc411ea7d5f"
+  },
+  "fonts": {
+    "NotoSansCJKsc-Regular.otf": {
+      "file": "NotoSansCJK-Regular.ttc",
+      "sha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a",
+      "index": 2
+    },
+    "NotoSerifCJKsc-Regular.otf": {
+      "file": "NotoSerifCJK-Regular.ttc",
+      "sha256": "5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d",
+      "index": 2
+    }
+  },
+  "latinFontSha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
+  "pdfs": {
+    "Petal_Realms_Handbook.pdf": {
+      "bytes": 3077011,
+      "sha256": "5b6240590cecbc3d88c5c6a659bf290b06e5d65dee53bb35e45a7644c82af03b"
+    },
+    "Petal_Realms_Player_Guide.pdf": {
+      "bytes": 1002202,
+      "sha256": "1415c65000f7fff048a9f411e6c21ca321731777e8b997dc384e663c7bb791f5"
+    }
+  }
+}

@@ -287,6 +287,22 @@
   return time < event.warningUntil ? 'warning' : 'active';
  }
 
+ function sandVeilState(event, time) {
+  const phase=ecologyPhase(event,time);
+  if(event?.kind!=='sandVeil'||!['warning','active'].includes(phase))return null;
+  const age=time-event.warningUntil;
+  if(age>=16)return null;
+  const wave=age<10?1:2;
+  const impact=wave===1?0:14,end=impact+2;
+  const stage=age<impact?'warning':age<end?'gust':'rest';
+  return {phase:stage,wave,x:event.x,y:event.y,radius:event.radius,halfWidth:105,
+   remaining:(stage==='warning'?impact:stage==='gust'?end:10)-age,damage:stage==='gust'?.06:0};
+ }
+
+ function inSandVeil(sand, x, y) {
+  return Math.abs(y-sand.y)<=sand.halfWidth&&Math.hypot(x-sand.x,y-sand.y)<=sand.radius;
+ }
+
  function advanceEcologyEvent(event, input, time) {
   if (ecologyPhase(event, time) !== 'active' || time < event.advancedAt ||
    input?.zone !== event.zone || !Number.isFinite(input.x) || !Number.isFinite(input.y) ||
@@ -613,6 +629,8 @@
   branchState,
   createEcologyEvent,
   ecologyPhase,
+  sandVeilState,
+  inSandVeil,
   advanceEcologyEvent,
   settleEcologyEvent,
   createBuildChallenge,

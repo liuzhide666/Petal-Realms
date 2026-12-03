@@ -315,9 +315,9 @@ body[data-visual="field"] .item-card small[style]{background:#183a2b;padding:2px
  #portalBanner{top:calc(143px + env(safe-area-inset-top));bottom:auto;max-width:min(238px,44vw)}
 }
 </style>
-<link rel="stylesheet" href="feedback.css?v=1.1.2">
-<link rel="stylesheet" href="chronicle.css?v=1.1.2">
-<link rel="stylesheet" href="route-challenges.css?v=1.1.2">
+<link rel="stylesheet" href="feedback.css?v=1.2.0">
+<link rel="stylesheet" href="chronicle.css?v=1.2.0">
+<link rel="stylesheet" href="route-challenges.css?v=1.2.0">
 </head>
 <body data-visual="field" data-hud="compact" data-motion="auto">
 <canvas id="game" aria-label="花瓣之境游戏场景" tabindex="0"></canvas><div id="vignette"></div>
@@ -336,23 +336,23 @@ body[data-visual="field"] .item-card small[style]{background:#183a2b;padding:2px
 <div id="death" class="hidden"><div class="deathbox"><div style="font-size:42px">✿</div><h2>花朵凋零</h2><p id="deathCause" class="death-cause"></p><p id="deathDesc">你的花朵失去了所有生命值。你可以在当前地图的安全点重新生长。</p><button id="respawnBtn" class="primary" type="button">重新生长</button></div></div>
 <dialog id="welcomeDialog" class="botanical-dialog" aria-labelledby="welcomeTitle"><div class="dialog-scroll"><div class="welcome-masthead"><div class="welcome-emblem" aria-hidden="true">✿</div><div><span class="welcome-kicker">A LETTER FROM THE GARDEN</span><h2 id="welcomeTitle">欢迎来到花瓣之境</h2></div><button id="welcomeClose" type="button" class="close" aria-label="关闭开发者公告" style="margin-left:auto">×</button></div><section class="welcome-developer"><h3 id="developerName"></h3><p id="developerIntro"></p></section><div class="release-heading"><h3 id="releaseTitle"></h3><span id="releaseVersion" class="release-version"></span></div><ol id="releaseHighlights"></ol><p id="releaseBuild" hidden></p><p id="releaseDate"></p><p id="releaseState" role="status" aria-live="polite"></p></div><footer class="dialog-footer"><button id="refreshRelease" class="ghost" type="button">刷新公告</button><button id="welcomeContinue" class="primary" type="button">进入花瓣之境</button></footer></dialog>
 <dialog id="confirmDialog" class="botanical-dialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage"><div class="dialog-scroll"><div class="panel-eyebrow">BEFORE YOU CONTINUE</div><h2 id="confirmTitle">请确认本次操作</h2><p id="confirmMessage"></p></div><footer class="dialog-footer"><button id="confirmCancel" class="ghost" type="button">取消</button><button id="confirmAccept" class="primary" type="button">确认操作</button></footer></dialog>
-<script src="workshop.js?v=1.1.2"></script>
-<script src="interface.js?v=1.1.2"></script>
-<script src="feedback.js?v=1.1.2"></script>
-<script src="save-store.js?v=1.1.2"></script>
-<script src="rules.js?v=1.1.2"></script>
-<script src="art.js?v=1.1.2"></script>
-<script src="effects.js?v=1.1.2"></script>
-<script src="trials.js?v=1.1.2"></script>
-<script src="journey.js?v=1.1.2"></script>
-<script src="frontier.js?v=1.1.2"></script>
-<script src="frontier-world.js?v=1.1.2"></script>
-<script src="chronicle-content.js?v=1.1.2"></script>
-<script src="chronicle.js?v=1.1.2"></script>
-<script src="chronicle-ui.js?v=1.1.2"></script>
-<script src="combat-visuals.js?v=1.1.2"></script>
-<script src="expansion.js?v=1.1.2"></script>
-<script src="route-challenges.js?v=1.1.2"></script>
+<script src="workshop.js?v=1.2.0"></script>
+<script src="interface.js?v=1.2.0"></script>
+<script src="feedback.js?v=1.2.0"></script>
+<script src="save-store.js?v=1.2.0"></script>
+<script src="rules.js?v=1.2.0"></script>
+<script src="art.js?v=1.2.0"></script>
+<script src="effects.js?v=1.2.0"></script>
+<script src="trials.js?v=1.2.0"></script>
+<script src="journey.js?v=1.2.0"></script>
+<script src="frontier.js?v=1.2.0"></script>
+<script src="frontier-world.js?v=1.2.0"></script>
+<script src="chronicle-content.js?v=1.2.0"></script>
+<script src="chronicle.js?v=1.2.0"></script>
+<script src="chronicle-ui.js?v=1.2.0"></script>
+<script src="combat-visuals.js?v=1.2.0"></script>
+<script src="expansion.js?v=1.2.0"></script>
+<script src="route-challenges.js?v=1.2.0"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), canvas=$('game'),ctx=canvas.getContext('2d',{alpha:false}),mini=$('minimap'),mctx=mini.getContext('2d');
@@ -1199,16 +1199,26 @@ function blacktideTrialStep(){
   const first=t.wave===1;
   const mob=FW.actor('blacktide',first?'trenchRay':'tideWarden',first?620:760,first?'champion':'guardian',first?.65:.7,cx+268,cy-55,game.time,++mobUid);
   map.living.push(mob);t.phase='combat';t.phaseStarted=game.time;t.targetHP=mob.hp;
+  t.tideWaves.push({wave:t.wave,target:mob.t,entryTick:Math.round(game.time*60),endTick:null,
+   x:game.p.x,y:game.p.y,hp:game.p.hp,ready:game.equipped.filter(e=>e.cd<=0&&e.hp>0).length,
+   endHP:null,endReady:null,events:[],physical:0,arcane:0,windowDamage:0});
  }
  if(t.phase!=='combat')return;
  t.combatTime+=1/60;
  if(map.living.some(m=>!m.dead))return;
  t.cleared=t.wave;
+ const review=t.tideWaves.at(-1);
+ review.endTick=Math.round(game.time*60);review.endHP=game.p.hp;
+ review.endReady=game.equipped.filter(e=>e.cd<=0&&e.hp>0).length;
  t.times.push(game.time-t.phaseStarted);
  if(t.wave===2){finishTraining('won','黑潮守卫已击倒 · 只计演练结果');return}
  game.bullets=[];game.friendlyShots=[];t.wave=2;t.phase='warning';t.baseLevel=760;t.spawnAt=game.time+6;
  game.frontierEvent=F.cast('tide',game.p,W,game.time);
  toast('下一战 · 双节点守卫；先避开 6 秒潮汐预警');
+}
+function tideReviewEvent(kind,fields={}){
+ const wave=game.trial?.tideWaves?.at(-1);
+ if(wave)wave.events.push({kind,tick:Math.round(game.time*60),...fields});
 }
 async function startTraining(type,level,rank,loadout=null,preset=false){
  const cfg=trainingConfig(type);
@@ -1263,7 +1273,7 @@ function beginTrainingRound(loadout){
   baseLevel:type==='blacktide'?620:type==='desert'?52:level,rank:type==='desert'?5:rank,
   skillBudget:cfg.skills,activeSkills:0,damageDealt:0,combatDamage:0,firstHitTick:null,
   damageTaken:0,activeHealing:0,passiveHealing:0,hits:0,received:0,durabilityLost:0,picks:0,slotTime:0,readyTime:0,skillUses:{},combatTime:0,
-  breached:!cfg.breach,plan,result:null,times:[]};
+  breached:!cfg.breach,plan,result:null,times:[],...(type==='desert'?{chargeReads:[]}:{}),...(type==='blacktide'?{tideWaves:[]}:{})};
  game.nextSpawn=Infinity;game.nextEventAt=Infinity;game.p.hp=Math.max(1,Math.round(maxHP()*cfg.health));
  game.p.r=bodyRadius();$('saveText').textContent='训练 · 不写主线';$('userBadge').textContent=cfg.name;
  if(isRouteTraining(type))game.mapData[game.zone].ecology=pollenRoutes.practiceEvent(seed,cx,cy,game.zone);
@@ -1296,6 +1306,12 @@ function recordTrialResult(result,reason,outcome=result){
   method:t.method??null,elapsedTicks:Math.round(t.elapsed*60),combatTicks:Math.round(t.combatTime*60),
   firstHitTick:t.firstHitTick,combatDamage:t.combatDamage,
   objectives:ecology?Object.freeze({lit:ecology.exploreDone,beacons:ecology.exploreBeacons,kills:ecology.combatDone,goal:ecology.combatGoal}):null,
+  ...(t.chargeReads?{chargeReads:Object.freeze(t.chargeReads.map(r=>Object.freeze({
+   ...r,lane:Object.freeze({...r.lane}),outcome:r.outcome??'unfinished'
+  })))}:{}),
+  ...(t.tideWaves?{tideWaves:Object.freeze(t.tideWaves.map(wave=>Object.freeze({
+   ...wave,events:Object.freeze(wave.events.map(e=>Object.freeze({...e})))
+  })))}:{}),
   hpPercent:game.p.hp/maxHP()*100,damageTaken:t.damageTaken,damageDealt:t.damageDealt,activeSkills:t.activeSkills,
   activeHealing:t.activeHealing,passiveHealing:t.passiveHealing,hits:t.hits,received:t.received,picks:t.picks,
   durabilityLost:t.durabilityLost,slotTime:t.slotTime,readyTime:t.readyTime,skillLimit:t.skillLimit,skillBudget:t.skillBudget,
@@ -1379,6 +1395,10 @@ function trialReportDetails(report){
  const objective=report.objectives;
  return '完成 '+report.cleared+' / '+report.waves+' 波 · 击败 '+report.kills+
   (objective?'<br>信标 '+objective.lit+'/'+objective.beacons+' · 清场 '+objective.kills+'/'+objective.goal:'')+
+  (report.chargeReads?'<br>侧撤 '+report.chargeReads.filter(r=>r.outcome==='read').length+' 次 · 完整观察 '+report.chargeReads.filter(r=>r.outcome==='read'||r.outcome==='missed').length+' 次':'')+
+  (report.tideWaves?.length?'<br>'+report.tideWaves.map(w=>'第 '+w.wave+' 波 · 入场 '+Math.ceil(w.hp)+' HP / '+w.ready+' 片可用'+
+   (w.endHP===null?'':' · 结束 '+Math.ceil(w.endHP)+' HP / '+w.endReady+' 片可用')+
+   (w.wave===2?' · 破罩窗口实扣 '+Math.round(w.windowDamage):'')).join('<br>'):'')+
   '<br>总用时 '+(report.elapsedTicks/60).toFixed(1)+' 秒 · 作战用时 '+combatTime.toFixed(1)+' 秒'+
   '<br>有效伤害 '+Math.round(report.damageDealt)+' · 作战输出/秒 '+(combatTime>0?(report.combatDamage/combatTime).toFixed(1):'—')+
   '<br>实际承伤 '+Math.round(report.damageTaken)+' · 主动治疗 '+Math.round(report.activeHealing)+
@@ -1587,6 +1607,11 @@ function performMobSpecial(m,map){const t=m.specialType;if(!t||m.dead||m.stunUnt
  if(t==='charger'){
   const a=m.chargeAim||globalThis.PetalRules.specialAim(m,p);
   m.chargeFor=profile.duration;m.chargeVX=a.x;m.chargeVY=a.y;
+  if(m.chargeRead){
+   const read=m.chargeRead;
+   read.launchTick=Math.round(game.time*60);
+   read.sideExit=read.startedInLane&&globalThis.PetalTrials.sideExit(read.lane,p.x,p.y);
+  }
  }
  if(t==='summon'){
   const t2=game.zone==='ant'?'soldier':game.zone==='jungle'?'mantis':'ant',field=m.classicField;
@@ -1610,6 +1635,15 @@ function updateMobSpecial(m,dt,d,map){if(m.stunUntil>game.time){m.windup=0;retur
    let aim=globalThis.PetalRules.specialAim(m,game.p);
    if(!Math.hypot(aim.x,aim.y)){const angle=(m.facing||0)-Math.PI/2;aim={x:Math.cos(angle),y:Math.sin(angle)}}
    m.chargeAim=aim;m.facing=Math.atan2(aim.y,aim.x)+Math.PI/2;
+   if(m.t==='guardianDesert'&&game.trial?.chargeReads){
+    const lane=desertChargeLane(m,aim,specialProfileFor(m).reach);
+    const reads=game.trial.chargeReads,p=game.p;
+    m.chargeRead={attackId:game.trial.runId+':charge:'+(reads.length+1),lane,
+     warningTick:Math.round(game.time*60),launchTick:null,closest:dist(m.x,m.y,p.x,p.y),
+     startedInLane:globalThis.PetalTrials.chargeLaneContains(lane,p.x,p.y),
+     sideExit:false,contactTicks:0,recoveryTick:null,counterDamage:null,outcome:null};
+    reads.push(m.chargeRead);
+   }
   }
   return}
 }
@@ -2227,6 +2261,11 @@ function lightEcologyBeacon(event){
  playCombatTone('break');
  return true;
 }
+function applyEcologyWind(event){
+ const sand=E.sandVeilState(event,game.time),p=game.p;
+ if(!sand?.damage||event.sandHitWave===sand.wave||!E.inSandVeil(sand,p.x,p.y))return;
+ if(damagePlayer(maxHP()*sand.damage,'沙幕 · 风砂','physical'))event.sandHitWave=sand.wave;
+}
 function pollenTrialStep(trial,dt){
  const map=game.mapData[game.zone],event=map.ecology;
  if(trial.phase==='return'){
@@ -2236,6 +2275,8 @@ function pollenTrialStep(trial,dt){
  const phase=E.ecologyPhase(event,game.time);
  if(phase==='expired'){finishTraining('failed','路线练习到期 · 可重新出发','timeout');return}
  if(phase!=='active')return;
+ applyEcologyWind(event);
+ if(trial.result)return;
  trial.phase='combat';
  trial.combatTime+=dt;
  prepareEcologyWave(map,event);
@@ -2253,8 +2294,8 @@ function settleEcology(map,event,mode){
  const award=E.settleEcologyEvent(draft,mode,new Set(),bag,99999,game.time);
  if(!award.ok)return false;
  const configuredXP=award.grantedXP,xp=questXP(configuredXP);
- const clueId='m.garden.clue',chronicle=event.zone==='garden'&&game.chronicle?.active[clueId]?CH.copy(game.chronicle):null;
- const clueCredited=!!chronicle&&CH.apply(chronicle,{type:'signal',zone:'garden',site:'c',action:'trace',target:clueId}).length>0;
+ const clueId='m.'+event.zone+'.clue',chronicle=game.chronicle?.active[clueId]?CH.copy(game.chronicle):null;
+ const clueCredited=!!chronicle&&CH.apply(chronicle,{type:'signal',zone:event.zone,site:'c',action:'trace',target:clueId}).length>0;
  if(!updateFrontierProgress({eventSlot:event.slot},{...xp.fields,bag,...(clueCredited?{chronicle}:{})})){
   event.retryAt=game.time+2;return false;
  }
@@ -2282,6 +2323,8 @@ function updateEcology(map){
  const run=activePollenRoute();
  if(run&&!run.survey&&dist(p.x,p.y,e.x,e.y)<=440)pollenRoutes.bindEvent(run,e,game.time);
  if(phase!=='active')return;
+ applyEcologyWind(e);
+ if(game.dead)return;
  prepareEcologyWave(map,e);
  if(game.mode==='defend')lightEcologyBeacon(e);
  if(e.exploreDone>=e.exploreBeacons)settleEcology(map,e,'explore');
@@ -2360,17 +2403,22 @@ function drawLocalTerrain(map){
  }
  drawEcologyMarkers(map.ecology);
 }
-function drawSandveilSignal(event){
- if(!visible(event.x,event.y,180))return;
- const {x,y}=event,low=game.settings.quality==='low',reduced=motionReduced();
+function drawSandveilSignal(sand){
+ const {x,y,radius,halfWidth,phase}=sand,low=game.settings.quality==='low',reduced=motionReduced();
+ const color=phase==='gust'?'#ffc18d':phase==='rest'?'#d2ecba':'#ffe2a8';
  ctx.save();ctx.translate(x,y);
- ctx.strokeStyle='#ffe2a8';ctx.fillStyle='#f3d6a1';ctx.lineWidth=3;ctx.lineCap='round';
+ ctx.beginPath();ctx.arc(0,0,radius,0,TAU);ctx.clip();
+ ctx.strokeStyle=color;ctx.fillStyle=color+(phase==='gust'?'52':'22');ctx.lineWidth=3;
+ ctx.fillRect(-radius,-halfWidth,radius*2,halfWidth*2);
+ if(phase==='warning')ctx.setLineDash([12,8]);
+ ctx.strokeRect(-radius,-halfWidth,radius*2,halfWidth*2);ctx.setLineDash([]);
+ ctx.fillStyle=color;ctx.lineCap='round';
  for(let i=0;i<3;i++){
   const left=-68+i*22,line=-18+i*18;
   ctx.beginPath();ctx.moveTo(left,line);ctx.lineTo(left+116,line);
   ctx.lineTo(left+100,line-9);ctx.moveTo(left+116,line);ctx.lineTo(left+100,line+9);ctx.stroke();
  }
- if(!reduced&&!low){
+ if(!reduced&&!low&&phase!=='rest'){
   ctx.globalAlpha=.62;
   for(let i=0;i<18;i++){
    const offset=(game.time*(33+i%4*8)+i*43)%220-110;
@@ -2379,7 +2427,11 @@ function drawSandveilSignal(event){
   }
  }
  ctx.restore();
- drawFieldMark({x,y},'沙幕预警 · '+Math.ceil(event.warningUntil-game.time)+'秒', '#ffe2a8',100);
+ if(visible(x,y,160))drawFieldMark({x,y},sandveilText(sand),color,halfWidth);
+}
+function sandveilText(sand){
+ const label={warning:'沙幕预警',gust:'风砂伤害带',rest:'沙幕暂歇'}[sand.phase];
+ return label+' '+sand.wave+'/2 · '+Math.ceil(sand.remaining)+'秒';
 }
 function drawEcologyMarkers(event){
  if(!event)return;
@@ -2387,7 +2439,8 @@ function drawEcologyMarkers(event){
  if(phase!=='warning'&&phase!=='active')return;
  const color=phase==='warning'?'#ffddab':'#bef1da';
  if(visible(event.x,event.y,event.radius))circle(event.x,event.y,event.radius,color+'16',color,2);
- if(phase==='warning'&&event.kind==='sandVeil')drawSandveilSignal(event);
+ const sand=E.sandVeilState(event,game.time);
+ if(sand&&visible(sand.x,sand.y,sand.radius))drawSandveilSignal(sand);
  for(const point of event.beacons){
   const done=event.beaconVisits.includes(point.id);
   if(visible(point.x,point.y,128)){
@@ -2540,15 +2593,20 @@ function drawFrontierMarkers(map){
 function updateFrontierMob(m,map,d){
  const p=game.p,due=m.specialAt||0,e=m.encounter,s=m.frontier.stats;
  if(e?.announceUntil>game.time)return;
- if(e&&F.encounterGuard(e,m.hp/m.max,game.time)&&game.mode==='defend'&&F.openNode(e,p,game.time)){
+ const oldWindow=e?.openUntil;
+ const guarded=e&&F.encounterGuard(e,m.hp/m.max,game.time);
+ if(oldWindow&&e.openUntil===0)tideReviewEvent('shield-reset');
+ if(guarded&&game.mode==='defend'&&F.openNode(e,p,game.time)){
   const node=e.nodes.find(n=>n.done&&dist(n.x,n.y,p.x,p.y)<=68),opened=e.nodes.every(n=>n.done);
+  tideReviewEvent('node',{index:e.nodes.indexOf(node)+1,count:e.nodes.filter(n=>n.done).length});
   if(node)showFieldEffect('petals',node.x,node.y,{radius:86});
   if(opened){
    const [from,to]=e.nodes;
    showFieldEffect('lightning',from.x,from.y,{endX:to.x,endY:to.y,duration:.44});
    playCombatTone('break');
+   tideReviewEvent('shield-open',{untilTick:Math.round(e.openUntil*60)});
   }
-  toast(opened?'护罩破裂 · 4 秒反击窗口':'已压制节点 · 前往另一侧');
+  toast(opened?'护罩破裂 · '+(e.openUntil-game.time).toFixed(1)+' 秒反击窗口':'已压制节点 · 前往另一侧');
  }
  if(m.stunUntil>game.time){
   if(m.arcCast){m.arcCast=null;m.specialAt=game.time+2.2}
@@ -2605,6 +2663,7 @@ function announceGiantPhase(m){
  const e=m.encounter;
  if(!e?.phases||!F.advanceEncounter(e,m.hp/m.max,game.time))return;
  m.arcCast=null;m.specialAt=e.announceUntil+.8;
+ tideReviewEvent('phase',{phase:e.phase,announceUntilTick:Math.round(e.announceUntil*60)});
  showFieldEffect('petals',m.x,m.y,{radius:Math.min(135,m.r)});
  toast(e.phase===2?'黑潮守卫 · 双节点护罩即将展开':'黑潮守卫 · 深潮爆发即将开始');
 }
@@ -2702,14 +2761,15 @@ function drawChronicleMarker(){
  ctx.save();ctx.setLineDash([9,8]);circle(x,y,r,'#f7d99710','#ffe5a9',2.5);ctx.setLineDash([]);
  circle(x,y,18,'#233c31','#ffe5a9',2);ctx.fillStyle='#ffe5a9';ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillText('✦',x,y+6);ctx.restore();
 }
+function chronicleOptionHere(o){
+ if(o.zone!==game.zone)return false;
+ if(o.type==='scan')return game.mapData[game.zone]?.living.some(m=>!m.dead&&m.t===o.actor&&dist(m.x,m.y,game.p.x,game.p.y)<=390);
+ return !!atChronicle(o);
+}
 function nextChronicleAction(id){
  const state=game.chronicle;
  if(!state||!id||!chronicleAvailable())return null;
- for(const {o} of CH.currentOptions(state,id)){
-  if(o.type==='scan'&&o.zone===game.zone&&game.mapData[game.zone]?.living.some(m=>!m.dead&&m.t===o.actor&&dist(m.x,m.y,game.p.x,game.p.y)<=390))return o;
-  if((o.type==='signal'||o.type==='choose')&&atChronicle(o))return o;
- }
- return null;
+ return CH.currentOptions(state,id).find(({o})=>['scan','signal','choose'].includes(o.type)&&chronicleOptionHere(o))?.o??null;
 }
 function updateChronicle(id,action){
  if(!chronicleAvailable())return false;
@@ -2777,7 +2837,7 @@ function renderChronicle(){
  globalThis.PetalChronicleUI.render($('panelBody'),{
   state:game.chronicle||CH.fresh(),zone:game.zone,enabled:chronicleAvailable(),access:canEnterRegion,
   currentNeed:game.p.level>=999?0:modernXP(game.p.level),day:chroniclePanelDay,actor:id=>mobs[id]?.name||id,
-  canChoose:atChronicle,action:updateChronicle,
+  canChoose:atChronicle,optionHere:chronicleOptionHere,waypoint:chronicleWaypoint,inspect:showChronicleTask,action:updateChronicle,
   follow(id){
    if(!updateChronicle(id,'pin'))return;
    game.navTarget=null;closeModal();syncHud(true);
@@ -2805,6 +2865,12 @@ function damageMob(m,dmg,x,y,quiet=false,channel='physical'){
   if(applied>0){
    trial.hits++;
    trial.firstHitTick??=Math.round(game.time*60);
+   if(m.chargeRead?.recoveryTick!=null&&m.chargeRecoverUntil>game.time)m.chargeRead.counterDamage??=applied;
+   const tide=trial.tideWaves?.at(-1);
+   if(tide){
+    tide[channel==='arcane'?'arcane':'physical']+=applied;
+    if(m.encounter?.openUntil>game.time)tide.windowDamage+=applied;
+   }
   }
  }m.hp-=hit.damage;announceGiantPhase(m);m.hit=.12;m.aggroUntil=game.time+8;if(applied>0&&!quiet)floating(x,y,'−'+Math.round(applied),'#fff4c2');if(!quiet)combatFeedback(m,x,y,applied);if(m.hp<=0){
  const settled=m.frontier&&m.encounter&&!game.trial;
@@ -3020,7 +3086,7 @@ if(game.dead)return;if(!game.trial)updateParty();p.r=bodyRadius();p.dashCooldown
 if(game.trial)constrainTraining();else{
  const atRest=p.x===oldPX&&p.y===oldPY;
  const landed=atRest?branch:frontierEnabled()?E.branchState(game.zone,p.x,p.y,game.time,game.mode==='defend'):null;
- updateBranchEffects(map,landed,dt);if(game.dead)return;updateLocalRoute();tickChronicle(dt);updateEcology(map);advancePollenRoute(map)
+ updateBranchEffects(map,landed,dt);if(game.dead)return;updateLocalRoute();tickChronicle(dt);updateEcology(map);if(game.dead)return;advancePollenRoute(map)
 }p.vx=(p.x-oldPX)/dt;p.vy=(p.y-oldPY)/dt;p.angle+=dt*(game.mode==='defend'?1.55:2.65)*(hasVariant('wing')?E.VARIANT_PETALS.galeSeed.spin:1)*(p.orbitDirection===-1?-1:1);p.glow=Math.max(0,p.glow-dt);if(p.venomField&&!fieldAllows(p.venomField,p)){p.venomUntil=0;p.venomField=null}
 if(p.venomUntil>game.time){
  const applied=Math.min(p.hp,dt*(2.6+zones[game.zone].drop));
@@ -3064,6 +3130,7 @@ if(mob.frontier&&!game.trial){
  if(d>610||isFrontier()&&dist(p.x,p.y,cx,cy)<265){vx=dx/d*.9;vy=dy/d*.9;mob.arcCast=null;}
  }
  if(mob.chargeFor>0){mob.chargeFor=Math.max(0,mob.chargeFor-dt);mob.chargeTick=game.time;if(mob.chargeFor===0)mob.chargeRecoverUntil=game.time+globalThis.PetalRules.config.special.chargeRecovery;vx=mob.chargeVX*globalThis.PetalRules.config.special.chargeMultiplier;vy=mob.chargeVY*globalThis.PetalRules.config.special.chargeMultiplier}updateMobFacing(mob,vx,vy,dt);slideCircle(mob,vx*mob.speed*dt*(mob.enraged?globalThis.PetalRules.config.special.enrageSpeed:1)*(mob.frostUntil>game.time?mob.frostFactor:1),vy*mob.speed*dt*(mob.enraged?globalThis.PetalRules.config.special.enrageSpeed:1)*(mob.frostUntil>game.time?mob.frostFactor:1),mobRockRadius(mob),map.rocks);containClassicMob(mob,map);updateAmberWound(mob);if(mob.dead)continue;if(mob.poisonTime>0){mob.poisonTime-=dt;if(mob.frontier){damageMob(mob,mob.poison*dt,mob.x,mob.y,true,'arcane');continue}if(game.trial)game.trial.damageDealt+=Math.min(Math.max(0,mob.hp),mob.poison*dt);mob.hp-=mob.poison*dt;if(mob.hp<=0)damageMob(mob,0,mob.x,mob.y)} }
+ if(game.trial?.chargeReads)sampleDesertCharge(map);
 // All hostile bodies are solid: resolve overlaps by symmetric separation, preserving a minimum gap.
 for(let i=0;i<map.living.length;i++){const a=map.living[i];if(a.dead)continue;const pdx=p.x-a.x,pdy=p.y-a.y;if(fieldAllows(a.classicField,p)&&mobCircleOverlap(a,p.x,p.y,p.r+.5)){const min=mobSupportRadius(a,pdx,pdy)+p.r+.5;const d=Math.hypot(pdx,pdy),over=Math.max(.5,min-d),nx=d>0?-pdx/d:1,ny=d>0?-pdy/d:0;a.x+=nx*over*.65;a.y+=ny*over*.65;slideCircle(p,-nx*over*.35,-ny*over*.35,p.r,map.rocks);if(game.time-p.lastBody>(a.frontier?1.15:.39)&&(!a.frontier||game.trial||!isFrontier()||dist(p.x,p.y,cx,cy)>=265)){damagePlayer(a.dmg*(a.enraged?1.20:1)*(game.worldEvent?.type==='bloodmoon'?1.18:1),mobs[a.t].name+(a.chargeTick===game.time?' · 冲锋':' · 碰撞'));p.lastBody=game.time;if(game.dead)return}if(game.time-(a.bodyStamp||0)>.56){a.bodyStamp=game.time;damageMob(a,9+game.p.level*.4,p.x,p.y)}}for(let j=i+1;j<map.living.length;j++){const b=map.living[j];if(b.dead)continue;const dx=b.x-a.x,dy=b.y-a.y,upper=a.r+b.r+2;if(dx*dx+dy*dy>=upper*upper)continue;const d=Math.hypot(dx,dy),mn=mobSupportRadius(a,dx,dy)+mobSupportRadius(b,-dx,-dy)+1;if(d<mn){const nx=d<.01?1:dx/d,ny=d<.01?0:dy/d,over=(mn-d)*.5;a.x-=nx*over;a.y-=ny*over;b.x+=nx*over;b.y+=ny*over}}}
 // Secondary relaxation pass reduces residual overlap after chained collisions.
@@ -3288,7 +3355,8 @@ function drawCombatTelegraphs(map){
    // A cast may reach the screen while its caster remains outside the body culling bounds.
    if(visible(m.x,m.y,Math.max(profile.radius,profile.reach+m.r,m.r+27))){
     if(field){ctx.save();ctx.beginPath();ctx.arc(field.x,field.y,field.radius,0,TAU);ctx.clip()}
-    globalThis.PetalArt.telegraph(ctx,m,p,game.time,profile);
+    if(m.t==='guardianDesert'&&m.chargeAim)drawDesertCharge(m.chargeRead?.lane??desertChargeLane(m,m.chargeAim,profile.reach));
+    else globalThis.PetalArt.telegraph(ctx,m,p,game.time,profile);
     if(field)ctx.restore();
    }
   }
@@ -3377,7 +3445,8 @@ function updateBossHud(){
  let stage=boss.enraged?'狂暴阶段':'区域守卫';
  if(e){
   stage='阶段 '+e.phase;
-  if(e.phase===2)stage+=' · '+(e.openUntil>game.time?'可反击 '+(e.openUntil-game.time).toFixed(1)+'秒':'守势节点 '+e.nodes.filter(n=>n.done).length+'/2');
+  if(e.announceUntil>game.time)stage+=' · 转相预警 '+(e.announceUntil-game.time).toFixed(1)+'秒';
+  else if(e.phase===2)stage+=' · '+(e.openUntil>game.time?'可反击 '+(e.openUntil-game.time).toFixed(1)+'秒':'守势节点 '+e.nodes.filter(n=>n.done).length+'/2');
  }
  $('bossTitle').textContent=mobs[boss.t].name+' · '+stage;
  $('bossFill').style.width=clamp(boss.hp/boss.max*100,0,100)+'%';
@@ -3386,10 +3455,38 @@ function updateBossHud(){
 }
 function desertTactic(boss,p){
  if(boss.windup>0)return '冲锋前摇 · 向侧面闪避';
+ if(boss.chargeFor>0)return '冲锋中 · 留在侧边';
  if(boss.chargeRecoverUntil>game.time)return '落招 · 用外环反击';
  const dx=p.x-boss.x,dy=p.y-boss.y;
  const edge=mobSupportRadius(boss,dx,dy)+p.r+.5;
  return Math.hypot(dx,dy)<=edge+16?'先拉开 · 避开身体碰撞':'让攻击外环接敌';
+}
+function desertChargeLane(m,aim,reach){
+ return {x:m.x,y:m.y,dx:aim.x,dy:aim.y,reach,halfWidth:mobRockRadius(m)+game.p.r+.5};
+}
+function sampleDesertCharge(map){
+ const boss=map.living.find(m=>!m.dead&&m.t==='guardianDesert'),read=boss?.chargeRead;
+ if(!read||read.outcome)return;
+ const p=game.p,tick=Math.round(game.time*60);
+ read.closest=Math.min(read.closest,dist(p.x,p.y,boss.x,boss.y));
+ if(mobCircleOverlap(boss,p.x,p.y,p.r+.5))read.contactTicks++;
+ if(read.launchTick===null&&boss.windup===0){read.outcome='cancelled';return}
+ if(boss.chargeTick===game.time&&boss.chargeFor===0)read.recoveryTick=tick;
+ if(read.recoveryTick===null||tick-read.recoveryTick<Math.ceil(globalThis.PetalRules.config.special.chargeRecovery*30))return;
+ read.outcome=read.sideExit&&read.contactTicks===0?'read':'missed';
+ if(read.outcome==='read'){
+  showFieldEffect('petals',p.x,p.y,{radius:73,duration:.45});
+  toast('侧撤成功 · 收招时用外环反击');
+ }
+}
+function drawDesertCharge(lane){
+ const {x,y,dx,dy,halfWidth,reach}=lane;
+ ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(dy,dx));
+ ctx.fillStyle='#f6ad7633';ctx.strokeStyle='#ffd098';ctx.lineWidth=3;
+ ctx.fillRect(-halfWidth,-halfWidth,reach+2*halfWidth,2*halfWidth);
+ ctx.setLineDash([12,8]);ctx.strokeRect(-halfWidth,-halfWidth,reach+2*halfWidth,2*halfWidth);ctx.setLineDash([]);
+ ctx.beginPath();ctx.moveTo(reach-43,-17);ctx.lineTo(reach,0);ctx.lineTo(reach-43,17);ctx.stroke();
+ ctx.restore();
 }
 function drawDesertSpacing(m){
  const p=game.p;
@@ -3413,17 +3510,20 @@ function desertRetreatPoint(){
 function updateSkillDock(){let active=0;const descriptions=[];for(const btn of document.querySelectorAll('[data-active]')){const id=btn.dataset.active,r=skillRemaining(id),remaining=Math.max(0,(game.skillBuffs[id]||0)-game.time),label=SKILL_CONFIG[id];const unavailable=skillRestriction(id);btn.disabled=!!unavailable;btn.dataset.state=remaining>0?'active':r>0?'cooldown':'ready';btn.style.setProperty('--skill-ready',Math.max(0,1-r/effectiveSkillCooldown(id))*100+'%');const text=remaining>0?'生效 '+remaining.toFixed(1)+'s · 冷却 '+Math.ceil(r)+'s':(unavailable||'就绪');if(btn.querySelector('small').textContent!==text)btn.querySelector('small').textContent=text;btn.setAttribute('aria-label',label.name+' · '+text);if(remaining>0){active++;descriptions.push(label.name+' '+remaining.toFixed(1)+'秒')}}$('skillMenuBtn').textContent=active?'技能 · '+active+'生效':'技能';$('skillMenuBtn').setAttribute('aria-label','技能'+(descriptions.length?' · '+descriptions.join('，'):''));const names=Object.entries(SET_FAMILIES).filter(([id])=>syner(id)).map(([id,v])=>v.name+' '+syner(id)+'级');$('synergyLabel').textContent='套装：'+(names.join(' · ')||'尚未激活');const e=game.worldEvent,t=game.trial,c=game.frontierEvent,eco=game.mapData[game.zone].ecology;
  const stage=eco&&E.ecologyPhase(eco,game.time),near=eco&&dist(game.p.x,game.p.y,eco.x,eco.y)<780;
  const ecoNotice=near&&['warning','active','settled'].includes(stage);
+ const sand=ecoNotice?E.sandVeilState(eco,game.time):null;
  const branch=!t&&frontierEnabled()?E.branchState(game.zone,game.p.x,game.p.y,game.time):null;
  $('eventRibbon').classList.toggle('hidden',!e&&!t&&!c&&!ecoNotice&&!branch);
  if(isRouteTraining(t?.type)){
   $('eventRibbon').textContent=t.phase==='return'?(t.method==='explore'?'信标 '+eco.exploreDone+'/'+eco.exploreBeacons:'清场 '+eco.combatDone+'/'+eco.combatGoal)+' · 返回营地':
    stage==='warning'?eco.name+' · '+Math.ceil(eco.warningUntil-game.time)+'秒后开始':
    '练习 · 守势信标 '+eco.exploreDone+'/'+eco.exploreBeacons+' 或 击败 '+eco.combatDone+'/'+eco.combatGoal+' · '+Math.max(0,Math.ceil(eco.expiresAt-game.time))+'秒';
+  if(sand&&t.phase!=='return')$('eventRibbon').textContent=sandveilText(sand)+' · '+$('eventRibbon').textContent;
   return;
  }
  if(!t&&ecoNotice){
   $('eventRibbon').textContent=eco.name+' · '+(stage==='warning'?'预警 '+Math.ceil(eco.warningUntil-game.time)+'秒':
    stage==='settled'?'奖励已结算':'守势信标 '+eco.exploreDone+'/'+eco.exploreBeacons+' 或 击败 '+eco.combatDone+'/'+eco.combatGoal+' · '+Math.ceil(eco.expiresAt-game.time)+'秒');
+  if(sand)$('eventRibbon').textContent=sandveilText(sand)+' · '+$('eventRibbon').textContent;
   return;
  }
  if(c&&!t){
@@ -3922,7 +4022,7 @@ else if(modal==='settings'){$('panelTitle').textContent='操作与显示';const 
   if(!game.guest&&!commitSave({...currentSaveSnapshot(),settings})){e.target.value=st.projection;toast('保存失败，视角未修改');return}
   st.projection=projection;resize();
  };for(const[key,id]of [['visualStyle','visualStyleSelect'],['hud','hudSelect'],['motion','motionSelect']]){$(id).value=st[key];$(id).onchange=e=>{st[key]=e.target.value;Object.assign(st,globalThis.PetalArt.presentation(st));applyPresentation();saveGame()}}$('gridToggle').onclick=()=>{st.showGrid=!st.showGrid;saveGame();renderModal()};$('orbitGuideToggle').onclick=()=>{st.orbitGuide=!st.orbitGuide;saveGame();renderModal()};$('movementSelect').value=st.movement;$('movementSelect').onchange=e=>{st.movement=e.target.value;resetInputs();saveGame()};$('qualitySelect').value=st.quality;$('qualitySelect').onchange=e=>{st.quality=e.target.value;resize();saveGame()};$('numberToggle').onclick=()=>{st.showNumbers=!st.showNumbers;saveGame();renderModal()};$('telegraphToggle').onclick=()=>{st.showTelegraph=!st.showTelegraph;saveGame();renderModal()};$('hitboxToggle').onclick=()=>{st.showHitboxes=!st.showHitboxes;saveGame();renderModal()};$('soundToggle').onclick=()=>{if(!st.combatSound&&!enableCombatAudio()){toast('此浏览器无法播放战斗音效');return}st.combatSound=!st.combatSound;saveGame();renderModal()};$('particleToggle').onclick=()=>{st.particles=!st.particles;saveGame();renderModal()};$('modalSwap').onclick=()=>{closeModal();swapLoadout()}}
-else if(modal==='help'){$('panelTitle').textContent='冒险指南';b.innerHTML='<div class="manual-links route-list"><a href="Petal_Realms_Player_Guide.pdf?v=1.1.2" target="_blank" rel="noopener">玩家手册 PDF</a><a href="Petal_Realms_Handbook.pdf?v=1.1.2" target="_blank" rel="noopener">完整规则与工程手册 PDF</a></div><div class="help-line"><b>手机</b>：摇杆移动，按住攻击或防御；闪避躲开伤害，技能按钮展开主动技能。</div><div class="help-line"><b>电脑</b>：WASD / 方向键移动，左键或空格攻击，右键或 Shift 防御。设置中可选择鼠标跟随或仅键盘移动。</div><div class="help-line"><b>花瓣攻防</b>：攻击外扩，防御收拢。H 反转环绕方向；本体和花瓣连续 1.2 秒未受击，防御时每秒修复 6% 耐久。破损花瓣按槽位倒计时重新装填。</div><div class="help-line"><b>配装与收集</b>：背包中选择槽位和花瓣，比较后装备，也可拖动配装。追踪下一品质可查看产出区域，并在世界地图设置路线。材料保护可以防止误合成。</div><div class="help-line"><b>构筑与合成</b>：R 切换 A/B 构筑，需要重新装填；5 张同类同品质花瓣尝试合成，失败损失 1—4 张。合成界面显示每阶概率。</div><div class="help-line"><b>探索与生物</b>：地图中心较安全，越接近边缘越危险。游荡生物受击后会短暂反击；远程预警线提示来袭方向。区域守卫低血量时狂暴。</div><div class="help-line"><b>成长</b>：LV 5 / 12 / 20 / 30 解锁第 7 / 8 / 9 / 10 槽；每两级获得一点天赋。区域任务与探索花坛提供奖励和增益。</div><div class="help-line"><b>快捷键</b>：B 背包 · C 合成 · M 地图 · J 图鉴 · T 任务 · X 天赋 · Q 闪避 · 1—9 / 0 选择槽位 · Esc 暂停 / 返回。</div><div class="help-line"><b>存档与账号</b>：云端角色自动同步，离线时保留本机副本。忘记密码使用恢复码；暂停菜单可导出备份，版本冲突时会停止覆盖。</div>'}
+else if(modal==='help'){$('panelTitle').textContent='冒险指南';b.innerHTML='<div class="manual-links route-list"><a href="Petal_Realms_Player_Guide.pdf?v=1.2.0" target="_blank" rel="noopener">玩家手册 PDF</a><a href="Petal_Realms_Handbook.pdf?v=1.2.0" target="_blank" rel="noopener">完整规则与工程手册 PDF</a></div><div class="help-line"><b>手机</b>：摇杆移动，按住攻击或防御；闪避躲开伤害，技能按钮展开主动技能。</div><div class="help-line"><b>电脑</b>：WASD / 方向键移动，左键或空格攻击，右键或 Shift 防御。设置中可选择鼠标跟随或仅键盘移动。</div><div class="help-line"><b>花瓣攻防</b>：攻击外扩，防御收拢。H 反转环绕方向；本体和花瓣连续 1.2 秒未受击，防御时每秒修复 6% 耐久。破损花瓣按槽位倒计时重新装填。</div><div class="help-line"><b>配装与收集</b>：背包中选择槽位和花瓣，比较后装备，也可拖动配装。追踪下一品质可查看产出区域，并在世界地图设置路线。材料保护可以防止误合成。</div><div class="help-line"><b>构筑与合成</b>：R 切换 A/B 构筑，需要重新装填；5 张同类同品质花瓣尝试合成，失败损失 1—4 张。合成界面显示每阶概率。</div><div class="help-line"><b>探索与生物</b>：地图中心较安全，越接近边缘越危险。游荡生物受击后会短暂反击；远程预警线提示来袭方向。区域守卫低血量时狂暴。</div><div class="help-line"><b>成长</b>：LV 5 / 12 / 20 / 30 解锁第 7 / 8 / 9 / 10 槽；每两级获得一点天赋。区域任务与探索花坛提供奖励和增益。</div><div class="help-line"><b>快捷键</b>：B 背包 · C 合成 · M 地图 · J 图鉴 · T 任务 · X 天赋 · Q 闪避 · 1—9 / 0 选择槽位 · Esc 暂停 / 返回。</div><div class="help-line"><b>存档与账号</b>：云端角色自动同步，离线时保留本机副本。忘记密码使用恢复码；暂停菜单可导出备份，版本冲突时会停止覆盖。</div>'}
 else if(modal==='legacyMigration'){
  $('panelTitle').textContent='旧角色迁移';
  b.innerHTML='<p class="notice">此处可备份、恢复或迁移已有进度。开始游玩请登录云端角色或选择游客。</p><div class="route-list"><button id="leaveBtn">返回云端登录</button></div>';
@@ -4135,7 +4235,7 @@ function updateParty(){for(const [id,p]of Object.entries(party.peers))if(p.recei
 function drawRemotePlayers(){for(const r of Object.values(party.peers)){if(r.zone!==game.zone||!visible(r.x,r.y,30))continue;ctx.save();ctx.globalAlpha=.65;circle(r.x,r.y,21,'#8bd9e8','#efffff',2);ctx.fillStyle='#203e46';ctx.textAlign='center';ctx.font='bold 14px system-ui';ctx.fillText('✿',r.x,r.y+5);ctx.fillStyle='#edfffb';ctx.font='11px system-ui';ctx.fillText('同伴 LV '+Math.floor(Number(r.level)||1),r.x,r.y-31);ctx.restore()}}
 function renderPartyPanel(){const b=$('panelBody');if(game.trial||isFrontier()){$('panelTitle').textContent='独立战术训练';b.textContent='训练期间不加入位置同步房间。请先返回主线。';return}$('panelTitle').textContent='联机房间（位置同步测试）';b.replaceChildren();const desc=document.createElement('p');desc.className='notice';desc.textContent='这是实验性的云端玩家位置房间。只显示同伴和地图，不共享怪物伤害、掉落、等级或存档；不能作为完整多人战斗系统。加入房间需要云端登录。';b.append(desc);const status=document.createElement('p');status.textContent='状态：'+party.state+(party.room?' · 房间 '+party.room:'')+' · 已见到 '+Object.keys(party.peers).length+' 位同伴';b.append(status);
  const label=document.createElement('label');label.className='field';label.textContent='房间编号（3–18 位字母／数字／-）';const input=document.createElement('input');input.id='partyRoomInput';input.value=party.room||'garden-1';input.maxLength=18;label.append(input);b.append(label);const row=document.createElement('div');row.className='route-list';for(const [text,fn]of [['加入房间',async()=>{try{await joinParty(input.value);toast('已请求加入联机房间');renderPartyPanel()}catch(err){toast(err.message||'连接失败')}}],['离开房间',()=>{leaveParty();renderPartyPanel()}]]){const btn=document.createElement('button');btn.type='button';btn.textContent=text;btn.onclick=fn;row.append(btn)}b.append(row)}
-window.PetalRealmsInfo=Object.freeze({version:globalThis.PetalRules.version,edition:'chronicle',ruleset:globalThis.PetalRules.version,randomState:()=>game.random?.snapshot()||null,snapshot:()=>game.active?{zone:game.zone,position:{x:game.p.x,y:game.p.y},mode:game.mode,movement:game.settings.movement,goal:game.goal?{...game.goal,owned:collectionOwned()}:null,level:game.p.level,hp:game.p.hp,slots:game.slots.length,deck:game.deck,backup:game.backupSlots.length,mobs:game.mapData[game.zone].living.length,rarities:rarity.length,bands:ZONE_BANDS.length,shots:game.friendlyShots.length,guardians:Object.keys(GUARDIANS).length,petals:Object.keys(pets).length,armor:game.p.armorLayers,orbitDirection:game.p.orbitDirection,petalState:game.equipped.map(e=>({hp:e.hp,cd:e.cd})),magnetRadius:magnetRadius(),bodyRadius:game.p.r,seen:Object.values(game.codex).filter(x=>x.seen).length,dashCooldown:game.p.dashCooldown,quality:game.settings.quality,talents:{...game.talents},talentPoints:talentPoints(),boon:game.boon?{type:game.boon.type,remaining:Math.max(0,game.boon.until-game.time)}:null,shrines:game.mapData[game.zone].shrines.length,skills:Object.fromEntries(Object.keys(SKILL_CONFIG).map(k=>[k,Math.round(skillRemaining(k)*10)/10])),synergies:{...game.synergies},event:game.worldEvent?.type||null,partyPeers:Object.keys(party.peers).length,partyState:party.state,quest:{...game.journal[game.zone]},combo:{count:game.combo.count,bonus:Math.min(.5,Math.max(0,game.combo.count-1)*.05)},bossVisible:!$('bossHud').classList.contains('hidden'),paused:game.paused}:null});window.addEventListener('pagehide',()=>{if(game.active&&!game.guest)saveGame();resetInputs()});window.addEventListener('online',()=>{if(cloudPending!==null&&!cloudConflict)cloudSchedule(300)});clearRetiredAccountCallback();cfConfigure();setInterval(refreshMailControls,1000);resize();requestAnimationFrame(loop);cloudRestoring=true;$('authSubmit').disabled=true;$('cfModeBtn').disabled=true;void globalThis.PetalUI.install({"schema":1,"version":"1.1.2","buildId":"petal-realms-1.1.2","title":"演练回执与安全通行","developer":"Petal Realms 开发者","introduction":"每场演练保留本次结果。沿花园海门、海洋西门与丛林门路标通行，门圈直接显示状态和留驻进度。","updatedAt":"2026-12-03T14:47:49Z","highlights":["演练终结后保留本局战报。返回主线会停在暂停页，最近三局可随本次会话查看和下载。","花径预警与战斗显示主动技能剩余次数。战报分别列出总用时、作战用时和实际结果。","海洋西门可沿北潮回程返回花园。传送圈显示进度、离圈和抵达反馈。","任务完成后可从现场直接打开领取项。合成与远征回执显示本次实际到账和任务记录。","当前运行版本与公告各自显示。云端确认后，已打开的暂停页与设置页会更新修订。","新增传送潮纹和莲镜折射。触控视口的 6 至 10 个花瓣槽按实际槽数排布。"]})().then(async()=>{if(game.active)return;await cfResume()}).finally(()=>{cloudRestoring=false;$('authSubmit').disabled=false;$('cfModeBtn').disabled=false});window.addEventListener('online',()=>{if(cfPending&&!cfConflict){cfRetry=0;cfSchedule(300)}});
+window.PetalRealmsInfo=Object.freeze({version:globalThis.PetalRules.version,edition:'chronicle',ruleset:globalThis.PetalRules.version,randomState:()=>game.random?.snapshot()||null,snapshot:()=>game.active?{zone:game.zone,position:{x:game.p.x,y:game.p.y},mode:game.mode,movement:game.settings.movement,goal:game.goal?{...game.goal,owned:collectionOwned()}:null,level:game.p.level,hp:game.p.hp,slots:game.slots.length,deck:game.deck,backup:game.backupSlots.length,mobs:game.mapData[game.zone].living.length,rarities:rarity.length,bands:ZONE_BANDS.length,shots:game.friendlyShots.length,guardians:Object.keys(GUARDIANS).length,petals:Object.keys(pets).length,armor:game.p.armorLayers,orbitDirection:game.p.orbitDirection,petalState:game.equipped.map(e=>({hp:e.hp,cd:e.cd})),magnetRadius:magnetRadius(),bodyRadius:game.p.r,seen:Object.values(game.codex).filter(x=>x.seen).length,dashCooldown:game.p.dashCooldown,quality:game.settings.quality,talents:{...game.talents},talentPoints:talentPoints(),boon:game.boon?{type:game.boon.type,remaining:Math.max(0,game.boon.until-game.time)}:null,shrines:game.mapData[game.zone].shrines.length,skills:Object.fromEntries(Object.keys(SKILL_CONFIG).map(k=>[k,Math.round(skillRemaining(k)*10)/10])),synergies:{...game.synergies},event:game.worldEvent?.type||null,partyPeers:Object.keys(party.peers).length,partyState:party.state,quest:{...game.journal[game.zone]},combo:{count:game.combo.count,bonus:Math.min(.5,Math.max(0,game.combo.count-1)*.05)},bossVisible:!$('bossHud').classList.contains('hidden'),paused:game.paused}:null});window.addEventListener('pagehide',()=>{if(game.active&&!game.guest)saveGame();resetInputs()});window.addEventListener('online',()=>{if(cloudPending!==null&&!cloudConflict)cloudSchedule(300)});clearRetiredAccountCallback();cfConfigure();setInterval(refreshMailControls,1000);resize();requestAnimationFrame(loop);cloudRestoring=true;$('authSubmit').disabled=true;$('cfModeBtn').disabled=true;void globalThis.PetalUI.install({"schema":1,"version":"1.2.0","buildId":"petal-realms-1.2.0","title":"背风寻径与潮声回信","developer":"Petal Realms 开发者","introduction":"从沙漠营地沿背风脊勘察，或到沙幕峡谷点亮信标。去海洋处理当地回音，再穿门把信送到丛林。","updatedAt":"2026-12-04T07:21:10+08:00","highlights":["沙漠的背风脊勘察、沙幕峡谷实战与独立营地练习均有返营标记和实际回执。","沙幕过境预警标出方向及风砂伤害带。点亮信标、成功侧撤和返营会出现对应效果。","海洋疏散、固守保留不同回音。带信需要实际从东南门抵达丛林，再到树皮台确认。","赤砂战报显示成功侧撤。黑潮战报显示分波可用花瓣与破罩窗口实扣。","经典地图三档高危区和 v5 云档沿用当前规则。永恒合成保持 0.25%。"]})().then(async()=>{if(game.active)return;await cfResume()}).finally(()=>{cloudRestoring=false;$('authSubmit').disabled=false;$('cfModeBtn').disabled=false});window.addEventListener('online',()=>{if(cfPending&&!cfConflict){cfRetry=0;cfSchedule(300)}});
 window.PetalAccountStatus=Object.freeze({accountId:()=>cfAccount?.id||null});window.addEventListener('pageshow',e=>{if(e.persisted&&cfAccount)location.reload()});
 })();</script>
 </body>

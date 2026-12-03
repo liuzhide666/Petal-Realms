@@ -67,6 +67,32 @@ const probe=`window.balanceQA={
   update(1/60);
   return {outside,lawful:hp-p.hp,contained:E.inClassicField(field,mob.x,mob.y,mobRockRadius(mob))};
  },
+ pressure(count){
+  this.init('garden',1100,true,61);
+  const map=game.mapData.garden,random=F.random(1100),p=game.p;
+  map.nextTileSync=Infinity;game.nextSpawn=Infinity;p.dashIFrames=100;
+  map.living=Array.from({length:count},(_,i)=>{
+   const a=i*2.3999632297,r=165+Math.sqrt(i)*62;
+   const m=classicActor('garden',zones.garden.mob[i%zones.garden.mob.length],p.x+Math.cos(a)*r,p.y+Math.sin(a)*r,random);
+   m.id=++mobUid;return m;
+  });
+  const timing=()=>performance.now(),updateMs=[],drawMs=[];
+  let peakActors=map.living.length,peakBullets=0,peakParticles=0;
+  for(let i=0;i<240;i++){
+   const start=timing();update(1/60);const then=timing();
+   followCamera(1);render();const end=timing();
+   if(i>=60){updateMs.push(then-start);drawMs.push(end-then)}
+   peakActors=Math.max(peakActors,map.living.length);
+   peakBullets=Math.max(peakBullets,game.bullets.length+game.friendlyShots.length);
+   peakParticles=Math.max(peakParticles,game.particles.length);
+  }
+  const summary=rows=>{
+   rows.sort((a,b)=>a-b);
+   return [0.5,.95,.99].map(q=>rows[Math.ceil(rows.length*q)-1]);
+  };
+  return {count,peakActors,peakBullets,peakParticles,dead:game.dead,finite:map.living.every(m=>Number.isFinite(m.x)&&Number.isFinite(m.y)),
+   updateP50P95P99:summary(updateMs),drawP50P95P99:summary(drawMs),samples:updateMs.length};
+ },
  forecast(){
   game.user='guest';game.guest=true;
   const b=baseSave();
@@ -316,6 +342,11 @@ try{
  evidence.cases.push({id:'BAL-12-perimeter',...boundary});
  assert.deepEqual(boundary.outside,{loss:0,bullets:0,venom:0,pending:0});
  assert.ok(boundary.lawful>0&&boundary.contained);
+ for(const count of [112,168]){
+  const row=await page.evaluate(n=>balanceQA.pressure(n),count);
+  assert.ok(row.peakActors===count&&row.finite&&!row.dead,JSON.stringify(row));
+  evidence.cases.push({id:'controlled-'+count,scope:'headless simulation and Canvas calls',...row});
+ }
  for(const [width,height] of [[320,568],[390,844],[568,320],[844,390],[1280,800]]){
   await page.setViewportSize({width,height});
   await page.evaluate(()=>{balanceQA.init('garden',1100);balanceQA.show('map')});

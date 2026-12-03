@@ -4,7 +4,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const context = vm.createContext({});
-for (const name of ['frontier', 'expansion', 'effects', 'route-challenges']) {
+for (const name of ['frontier', 'expansion', 'effects', 'route-challenges', 'trials']) {
  const path = 'site/' + name + '.js';
  if (fs.existsSync(path)) vm.runInContext(fs.readFileSync(path, 'utf8'), context, { filename: path });
 }
@@ -116,4 +116,32 @@ test('The desert survey and ecology routes preserve stable anchors and settlemen
  const practice=routes.practiceEvent(731,3400,2500,'desert');
  assert(practice.zone==='desert'&&practice.beacons[0].id===pilot.ecologyBeacons[0].id,'Practice reuses the same local template');
 })(routes,expansion);
+});
+
+test('A side retreat crosses the displayed charge corridor, including on a diagonal', () => {
+ const trials=context.PetalTrials;
+ const diagonal=Math.SQRT1_2;
+ const lane={x:0,y:0,dx:diagonal,dy:diagonal,reach:340,halfWidth:127};
+ assert.equal(trials.chargeLaneContains(lane,90,90),true);
+ assert.equal(trials.chargeLaneContains(lane,90-130*diagonal,90+130*diagonal),false);
+ assert.equal(trials.sideExit(lane,90-130*diagonal,90+130*diagonal),true);
+ assert.equal(trials.sideExit(lane,400,400),false);
+});
+
+test('Sand crossing has two consistent warning and gust boundaries', () => {
+ const event=routes.practiceEvent(732,3400,2500,'desert');
+ const start=event.warningUntil;
+ assert.equal(event.kind,'sandVeil');
+ const sand=time=>expansion.sandVeilState(event,time);
+ assert.equal(sand(start-1/60).phase,'warning');
+ assert.equal(sand(start).phase,'gust');
+ assert.equal(sand(start+2).phase,'rest');
+ assert.equal(sand(start+10).phase,'warning');
+ assert.equal(sand(start+14).wave,2);
+ assert.equal(sand(start+16),null);
+ const gust=sand(start);
+ assert.equal(expansion.inSandVeil(gust,event.x,event.y+gust.halfWidth),true);
+ assert.equal(expansion.inSandVeil(gust,event.x,event.y+gust.halfWidth+.01),false);
+ assert.equal(expansion.inSandVeil(gust,event.x+event.radius+.01,event.y),false);
+ for(const beacon of event.beacons)assert.equal(expansion.inSandVeil(gust,beacon.x,beacon.y),false);
 });
