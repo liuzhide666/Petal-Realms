@@ -23,17 +23,28 @@ try{for(const[label,width,height,mobile]of [['desktop',1280,800,false],['phone',
  await page.evaluate(()=>__trialQA.killAll());await page.evaluate(()=>__trialQA.advance(.02));check(label+' surround requires route objective as well as kills',(await page.evaluate(()=>__trialQA.trial())).wave===1);
  check(label+' training records effective damage',(await page.evaluate(()=>__trialQA.trial())).damageDealt>0);
  for(let wave=1;wave<=3;wave++){
-  await page.evaluate(()=>{__trialQA.killAll();__trialQA.breach()});await page.evaluate(()=>__trialQA.advance(.02));
+  await page.evaluate(()=>{__trialQA.killAll();__trialQA.breach()});
+  if(wave===3)await page.keyboard.down('Space');
+  await page.evaluate(()=>__trialQA.advance(.02));
   if(wave<3){check(label+' wave '+wave+' advances',(await page.evaluate(()=>__trialQA.trial())).wave===wave+1);await page.evaluate(()=>__trialQA.center());await page.evaluate(()=>__trialQA.advance(1.6))}
  }
- check(label+' third completed objective wins',(await page.evaluate(()=>__trialQA.trial())).result==='won');await page.locator('#exitTraining').click();
+ check(label+' third completed objective wins',(await page.evaluate(()=>__trialQA.trial())).result==='won');
+ check(label+' terminal heading receives focus',await page.locator('#panelTitle').evaluate(el=>el===document.activeElement));
+ await page.keyboard.up('Space');
+ await page.keyboard.press('Escape');
+ check(label+' release and Escape keep terminal report',await page.locator('#exitTraining').isVisible()&&(await page.evaluate(()=>__trialQA.trial()))?.result==='won');
+ await page.locator('#exitTraining').click();
+ check(label+' main returns paused behind explicit continue',await page.evaluate(()=>PetalRealmsInfo.snapshot().paused)&&await page.locator('#resumeBtn').isVisible());
  check(label+' main character world and RNG restored',await page.evaluate(()=>__trialQA.snapshot())===original);check(label+' main persisted bytes unchanged',await page.evaluate(()=>__trialQA.saved())===saved);check(label+' main location restored',/花园/.test(await page.locator('#zoneLabel').innerText()));check(label+' main quest restored',!await page.locator('#questStrip').evaluate(el=>el.classList.contains('hidden')));
+ await page.locator('#recentTrialReports').click();
+ check(label+' finished run can be reread on main',/四面楚歌/.test(await page.locator('#panelBody').innerText())&&/训练完成/.test(await page.locator('#panelBody').innerText()));
  await page.evaluate(()=>__trialQA.pause());await page.locator('#trainingFromPause').click();await page.locator('[data-trial="laststand"]').click();await page.locator('#confirmAccept').click();await page.waitForFunction(()=>__trialQA.trial()?.type==='laststand');
  check(label+' backwater starts at 35 percent HP',await page.evaluate(()=>PetalRealmsInfo.snapshot().hp)===35);
  const skill=await page.evaluate(()=>__trialQA.skills());check(label+' shared skill budget cannot be exceeded',skill.budget===0&&skill.denied&&skill.cooldown===0);
  check(label+' exhausted training skills are not labeled ready',await page.locator('[data-active="overdrive"]').isDisabled()&&/次数用尽/.test(await page.locator('[data-active="overdrive"]').innerText()));
- await page.evaluate(()=>{__trialQA.advance(.5);__trialQA.fatal()});check(label+' fatal hit ends trial',(await page.evaluate(()=>__trialQA.trial())).result==='failed');const visuals=await page.evaluate(()=>__trialQA.visuals());check(label+' terminal trial clears active visual state',visuals.effects===0&&visuals.buffs.length===0);await page.keyboard.press('Escape');
- check(label+' result dismissal returns main progress',await page.evaluate(()=>__trialQA.snapshot())===original);
+ await page.evaluate(()=>{__trialQA.advance(.5);__trialQA.fatal()});check(label+' fatal hit ends trial',(await page.evaluate(()=>__trialQA.trial())).result==='failed');const visuals=await page.evaluate(()=>__trialQA.visuals());check(label+' terminal trial clears active visual state',visuals.effects===0&&visuals.buffs.length===0);
+ await page.locator('#exitTraining').focus();await page.keyboard.press('Enter');
+ check(label+' new deliberate keyboard action returns main progress',await page.evaluate(()=>__trialQA.snapshot())===original);
  await page.evaluate(()=>__trialQA.pause());await page.locator('#trainingFromPause').click();await page.locator('[data-trial="surround"]').click();await page.locator('#confirmAccept').click();await page.waitForFunction(()=>__trialQA.trial()?.type==='surround');await page.evaluate(()=>__trialQA.logout());
  check(label+' logout shortcut exits training without losing main',await page.evaluate(()=>__trialQA.snapshot())===original);await page.evaluate(()=>__trialQA.pause());await page.locator('#trainingFromPause').click();await page.locator('[data-trial="surround"]').click();await page.locator('#confirmAccept').click();await page.waitForFunction(()=>__trialQA.trial()?.type==='surround');await page.evaluate(()=>__trialQA.apiIdentity());const pending=await page.evaluate(()=>JSON.stringify(__trialQA.pending()));check(label+' native identity remains protected even if guest flag changes',await page.evaluate(()=>__trialQA.guardedSave())===false);check(label+' native pending bytes survive training save attempt',await page.evaluate(()=>JSON.stringify(__trialQA.pending()))===pending);await page.evaluate(()=>__trialQA.nativeLogout());check(label+' native logout returns to main without account mutation',await page.evaluate(()=>__trialQA.snapshot())===original);await page.evaluate(()=>__trialQA.deidentify());check(label+' no save uploads from training',writes.length===0);check(label+' no runtime errors',errors.length===0);await page.close();
 }

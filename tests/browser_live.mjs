@@ -50,8 +50,9 @@ try{
   await page.waitForFunction(()=>PetalRealmsInfo.snapshot().mobs>=4);
   await page.locator('#pauseBtn').click();check(label+' training controls reachable',await page.locator('#exitTraining').isVisible());
   await page.screenshot({path:out+'/live_'+label+'_training.png'});
-  await page.locator('#exitTraining').click();await page.locator('#pauseBtn').click();
+  await page.locator('#exitTraining').click();
   const after=await page.evaluate(()=>PetalRealmsInfo.snapshot());
+  check(label+' main waits for an explicit resume',after.paused&&await page.locator('#resumeBtn').isVisible());
   check(label+' main level/loadout restored',after.level===before.level&&after.slots===before.slots&&after.deck===before.deck&&after.zone===before.zone);
   check(label+' training status removed',!(await page.locator('#saveText').innerText()).includes('训练'));
   check(label+' no account or save created',await page.evaluate(()=>Object.keys(localStorage).every(k=>!/^petal_realms_(accounts_|save_|cf_outbox_)/.test(k))));
