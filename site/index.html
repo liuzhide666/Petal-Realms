@@ -1779,8 +1779,9 @@ function routeDestinations(id){return [...zones[id].ports,...FW.portalPlan(id,fr
 function localRoutes(id=game.zone){
  const map=game.mapData[id];
  if(!map||game.trial)return [];
+ const passages=E.CLASSIC_PASSAGES[id]||[];
  const fields=(map.classicFields||[]).map(field=>({id:field.id,field,name:field.label+' · '+field.range,waypoints:[field.retreat,field.approach]}));
- if(!frontierEnabled())return fields;
+ if(!frontierEnabled())return [...passages,...fields];
  if(map.routes)return [...map.routes,...fields];
  const pilot=E.PILOT_ZONES[id];
  if(pilot){
@@ -1789,7 +1790,7 @@ function localRoutes(id=game.zone){
   map.routes=[pilot.safeRoute,{...risk,waypoints:[...pilot.safeRoute.waypoints.slice(0,fork),...risk.waypoints]},
    {...arena,waypoints:[{...arena.retreatPoint,label:'安全撤退点'}, {...arena,label:arena.name}]}];
  }else{
-  const branch=E.branchRoute(id);map.routes=branch?[branch]:[];
+  const branch=E.branchRoute(id);map.routes=branch?[...passages,branch]:passages;
  }
  return [...map.routes,...fields];
 }
@@ -1799,7 +1800,7 @@ function localWaypoint(){
 }
 function updateLocalRoute(){
  const at=localWaypoint();
- if(!at||dist(game.p.x,game.p.y,at.x,at.y)>100)return;
+ if(!at||dist(game.p.x,game.p.y,at.x,at.y)>(game.localRoute.route.portalTo?28:100))return;
  const route=game.localRoute;
  if(route.index+1<route.route.waypoints.length)route.index++;
  else if(!route.route.portalTo){game.localRoute=null;toast('已抵达 '+at.label)}
@@ -1813,7 +1814,8 @@ function bindLocalRoutes(root){
   let route=localRoutes().find(r=>r.id===button.dataset.localRoute);
   if(!route)return;
   if(route.field&&fieldAllows(route.field,game.p))route={...route,waypoints:[route.field.retreat]};
-  game.localRoute={route,zone:game.zone,index:0};game.navTarget=null;
+  game.localRoute={route,zone:game.zone,index:0};
+  if(!route.portalTo||nextHop(game.zone,game.navTarget)!==route.portalTo)game.navTarget=route.portalTo||null;
   updateLocalRoute();closeModal();syncHud(true);
  };
 }
@@ -3237,7 +3239,11 @@ function routeCaption(){
 }
 function bindRoutes(root){
  root.querySelectorAll('[data-nav]').forEach(button=>button.onclick=()=>{
-  game.localRoute=null;game.navTarget=button.dataset.nav;closeModal();syncHud();toast(routeCaption());
+  game.navTarget=button.dataset.nav;
+  const hop=nextHop(game.zone,game.navTarget);
+  const guide=(E.CLASSIC_PASSAGES[game.zone]||[]).find(route=>route.portalTo===hop);
+  game.localRoute=guide?{route:guide,zone:game.zone,index:0}:null;
+  updateLocalRoute();closeModal();syncHud();toast(routeCaption());
  });
  if($('clearRoute'))$('clearRoute').onclick=()=>{game.localRoute=null;game.navTarget=null;syncHud();renderModal()};
 }

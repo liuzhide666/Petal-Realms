@@ -30,6 +30,7 @@ const probe = `window.passageQA = {
   return game.zone;
  },
  routes(){return localRoutes().map(route=>({id:route.id,waypoints:route.waypoints,portalTo:route.portalTo}))},
+ gardenApproach(){return E.PILOT_ZONES.garden.safeRoute.waypoints},
  geometry(){
   const m=game.mapData[game.zone];
   return {zone:game.zone,portals:m.portals,rocks:m.rocks.map(({x,y,r})=>({x,y,r})),
@@ -39,14 +40,20 @@ const probe = `window.passageQA = {
   const from=game.zone,p=game.p;
   const gate=game.mapData[from].portals.find(g=>g.to===to);
   const path=points??[{x:gate.x,y:gate.y}];
-  let elapsed=0,index=0;
+  let elapsed=0,index=0,checkpoint={x:p.x,y:p.y};
   keys.clear();if(guard)keys.add('shift');else keys.add(' ');
   joy.id=1;
   while(elapsed<60*85&&!game.dead&&game.zone===from){
    const goal=path[index],dx=goal.x-p.x,dy=goal.y-p.y,d=Math.hypot(dx,dy);
    if(d<28&&index+1<path.length){index++;continue}
    joy.dx=d<14?0:dx/d;joy.dy=d<14?0:dy/d;
+   if(p.hp<maxHP()*.76&&skillRemaining('barrier')===0)activeSkill('barrier');
+   if(p.hp<maxHP()*.60&&skillRemaining('heal')===0)activeSkill('heal');
    update(1/60);elapsed++;
+   if(elapsed%180===0){
+    if(d>70&&Math.hypot(p.x-checkpoint.x,p.y-checkpoint.y)<10)break;
+    checkpoint={x:p.x,y:p.y};
+   }
   }
   resetInputs();
   return {from,to,zone:game.zone,seconds:elapsed/60,hp:game.p.hp,dead:game.dead,index,reason:damageCaption()};
@@ -80,12 +87,38 @@ try {
       passageQA.start(zone);return [zone,passageQA.geometry()];
     })));
     fs.writeFileSync(process.env.PETAL_PASSAGE_GEOMETRY, JSON.stringify(layouts));
+  } else if (process.env.PETAL_PASSAGE_MATRIX) {
+    const proposal = JSON.parse(fs.readFileSync(process.env.PETAL_PASSAGE_MATRIX, 'utf8'));
+    const results = await page.evaluate(paths=>{
+      const output=[];
+      for(const [from,to] of [['ocean','garden'],['garden','ocean'],['ocean','jungle']])
+       for(const level of [15,18,25])for(const seed of [1100,2219,620])for(const guard of [false,true])
+        for(const guided of [false,true]){
+         passageQA.start(from,seed,level,guard);
+         const route=from==='garden'?passageQA.gardenApproach():paths[to].map(([x,y])=>({x,y}));
+         output.push({level,seed,guard,guided,...passageQA.walk(to,guided?route:null,guard)});
+        }
+      return output;
+    },proposal);
+    fs.writeFileSync('artifacts/qa/passage-matrix.json',JSON.stringify(results,null,2)+'\n');
+    for(const from of ['ocean','garden']){
+      for(const to of [...new Set(results.filter(row=>row.from===from).map(row=>row.to))]){
+        const group=results.filter(row=>row.from===from&&row.to===to);
+        for(const guided of [false,true]){
+          const rows=group.filter(row=>row.guided===guided);
+          console.log(JSON.stringify({from,to,guided,passed:rows.filter(row=>row.zone===to).length,
+            total:rows.length,lowest:rows.filter(row=>row.zone===to&&row.level===15).length}));
+        }
+      }
+    }
   } else {
     const banner = page.locator('#portalBanner');
     const phase = () => banner.getAttribute('data-phase');
     const step = count => page.evaluate(n => passageQA.step(n), count);
     const point = (to, offset) => page.evaluate(args => passageQA.point(...args), [to, offset]);
     await page.evaluate(() => passageQA.start('ocean'));
+    const routes=await page.evaluate(()=>passageQA.routes());
+    assert.ok(routes.some(route=>route.id==='ocean.safe.return_garden'), 'the west gate has a route in classic mode');
     await point('garden', 36);
     assert.equal(await step(1), 'ocean');
     assert.equal(await phase(), 'approach', 'outside the trigger shows how to approach');
