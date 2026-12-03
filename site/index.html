@@ -2650,9 +2650,22 @@ function updateChronicle(id,action){
  syncHud(true);
  return true;
 }
+function chronicleReady(id){
+ const active=game.chronicle?.active[id],quest=CH.catalog().get(id);
+ return !!active&&active.step===quest?.stages.length;
+}
+function showChronicleTask(id){
+ globalThis.PetalChronicleUI.reveal(id);
+ showModal('chronicle');
+ const task=$('panelBody').querySelector('[data-quest="'+CSS.escape(id)+'"]');
+ task?.scrollIntoView({block:'nearest'});
+ task?.querySelector('button[data-action="claim"]')?.focus({preventScroll:true});
+}
 function actChronicle(){
  if(game.paused)return;
- const id=game.chronicle?.pin,o=nextChronicleAction(id);
+ const id=game.chronicle?.pin;
+ if(chronicleAvailable()&&chronicleReady(id)){showChronicleTask(id);return}
+ const o=nextChronicleAction(id);
  if(!o)return;
  if(o.type==='choose'){showModal('chronicle');return}
  chronicleEvent({...o,target:id});syncHud(true);
@@ -2663,10 +2676,13 @@ function syncChronicleHUD(){
  if(!id||!chronicleAvailable())return;
  const q=CH.catalog().get(id),short=q.title.slice(q.title.indexOf(' · ')+3),options=CH.currentOptions(state,id);
  const target=chronicleWaypoint(id),label=options.length?(target?.at?.name||zones[target?.zone]?.name||'当前区域'):'可结算';
- const track=$('chronicleTrack'),action=$('chronicleAct'),o=nextChronicleAction(id);
+ const track=$('chronicleTrack'),action=$('chronicleAct'),o=nextChronicleAction(id),ready=chronicleReady(id);
  const message=short+' · '+label;if(track.textContent!==message){track.textContent=message;track.title=message}
- action.classList.toggle('hidden',!o);
- if(o){const label=(o.type==='choose'?'选择':o.type==='scan'?'观察':CH.signals[o.action])+' · Y';if(action.textContent!==label)action.textContent=label}
+ action.classList.toggle('hidden',!o&&!ready);
+ if(ready||o){
+  const label=(ready?'去领取':o.type==='choose'?'选择':o.type==='scan'?'观察附近'+mobs[o.actor].name:CH.signals[o.action])+' · Y';
+  if(action.textContent!==label)action.textContent=label;
+ }
 }
 let chroniclePanelDay;
 function renderChronicle(){
@@ -3506,10 +3522,14 @@ async function performCraft(key,requested=1){
   const result=craftBatch(key,requested);if(!result.attempts){game.bags=originalBag;}if(!result.attempts){toast('材料不足、已保护或产物库存已满，未进行合成');return null}
   // Capture this real settlement in the same snapshot as the inventory change.
   const beforeChronicle=game.chronicle;
-  if(beforeChronicle&&chronicleAvailable()){game.chronicle=CH.copy(beforeChronicle);chronicleEvent({type:'forge',zone:game.zone})}
+  let readyTasks=[];
+  if(beforeChronicle&&chronicleAvailable()){
+   game.chronicle=CH.copy(beforeChronicle);
+   readyTasks=CH.apply(game.chronicle,{type:'forge',zone:game.zone}).filter(chronicleReady);
+  }
   const localSaved=game.guest?null:saveGame();
   if(localSaved===false){game.bags=originalBag;game.chronicle=beforeChronicle;toast('保存失败，合成已撤销，材料与产物保持原样；请导出进度后重试。');return null}
-  lastCraftReceipt={...result,mode:requested==='all'?'all':requested>1?'batch':'single',key,type:t,rank:r,name:pets[t].name,rarity:rarity[r+1].en,remaining:game.bags[key]||0,localSaved};
+  lastCraftReceipt={...result,mode:requested==='all'?'all':requested>1?'batch':'single',key,type:t,rank:r,name:pets[t].name,rarity:rarity[r+1].en,remaining:game.bags[key]||0,localSaved,readyTasks};
   renderModal();$('craftReceipt')?.scrollIntoView?.({block:'center'});craftAnimation=globalThis.PetalFeedback.animateCraft($('craftReceipt'),{reduced:motionReduced()});
   await craftAnimation.finished;return lastCraftReceipt;
  }finally{if(craftOperation===operation){const keepResult=document.activeElement?.id==='craftReceipt';craftOperation=null;craftAnimation=null;if(modal==='craft'&&operation.session===craftSession){renderModal();if(keepResult)$('craftReceipt')?.scrollIntoView({block:'nearest'})}}}
@@ -3576,10 +3596,21 @@ function renderPetalWorkbench(key){
  const set=Object.entries(SET_FAMILIES).filter(([,family])=>family.types.includes(t)).map(([,family])=>family.name).join('、')||'无套装归属';
  return '<section class="petal-workbench" id="petalWorkbench" aria-label="花瓣比较与配装"><h3 class="petal-detail-title" style="color:'+rarity[r].hex+'"><canvas data-petal-icon="'+key+'"></canvas>'+rarity[r].en+' '+petalName(t,r)+'</h3><p>'+(petalVariant(t,r)?.detail||d.desc)+'</p><div class="petal-values"><span>基础伤害 '+stats.damage+'（'+delta(stats.damage-old.damage)+'）</span><span>耐久 '+stats.hp+'（'+delta(stats.hp-old.hp)+'）</span><span>装填 '+Number(stats.reload.toFixed(2))+' 秒</span></div><p>对比'+(selectedDeck===0?'当前':'备用')+'构筑槽位 '+(selectedSlot+1)+'：'+pets[previous.t].name+' · '+rarity[previous.r].en+'。数值为品质基础值，实际伤害还受耐久、天赋和套装影响。</p><p>套装：'+set+' · 库存 '+(game.bags[key]||0)+' · '+(isPetalProtected(key)?'材料已保护':'可用于合成')+'</p><div class="route-list"><button id="equipPreview" type="button">装备到选中槽位</button><button id="protectPreview" type="button">'+(isPetalProtected(key)?'解除材料保护':'保护合成材料')+'</button><button id="craftPreview" type="button">前往合成</button><button id="trackPetal" type="button">追踪下一品质</button></div></section>';
 }
-function renderCraftDistribution(mass){return '<div class="output-distribution" id="craftOutputDistribution"><h4>本批产出分布 · 最多5次</h4><div class="distribution-bars">'+mass.map((p,n)=>'<div class="distribution-bin" data-output="'+n+'"><div aria-hidden="true"><i style="height:'+(p*100)+'%"></i></div><b>'+n+' 片</b><small>'+(p*100).toFixed(2)+'%</small></div>').join('')+'</div></div>'}
+function renderCraftDistribution(mass){return '<div class="output-distribution" id="craftOutputDistribution"><h4>按现有库存的本批产出分布</h4><div class="distribution-bars">'+mass.map((p,n)=>'<div class="distribution-bin" data-output="'+n+'"><div aria-hidden="true"><i style="height:'+(p*100)+'%"></i></div><b>'+n+' 片</b><small>'+(p*100).toFixed(2)+'%</small></div>').join('')+'</div></div>'}
 function renderCraftAnalysis(rate,stock,locked,outputCapacity=5){
- const a=globalThis.PetalRules.craftAnalysis(rate,stock,5,Math.min(5,outputCapacity)),pct=n=>(n*100).toFixed(2)+'%';
- return '<section class="probability-panel" id="craftProbability" aria-label="合成概率分析"><div class="section-title">概率工坊 · 规则 '+globalThis.PetalRules.version+'</div><div class="probability-grid"><div><small>最多5次内至少成功一次</small><strong>'+pct(a.success)+'</strong></div><div><small>本批期望产出</small><strong>'+a.outputs.toFixed(3)+' 张</strong></div><div><small>耗尽当前可用材料前成功</small><strong>'+pct(a.completion)+'</strong></div><div><small>持续补充材料的平均消耗</small><strong>'+a.meanCost.toFixed(2)+' 张</strong></div></div><p>95%完成预算：'+(a.q95===null?'超过计算范围':a.q95+' 张')+'。这是概率预算，不保证成功。'+(locked?'当前材料已锁定，以上为解除保护后的理论值。':'')+'独立固定概率；失败损失均匀1–4张；不足5张或产物满仓停止。产物空位 '+outputCapacity+'；持续补料预算假定至少一个产物空位。批量仍最多5次。</p>'+renderCraftDistribution(a.outputMass)+'</section>';
+ const rules=globalThis.PetalRules;
+ const a=rules.craftAnalysis(rate,stock,5,Math.min(5,outputCapacity)),pct=n=>(n*100).toFixed(2)+'%';
+ return '<section class="probability-panel" id="craftProbability" aria-label="合成概率分析">'+
+  '<div class="section-title">现有库存 · '+stock+' 张</div>'+
+  (locked?'<p>材料已保护。下列库存概率适用于解除保护后。</p>':'')+
+  '<div class="probability-grid"><div><small>本批至少成功一次</small><strong>'+pct(a.success)+'</strong></div>'+
+  '<div><small>本批期望产出</small><strong>'+a.outputs.toFixed(3)+' 张</strong></div>'+
+  '<div><small>本组全合至少成功一次</small><strong>'+pct(a.completion)+'</strong></div></div>'+
+  '<p>批量模式上限 5 次。失败后若不足 5 张，或产物已满，立即结束。产物可入库 '+outputCapacity+' 张。</p>'+
+  renderCraftDistribution(a.outputMass)+
+  '<div class="section-title">持续补料 · 规则 '+rules.version+'</div><p>首次成功平均 '+a.meanCost.toFixed(2)+
+  ' 张 · 95% 材料预算 '+(a.q95===null?'超过计算范围':a.q95+' 张')+
+  '。按独立固定概率及至少一个产物空位计算。</p></section>';
 }
 const HIT_BLOCK_LABELS={announcement:'换相保护',shield:'破盾前免伤','phase-limit':'阶段限伤',field:'需进入高危区','storm-range':'超出风暴范围'};
 function renderDamageForecast(m){
@@ -3697,6 +3728,7 @@ function renderCraftPanel(){
  const selected=itemOf(craftSelect),available=selected?(game.bags[craftSelect]||0):0;
  const rate=selected&&selected[1]<rarity.length-1?rarity[selected[1]].chance:0,forge=selected?.[1]===7;
  const outputCapacity=selected?Math.max(0,99999-(game.bags[selected[0]+'@'+(selected[1]+1)]||0)):0;
+ const batchBound=craftPreview(craftSelect,5).attempts;
  const action=(id,title,requested)=>{
   const bound=craftPreview(craftSelect,requested);
   return '<button id="'+id+'" type="button" class="small-primary" '+(craftOperation||!bound.attempts?'disabled':'')+'>'+title+
@@ -3707,10 +3739,11 @@ function renderCraftPanel(){
   html+='<button type="button" class="item-card '+(craftSelect===k?'active':'')+'" data-craft="'+k+'" data-name="'+d.name+' '+t+'" data-rank="'+r+'" data-count="'+n+'" aria-pressed="'+(craftSelect===k)+'"><span class="count">× '+n+'</span><span class="itemicon"><canvas data-petal-icon="'+k+'"></canvas></span><strong>'+d.name+'</strong><small style="color:'+rarity[r].hex+'">'+rarity[r].name+' · '+rarity[r].en+'</small><small>'+(isPetalProtected(k)?'已保护':r===rarity.length-1?'最高品质':n>=5?'可合成':'材料不足')+'</small></button>';
  }
  if(!entries.length)html+='<p class="notice">暂无库存，击败生物可获得花瓣。</p>';
- html+='</div></section><section class="craft-workbench" aria-label="合成确认与结果"><div class="craftbar craft-summary"><div><h3>本次材料</h3><strong id="craftSelectedName">'+(selected?rarity[selected[1]].name+' · '+pets[selected[0]].name:'请选择材料')+'</strong><span id="craftSelectedStock">库存 '+available+' 张</span>';
+ html+='</div></section><section class="craft-workbench" aria-label="合成确认与结果"><div class="craftbar craft-summary"><div><h3>本次材料</h3><strong id="craftSelectedName">'+(selected?rarity[selected[1]].name+' · '+pets[selected[0]].name:'请选择材料')+'</strong><span id="craftSelectedStock">库存 '+available+' 张</span>'+
+  '<span id="craftAttempts">现有材料 · 最多尝试 '+batchBound+' 次</span>';
  if(selected)html+='<div class="craft-recipe" aria-label="五张同品质材料合成一张下一品质花瓣"><canvas data-petal-icon="'+craftSelect+'"></canvas><b>× 5 →</b><canvas data-petal-icon="'+selected[0]+'@'+Math.min(rarity.length-1,selected[1]+1)+'"></canvas><b>× 1</b></div>';
  html+='<span class="craft-rate">'+(!selected?'先选择左侧卡片':isPetalProtected(craftSelect)?'已保护，不可合成':!rate?'已达最高品质':!outputCapacity?'产物库存已满':forge?'成功率 100% · 必成锻造':'单次成功率 '+(rate*100).toFixed(rate<.01?3:2)+'%')+'</span><span class="craft-risk">'+(forge?'每次消耗 5 张，获得 1 张下一品质。':'需 5 张起合；成功扣 5 张，失败扣 1–4 张。')+'</span></div><div class="craft-actions">'+action('doCraft','单合',1)+action('batchCraft','批量合',5)+action('allCraft','全合 · 此组','all')+'</div><span class="craft-all-note">按钮显示本次尝试与消耗上限。全合到不足 5 张或产物满仓，只合此组，不连升产物。</span><button id="toggleCraftLock" type="button" '+(craftOperation||!selected?'disabled':'')+'>'+(selected&&isPetalProtected(craftSelect)?'解除材料保护':'保护这组材料')+'</button></div><div id="craftReceiptMount"></div>';
- if(selected&&rate>0)html+='<details class="craft-probability-details"><summary>批量概率 · 最多 5 次</summary>'+renderCraftAnalysis(rate,available,isPetalProtected(craftSelect),outputCapacity)+'</details>';
+ if(selected&&rate>0)html+='<details class="craft-probability-details"><summary>批量概率 · 本批最多 '+batchBound+' 次</summary>'+renderCraftAnalysis(rate,available,isPetalProtected(craftSelect),outputCapacity)+'</details>';
  html+='</section></div>';b.innerHTML=html;bindInventoryFilters('craft',b);
  b.querySelectorAll('[data-craft]').forEach(x=>x.onclick=()=>{craftSelect=x.dataset.craft;renderModal()});
  const lockBtn=$('toggleCraftLock');lockBtn.onclick=()=>{if(craftSelect)togglePetalProtection(craftSelect)};
@@ -3727,7 +3760,22 @@ function renderModal(){
  document.querySelectorAll('[data-panel]').forEach(b=>{if(b.dataset.panel===modal)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  const focus=document.activeElement,inside=$('panelBody').contains(focus)||$('panelFooter').contains(focus),position=$('panelBody').scrollTop;
  const identity=focus?.id,attributes=['data-equip','data-craft','data-slot','data-deck','data-policy','data-talent'],key=attributes.find(k=>focus?.hasAttribute(k)),value=key?focus.getAttribute(key):null;
- renderModalContents();if(modal==='craft'&&lastCraftReceipt)globalThis.PetalFeedback.renderCraft($('craftReceiptMount'),lastCraftReceipt,{color:rarity[lastCraftReceipt.rank+(lastCraftReceipt.success?1:0)].hex,motion:motionReduced()?'reduced':'auto'});paintPetalIcons($('panelBody'));paintCreatureIcons($('panelBody'));renderPanelFooter();$('panelBody').scrollTop=position;
+ renderModalContents();if(modal==='craft'&&lastCraftReceipt){
+  globalThis.PetalFeedback.renderCraft($('craftReceiptMount'),lastCraftReceipt,{color:rarity[lastCraftReceipt.rank+(lastCraftReceipt.success?1:0)].hex,motion:motionReduced()?'reduced':'auto'});
+  const ready=(lastCraftReceipt.readyTasks||[]).filter(chronicleReady);
+  if(ready.length){
+   const follow=document.createElement('div');
+   follow.id='craftQuestReceipt';follow.className='route-list';
+   for(const id of ready){
+    const button=document.createElement('button');
+    button.type='button';button.dataset.readyTask=id;
+    button.textContent='已记录 '+CH.catalog().get(id).title+' · 前往领取';
+    button.onclick=()=>showChronicleTask(id);
+    follow.append(button);
+   }
+   $('craftReceiptMount').append(follow);
+  }
+ }paintPetalIcons($('panelBody'));paintCreatureIcons($('panelBody'));renderPanelFooter();$('panelBody').scrollTop=position;
  if($('trialBackToPause'))$('trialBackToPause').onclick=closeModal;
  const target=identity?$(identity):key?$('panelBody').querySelector('['+key+'="'+CSS.escape(value)+'"]'):null;
  if(target&&!target.disabled&&!target.hidden&&focus!==document.activeElement)target.focus({preventScroll:true});else if(inside&&!focus.isConnected)$('panelClose').focus({preventScroll:true});

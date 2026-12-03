@@ -150,11 +150,17 @@
   const limit=Math.min(SIDE_CAP,Math.max(0,Math.floor(need*30/100)));
   return {day,spent,limit,remain:Math.max(0,limit-spent)};
  }
+ function levelXPMaximum(q,need){
+  if(need<=0)return 0;
+  return q.kind==='story'?Math.min(2500,Math.max(1,Math.floor(need*12/100))):
+   Math.min(120,Math.max(1,Math.floor(need/50)));
+ }
  function previewXP(q,budget,need,currentDay){
   const {day,spent,remain}=dailyXPBudget(budget,need,currentDay);
   if(need<=0)return {gain:0,day,spent};
-  if(q.kind==='story')return {gain:Math.min(2500,q.baseXP,Math.max(1,Math.floor(need*12/100))),day,spent};
-  const gain=Math.min(120,q.baseXP,Math.max(1,Math.floor(need/50)),remain);
+  const levelLimit=levelXPMaximum(q,need);
+  if(q.kind==='story')return {gain:Math.min(q.baseXP,levelLimit),day,spent};
+  const gain=Math.min(q.baseXP,levelLimit,remain);
   return {gain,day,spent:spent+gain};
  }
  function claim(s,id,need,day){
@@ -215,5 +221,5 @@
   return '在'+place+'完成一次合成结算（成功或失败均计）';
  }
  globalThis.PetalChronicle=Object.freeze({FORMAT,LIMIT,verbs,signals,catalog,fresh,copy,completed,canAccept,
-  accept,focus,cancel,apply,refresh,currentOptions,claim,previewXP,dailyXPBudget,day,valid,preserves,label});
+  accept,focus,cancel,apply,refresh,currentOptions,claim,previewXP,levelXPMaximum,dailyXPBudget,day,valid,preserves,label});
 })();

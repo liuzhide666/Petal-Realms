@@ -22,7 +22,12 @@ const probe=`window.__chronicleQA={
   game.p.x=portal.x;game.p.y=portal.y;game.portalCool=0;
   for(let i=0;i<160&&game.zone!==to;i++)updatePortals(1/60,map);this.quiet()
  },
- async craft(){game.bags['basic@7']=5;showModal('craft');return await performCraft('basic@7',1)},
+ async craft(fail=false){
+  const key=fail?'rose@0':'basic@7';
+  game.bags[key]=5;
+  if(fail)game.random.craft=()=>.99;
+  showModal('craft');return await performCraft(key,1);
+ },
  loot(){game.drops.push({x:game.p.x,y:game.p.y,t:'basic',r:0,life:10,ang:0});this.step(1)},
  trial(){showModal('trials');return startTraining('surround',15,1,0)},
  failTrial(){finishTraining('failed','任务隔离测试');exitTraining()},
@@ -78,7 +83,10 @@ try {
  const arrival='m.garden.arrival',clue='m.garden.clue',decision='m.garden.decision',reply='m.garden.reply';
  await search(arrival);await task(arrival,'accept');await close();await call('other');
  assert.equal(await page.locator('#chronicleAct').isVisible(),false);
- await field('garden');await track();
+ await field('garden');
+ assert.match(await page.locator('#chronicleAct').innerText(),/去领取/, 'a completed field task has a direct claim action');
+ await page.locator('#chronicleAct').click();
+ assert.match(await page.locator('[data-quest="'+arrival+'"] .chronicle-step').first().innerText(),/等级上限/);
  const before=await state();await call('deny',true);await task(arrival,'claim');
  assert.deepEqual(await state(),before,'quota failure changed live or saved task/reward');
  await call('deny',false);await task(arrival,'claim');
@@ -115,9 +123,14 @@ try {
  await track();await task(gather,'claim');await search(craft);await task(craft,'accept');await close();
  await call('deny',true);assert.equal(await call('craft'),null);await call('deny',false);
  assert.equal((await state()).state.active[craft].step,0);
- const receipt=await call('craft');assert.equal(receipt.success,1);
+ const receipt=await call('craft',true);assert.equal(receipt.failed,1);
  assert.equal((await state()).disk.chronicle.active[craft].step,1);
- const beforeTrial=(await state()).state;await close();
+ const beforeTrial=(await state()).state;
+ const credited=page.locator('#craftQuestReceipt [data-ready-task="'+craft+'"]');
+ assert.match(await credited.innerText(),/已记录/);
+ await credited.click();
+ assert.equal(await page.locator('[data-quest="'+craft+'"] [data-action="claim"]').isVisible(),true);
+ await close();
  const training=call('trial');await page.locator('#confirmAccept').click();assert.equal(await training,true);assert.equal((await state()).state,null);await call('failTrial');
  assert.deepEqual((await state()).state,beforeTrial);
  checks.push('real drop pickup, real crafting including rollback, and training isolation');
