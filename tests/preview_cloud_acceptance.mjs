@@ -12,6 +12,7 @@ function previewOrigin(input){
 }
 const origin=previewOrigin(process.argv[2]||'');
 const previous=process.argv[3]?previewOrigin(process.argv[3]):null;
+const previousVersion=process.env.PETAL_PREVIOUS_VERSION||'1.1.2';
 if(previous)assert.notEqual(previous.origin,origin.origin);
 assert.equal(process.env.PETAL_CONFIRMED_PREVIEW_D1,'9ec11aae-8c72-4e78-a32e-79b9525e7d1d','First verify this deployment binding through Cloudflare');
 const require=createRequire(import.meta.url),{chromium}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright':'playwright');
@@ -29,7 +30,7 @@ try{
  const username='release-'+randomBytes(10).toString('hex')+'@example.invalid',password=randomBytes(24).toString('hex');
  if(previous){
   const priorHealth=await call(a,'health','GET',null,null,previous);
-  check('previous release serves the isolated rollback smoke',priorHealth.ok()&&(await priorHealth.json()).version==='1.1.2');
+  check('previous release serves the isolated rollback smoke',priorHealth.ok()&&(await priorHealth.json()).version===previousVersion);
  }
  const registered=await call(a,'auth/register','POST',{username,password},null,previous??origin);
  check('register isolated preview identity',registered.status()===201);
@@ -95,7 +96,7 @@ try{
  if(previous){
   const rollback=await enter(a,previous);
   const rendered=await rollback.evaluate(()=>({version:PetalRealmsInfo.version,player:PetalRealmsInfo.snapshot()}));
-  check('previous client resumes the candidate role',rendered.version==='1.1.2'&&rendered.player.level===afterResolution.payload.p.level);
+  check('previous client resumes the candidate role',rendered.version===previousVersion&&rendered.player.level===afterResolution.payload.p.level);
   const previousSave=await (await call(a,'save','GET',null,account.id,previous)).json();
   check('previous client preserved v5 bytes and revision',previousSave.revision===afterResolution.revision&&JSON.stringify(previousSave.payload)===JSON.stringify(afterResolution.payload));
   await rollback.close();

@@ -9,7 +9,8 @@ from zoneinfo import ZoneInfo
 import fitz
 ROOT=Path(__file__).resolve().parents[1]
 VERSION=json.loads((ROOT/'package.json').read_text())['version']
-RELEASE_TIME=json.loads((ROOT/'site/release.json').read_text())['updatedAt']
+RELEASE=json.loads((ROOT/'site/release.json').read_text())
+RELEASE_TIME=RELEASE['updatedAt']
 DATE=datetime.fromisoformat(RELEASE_TIME.replace('Z','+00:00')).astimezone(ZoneInfo('Asia/Shanghai')).date().isoformat()
 EXPECTED_BASE='d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4'
 FONT_HASHES={'NotoSansCJKsc-Regular.otf':'2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b','NotoSerifCJKsc-Regular.otf':'2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca'}
@@ -190,6 +191,7 @@ def main():
   para('归档、XP 与角色升级在同一份持久化快照中提交。新版读旧 v5；旧端覆盖已经归档的新版章节、分支和已用日额度会被拒绝。独立训练不触及任务簿。'),
   para('V1.0.0：云角色依据 Worker 时间和本地单调计时计算日经验、边境事件与守卫冷却。备份导入和恢复先核对兼容性并保存，才更换当前角色；旧备份不可撤销已归档任务或推进过的边境计时。可在独立本机角色查看旧备份。'),
   para('导航保持最少传送门路线。固定地图拓扑下，每个出发点只做一次 BFS；界面按页渲染，世界循环不扫描 1,034 项目录。复现见 docs/standard/V5.24_CHRONICLE.md。'))
+ guide+=section('13 '+RELEASE['title'],*[para(line) for line in RELEASE['highlights']])
  guide_doc=render(guide,'G');eng_doc=render(eng,'S')
  cover='<h1>'+tx('Petal Realms 现行手册')+'</h1>'+para('V'+VERSION+' / S4 + S5 + S6 + S7 + S8 / '+DATE,'notice')+para('本卷保留历史 354 页，并增加现行玩家操作和工程补编。先阅读文末的中文玩家手册，再按需要查阅历史数学推导和当前工程规则。旧封面的“候选”“阻断”和生产版本是当时记录，不代表今天的上线状态。')+table(['内容','本文件物理页码'],[['当前版本与阅读说明','1'],['历史规则正文，原编号保留','2-355'],['现行玩家手册','356-'+str(355+len(guide_doc))],['S4–S8 机制与工程补编',str(356+len(guide_doc))+'-'+str(355+len(guide_doc)+len(eng_doc))]])+para('当前补充重点：存档损坏停止静默重建、有效副本与备份恢复；单合 / 批量 / 此组全合；保存后短演出；风暴眩晕中断冲锋；版本与存档时间一致；远征导航、任务事务、锁向冲锋和对照试装；回声纪事任务网、经验额度与云存档保护。')+para('软件入口：https://petal-realms.pages.dev/ 。源代码：https://github.com/liuzhide666/Petal-Realms 。帮助面板提供玩家版与完整手册下载。实际发布以 GitHub、Cloudflare 部署和健康接口的相互核对为准。')+para('运行时文件集指纹：','small')+para(bundle[:32]+'\n'+bundle[32:],'hash')+para('历史 354 页不重新冒充当前源码的逐行计数。当前机制目录有 152 个稳定标识；已实现、设计提案和待验证内容的身份按目录及补编说明区分。物理手机长时间运行、全面多人战斗和后期经济平衡不在此文档中虚报为完成。','small')
  cover_doc=render(cover,'CURRENT');assert len(cover_doc)==1

@@ -201,7 +201,8 @@ window.runBalance = (scene, build, policy, seed, trace) => {
     elapsed:ticksToElapsed(tick),result:m.dead?'win':game.dead?'death':'timeout',attempted,accepted,
     outgoing:Math.min(maxEnemy,Math.max(0,maxEnemy-Math.max(0,m.hp))),outgoingLogged:outgoing,
     incomingLogged:incoming,skillCasts,dashesOnSpell:shotsAvoided,earnedXP:earned,drops,
-    contactHits:contacts,minimumGap,damageSources:sources,foe:m.t,field:m.classicField?.id??null},
+    contactHits:contacts,minimumGap,damageSources:sources,foe:m.t,field:m.classicField?.id??null,
+    random:game.random.snapshot(),save:currentSaveSnapshot()},
     events,metrics:{firstHitTick,durabilityLost,healing,petalReadyTicks,petalTicks}};
   function ticksToElapsed(n){return n/60;}
 };
