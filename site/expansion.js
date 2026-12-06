@@ -379,7 +379,7 @@
 
  const CARDINAL = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
- function verifyReachability(rocks, dims, targets, { cellSize = 40, playerRadius = 24 } = {}) {
+ function verifyReachability(rocks, dims, targets, { cellSize = 40, playerRadius = 24, trace = false } = {}) {
   if (!Number.isFinite(cellSize) || cellSize <= 0 || !Number.isFinite(playerRadius) || playerRadius < 0) {
    throw new RangeError('Invalid reachability grid');
   }
@@ -420,6 +420,7 @@
   }
 
   const queue = connections(dims);
+  const parents = trace ? new Int32Array(cols * rows).fill(-1) : null;
   for (const idx of queue) visited[idx] = 1;
   for (let head = 0; head < queue.length; head++) {
    const idx = queue[head], row = Math.floor(idx / cols), col = idx % cols;
@@ -427,12 +428,30 @@
     const nextCol = col + dc, nextRow = row + dr, next = nextRow * cols + nextCol;
     if (!inside(nextCol, nextRow) || blocked[next] || visited[next]) continue;
     visited[next] = 1;
+    if (parents) parents[next] = idx;
     queue.push(next);
    }
   }
 
-  const unreachable = targets.filter(point => !connections(point).some(idx => visited[idx]));
-  return { reachableCells: queue.length, reachableArea: queue.length * cellSize ** 2, unreachable };
+  const access = targets.map(point => connections(point).find(idx => visited[idx]));
+  const unreachable = targets.filter((point, index) => access[index] === undefined);
+  const result = { reachableCells: queue.length, reachableArea: queue.length * cellSize ** 2, unreachable };
+  if (parents) result.paths = access.map((end,index) => {
+   if (end === undefined) return null;
+   const steps = [targets[index]];
+   for (let at=end; at>=0; at=parents[at]) steps.push({x:(at%cols)*cellSize+half,y:Math.floor(at/cols)*cellSize+half});
+   steps.push({x:dims.x,y:dims.y});
+   return steps.reverse();
+  });
+  return result;
+ }
+
+ function traceRoute(rocks, dims, points, playerRadius) {
+  return points.slice(1).map((point,index) => {
+   const origin=points[index];
+   if(rocks.every(o=>segmentDistanceSquared(o.x,o.y,origin,point)>(o.r+playerRadius+1)**2))return [origin,point];
+   return verifyReachability(rocks,{...dims,x:origin.x,y:origin.y},[point],{cellSize:28,playerRadius,trace:true}).paths[0];
+  });
  }
 
  function verifyPilotReachability(zoneId, rocks, dims, cellSize = 40, playerRadius = 24, additionalTargets = []) {
@@ -634,6 +653,7 @@
   advanceEcologyEvent,
   settleEcologyEvent,
   createBuildChallenge,
+  traceRoute,
   verifyReachability,
   verifyPilotReachability
  });
