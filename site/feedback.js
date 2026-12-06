@@ -103,20 +103,23 @@ function renderEncounterInventory(host,record,itemName,find,available){
 function renderDeathReview(host,report,headline=''){
  if(host.id==='deathReview')host.replaceChildren();
  if(!report)return;
- const hp=value=>Number(value.toFixed(1));
+ const hp=value=>value>0&&value<.05?'＜0.05':Number(value.toFixed(1));
  const details=element('details','','encounter-details');
  details.append(element('summary',headline?'最近一次凋零':'查看阵亡前八秒'));
  if(headline)details.append(element('p',headline),element('p',report.cause));
- details.append(element('p','有效失血 '+hp(report.damage)+' HP · 实际恢复 '+hp(report.healing)+' HP · 阵亡时 '+report.ready+' 格就绪'));
- const entries=report.events.filter(event=>['damage','heal','equipment','left-danger'].includes(event.kind));
- if(report.incomplete||report.truncated||entries.length>24){
+ details.append(element('p','本次生命累计失血 '+hp(report.damage)+' HP · 技能、花瓣与场地恢复 '+hp(report.healing)+' HP · 阵亡时 '+report.ready+' 格就绪'));
+ const entries=report.events.filter(event=>['damage','heal','growth-health','equipment','left-danger'].includes(event.kind));
+ if(report.incomplete||report.truncated){
   details.append(element('p','显示最近保留的记录。累计失血和恢复以本次生命为范围。','notice'));
  }
- const list=element('ol','','encounter-timeline');
- for(const event of entries.slice(-24)){
-  const elapsed=((report.tick-event.tick)/60).toFixed(2);
+ const list=element('ol','','encounter-timeline death-timeline');
+ if(entries.length>12)list.tabIndex=0;
+ for(const event of entries){
+  const start=((report.tick-event.tick)/60).toFixed(2);
+  const elapsed=event.endTick>event.tick?start+'–'+((report.tick-event.endTick)/60).toFixed(2):start;
   const text=event.kind==='damage'?event.source+' · −'+hp(event.amount)+' HP · '+event.ready+' 格就绪':
    event.kind==='heal'?event.source+' · +'+hp(event.amount)+' HP':
+   event.kind==='growth-health'?'升级增加 '+hp(event.amount)+' HP':
    event.kind==='left-danger'?'离开高危场地':(event.action==='swap'?'切至':'调整')+' '+event.deck+' 构筑 · '+event.ready+' 格就绪';
   list.append(element('li',elapsed+' 秒前 · '+text));
  }

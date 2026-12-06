@@ -8,7 +8,8 @@ const sandbox={Math,Number,Object,Date,console,
   toast:(text)=>messages.push(text),floating:()=>{},pulse:()=>{},dist:(a,b,c,d)=>Math.hypot(a-c,b-d),
   window:{confirm:()=>true}
 };vm.createContext(sandbox);
-vm.runInContext(html.slice(start,end),sandbox);
+const healing=html.slice(html.indexOf('function applyHealing('),html.indexOf('function passiveHeal('));
+vm.runInContext(html.slice(start,end)+healing,sandbox);
 vm.runInContext("function maxHP(level,slots,vitality=talentModifier('vitality')){return Math.round(100*vitality)}",sandbox);
 vm.runInContext('game.talents=sanitizeTalents({},game.p.level)',sandbox);
 const run=(code)=>vm.runInContext(code,sandbox);

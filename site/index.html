@@ -455,7 +455,7 @@ function resetTalents(){
 }
 const SHRINE_TYPES={bloom:{name:'复苏花坛',color:'#a7ffcf',duration:0,cooldown:100},swift:{name:'疾风花坛',color:'#d2d5ff',duration:18,cooldown:100},ward:{name:'庇护花坛',color:'#ffe8a9',duration:18,cooldown:100}};
 function shrineCooldown(shrine){return Math.max(0,shrine.readyAt-game.time)}
-function activateShrine(shrine){if(shrineCooldown(shrine)>0)return false;const data=SHRINE_TYPES[shrine.type];shrine.readyAt=game.time+data.cooldown;if(shrine.type==='bloom'){game.p.hp=Math.min(maxHP(),game.p.hp+maxHP()*.30);floating(game.p.x,game.p.y-55,'恢复 30% HP',data.color)}else{game.boon={type:shrine.type,until:game.time+data.duration}}pulse(shrine.x,shrine.y,data.color,16);toast('探索发现：'+data.name+(shrine.type==='bloom'?' · 恢复生命':' · 18 秒强化'));return true}
+function activateShrine(shrine){if(shrineCooldown(shrine)>0)return false;const data=SHRINE_TYPES[shrine.type];shrine.readyAt=game.time+data.cooldown;if(shrine.type==='bloom'){applyHealing(maxHP()*.30,data.name);floating(game.p.x,game.p.y-55,'恢复 30% HP',data.color)}else{game.boon={type:shrine.type,until:game.time+data.duration}}pulse(shrine.x,shrine.y,data.color,16);toast('探索发现：'+data.name+(shrine.type==='bloom'?' · 恢复生命':' · 18 秒强化'));return true}
 function updateShrines(map){for(const shrine of map.shrines||[])if(shrineCooldown(shrine)===0&&dist(game.p.x,game.p.y,shrine.x,shrine.y)<82)activateShrine(shrine)}
 function activeBoon(type){return game.boon?.type===type&&game.boon.until>game.time}
 const DEFAULT_SETTINGS={expeditions:false,projection:'classic',visualStyle:'field',hud:'compact',motion:'auto',showGrid:false,orbitGuide:false,quality:'auto',showNumbers:true,particles:true,showTelegraph:true,combatSound:false,showHitboxes:false,movement:'mouse'};
@@ -1606,7 +1606,7 @@ function beginWorldEvent(type){if(!WORLD_EVENTS[type])return false;game.worldEve
  if(type==='treasure'){const bag=zones[game.zone].mob.map(x=>mobs[x].drop[0]).filter(Boolean);for(let i=0;i<7;i++){const t=bag[Math.floor((game.random?.world||Math.random)()*bag.length)]||'basic';const a=(game.random?.world||Math.random)()*TAU,d=75+(game.random?.world||Math.random)()*210;placeGroundDrop({x:clamp(game.p.x+Math.cos(a)*d,55,W-55),y:clamp(game.p.y+Math.sin(a)*d,55,H-55),t,r:Math.min(6,Math.max(1,zones[game.zone].drop+Math.floor((game.random?.world||Math.random)()*3))),life:47,ang:a},'treasure')}}
  toast('世界事件 · '+WORLD_EVENTS[type].name);return true}
 function updateWorldEvents(dt){let e=game.worldEvent;if(!e){if(game.time>=game.nextEventAt)beginWorldEvent(weightedEvent());return}if(game.time>=e.until){game.worldEvent=null;return}
- if(e.type==='renewal')game.p.hp=Math.min(maxHP(),game.p.hp+dt*2.2);
+ if(e.type==='renewal')applyHealing(dt*2.2,WORLD_EVENTS.renewal.name,true);
  if(game.time>=e.nextPulse){e.nextPulse=game.time+(e.type==='meteor'?3.1:6.3);
  if(e.type==='swarm')for(let i=0;i<2;i++)spawnNearPlayer(1);
  if(e.type==='meteor'){const a=(game.random?.world||Math.random)()*TAU,d=50+(game.random?.world||Math.random)()*150;e.meteors.push({x:clamp(game.p.x+Math.cos(a)*d,60,W-60),y:clamp(game.p.y+Math.sin(a)*d,60,H-60),at:game.time+1.1,r:95})}
@@ -2375,7 +2375,7 @@ function updateBranchEffects(map,branch,dt){
  if(!branch)return;
  if(branch.damage&&map.branchHitCycle!==branch.cycle&&damagePlayer(maxHP()*branch.damage,branch.name,'arcane'))map.branchHitCycle=branch.cycle;
  if(game.dead)return;
- if(branch.heal)game.p.hp=Math.min(maxHP(),game.p.hp+maxHP()*branch.heal*dt);
+ if(branch.heal)applyHealing(maxHP()*branch.heal*dt,branch.name,true);
  if(branch.suppress&&map.branchBraceCycle!==branch.cycle){
   map.branchBraceCycle=branch.cycle;
   for(const m of map.living){
@@ -2769,8 +2769,9 @@ function questXP(gain,hpPerLevel=30){
   slots:extend(game.slots),backupSlots:extend(game.backupSlots)}};
 }
 function installQuestXP({fields,expanded},source='quest'){
- const before=game.slots.length;
- Object.assign(game.p,fields.p);game.slots=fields.slots;game.backupSlots=fields.backupSlots;
+ const before=game.slots.length,hpBefore=game.p.hp;
+ Object.assign(game.p,fields.p);
+ if(game.p.hp>hpBefore)game.records?.observe('append',game.time,'growth-health',{amount:game.p.hp-hpBefore});game.slots=fields.slots;game.backupSlots=fields.backupSlots;
  if(expanded){noteSlotGrowth(before,source);resetEquip();fillSlots()}
  game.zoom=effectiveZoom();
 }
@@ -2943,7 +2944,9 @@ function damageMob(m,dmg,x,y,quiet=false,channel='physical'){
 const earnedXP=game.frontier?.growth?F.xpAward(game.p.level,m.level,kind):Math.max(1,Math.round(baseXP*(1+combo.bonus)*(game.worldEvent?.type==='bloodmoon'?1.28:1)));
 if(game.p.level===F.LIMIT&&game.frontier?.growth&&m.frontier&&m.level>=430){
  game.frontier.honor=Math.min(999999999,game.frontier.honor+Math.max(1,Math.floor(F.xpAward(806,m.level,kind)/100)));
-}if(game.p.level<999)game.p.xp=Math.min(1e9,game.p.xp+earnedXP);if(combo.count===5||combo.count===10||combo.count===20)toast('连杀 '+combo.count+' · 经验加成 '+Math.round(combo.bonus*100)+'%');if(combo.count>1&&combo.count%3===0)floating(m.x,m.y-34,'+'+earnedXP+' XP','#ffe5ad');while(game.p.level<999&&game.p.xp>=modernXP(game.p.level)){game.p.xp-=modernXP(game.p.level);game.p.level++;if(game.frontier?.growth&&game.p.level===F.LIMIT)game.p.xp=0;game.zoom=effectiveZoom();game.p.hp=clamp(game.p.hp+22,0,maxHP());ensureSlots(true);toast('升级！ LV '+game.p.level+' · 视野 '+Math.round(1/game.zoom*100)+'%');pulse(game.p.x,game.p.y,'#e7ed9c',18)}const mob=mobs[m.t],visual=game.random?.visual||Math.random;
+}if(game.p.level<999)game.p.xp=Math.min(1e9,game.p.xp+earnedXP);if(combo.count===5||combo.count===10||combo.count===20)toast('连杀 '+combo.count+' · 经验加成 '+Math.round(combo.bonus*100)+'%');if(combo.count>1&&combo.count%3===0)floating(m.x,m.y-34,'+'+earnedXP+' XP','#ffe5ad');while(game.p.level<999&&game.p.xp>=modernXP(game.p.level)){game.p.xp-=modernXP(game.p.level);game.p.level++;if(game.frontier?.growth&&game.p.level===F.LIMIT)game.p.xp=0;game.zoom=effectiveZoom();const hpBefore=game.p.hp;game.p.hp=clamp(game.p.hp+22,0,maxHP());
+ if(game.p.hp>hpBefore)game.records?.observe('append',game.time,'growth-health',{amount:game.p.hp-hpBefore});
+ ensureSlots(true);toast('升级！ LV '+game.p.level+' · 视野 '+Math.round(1/game.zoom*100)+'%');pulse(game.p.x,game.p.y,'#e7ed9c',18)}const mob=mobs[m.t],visual=game.random?.visual||Math.random;
  for(const item of globalThis.PetalRules.rollCombatLoot(combatDropSource(m),game.random?.loot||Math.random)){
   const primary=item.slot==='primary',guardian=item.slot==='guardian';
   placeGroundDrop({x:m.x+(primary?0:guardian?32:visual()*34-17),y:m.y+(primary?0:guardian?10:visual()*34-17),
@@ -3075,11 +3078,15 @@ function wearPetal(e,amount){
  e.cd=e.reloadTotal=petalReloadTime(e.t,e.r);
  return true;
 }
-function passiveHeal(amount){
+function applyHealing(amount,source,periodic=false){
  const p=game.p,before=p.hp;
  p.hp=Math.min(maxHP(),before+amount);
  const gain=p.hp-before;
- if(gain>0)game.records?.observe('heal',game.time,gain,'被动恢复');
+ if(gain>0)game.records?.observe('heal',game.time,gain,source,periodic);
+ return gain;
+}
+function passiveHeal(amount){
+ const gain=applyHealing(amount,'花瓣恢复',true);
  if(game.trial)game.trial.passiveHealing+=gain;
  const route=activePollenRoute();if(route)route.healing+=gain;
  return gain;
@@ -3173,7 +3180,7 @@ if(game.trial)constrainTraining();else{
 if(p.venomUntil>game.time){
  const applied=Math.min(p.hp,dt*(2.6+zones[game.zone].drop));
  p.hp-=applied;
- game.records?.observe('damage',game.time,applied,(p.venomSource||'毒素')+' · 持续伤害',readySlots());
+ game.records?.observe('damage',game.time,applied,(p.venomSource||'毒素')+' · 持续伤害',readySlots(),true);
  if(game.trial)game.trial.damageTaken+=applied;
  const route=activePollenRoute();if(route)route.damage+=applied;
  if(p.hp<=0&&applied>0)p.lastDamage={source:(p.venomSource||'毒素')+' · 持续伤害',amount:applied};

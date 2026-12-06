@@ -80,6 +80,7 @@
 .encounter-list .encounter-missed{color:#c6d0ca}
 .encounter-timeline{margin:7px 0;padding-inline-start:1.5em;text-align:left;font-size:12px}
 .encounter-timeline li{margin:5px 0}
+.death-timeline{max-height:min(16rem,42dvh);overflow-y:auto;overscroll-behavior:contain}
 #deathReview .encounter-details{text-align:left}
 #death .deathbox{max-height:calc(100dvh - 24px);overflow:auto}
 #respawnBtn{min-height:44px}

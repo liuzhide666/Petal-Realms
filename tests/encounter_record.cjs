@@ -47,3 +47,18 @@ test('full holdup is an attribute of a drop, and completion cannot be credited t
  other.observe('beginLife',0,'born');
  assert.equal(other.summary().harvest.length,0);
 });
+
+test('continuous recovery and damage retain the earlier equipment action',()=>{
+ const record=make();
+ record.observe('beginLife',0,'born');
+ record.observe('recordEquipment',1,{action:'swap',deck:'B',ready:0});
+ for(let step=61;step<540;step++){
+  record.observe('damage',step/60,.05,'毒素',0,true);
+  record.observe('heal',step/60,.025,'持续恢复',true);
+ }
+ const report=record.observe('freezeDeath',9,{totalKills:0,zone:'garden',ready:1,cause:'毒素'});
+ assert.ok(report.events.some(e=>e.kind==='equipment'));
+ assert.ok(report.events.length<45);
+ assert.ok(report.events.filter(e=>e.kind==='heal').every(e=>e.amount>.025));
+ assert.ok(Math.abs(report.healing-479*.025)<1e-9);
+});

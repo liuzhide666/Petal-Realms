@@ -22,6 +22,10 @@ const probe = `window.encounterQA = {
   damageMob(m, 1e9, m.x, m.y, true);
  },
  defeat() { game.p.lastHit = 0; damagePlayer(1e6, '测试甲虫 · 身体接触'); },
+ shrineHeal() {
+  game.p.hp=maxHP()-10;
+  activateShrine({type:'bloom',readyAt:0,x:game.p.x,y:game.p.y});
+ },
  unlockFromKill() {
   game.equipped[0].hp = 0; game.equipped[0].cd = 1.6;
   game.p.xp = modernXP(game.p.level) - 1;
@@ -95,6 +99,12 @@ try {
       assert.ok(await page.locator('#panelBody').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
     });
     if (process.env.PETAL_RECEIPT_RED) { await page.close(); continue; }
+    await check(label + ' shrine recovery is included in the frozen life', async () => {
+      await page.evaluate(() => {encounterQA.start();encounterQA.shrineHeal();encounterQA.defeat();});
+      const {death}=await page.evaluate(()=>encounterQA.state().record);
+      assert.equal(death.healing,10);
+      assert.ok(death.events.some(event=>event.kind==='heal'&&event.source==='复苏花坛'&&event.amount===10));
+    });
     await check(label + ' full, then pickup and expiry reconcile independently', async () => {
       await page.evaluate(() => {
         encounterQA.start(); encounterQA.ground(true); encounterQA.step(); encounterQA.step();

@@ -8,7 +8,7 @@
   const ring = new Array(capacity);
   const drops = new WeakMap();
   const harvest = new Map();
-  const missed = new Map();
+  const missed = new Map(), ongoing = new Map();
   const ground = { generated:0, active:0, full:0, recovered:0, picked:0, expired:0, left:0, respawn:0 };
   let sequence = 0, head = 0, length = 0, evicted = -Infinity, dropSequence = 0, incomplete = false;
   let life, death = null, equipment = null, growth = null;
@@ -32,6 +32,7 @@
   }
 
   function beginLife(time, origin) {
+   ongoing.clear();
    life = { first:Math.round(time * 60), firstSeq:sequence + 1, origin, kills:0, damage:0, healing:0 };
   }
 
@@ -89,15 +90,28 @@
   }
 
   function kill(time, actor) { life.kills++; append(time, 'kill', { actor }); }
-  function damage(time, amount, source, ready) {
+  function healthEvent(time,kind,fields,periodic){
+   if(!periodic){append(time,kind,fields);return}
+   const tick=Math.round(time*60),period=Math.floor(tick/30);
+   const key=kind+'/'+fields.source+'/'+(fields.ready??'');
+   const prior=ongoing.get(key),last=prior&&ring[prior.index];
+   if(prior?.period===period&&last?.seq===prior.seq){
+    ring[prior.index]=Object.freeze({...last,endTick:tick,amount:last.amount+fields.amount});
+    return;
+   }
+   const index=head;
+   append(time,kind,{...fields,endTick:tick});
+   ongoing.set(key,{index,period,seq:sequence});
+  }
+  function damage(time, amount, source, ready, periodic=false) {
    if (amount <= 0) return;
    life.damage += amount;
-   append(time, 'damage', { amount, source, ready });
+   healthEvent(time,'damage',{amount,source,ready},periodic);
   }
-  function heal(time, amount, source) {
+  function heal(time, amount, source, periodic=false) {
    if (amount <= 0) return;
    life.healing += amount;
-   append(time, 'heal', { amount, source });
+   healthEvent(time,'heal',{amount,source},periodic);
   }
 
   function freezeDeath(time, { totalKills, cause, zone, ready }) {
