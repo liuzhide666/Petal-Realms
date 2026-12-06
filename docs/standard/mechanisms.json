@@ -1,8 +1,8 @@
 {
   "standard": "PR-STD-003",
   "edition": "3.5",
-  "ruleset": "1.2.1",
-  "scope": "1.2.1 encounter feedback and accumulated rules",
+  "ruleset": "1.2.2",
+  "scope": "1.2.2 encounter feedback and accumulated rules",
   "records": [
     {
       "id": "M001",

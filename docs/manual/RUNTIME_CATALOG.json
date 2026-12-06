@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.2.1",
+  "version": "1.2.2",
   "scope": "Active executable assets, versions, rules and named declarations; lexical anchors omit anonymous callbacks.",
   "fileCount": 33,
   "files": [
@@ -22,27 +22,27 @@
     {
       "path": "docs/standard/mechanisms.json",
       "bytes": 202131,
-      "sha256": "2780596c13c4dd68309c146e490a80bc25f4c00e62e5fa66164d14a3927a72a6"
+      "sha256": "6343058ce092098a024edd83919d13efff73e9df651e29a84d2c05e5da75fe05"
     },
     {
       "path": "docs/standard/ruleset.json",
       "bytes": 760,
-      "sha256": "4bc5586cd686a03b1ac1ea37ffa40a4f4227565555545769082daa0a7326e367"
+      "sha256": "659bc61b4c07108fea5071248612b8821ad6e46f36178112a076c9590af71701"
     },
     {
       "path": "functions/api/[[path]].js",
       "bytes": 16873,
-      "sha256": "ea1a95dc18a8677189ffb28cab018a8a67db18a67a522bd5707e8c71c429e2db"
+      "sha256": "7223ac2468dabc055deaa567c9cc739afc88e00bc28d953b90eefc436e9dde6a"
     },
     {
       "path": "package-lock.json",
       "bytes": 49447,
-      "sha256": "73359f990895d9ffdf26a48cecda3bd85f106c5804d3ae291233776f62e6af8a"
+      "sha256": "e563bb25d88e662e1943d448ad65f1ed788f037e070532251687c03b93e6c657"
     },
     {
       "path": "package.json",
       "bytes": 588,
-      "sha256": "2394952a94a0295ae49d5dc83fcb9bd3a2976d17d115c4a141ac9b7ddfda026e"
+      "sha256": "784e2f4adab8804a9b3811bccc2a37cd47199a61f7434aa6269cc5ae9d1dc349"
     },
     {
       "path": "site/_headers",
@@ -86,8 +86,8 @@
     },
     {
       "path": "site/encounter-record.js",
-      "bytes": 5375,
-      "sha256": "e04d2f9eef03f6675196753963eb7efa883f340099afdf2a03c7b5e15ed8c558"
+      "bytes": 10388,
+      "sha256": "849a16c6afac77d6d8fa64f18fac68e7259bb1dff136b7b0ab83789f8be9ef41"
     },
     {
       "path": "site/expansion.js",
@@ -96,13 +96,13 @@
     },
     {
       "path": "site/feedback.css",
-      "bytes": 11110,
-      "sha256": "3d89eb7593e7ab25ae53d387b69643ecf3411935ebb713a84885824aa414663b"
+      "bytes": 11268,
+      "sha256": "bc91bfca27659a94b6c6c9c2c1a282751e1cd10e2fa48c05af1ebcb0fb91cdb1"
     },
     {
       "path": "site/feedback.js",
-      "bytes": 9836,
-      "sha256": "8b3b7f5f8022aad2c5094976849357c9ddc05906c8d03f521293195531c8d101"
+      "bytes": 14328,
+      "sha256": "3de5dce3e6e32c55011521f4c8ed1a59038a0cb8ac63cc5eec77e99fad84d0da"
     },
     {
       "path": "site/frontier-world.js",
@@ -116,8 +116,8 @@
     },
     {
       "path": "site/index.html",
-      "bytes": 460879,
-      "sha256": "990b8dabf82597bb02dbc2896e501996d0ad31960126a5e3d61bd2f970a1d4a6"
+      "bytes": 465670,
+      "sha256": "dc5c44417789a5c3b66754c9ccf8e382b832a7e57b8ba79d55306f647f763f83"
     },
     {
       "path": "site/interface.js",
@@ -126,13 +126,13 @@
     },
     {
       "path": "site/journey.js",
-      "bytes": 1535,
-      "sha256": "fe69d24c4cb3ef3d11fceaf6984cbd00a75d5c7535b43f737e8806818f464dc9"
+      "bytes": 1993,
+      "sha256": "bf06e1890d66aede33f7605224a4602438c7052bba1a1213c7923752dd6999af"
     },
     {
       "path": "site/release.json",
-      "bytes": 917,
-      "sha256": "152c56b5074d73eff76a974b36665f479f6900a12b4f2f5d7b93d1fe34f6e507"
+      "bytes": 770,
+      "sha256": "d86dd8dfb6f85cfa678c477fc62b8fb959241005d10dc709c86bbb62b1a61df9"
     },
     {
       "path": "site/route-challenges.css",
@@ -147,7 +147,7 @@
     {
       "path": "site/rules.js",
       "bytes": 12053,
-      "sha256": "99afd8a4cf9889bb94fe791bf333f652e7189cda300e38704956296342c223ef"
+      "sha256": "c65f20bcfaa565a0e47c25d896148d978e8e4fd1f2e8c5e09a6ca5f19a6d3985"
     },
     {
       "path": "site/save-store.js",
@@ -584,72 +584,117 @@
     {
       "path": "site/encounter-record.js",
       "name": "create",
-      "line": 7
+      "line": 9
     },
     {
       "path": "site/encounter-record.js",
       "name": "append",
-      "line": 16
+      "line": 20
     },
     {
       "path": "site/encounter-record.js",
       "name": "timeline",
-      "line": 25
+      "line": 29
     },
     {
       "path": "site/encounter-record.js",
       "name": "beginLife",
-      "line": 34
+      "line": 38
     },
     {
       "path": "site/encounter-record.js",
       "name": "credit",
-      "line": 39
+      "line": 43
     },
     {
       "path": "site/encounter-record.js",
       "name": "trackDrop",
-      "line": 47
+      "line": 51
     },
     {
       "path": "site/encounter-record.js",
       "name": "groundOutcome",
-      "line": 56
+      "line": 60
     },
     {
       "path": "site/encounter-record.js",
       "name": "growthReceipt",
-      "line": 78
+      "line": 82
     },
     {
       "path": "site/encounter-record.js",
       "name": "recordEquipment",
-      "line": 87
+      "line": 91
     },
     {
       "path": "site/encounter-record.js",
       "name": "kill",
-      "line": 92
+      "line": 96
     },
     {
       "path": "site/encounter-record.js",
       "name": "healthEvent",
-      "line": 93
+      "line": 97
     },
     {
       "path": "site/encounter-record.js",
       "name": "damage",
-      "line": 106
+      "line": 110
     },
     {
       "path": "site/encounter-record.js",
       "name": "heal",
-      "line": 111
+      "line": 120
+    },
+    {
+      "path": "site/encounter-record.js",
+      "name": "cast",
+      "line": 126
+    },
+    {
+      "path": "site/encounter-record.js",
+      "name": "rejectSkill",
+      "line": 136
+    },
+    {
+      "path": "site/encounter-record.js",
+      "name": "fire",
+      "line": 142
+    },
+    {
+      "path": "site/encounter-record.js",
+      "name": "impact",
+      "line": 152
+    },
+    {
+      "path": "site/encounter-record.js",
+      "name": "endShot",
+      "line": 165
+    },
+    {
+      "path": "site/encounter-record.js",
+      "name": "stopBuffs",
+      "line": 178
+    },
+    {
+      "path": "site/encounter-record.js",
+      "name": "trackReturn",
+      "line": 187
+    },
+    {
+      "path": "site/encounter-record.js",
+      "name": "returnStep",
+      "line": 194
+    },
+    {
+      "path": "site/encounter-record.js",
+      "name": "combat",
+      "line": 211
     },
     {
       "path": "site/encounter-record.js",
       "name": "freezeDeath",
-      "line": 117
+      "line": 227
     },
     {
       "path": "site/expansion.js",
@@ -790,6 +835,11 @@
       "path": "site/feedback.js",
       "name": "renderDeathReview",
       "line": 103
+    },
+    {
+      "path": "site/feedback.js",
+      "name": "renderCombatReview",
+      "line": 132
     },
     {
       "path": "site/frontier-world.js",
@@ -1594,1507 +1644,1527 @@
     {
       "path": "site/index.html",
       "name": "renderTrainingPanel",
-      "line": 1434
+      "line": 1437
     },
     {
       "path": "site/index.html",
       "name": "trainingComparison",
-      "line": 1484
+      "line": 1492
     },
     {
       "path": "site/index.html",
       "name": "trialMetrics",
-      "line": 1491
+      "line": 1499
     },
     {
       "path": "site/index.html",
       "name": "newPlayer",
-      "line": 1498
+      "line": 1506
     },
     {
       "path": "site/index.html",
       "name": "traitOf",
-      "line": 1508
+      "line": 1516
     },
     {
       "path": "site/index.html",
       "name": "effectiveSkillCooldown",
-      "line": 1526
+      "line": 1534
     },
     {
       "path": "site/index.html",
       "name": "skillProfile",
-      "line": 1527
+      "line": 1535
     },
     {
       "path": "site/index.html",
       "name": "showFieldEffect",
-      "line": 1539
+      "line": 1547
     },
     {
       "path": "site/index.html",
       "name": "showReadyEffect",
-      "line": 1544
-    },
-    {
-      "path": "site/index.html",
-      "name": "skillVisual",
-      "line": 1550
-    },
-    {
-      "path": "site/index.html",
-      "name": "computeSynergies",
       "line": 1552
     },
     {
       "path": "site/index.html",
-      "name": "syner",
-      "line": 1553
-    },
-    {
-      "path": "site/index.html",
-      "name": "stormReaches",
-      "line": 1554
-    },
-    {
-      "path": "site/index.html",
-      "name": "skillRestriction",
+      "name": "skillVisual",
       "line": 1558
     },
     {
       "path": "site/index.html",
+      "name": "computeSynergies",
+      "line": 1560
+    },
+    {
+      "path": "site/index.html",
+      "name": "syner",
+      "line": 1561
+    },
+    {
+      "path": "site/index.html",
+      "name": "stormReaches",
+      "line": 1562
+    },
+    {
+      "path": "site/index.html",
+      "name": "skillRestriction",
+      "line": 1566
+    },
+    {
+      "path": "site/index.html",
       "name": "activeSkill",
-      "line": 1563
+      "line": 1571
     },
     {
       "path": "site/index.html",
-      "name": "skillRemaining",
-      "line": 1592
-    },
-    {
-      "path": "site/index.html",
-      "name": "weightedEvent",
-      "line": 1594
-    },
-    {
-      "path": "site/index.html",
-      "name": "spawnNearPlayer",
-      "line": 1595
-    },
-    {
-      "path": "site/index.html",
-      "name": "placeGroundDrop",
-      "line": 1596
-    },
-    {
-      "path": "site/index.html",
-      "name": "endGroundDrops",
-      "line": 1600
-    },
-    {
-      "path": "site/index.html",
-      "name": "beginWorldEvent",
-      "line": 1604
-    },
-    {
-      "path": "site/index.html",
-      "name": "updateWorldEvents",
-      "line": 1608
-    },
-    {
-      "path": "site/index.html",
-      "name": "specialProfileFor",
-      "line": 1616
-    },
-    {
-      "path": "site/index.html",
-      "name": "specialCooldown",
+      "name": "skillLabel",
       "line": 1617
     },
     {
       "path": "site/index.html",
-      "name": "spawnSpecialProjectile",
+      "name": "zoneLabel",
       "line": 1618
     },
     {
       "path": "site/index.html",
-      "name": "performMobSpecial",
+      "name": "skillRemaining",
       "line": 1619
     },
     {
       "path": "site/index.html",
-      "name": "updateMobSpecial",
+      "name": "weightedEvent",
+      "line": 1621
+    },
+    {
+      "path": "site/index.html",
+      "name": "spawnNearPlayer",
+      "line": 1622
+    },
+    {
+      "path": "site/index.html",
+      "name": "placeGroundDrop",
+      "line": 1623
+    },
+    {
+      "path": "site/index.html",
+      "name": "endGroundDrops",
+      "line": 1627
+    },
+    {
+      "path": "site/index.html",
+      "name": "beginWorldEvent",
+      "line": 1631
+    },
+    {
+      "path": "site/index.html",
+      "name": "updateWorldEvents",
+      "line": 1635
+    },
+    {
+      "path": "site/index.html",
+      "name": "specialProfileFor",
+      "line": 1643
+    },
+    {
+      "path": "site/index.html",
+      "name": "specialCooldown",
+      "line": 1644
+    },
+    {
+      "path": "site/index.html",
+      "name": "spawnSpecialProjectile",
       "line": 1645
     },
     {
       "path": "site/index.html",
+      "name": "performMobSpecial",
+      "line": 1646
+    },
+    {
+      "path": "site/index.html",
+      "name": "updateMobSpecial",
+      "line": 1672
+    },
+    {
+      "path": "site/index.html",
       "name": "resetEquip",
-      "line": 1665
+      "line": 1692
     },
     {
       "path": "site/index.html",
       "name": "noteSlotGrowth",
-      "line": 1666
+      "line": 1693
     },
     {
       "path": "site/index.html",
       "name": "ensureSlots",
-      "line": 1671
+      "line": 1698
     },
     {
       "path": "site/index.html",
       "name": "baseSave",
-      "line": 1679
-    },
-    {
-      "path": "site/index.html",
-      "name": "readSave",
-      "line": 1680
-    },
-    {
-      "path": "site/index.html",
-      "name": "currentSaveSnapshot",
-      "line": 1685
-    },
-    {
-      "path": "site/index.html",
-      "name": "saveGame",
-      "line": 1686
-    },
-    {
-      "path": "site/index.html",
-      "name": "commitSave",
-      "line": 1687
-    },
-    {
-      "path": "site/index.html",
-      "name": "manualSaveProgress",
-      "line": 1704
-    },
-    {
-      "path": "site/index.html",
-      "name": "initGame",
       "line": 1706
     },
     {
       "path": "site/index.html",
+      "name": "readSave",
+      "line": 1707
+    },
+    {
+      "path": "site/index.html",
+      "name": "currentSaveSnapshot",
+      "line": 1712
+    },
+    {
+      "path": "site/index.html",
+      "name": "saveGame",
+      "line": 1713
+    },
+    {
+      "path": "site/index.html",
+      "name": "commitSave",
+      "line": 1714
+    },
+    {
+      "path": "site/index.html",
+      "name": "manualSaveProgress",
+      "line": 1731
+    },
+    {
+      "path": "site/index.html",
+      "name": "initGame",
+      "line": 1733
+    },
+    {
+      "path": "site/index.html",
       "name": "buildMap",
-      "line": 1735
+      "line": 1762
     },
     {
       "path": "site/index.html",
       "name": "indexRocks",
-      "line": 1766
+      "line": 1793
     },
     {
       "path": "site/index.html",
       "name": "classicActor",
-      "line": 1775
+      "line": 1802
     },
     {
       "path": "site/index.html",
       "name": "classicSlots",
-      "line": 1788
+      "line": 1815
     },
     {
       "path": "site/index.html",
       "name": "syncClassicFields",
-      "line": 1795
+      "line": 1822
     },
     {
       "path": "site/index.html",
       "name": "fieldAllows",
-      "line": 1817
+      "line": 1844
     },
     {
       "path": "site/index.html",
       "name": "mobRandomBetween",
-      "line": 1818
+      "line": 1845
     },
     {
       "path": "site/index.html",
       "name": "containClassicMob",
-      "line": 1819
+      "line": 1846
     },
     {
       "path": "site/index.html",
       "name": "noteClassicDeath",
-      "line": 1827
+      "line": 1854
     },
     {
       "path": "site/index.html",
       "name": "clearSpawn",
-      "line": 1833
+      "line": 1860
     },
     {
       "path": "site/index.html",
       "name": "spawnMob",
-      "line": 1839
+      "line": 1866
     },
     {
       "path": "site/index.html",
       "name": "createLandmarks",
-      "line": 1855
+      "line": 1882
     },
     {
       "path": "site/index.html",
       "name": "frontierEnabled",
-      "line": 1862
+      "line": 1889
     },
     {
       "path": "site/index.html",
       "name": "isFrontier",
-      "line": 1863
+      "line": 1890
     },
     {
       "path": "site/index.html",
       "name": "routeDestinations",
-      "line": 1864
+      "line": 1891
     },
     {
       "path": "site/index.html",
       "name": "localRoutes",
-      "line": 1865
+      "line": 1892
     },
     {
       "path": "site/index.html",
       "name": "localWaypoint",
-      "line": 1883
+      "line": 1910
     },
     {
       "path": "site/index.html",
       "name": "updateLocalRoute",
-      "line": 1887
+      "line": 1914
     },
     {
       "path": "site/index.html",
       "name": "localRouteControls",
-      "line": 1894
+      "line": 1921
     },
     {
       "path": "site/index.html",
       "name": "bindLocalRoutes",
-      "line": 1898
+      "line": 1925
     },
     {
       "path": "site/index.html",
       "name": "activePollenRoute",
-      "line": 1909
+      "line": 1937
     },
     {
       "path": "site/index.html",
       "name": "visiblePollenRoute",
-      "line": 1913
+      "line": 1941
     },
     {
       "path": "site/index.html",
       "name": "setPollenWaypoint",
-      "line": 1918
+      "line": 1946
     },
     {
       "path": "site/index.html",
       "name": "startPollenRoute",
-      "line": 1923
+      "line": 1951
     },
     {
       "path": "site/index.html",
       "name": "pollenReturn",
-      "line": 1938
+      "line": 1966
     },
     {
       "path": "site/index.html",
       "name": "abortPollenRoute",
-      "line": 1943
+      "line": 1971
     },
     {
       "path": "site/index.html",
       "name": "advancePollenRoute",
-      "line": 1947
-    },
-    {
-      "path": "site/index.html",
-      "name": "pollenObjective",
-      "line": 1970
-    },
-    {
-      "path": "site/index.html",
-      "name": "pollenStatus",
       "line": 1975
     },
     {
       "path": "site/index.html",
+      "name": "pollenObjective",
+      "line": 1998
+    },
+    {
+      "path": "site/index.html",
+      "name": "pollenStatus",
+      "line": 2003
+    },
+    {
+      "path": "site/index.html",
       "name": "syncPollenHUD",
-      "line": 1992
+      "line": 2020
     },
     {
       "path": "site/index.html",
       "name": "renderPollenRoute",
-      "line": 2007
+      "line": 2035
     },
     {
       "path": "site/index.html",
       "name": "activateDimensions",
-      "line": 2090
-    },
-    {
-      "path": "site/index.html",
-      "name": "modernXP",
-      "line": 2094
-    },
-    {
-      "path": "site/index.html",
-      "name": "specialization",
-      "line": 2095
-    },
-    {
-      "path": "site/index.html",
-      "name": "updateFrontierProgress",
-      "line": 2096
-    },
-    {
-      "path": "site/index.html",
-      "name": "setFrontierEnabled",
-      "line": 2104
-    },
-    {
-      "path": "site/index.html",
-      "name": "toggleFrontier",
-      "line": 2113
-    },
-    {
-      "path": "site/index.html",
-      "name": "previewRarityText",
       "line": 2118
     },
     {
       "path": "site/index.html",
-      "name": "renderExpedition",
+      "name": "modernXP",
+      "line": 2122
+    },
+    {
+      "path": "site/index.html",
+      "name": "specialization",
       "line": 2123
     },
     {
       "path": "site/index.html",
+      "name": "updateFrontierProgress",
+      "line": 2124
+    },
+    {
+      "path": "site/index.html",
+      "name": "setFrontierEnabled",
+      "line": 2132
+    },
+    {
+      "path": "site/index.html",
+      "name": "toggleFrontier",
+      "line": 2141
+    },
+    {
+      "path": "site/index.html",
+      "name": "previewRarityText",
+      "line": 2146
+    },
+    {
+      "path": "site/index.html",
+      "name": "renderExpedition",
+      "line": 2151
+    },
+    {
+      "path": "site/index.html",
       "name": "tilePosition",
-      "line": 2176
+      "line": 2204
     },
     {
       "path": "site/index.html",
       "name": "isExtension",
-      "line": 2180
+      "line": 2208
     },
     {
       "path": "site/index.html",
       "name": "syncExpeditionTiles",
-      "line": 2181
+      "line": 2209
     },
     {
       "path": "site/index.html",
       "name": "pruneExpeditionTiles",
-      "line": 2249
+      "line": 2277
     },
     {
       "path": "site/index.html",
       "name": "activatePilotArena",
-      "line": 2262
+      "line": 2290
     },
     {
       "path": "site/index.html",
       "name": "prepareEcologyWave",
-      "line": 2271
+      "line": 2299
     },
     {
       "path": "site/index.html",
       "name": "cleanEcologyWave",
-      "line": 2287
+      "line": 2315
     },
     {
       "path": "site/index.html",
       "name": "lightEcologyBeacon",
-      "line": 2294
+      "line": 2322
     },
     {
       "path": "site/index.html",
       "name": "applyEcologyWind",
-      "line": 2302
+      "line": 2330
     },
     {
       "path": "site/index.html",
       "name": "pollenTrialStep",
-      "line": 2307
+      "line": 2335
     },
     {
       "path": "site/index.html",
       "name": "settleEcology",
-      "line": 2329
+      "line": 2357
     },
     {
       "path": "site/index.html",
       "name": "updateEcology",
-      "line": 2352
+      "line": 2380
     },
     {
       "path": "site/index.html",
       "name": "updateBranchEffects",
-      "line": 2374
+      "line": 2402
     },
     {
       "path": "site/index.html",
       "name": "drawBranchField",
-      "line": 2389
+      "line": 2417
     },
     {
       "path": "site/index.html",
       "name": "drawLocalTerrain",
-      "line": 2422
+      "line": 2450
     },
     {
       "path": "site/index.html",
       "name": "drawSandveilSignal",
-      "line": 2447
+      "line": 2475
     },
     {
       "path": "site/index.html",
       "name": "sandveilText",
-      "line": 2473
+      "line": 2501
     },
     {
       "path": "site/index.html",
       "name": "drawEcologyMarkers",
-      "line": 2477
+      "line": 2505
     },
     {
       "path": "site/index.html",
       "name": "drawPassageTrail",
-      "line": 2493
+      "line": 2521
     },
     {
       "path": "site/index.html",
       "name": "drawPollenTrail",
-      "line": 2507
+      "line": 2538
     },
     {
       "path": "site/index.html",
       "name": "drawClassicFields",
-      "line": 2522
+      "line": 2553
     },
     {
       "path": "site/index.html",
       "name": "drawFieldMark",
-      "line": 2532
+      "line": 2563
     },
     {
       "path": "site/index.html",
       "name": "settleFrontierGuardian",
-      "line": 2537
+      "line": 2568
     },
     {
       "path": "site/index.html",
       "name": "hazardSelection",
-      "line": 2565
+      "line": 2596
     },
     {
       "path": "site/index.html",
       "name": "maybeFrontierEvent",
-      "line": 2570
+      "line": 2601
     },
     {
       "path": "site/index.html",
       "name": "updateFrontierEvent",
-      "line": 2586
+      "line": 2617
     },
     {
       "path": "site/index.html",
       "name": "canEnterRegion",
-      "line": 2623
+      "line": 2654
     },
     {
       "path": "site/index.html",
       "name": "drawFrontierMarkers",
-      "line": 2624
+      "line": 2655
     },
     {
       "path": "site/index.html",
       "name": "updateFrontierMob",
-      "line": 2637
+      "line": 2668
     },
     {
       "path": "site/index.html",
       "name": "hitContext",
-      "line": 2685
+      "line": 2716
     },
     {
       "path": "site/index.html",
       "name": "outgoingHitPower",
-      "line": 2703
-    },
-    {
-      "path": "site/index.html",
-      "name": "announceGiantPhase",
-      "line": 2706
-    },
-    {
-      "path": "site/index.html",
-      "name": "activeWater",
-      "line": 2714
-    },
-    {
-      "path": "site/index.html",
-      "name": "projectionFactor",
-      "line": 2718
-    },
-    {
-      "path": "site/index.html",
-      "name": "viewHeight",
-      "line": 2719
-    },
-    {
-      "path": "site/index.html",
-      "name": "drawLandmark",
-      "line": 2721
-    },
-    {
-      "path": "site/index.html",
-      "name": "nearbyRocks",
-      "line": 2723
-    },
-    {
-      "path": "site/index.html",
-      "name": "slideCircle",
-      "line": 2731
-    },
-    {
-      "path": "site/index.html",
-      "name": "performDash",
-      "line": 2732
-    },
-    {
-      "path": "site/index.html",
-      "name": "swapLoadout",
       "line": 2734
     },
     {
       "path": "site/index.html",
-      "name": "damagePlayer",
+      "name": "announceGiantPhase",
+      "line": 2737
+    },
+    {
+      "path": "site/index.html",
+      "name": "activeWater",
+      "line": 2745
+    },
+    {
+      "path": "site/index.html",
+      "name": "projectionFactor",
+      "line": 2749
+    },
+    {
+      "path": "site/index.html",
+      "name": "viewHeight",
       "line": 2750
     },
     {
       "path": "site/index.html",
+      "name": "drawLandmark",
+      "line": 2752
+    },
+    {
+      "path": "site/index.html",
+      "name": "nearbyRocks",
+      "line": 2754
+    },
+    {
+      "path": "site/index.html",
+      "name": "slideCircle",
+      "line": 2762
+    },
+    {
+      "path": "site/index.html",
+      "name": "performDash",
+      "line": 2763
+    },
+    {
+      "path": "site/index.html",
+      "name": "swapLoadout",
+      "line": 2765
+    },
+    {
+      "path": "site/index.html",
+      "name": "damagePlayer",
+      "line": 2781
+    },
+    {
+      "path": "site/index.html",
       "name": "questXP",
-      "line": 2760
+      "line": 2796
     },
     {
       "path": "site/index.html",
       "name": "installQuestXP",
-      "line": 2771
+      "line": 2807
     },
     {
       "path": "site/index.html",
       "name": "chronicleAvailable",
-      "line": 2778
+      "line": 2814
     },
     {
       "path": "site/index.html",
       "name": "chronicleEvent",
-      "line": 2779
+      "line": 2815
     },
     {
       "path": "site/index.html",
       "name": "chronicleAnchor",
-      "line": 2782
+      "line": 2818
     },
     {
       "path": "site/index.html",
       "name": "atChronicle",
-      "line": 2788
-    },
-    {
-      "path": "site/index.html",
-      "name": "chronicleWaypoint",
-      "line": 2789
-    },
-    {
-      "path": "site/index.html",
-      "name": "tickChronicle",
-      "line": 2797
-    },
-    {
-      "path": "site/index.html",
-      "name": "drawChronicleMarker",
-      "line": 2817
-    },
-    {
-      "path": "site/index.html",
-      "name": "chronicleOptionHere",
       "line": 2824
     },
     {
       "path": "site/index.html",
+      "name": "chronicleWaypoint",
+      "line": 2825
+    },
+    {
+      "path": "site/index.html",
+      "name": "tickChronicle",
+      "line": 2833
+    },
+    {
+      "path": "site/index.html",
+      "name": "drawChronicleMarker",
+      "line": 2853
+    },
+    {
+      "path": "site/index.html",
+      "name": "chronicleOptionHere",
+      "line": 2860
+    },
+    {
+      "path": "site/index.html",
       "name": "nextChronicleAction",
-      "line": 2829
+      "line": 2865
     },
     {
       "path": "site/index.html",
       "name": "updateChronicle",
-      "line": 2834
-    },
-    {
-      "path": "site/index.html",
-      "name": "chronicleReady",
-      "line": 2859
-    },
-    {
-      "path": "site/index.html",
-      "name": "showChronicleTask",
-      "line": 2863
-    },
-    {
-      "path": "site/index.html",
-      "name": "actChronicle",
       "line": 2870
     },
     {
       "path": "site/index.html",
+      "name": "chronicleReady",
+      "line": 2895
+    },
+    {
+      "path": "site/index.html",
+      "name": "showChronicleTask",
+      "line": 2899
+    },
+    {
+      "path": "site/index.html",
+      "name": "actChronicle",
+      "line": 2906
+    },
+    {
+      "path": "site/index.html",
       "name": "syncChronicleHUD",
-      "line": 2879
+      "line": 2915
     },
     {
       "path": "site/index.html",
       "name": "renderChronicle",
-      "line": 2894
+      "line": 2930
     },
     {
       "path": "site/index.html",
       "name": "recordMob",
-      "line": 2908
+      "line": 2944
     },
     {
       "path": "site/index.html",
       "name": "combatDropSource",
-      "line": 2909
+      "line": 2945
     },
     {
       "path": "site/index.html",
       "name": "armorOf",
-      "line": 2916
+      "line": 2952
     },
     {
       "path": "site/index.html",
       "name": "damageMob",
-      "line": 2917
+      "line": 2953
     },
     {
       "path": "site/index.html",
       "name": "nextComboCount",
-      "line": 2956
-    },
-    {
-      "path": "site/index.html",
-      "name": "comboBonus",
-      "line": 2957
-    },
-    {
-      "path": "site/index.html",
-      "name": "registerComboKill",
-      "line": 2958
-    },
-    {
-      "path": "site/index.html",
-      "name": "xpNeed",
-      "line": 2959
-    },
-    {
-      "path": "site/index.html",
-      "name": "floating",
-      "line": 2960
-    },
-    {
-      "path": "site/index.html",
-      "name": "pulse",
-      "line": 2961
-    },
-    {
-      "path": "site/index.html",
-      "name": "transition",
-      "line": 2962
-    },
-    {
-      "path": "site/index.html",
-      "name": "readySlots",
-      "line": 2982
-    },
-    {
-      "path": "site/index.html",
-      "name": "deathSummary",
-      "line": 2983
-    },
-    {
-      "path": "site/index.html",
-      "name": "displayPetalKey",
-      "line": 2989
-    },
-    {
-      "path": "site/index.html",
-      "name": "damageCaption",
       "line": 2993
     },
     {
       "path": "site/index.html",
-      "name": "die",
+      "name": "comboBonus",
+      "line": 2994
+    },
+    {
+      "path": "site/index.html",
+      "name": "registerComboKill",
+      "line": 2995
+    },
+    {
+      "path": "site/index.html",
+      "name": "xpNeed",
+      "line": 2996
+    },
+    {
+      "path": "site/index.html",
+      "name": "floating",
+      "line": 2997
+    },
+    {
+      "path": "site/index.html",
+      "name": "pulse",
+      "line": 2998
+    },
+    {
+      "path": "site/index.html",
+      "name": "transition",
       "line": 2999
     },
     {
       "path": "site/index.html",
-      "name": "moveInput",
-      "line": 3006
+      "name": "readySlots",
+      "line": 3019
     },
     {
       "path": "site/index.html",
-      "name": "petalContactRadius",
-      "line": 3010
+      "name": "deathSummary",
+      "line": 3020
     },
     {
       "path": "site/index.html",
-      "name": "mobCollider",
-      "line": 3011
+      "name": "displayPetalKey",
+      "line": 3026
     },
     {
       "path": "site/index.html",
-      "name": "mobSupportRadius",
-      "line": 3027
+      "name": "damageCaption",
+      "line": 3030
     },
     {
       "path": "site/index.html",
-      "name": "mobCircleOverlap",
+      "name": "die",
       "line": 3036
     },
     {
       "path": "site/index.html",
+      "name": "moveInput",
+      "line": 3045
+    },
+    {
+      "path": "site/index.html",
+      "name": "petalContactRadius",
+      "line": 3049
+    },
+    {
+      "path": "site/index.html",
+      "name": "mobCollider",
+      "line": 3050
+    },
+    {
+      "path": "site/index.html",
+      "name": "mobSupportRadius",
+      "line": 3066
+    },
+    {
+      "path": "site/index.html",
+      "name": "mobCircleOverlap",
+      "line": 3075
+    },
+    {
+      "path": "site/index.html",
       "name": "mobRockRadius",
-      "line": 3061
-    },
-    {
-      "path": "site/index.html",
-      "name": "updateMobFacing",
-      "line": 3062
-    },
-    {
-      "path": "site/index.html",
-      "name": "neutralMotion",
-      "line": 3069
-    },
-    {
-      "path": "site/index.html",
-      "name": "actMode",
-      "line": 3070
-    },
-    {
-      "path": "site/index.html",
-      "name": "activeCopies",
-      "line": 3071
-    },
-    {
-      "path": "site/index.html",
-      "name": "wearPetal",
-      "line": 3072
-    },
-    {
-      "path": "site/index.html",
-      "name": "applyHealing",
-      "line": 3081
-    },
-    {
-      "path": "site/index.html",
-      "name": "passiveHeal",
-      "line": 3088
-    },
-    {
-      "path": "site/index.html",
-      "name": "petalVariant",
-      "line": 3095
-    },
-    {
-      "path": "site/index.html",
-      "name": "petalName",
-      "line": 3096
-    },
-    {
-      "path": "site/index.html",
-      "name": "hasVariant",
-      "line": 3097
-    },
-    {
-      "path": "site/index.html",
-      "name": "variantDamage",
-      "line": 3098
-    },
-    {
-      "path": "site/index.html",
-      "name": "rawPetalDamage",
-      "line": 3099
-    },
-    {
-      "path": "site/index.html",
-      "name": "refreshAmberWound",
       "line": 3100
     },
     {
       "path": "site/index.html",
-      "name": "updateAmberWound",
-      "line": 3103
+      "name": "updateMobFacing",
+      "line": 3101
     },
     {
       "path": "site/index.html",
-      "name": "enableCombatAudio",
-      "line": 3117
+      "name": "neutralMotion",
+      "line": 3108
     },
     {
       "path": "site/index.html",
-      "name": "playCombatTone",
-      "line": 3123
+      "name": "actMode",
+      "line": 3109
     },
     {
       "path": "site/index.html",
-      "name": "combatFeedback",
+      "name": "activeCopies",
+      "line": 3110
+    },
+    {
+      "path": "site/index.html",
+      "name": "wearPetal",
+      "line": 3111
+    },
+    {
+      "path": "site/index.html",
+      "name": "applyHealing",
+      "line": 3120
+    },
+    {
+      "path": "site/index.html",
+      "name": "passiveHeal",
+      "line": 3127
+    },
+    {
+      "path": "site/index.html",
+      "name": "petalVariant",
+      "line": 3134
+    },
+    {
+      "path": "site/index.html",
+      "name": "petalName",
+      "line": 3135
+    },
+    {
+      "path": "site/index.html",
+      "name": "hasVariant",
+      "line": 3136
+    },
+    {
+      "path": "site/index.html",
+      "name": "variantDamage",
+      "line": 3137
+    },
+    {
+      "path": "site/index.html",
+      "name": "rawPetalDamage",
+      "line": 3138
+    },
+    {
+      "path": "site/index.html",
+      "name": "refreshAmberWound",
       "line": 3139
     },
     {
       "path": "site/index.html",
+      "name": "updateAmberWound",
+      "line": 3142
+    },
+    {
+      "path": "site/index.html",
+      "name": "enableCombatAudio",
+      "line": 3156
+    },
+    {
+      "path": "site/index.html",
+      "name": "playCombatTone",
+      "line": 3162
+    },
+    {
+      "path": "site/index.html",
+      "name": "combatFeedback",
+      "line": 3178
+    },
+    {
+      "path": "site/index.html",
       "name": "chainLightning",
-      "line": 3147
+      "line": 3186
     },
     {
       "path": "site/index.html",
       "name": "criticalMultiplier",
-      "line": 3158
+      "line": 3197
+    },
+    {
+      "path": "site/index.html",
+      "name": "clearFriendlyShots",
+      "line": 3198
     },
     {
       "path": "site/index.html",
       "name": "clearTransientState",
-      "line": 3159
+      "line": 3202
     },
     {
       "path": "site/index.html",
       "name": "update",
-      "line": 3160
+      "line": 3203
     },
     {
       "path": "site/index.html",
       "name": "shoot",
-      "line": 3259
+      "line": 3315
     },
     {
       "path": "site/index.html",
       "name": "screenFx",
-      "line": 3260
+      "line": 3316
     },
     {
       "path": "site/index.html",
       "name": "portalTriggerRadius",
-      "line": 3262
+      "line": 3318
     },
     {
       "path": "site/index.html",
       "name": "paintPortalStatus",
-      "line": 3263
+      "line": 3319
     },
     {
       "path": "site/index.html",
       "name": "updatePortals",
-      "line": 3279
+      "line": 3335
     },
     {
       "path": "site/index.html",
       "name": "proj",
-      "line": 3328
-    },
-    {
-      "path": "site/index.html",
-      "name": "visible",
-      "line": 3329
-    },
-    {
-      "path": "site/index.html",
-      "name": "circle",
-      "line": 3330
-    },
-    {
-      "path": "site/index.html",
-      "name": "drawShrine",
-      "line": 3331
-    },
-    {
-      "path": "site/index.html",
-      "name": "drawWorld",
-      "line": 3332
-    },
-    {
-      "path": "site/index.html",
-      "name": "drawRegionBands",
-      "line": 3354
-    },
-    {
-      "path": "site/index.html",
-      "name": "drawDecor",
-      "line": 3355
-    },
-    {
-      "path": "site/index.html",
-      "name": "drawRock",
-      "line": 3356
-    },
-    {
-      "path": "site/index.html",
-      "name": "drawPortal",
-      "line": 3357
-    },
-    {
-      "path": "site/index.html",
-      "name": "drawLoot",
-      "line": 3365
-    },
-    {
-      "path": "site/index.html",
-      "name": "drawFlower",
-      "line": 3366
-    },
-    {
-      "path": "site/index.html",
-      "name": "drawPetal",
-      "line": 3367
-    },
-    {
-      "path": "site/index.html",
-      "name": "drawMobHitbox",
-      "line": 3368
-    },
-    {
-      "path": "site/index.html",
-      "name": "drawCreatureBody",
-      "line": 3375
-    },
-    {
-      "path": "site/index.html",
-      "name": "fieldMode",
-      "line": 3384
-    },
-    {
-      "path": "site/index.html",
-      "name": "motionReduced",
-      "line": 3385
-    },
-    {
-      "path": "site/index.html",
-      "name": "applyPresentation",
-      "line": 3386
-    },
-    {
-      "path": "site/index.html",
-      "name": "paintPetalIcons",
-      "line": 3387
-    },
-    {
-      "path": "site/index.html",
-      "name": "paintCreatureIcons",
-      "line": 3389
-    },
-    {
-      "path": "site/index.html",
-      "name": "tint",
-      "line": 3391
-    },
-    {
-      "path": "site/index.html",
-      "name": "materialFill",
-      "line": 3392
-    },
-    {
-      "path": "site/index.html",
-      "name": "paintTerrain",
       "line": 3393
     },
     {
       "path": "site/index.html",
+      "name": "visible",
+      "line": 3394
+    },
+    {
+      "path": "site/index.html",
+      "name": "circle",
+      "line": 3395
+    },
+    {
+      "path": "site/index.html",
+      "name": "drawShrine",
+      "line": 3396
+    },
+    {
+      "path": "site/index.html",
+      "name": "drawWorld",
+      "line": 3397
+    },
+    {
+      "path": "site/index.html",
+      "name": "drawRegionBands",
+      "line": 3419
+    },
+    {
+      "path": "site/index.html",
+      "name": "drawDecor",
+      "line": 3420
+    },
+    {
+      "path": "site/index.html",
+      "name": "drawRock",
+      "line": 3421
+    },
+    {
+      "path": "site/index.html",
+      "name": "drawPortal",
+      "line": 3422
+    },
+    {
+      "path": "site/index.html",
+      "name": "drawLoot",
+      "line": 3430
+    },
+    {
+      "path": "site/index.html",
+      "name": "drawFlower",
+      "line": 3431
+    },
+    {
+      "path": "site/index.html",
+      "name": "drawPetal",
+      "line": 3432
+    },
+    {
+      "path": "site/index.html",
+      "name": "drawMobHitbox",
+      "line": 3433
+    },
+    {
+      "path": "site/index.html",
+      "name": "drawCreatureBody",
+      "line": 3440
+    },
+    {
+      "path": "site/index.html",
+      "name": "fieldMode",
+      "line": 3449
+    },
+    {
+      "path": "site/index.html",
+      "name": "motionReduced",
+      "line": 3450
+    },
+    {
+      "path": "site/index.html",
+      "name": "applyPresentation",
+      "line": 3451
+    },
+    {
+      "path": "site/index.html",
+      "name": "paintPetalIcons",
+      "line": 3452
+    },
+    {
+      "path": "site/index.html",
+      "name": "paintCreatureIcons",
+      "line": 3454
+    },
+    {
+      "path": "site/index.html",
+      "name": "tint",
+      "line": 3456
+    },
+    {
+      "path": "site/index.html",
+      "name": "materialFill",
+      "line": 3457
+    },
+    {
+      "path": "site/index.html",
+      "name": "paintTerrain",
+      "line": 3458
+    },
+    {
+      "path": "site/index.html",
       "name": "creatureVisualProfile",
-      "line": 3405
+      "line": 3470
     },
     {
       "path": "site/index.html",
       "name": "drawCreatureModel",
-      "line": 3406
+      "line": 3471
     },
     {
       "path": "site/index.html",
       "name": "drawCombatTelegraphs",
-      "line": 3439
+      "line": 3504
     },
     {
       "path": "site/index.html",
       "name": "drawMob",
-      "line": 3461
+      "line": 3526
     },
     {
       "path": "site/index.html",
       "name": "drawNavArrow",
-      "line": 3482
+      "line": 3547
     },
     {
       "path": "site/index.html",
       "name": "expeditionRoute",
-      "line": 3487
+      "line": 3554
     },
     {
       "path": "site/index.html",
       "name": "nextHop",
-      "line": 3498
+      "line": 3565
     },
     {
       "path": "site/index.html",
       "name": "routeCaption",
-      "line": 3499
+      "line": 3566
+    },
+    {
+      "path": "site/index.html",
+      "name": "trackPortalReturn",
+      "line": 3573
     },
     {
       "path": "site/index.html",
       "name": "bindRoutes",
-      "line": 3506
+      "line": 3581
     },
     {
       "path": "site/index.html",
       "name": "minimap",
-      "line": 3516
+      "line": 3592
     },
     {
       "path": "site/index.html",
       "name": "updateBossHud",
-      "line": 3527
-    },
-    {
-      "path": "site/index.html",
-      "name": "desertTactic",
-      "line": 3549
-    },
-    {
-      "path": "site/index.html",
-      "name": "desertChargeLane",
-      "line": 3557
-    },
-    {
-      "path": "site/index.html",
-      "name": "sampleDesertCharge",
-      "line": 3560
-    },
-    {
-      "path": "site/index.html",
-      "name": "drawDesertCharge",
-      "line": 3575
-    },
-    {
-      "path": "site/index.html",
-      "name": "drawDesertSpacing",
-      "line": 3584
-    },
-    {
-      "path": "site/index.html",
-      "name": "desertRetreatPoint",
-      "line": 3591
-    },
-    {
-      "path": "site/index.html",
-      "name": "updateSkillDock",
       "line": 3603
     },
     {
       "path": "site/index.html",
-      "name": "syncHud",
-      "line": 3630
+      "name": "desertTactic",
+      "line": 3625
     },
     {
       "path": "site/index.html",
-      "name": "fillSlots",
+      "name": "desertChargeLane",
       "line": 3633
     },
     {
       "path": "site/index.html",
-      "name": "fillReserveStrip",
-      "line": 3634
-    },
-    {
-      "path": "site/index.html",
-      "name": "toast",
-      "line": 3635
-    },
-    {
-      "path": "site/index.html",
-      "name": "render",
+      "name": "sampleDesertCharge",
       "line": 3636
     },
     {
       "path": "site/index.html",
+      "name": "drawDesertCharge",
+      "line": 3651
+    },
+    {
+      "path": "site/index.html",
+      "name": "drawDesertSpacing",
+      "line": 3660
+    },
+    {
+      "path": "site/index.html",
+      "name": "desertRetreatPoint",
+      "line": 3667
+    },
+    {
+      "path": "site/index.html",
+      "name": "updateSkillDock",
+      "line": 3679
+    },
+    {
+      "path": "site/index.html",
+      "name": "syncHud",
+      "line": 3706
+    },
+    {
+      "path": "site/index.html",
+      "name": "fillSlots",
+      "line": 3709
+    },
+    {
+      "path": "site/index.html",
+      "name": "fillReserveStrip",
+      "line": 3710
+    },
+    {
+      "path": "site/index.html",
+      "name": "toast",
+      "line": 3711
+    },
+    {
+      "path": "site/index.html",
+      "name": "render",
+      "line": 3712
+    },
+    {
+      "path": "site/index.html",
       "name": "drawGateBackground",
-      "line": 3637
+      "line": 3713
     },
     {
       "path": "site/index.html",
       "name": "framePressure",
-      "line": 3639
+      "line": 3715
     },
     {
       "path": "site/index.html",
       "name": "sizeCanvasBuffer",
-      "line": 3640
+      "line": 3716
     },
     {
       "path": "site/index.html",
       "name": "resize",
-      "line": 3650
+      "line": 3726
     },
     {
       "path": "site/index.html",
       "name": "loop",
-      "line": 3656
+      "line": 3732
     },
     {
       "path": "site/index.html",
       "name": "resetInterfaceState",
-      "line": 3675
+      "line": 3751
     },
     {
       "path": "site/index.html",
       "name": "showModal",
-      "line": 3676
+      "line": 3752
     },
     {
       "path": "site/index.html",
       "name": "closeModal",
-      "line": 3689
+      "line": 3765
     },
     {
       "path": "site/index.html",
       "name": "openPanel",
-      "line": 3690
+      "line": 3766
     },
     {
       "path": "site/index.html",
       "name": "commitLoadout",
-      "line": 3691
+      "line": 3767
     },
     {
       "path": "site/index.html",
       "name": "equipInto",
-      "line": 3705
+      "line": 3781
     },
     {
       "path": "site/index.html",
       "name": "bindBagDrag",
-      "line": 3722
+      "line": 3798
     },
     {
       "path": "site/index.html",
       "name": "inventoryFilterCards",
-      "line": 3770
+      "line": 3846
     },
     {
       "path": "site/index.html",
       "name": "bindInventoryFilters",
-      "line": 3792
+      "line": 3868
     },
     {
       "path": "site/index.html",
       "name": "inventoryControls",
-      "line": 3803
-    },
-    {
-      "path": "site/index.html",
-      "name": "cancelCraftPresentation",
-      "line": 3814
-    },
-    {
-      "path": "site/index.html",
-      "name": "craftPreview",
-      "line": 3815
-    },
-    {
-      "path": "site/index.html",
-      "name": "performCraft",
-      "line": 3822
-    },
-    {
-      "path": "site/index.html",
-      "name": "craftBatch",
-      "line": 3853
-    },
-    {
-      "path": "site/index.html",
-      "name": "sanitizeCollectionGoal",
-      "line": 3871
-    },
-    {
-      "path": "site/index.html",
-      "name": "collectionOwned",
-      "line": 3875
-    },
-    {
-      "path": "site/index.html",
-      "name": "creatureRegions",
       "line": 3879
     },
     {
       "path": "site/index.html",
+      "name": "cancelCraftPresentation",
+      "line": 3890
+    },
+    {
+      "path": "site/index.html",
+      "name": "craftPreview",
+      "line": 3891
+    },
+    {
+      "path": "site/index.html",
+      "name": "performCraft",
+      "line": 3898
+    },
+    {
+      "path": "site/index.html",
+      "name": "craftBatch",
+      "line": 3929
+    },
+    {
+      "path": "site/index.html",
+      "name": "sanitizeCollectionGoal",
+      "line": 3947
+    },
+    {
+      "path": "site/index.html",
+      "name": "collectionOwned",
+      "line": 3951
+    },
+    {
+      "path": "site/index.html",
+      "name": "creatureRegions",
+      "line": 3955
+    },
+    {
+      "path": "site/index.html",
       "name": "collectionSources",
-      "line": 3880
+      "line": 3956
     },
     {
       "path": "site/index.html",
       "name": "setCollectionGoal",
-      "line": 3883
+      "line": 3959
     },
     {
       "path": "site/index.html",
       "name": "updateCollectionGoal",
-      "line": 3888
+      "line": 3964
     },
     {
       "path": "site/index.html",
       "name": "renderCollectionGuide",
-      "line": 3895
+      "line": 3971
     },
     {
       "path": "site/index.html",
       "name": "bindCollectionGuide",
-      "line": 3899
+      "line": 3975
     },
     {
       "path": "site/index.html",
       "name": "petalBaseStats",
-      "line": 3903
+      "line": 3979
     },
     {
       "path": "site/index.html",
       "name": "renderPetalWorkbench",
-      "line": 3907
+      "line": 3983
     },
     {
       "path": "site/index.html",
       "name": "renderCraftDistribution",
-      "line": 3916
+      "line": 3992
     },
     {
       "path": "site/index.html",
       "name": "renderCraftAnalysis",
-      "line": 3917
+      "line": 3993
     },
     {
       "path": "site/index.html",
       "name": "renderDamageForecast",
-      "line": 3933
+      "line": 4009
     },
     {
       "path": "site/index.html",
       "name": "dropProbabilityText",
-      "line": 3954
+      "line": 4030
     },
     {
       "path": "site/index.html",
       "name": "renderProbabilityLab",
-      "line": 3957
+      "line": 4033
     },
     {
       "path": "site/index.html",
       "name": "askGame",
-      "line": 3988
+      "line": 4064
     },
     {
       "path": "site/index.html",
       "name": "buildWorkshopPlan",
-      "line": 3990
+      "line": 4066
     },
     {
       "path": "site/index.html",
       "name": "workshopIdentity",
-      "line": 3996
-    },
-    {
-      "path": "site/index.html",
-      "name": "renderDeckOverview",
-      "line": 3997
-    },
-    {
-      "path": "site/index.html",
-      "name": "renderBuildWorkshop",
-      "line": 4005
-    },
-    {
-      "path": "site/index.html",
-      "name": "renderSkillAtlas",
-      "line": 4022
-    },
-    {
-      "path": "site/index.html",
-      "name": "renderCraftPanel",
-      "line": 4042
-    },
-    {
-      "path": "site/index.html",
-      "name": "renderModal",
       "line": 4072
     },
     {
       "path": "site/index.html",
+      "name": "renderDeckOverview",
+      "line": 4073
+    },
+    {
+      "path": "site/index.html",
+      "name": "renderBuildWorkshop",
+      "line": 4081
+    },
+    {
+      "path": "site/index.html",
+      "name": "renderSkillAtlas",
+      "line": 4098
+    },
+    {
+      "path": "site/index.html",
+      "name": "renderCraftPanel",
+      "line": 4118
+    },
+    {
+      "path": "site/index.html",
+      "name": "renderModal",
+      "line": 4148
+    },
+    {
+      "path": "site/index.html",
       "name": "renderPanelFooter",
-      "line": 4100
+      "line": 4176
     },
     {
       "path": "site/index.html",
       "name": "renderModalContents",
-      "line": 4106
+      "line": 4182
     },
     {
       "path": "site/index.html",
       "name": "questReward",
-      "line": 4179
+      "line": 4256
     },
     {
       "path": "site/index.html",
       "name": "claimQuestReward",
-      "line": 4183
+      "line": 4260
     },
     {
       "path": "site/index.html",
       "name": "renderQuestJournal",
-      "line": 4197
+      "line": 4274
     },
     {
       "path": "site/index.html",
       "name": "sortedBag",
-      "line": 4220
+      "line": 4297
     },
     {
       "path": "site/index.html",
       "name": "stackedBag",
-      "line": 4220
+      "line": 4297
     },
     {
       "path": "site/index.html",
       "name": "logout",
-      "line": 4221
+      "line": 4298
     },
     {
       "path": "site/index.html",
       "name": "accounts",
-      "line": 4236
+      "line": 4313
     },
     {
       "path": "site/index.html",
       "name": "toHex",
-      "line": 4237
+      "line": 4314
     },
     {
       "path": "site/index.html",
       "name": "hashPass",
-      "line": 4238
+      "line": 4315
     },
     {
       "path": "site/index.html",
       "name": "setAuthMode",
-      "line": 4239
+      "line": 4316
     },
     {
       "path": "site/index.html",
       "name": "offerLocalSaveRecovery",
-      "line": 4255
+      "line": 4332
     },
     {
       "path": "site/index.html",
       "name": "onAuth",
-      "line": 4271
+      "line": 4348
     },
     {
       "path": "site/index.html",
       "name": "startGuest",
-      "line": 4275
+      "line": 4352
     },
     {
       "path": "site/index.html",
       "name": "keyForEvent",
-      "line": 4281
+      "line": 4358
     },
     {
       "path": "site/index.html",
       "name": "isEditing",
-      "line": 4287
-    },
-    {
-      "path": "site/index.html",
-      "name": "resetInputs",
-      "line": 4288
-    },
-    {
-      "path": "site/index.html",
-      "name": "onCanvasMove",
-      "line": 4295
-    },
-    {
-      "path": "site/index.html",
-      "name": "bindTouchButton",
-      "line": 4296
-    },
-    {
-      "path": "site/index.html",
-      "name": "joyMove",
-      "line": 4303
-    },
-    {
-      "path": "site/index.html",
-      "name": "joyEnd",
-      "line": 4306
-    },
-    {
-      "path": "site/index.html",
-      "name": "updateHostingStatus",
-      "line": 4347
-    },
-    {
-      "path": "site/index.html",
-      "name": "partyRoomName",
-      "line": 4361
-    },
-    {
-      "path": "site/index.html",
-      "name": "partySend",
-      "line": 4362
-    },
-    {
-      "path": "site/index.html",
-      "name": "partySnapshot",
-      "line": 4363
-    },
-    {
-      "path": "site/index.html",
-      "name": "partyPresence",
       "line": 4364
     },
     {
       "path": "site/index.html",
-      "name": "leaveParty",
+      "name": "resetInputs",
       "line": 4365
     },
     {
       "path": "site/index.html",
+      "name": "onCanvasMove",
+      "line": 4372
+    },
+    {
+      "path": "site/index.html",
+      "name": "bindTouchButton",
+      "line": 4373
+    },
+    {
+      "path": "site/index.html",
+      "name": "joyMove",
+      "line": 4380
+    },
+    {
+      "path": "site/index.html",
+      "name": "joyEnd",
+      "line": 4383
+    },
+    {
+      "path": "site/index.html",
+      "name": "updateHostingStatus",
+      "line": 4424
+    },
+    {
+      "path": "site/index.html",
+      "name": "partyRoomName",
+      "line": 4438
+    },
+    {
+      "path": "site/index.html",
+      "name": "partySend",
+      "line": 4439
+    },
+    {
+      "path": "site/index.html",
+      "name": "partySnapshot",
+      "line": 4440
+    },
+    {
+      "path": "site/index.html",
+      "name": "partyPresence",
+      "line": 4441
+    },
+    {
+      "path": "site/index.html",
+      "name": "leaveParty",
+      "line": 4442
+    },
+    {
+      "path": "site/index.html",
       "name": "joinParty",
-      "line": 4366
+      "line": 4443
     },
     {
       "path": "site/index.html",
       "name": "updateParty",
-      "line": 4374
+      "line": 4451
     },
     {
       "path": "site/index.html",
       "name": "drawRemotePlayers",
-      "line": 4375
+      "line": 4452
     },
     {
       "path": "site/index.html",
       "name": "renderPartyPanel",
-      "line": 4376
+      "line": 4453
     },
     {
       "path": "site/interface.js",
@@ -3145,6 +3215,11 @@
       "path": "site/journey.js",
       "name": "shortestRoutes",
       "line": 24
+    },
+    {
+      "path": "site/journey.js",
+      "name": "portalProximity",
+      "line": 43
     },
     {
       "path": "site/route-challenges.js",
@@ -6172,7 +6247,7 @@
     ]
   },
   "rules": {
-    "version": "1.2.1",
+    "version": "1.2.2",
     "critical": {
       "perCopy": 0.15,
       "cap": 0.6,
@@ -6216,8 +6291,8 @@
   "mechanismContracts": {
     "standard": "PR-STD-003",
     "edition": "3.5",
-    "ruleset": "1.2.1",
-    "scope": "1.2.1 encounter feedback and accumulated rules",
+    "ruleset": "1.2.2",
+    "scope": "1.2.2 encounter feedback and accumulated rules",
     "records": [
       {
         "id": "M001",

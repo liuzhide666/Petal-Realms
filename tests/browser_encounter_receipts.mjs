@@ -42,6 +42,54 @@ const probe = `window.encounterQA = {
  freeSpace() { game.bags['leaf@0'] -= 1; },
  bag() { openPanel('bag'); },
  prepareQuest() { game.journal.garden.kills = QUESTS.garden.goal; showModal('quests'); },
+ combat() { return game.records.combat(game.time); },
+ stimulate() {
+  game.p.hp=maxHP();
+  const rejected=activeSkill('heal');
+  const spent=skillRemaining('heal');
+  game.p.hp-=3;
+  const healed=activeSkill('heal');
+  const target=classicActor('garden','bee',game.p.x+108,game.p.y,()=>.5);
+  target.id=++mobUid;
+  target.hp=3;
+  game.mapData.garden.living=[target];
+  activeSkill('storm');
+  activeSkill('barrier');
+  game.p.dashIFrames=1;
+  const immune=damagePlayer(4,'闪避拒绝');
+  game.p.dashIFrames=0;game.p.lastHit=0;
+  damagePlayer(4,'甲虫');
+  return {rejected,spent,healed,immune};
+ },
+ travel() {
+  const map=game.mapData.garden, gate=map.portals[0];
+  game.portalCool=0;trackPortalReturn(gate.to);
+  game.navTarget=gate.to;
+  game.p.x=gate.x;game.p.y=gate.y;followCamera(1);render();
+  const step=()=>{game.time+=1/60;updatePortals(1/60,map)};
+  for(let i=0;i<20;i++)step();
+  game.p.x+=portalTriggerRadius(gate)+2;step();
+  game.p.x=gate.x;
+  for(let i=0;i<53;i++)step();
+  const before=game.zone;
+  step();
+  const after=game.zone;
+  game.mapData[after].living=[];game.mapData[after].rocks=[];game.mapData[after].shrines=[];
+  update(1/60);game.p.lastHit=0;damagePlayer(5,'落点核对');
+  return {before,after,route:game.records.combat(game.time).route};
+ },
+ trackDuringHold() {
+  const map=game.mapData.garden,gate=map.portals[0];
+  game.portalCool=0;game.p.x=gate.x;game.p.y=gate.y;
+  const step=()=>{game.time+=1/60;updatePortals(1/60,map)};
+  for(let i=0;i<20;i++)step();
+  trackPortalReturn(gate.to);activeSkill('barrier');
+  const began=game.time;
+  for(let i=20;i<54;i++)step();
+  const actual=game.time-began;
+  game.time+=10;
+  return {actual,combat:game.records.combat(game.time),zone:game.zone};
+ },
  localFailure() {
   game.guest = false;
   const key = 'petal_realms_save_' + game.user;
@@ -147,6 +195,46 @@ try {
       await page.locator('[data-equip="rose@0"]').click();
       await page.locator('#bagQuickEquip').click();
       assert.deepEqual((await page.evaluate(() => encounterQA.state())).save,edited.save);
+    });
+    await check(label + ' accepted volley starts once, then all empty shots settle', async () => {
+      await page.evaluate(() => encounterQA.start());
+      await page.keyboard.press('v');
+      await page.keyboard.press('v');
+      let combat=await page.evaluate(() => encounterQA.combat());
+      assert.equal(combat.actions.length,1);
+      assert.equal(combat.actions[0].projectiles.pending,10);
+      assert.equal(combat.rejected[0].reason,'cooldown');
+      await page.evaluate(() => {for(let i=0;i<140;i++)encounterQA.step();});
+      combat=await page.evaluate(() => encounterQA.combat());
+      assert.equal(combat.actions[0].projectiles.missed,10);
+      await page.keyboard.press('Escape');
+      await page.locator('.combat-review > summary').click();
+      assert.match(await page.locator('.combat-review').innerText(),/落空 10.*未结算 0/);
+    });
+    await check(label + ' healing, overkill and accepted barrier damage have separate totals',async()=>{
+      const result=await page.evaluate(() => {encounterQA.start();return encounterQA.stimulate();});
+      assert.deepEqual(result,{rejected:false,spent:0,healed:true,immune:false});
+      const {actions}=await page.evaluate(() => encounterQA.combat());
+      assert.equal(actions.find(a=>a.name==='heal').healing,3);
+      assert.equal(actions.find(a=>a.name==='storm').damage,3);
+      assert.equal(actions.find(a=>a.name==='barrier').contacts,1);
+    });
+    await check(label + ' tracked gate explains leaving, exact hold, arrival and recovery',async()=>{
+      const {before,after,route}=await page.evaluate(()=>{encounterQA.start();return encounterQA.travel();});
+      assert.equal(before,'garden');
+      assert.notEqual(after,before);
+      assert.equal(route.left,1);
+      assert.equal(route.holds,2);
+      assert.equal(route.steps.arrived-route.steps.hold,74);
+      assert.equal(route.steps.recovered-route.steps.arrived,1);
+      assert.equal(route.landingHits,1);
+    });
+    await check(label + ' prior hold and truncated barrier reflect actual crossing',async()=>{
+      const {actual,combat,zone}=await page.evaluate(()=>{encounterQA.start();return encounterQA.trackDuringHold();});
+      assert.notEqual(zone,'garden');
+      assert.equal(combat.route.holds,1);
+      assert.ok(Math.abs(combat.route.alreadyHeld-20/60)<1e-9);
+      assert.ok(Math.abs(combat.actions[0].activeSeconds-actual)<1e-9);
     });
     await check(label + ' no runtime errors', async () => assert.deepEqual(errors,[]));
     await page.close();
