@@ -143,10 +143,11 @@
   return ()=>{x=(x+0x6d2b79f5)|0;let t=Math.imul(x^(x>>>15),1|x);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296};
  }
  function zoneSeed(id){let value=17;for(const c of id)value=Math.imul(value,31)+c.charCodeAt(0);return value}
- function terrainChunk(id,ix,iy,seedSalt=0) {
+ function terrainChunk(id,ix,iy,seedSalt=0,extendedWidth=0) {
   const r=random(zoneSeed(id)+ix*48611+iy*13309+seedSalt),w=geometry(id,true);
   function point(inset){return {x:ix*CHUNK+inset+r()*(CHUNK-2*inset),y:iy*CHUNK+inset+r()*(CHUNK-2*inset)}}
-  const inside=p=>p.x>120&&p.y>120&&p.x<w.width-120&&p.y<w.height-120;
+  const inside=p=>p.x>120&&p.y>120&&p.y<w.height-120&&
+   (p.x<w.width-120||p.x>=w.width&&p.x<extendedWidth-120);
   const rocks=Array.from({length:5},()=>({...point(100),r:24+r()*32,a:r()*6.28,kind:Math.floor(r()*3)})).filter(inside);
   const decor=Array.from({length:20},()=>({...point(28),s:3+r()*12,a:r()*6.28,type:Math.floor(r()*5)})).filter(inside);
   const spawns=Array.from({length:3},()=>({...point(135),affix:r(),roll:r()})).filter(inside);
@@ -158,17 +159,21 @@
   rift:Object.freeze({name:'裂隙风暴',warning:6,shape:'band',damage:.20,color:'#f1c6a5'}),
   wounded:Object.freeze({name:'受伤守卫',warning:0,shape:'choice',damage:0,color:'#bbf6c2'}),
   merchant:Object.freeze({name:'巡游花商',warning:0,shape:'choice',damage:0,color:'#f1dc9c'}),
-  pollen:Object.freeze({name:'花粉迁徙',warning:0,shape:'trail',damage:0,color:'#d6e6a6'})
+  pollen:Object.freeze({name:'花粉迁徙',warning:0,shape:'trail',damage:0,color:'#d6e6a6'}),
+  aurora:Object.freeze({name:'棱光环',warning:2,shape:'annulus',damage:1,color:'#f9d191',inner:48,outer:168})
  });
  function cast(id,p,limit,time) {
   const e=anomalies[id];
   // A marked band always leaves unmarked lanes. Targets cannot follow a player after cast.
+  if(e.shape==='annulus')return {id,x:p.x,y:p.y,r:e.outer,inner:e.inner,impact:time+e.warning,
+   until:time+e.warning,resolved:false};
   return {id,x:clamp(p.x,130,Math.max(130,limit-130)),y:p.y,r:id==='tide'?126:id==='rift'?104:116,
    width:e.shape==='band'?390:0,impact:time+e.warning,until:time+e.warning+(e.damage?4:22),resolved:false};
  }
  function hazardAt(c,x,y){
   if(anomalies[c.id].shape==='band')return Math.abs(x-c.x)<=c.width&&Math.abs(y-c.y)<=c.r;
-  return Math.hypot(x-c.x,y-c.y)<=c.r;
+  const distance=Math.hypot(x-c.x,y-c.y);
+  return distance<=c.r&&(anomalies[c.id].shape!=='annulus'||distance>=c.inner);
  }
  function encounter(index,x,y,phases=null) {
   return {index,x,y,phase:1,phases,announceUntil:0,nodes:[{x:x-175,y:y+115,done:false},{x:x+175,y:y+115,done:false}],openUntil:0,primed:false};

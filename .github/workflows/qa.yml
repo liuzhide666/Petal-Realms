@@ -125,6 +125,7 @@ jobs:
           node tests/browser_save_craft.mjs
           node tests/browser_encounter_receipts.mjs
           node tests/browser_return_trial.mjs
+          node tests/browser_aurora_expedition.mjs
           node tests/browser_journey.mjs
           node tests/browser_frontier.mjs
           node tests/verify_v110_browser.mjs

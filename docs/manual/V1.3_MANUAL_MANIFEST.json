@@ -7,13 +7,13 @@
   "completePages": 371,
   "retainedHistoricalTextAndDrawingStreams": true,
   "baselineSha256": "d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4",
-  "catalogSha256": "90a11de328d0e93261c4a2a3fcb121a45d0fe8f7fd57bc96135f69cba46ea044",
-  "runtimeBundleSha256": "a4164a57bc19ba4e10db67e959099597ac790496cffb16d569d49056ab80b66f",
+  "catalogSha256": "7b70ba06ad8c47f4d1ce4058164010421c5f75460cc091847a01e213f2ff2e57",
+  "runtimeBundleSha256": "c3d666a0f9a8c063dcae5c89b4df53f83bc572c0cec80d91f7f123c6a9ffad73",
   "runtimeFiles": {
     "docs/standard/V5.22_JOURNEY.md": "8b9c769e60cf703af8c7bcfd434fd4679ba3bacbcce41970153c1c2f4d0338d8",
     "docs/standard/V5.23_FRONTIER.md": "c27d6b0ad449522fbabf61874952bfb19b66568498b2db65e6aaeddcd12c0c41",
     "docs/standard/V5.24_CHRONICLE.md": "0c744760b9d527c0123529d5c7a3e9b9fe932ab702c5e4de7da7f0147880a24b",
-    "docs/standard/mechanisms.json": "2e7bab92f011ef450d58004e3f109d13d78d1c18ae47ac9bc1a3033f4f416fb7",
+    "docs/standard/mechanisms.json": "94b8795d9fde6a0841031a9f1541a4c6f7e67cd2355dc2c827aef70d513d13b1",
     "docs/standard/ruleset.json": "f468599a3d1a135827b9ba06fbf64250992ced246b3454782e829b9c895f8956",
     "functions/api/[[path]].js": "376f9a61307697121305c1319aa7bbb37e281706141e3d65e93f75627f28f889",
     "package-lock.json": "ee224d6a127e7356bb5c73c0ebdaf0e47c5551cc5f871218cc3c2812e9ca5303",
@@ -25,17 +25,17 @@
     "site/chronicle.css": "067ba74c03f977471b726694b01c16c560b9fa3e0a7788849782c52fd1729b04",
     "site/chronicle.js": "e62268dac46cd563392fadc92fb0614c0fe5ca2ce1a0d6cf36142b86b85aeed3",
     "site/combat-visuals.js": "4a285a76977ec626af6e49fb842a1f3de18e0044c4ede73bedd11248a90924e2",
-    "site/effects.js": "aecd65eb0cd152d28b5915688d0fe9f199469801394ee3dc10f9958ef4eff961",
+    "site/effects.js": "0ad6e9f287f1c6266f43d46b862e6832aac42aa0721cc66321d3ea9556a1c712",
     "site/encounter-record.js": "849a16c6afac77d6d8fa64f18fac68e7259bb1dff136b7b0ab83789f8be9ef41",
-    "site/expansion.js": "27b1b4fcbba6895097970b50a6778c724609d717d202a675c48d7646bf940ebf",
+    "site/expansion.js": "29d1d359edf9662d861c2bf9629cfe0669968c728c131be4c2882e8ea1160c2c",
     "site/feedback.css": "bc91bfca27659a94b6c6c9c2c1a282751e1cd10e2fa48c05af1ebcb0fb91cdb1",
-    "site/feedback.js": "66d70d5096b034996d09762ca443dcf714e0bbdd6e300f5e1db67674fd7bbe64",
-    "site/frontier-world.js": "7044a976ad5aafcda5a8b547909205da2b2485c50ba111e2e8ea96eeff845adc",
-    "site/frontier.js": "c1bbaee3ab6dfaf77de05256d44e3b15410bb1bf911f154d0695d1b09b01fe70",
-    "site/index.html": "17655d3da13143b00e807665aeeeec61c09caa2b63dc877f40b94b4730d11560",
+    "site/feedback.js": "c963d1baab7476b00706c163d176627a4163661a1e09c2bc56fe34663af39cfd",
+    "site/frontier-world.js": "c2b895586163f481e594eb6a402df130d7e563402d13e94299e71f6206231270",
+    "site/frontier.js": "efe9457025e7a6eca817a7266149f1ca218f21fc555e03d09407378e34f48e19",
+    "site/index.html": "ae3241eca531c2ac22323825b6309f479c8eb3c030e330255cc337180c474fa7",
     "site/interface.js": "57a439ee330d0cefc58b39189b2500e0b5753c2e129634a6a34f73ee007a5a41",
     "site/journey.js": "bf06e1890d66aede33f7605224a4602438c7052bba1a1213c7923752dd6999af",
-    "site/release.json": "e427154c9e80c17eca6027756feffb0bddcbe35e7d05a9e3a1a24fae20d87744",
+    "site/release.json": "935519fe5b346b413832a3ec5e8b872b1774dc291a09cee7ee4896053e7def86",
     "site/return-trial.js": "fd0dee311a97ae272424ac5e366ecac230730626a23407d91b36eab045d61d9b",
     "site/route-challenges.css": "8f9904b55f4f8502fb575358cf4826271a006b937f2ed4298669575f2817f7cb",
     "site/route-challenges.js": "fddc02fef4b5d565590432348cd53f17520c27275fdec9051fd3162dc88ec3c9",
@@ -60,12 +60,12 @@
   "latinFontSha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
   "pdfs": {
     "Petal_Realms_Handbook.pdf": {
-      "bytes": 3107318,
-      "sha256": "ea10051221b7b502dfa5ce58dcb54125d077649b08b49a0008f9ab6b687032a0"
+      "bytes": 3113145,
+      "sha256": "678a8ad52a709a67f1d1644f6d2a2941d1f8b7bba32adebd3434c70e8e9fb96d"
     },
     "Petal_Realms_Player_Guide.pdf": {
-      "bytes": 1017367,
-      "sha256": "702778e31b32dfc6ffc4ef66a59b526371d415b7168ef8baf98af60cb994f41d"
+      "bytes": 1023177,
+      "sha256": "2d611490c8e0641671ec5bfad1014e989718e94ab8604a24fb0b4feb8466faef"
     }
   }
 }

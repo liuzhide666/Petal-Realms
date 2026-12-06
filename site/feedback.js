@@ -142,7 +142,7 @@ function renderCombatReview(host,report,skillName,zoneName,title='技能与门�
  for(const a of [...report.actions].reverse()){
   const box=element('article','','combat-review-action');
   box.dataset.action=String(a.id);
-  box.append(element('strong',skillName(a.name)+' · '+(a.tick/60).toFixed(1)+' 秒受理'+(a.trialStage?' · '+a.trialStage:'')));
+  box.append(element('strong',(a.title||skillName(a.name))+' · '+(a.tick/60).toFixed(1)+' 秒受理'+(a.trialStage?' · '+a.trialStage:'')));
   let text='冷却 '+numbers(a.cooldown)+' 秒'+(a.budget===null||a.budget===undefined?'':' · 剩余 '+a.budget+' 次');
   if(a.name==='heal')text+=' · 缺血 '+numbers(a.missing)+' HP · 治疗上限 '+a.limit+' HP · 实际恢复 '+numbers(a.healing)+' HP';
   else if(a.name==='barrier')text+=' · 已生效 '+numbers(a.activeSeconds)+' 秒 · 有效受击 '+a.contacts+' 次 · 实际承伤 '+numbers(a.damage)+' HP';
