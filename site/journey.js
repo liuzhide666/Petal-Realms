@@ -37,5 +37,18 @@
   };
  }
  const shortestRoute=(zones,from,to)=>shortestRoutes(zones,from)(to);
- globalThis.PetalJourney=Object.freeze({maxLevel,stackLimit,batchLimit,awardExperience,craftBounds,shortestRoute,shortestRoutes});
+
+ const portalHold=.9;
+ const portalRadius=(portal,actor)=>portal.r+actor.r*.42;
+ function portalProximity(portals,actor) {
+  let near=null,gap=126;
+  for(const portal of portals){
+   const clearance=Math.hypot(portal.x-actor.x,portal.y-actor.y)-portalRadius(portal,actor);
+   if(clearance<0)return { close:portal,near,gap };
+   if(clearance<gap){near=portal;gap=clearance}
+  }
+  return { close:null,near,gap };
+ }
+ globalThis.PetalJourney=Object.freeze({maxLevel,stackLimit,batchLimit,awardExperience,craftBounds,shortestRoute,shortestRoutes,
+  portalHold,portalRadius,portalProximity});
 })();

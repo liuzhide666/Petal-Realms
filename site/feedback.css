@@ -84,3 +84,6 @@
 #deathReview .encounter-details{text-align:left}
 #death .deathbox{max-height:calc(100dvh - 24px);overflow:auto}
 #respawnBtn{min-height:44px}
+.combat-review{text-align:left}
+.combat-review-action{padding:9px 0;border-top:1px solid #c8e4cb36}
+.combat-review-action>strong{display:block;color:#fff3c8}

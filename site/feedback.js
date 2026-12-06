@@ -129,5 +129,70 @@ function renderDeathReview(host,report,headline=''){
  }
  host.append(details);
 }
-globalThis.PetalFeedback=Object.freeze({renderCraft,animateCraft,renderEncounterInventory,renderDeathReview});
+function renderCombatReview(host,report,skillName,zoneName,title='技能与门程记录'){
+ if(!host||!report||!(report.actions.length||report.route||report.rejected.length))return;
+ const review=element('details','','encounter-details');
+ review.classList.add('combat-review');
+ review.append(element('summary',title));
+ if(report.actionHistoryTruncated||report.incomplete)review.append(element('p','只显示最近保留的施放。','notice'));
+ const numbers=value=>Number(value.toFixed(1));
+ const rejected={budget:'训练次数用尽',cooldown:'仍在冷却','full-health':'生命已满'};
+ if(report.rejected.length)review.append(element('p',report.rejected.map(r=>
+  skillName(r.name)+' · '+rejected[r.reason]+' '+r.count+' 次').join('；')));
+ for(const a of [...report.actions].reverse()){
+  const box=element('article','','combat-review-action');
+  box.dataset.action=String(a.id);
+  box.append(element('strong',skillName(a.name)+' · '+(a.tick/60).toFixed(1)+' 秒受理'));
+  let text='冷却 '+numbers(a.cooldown)+' 秒'+(a.budget===null||a.budget===undefined?'':' · 剩余 '+a.budget+' 次');
+  if(a.name==='heal')text+=' · 缺血 '+numbers(a.missing)+' HP · 治疗上限 '+a.limit+' HP · 实际恢复 '+numbers(a.healing)+' HP';
+  else if(a.name==='barrier')text+=' · 已生效 '+numbers(a.activeSeconds)+' 秒 · 有效受击 '+a.contacts+' 次 · 实际承伤 '+numbers(a.damage)+' HP';
+  else{
+   text+=' · '+(a.name==='overdrive'?'接触击次':'接触')+' '+a.contacts+' · 受伤目标 '+a.targets+' · 实扣 '+numbers(a.damage)+' HP';
+   if(a.shield||a.zero)text+=' · 受限 '+a.shield+' · 零输出 '+a.zero;
+   if(a.name==='storm')text+=' · 新增控制 '+numbers(a.control)+' 目标秒';
+   if(a.name==='overdrive')text+=' · 已生效 '+numbers(a.activeSeconds)+' 秒';
+  }
+  box.append(element('p',text));
+  if(a.name==='volley'){
+   const p=a.projectiles;
+   box.append(element('p','发射 '+p.fired+' · 有效命中 '+p.hit+' · 护罩或相位受限 '+p.blocked+
+     ' · 零输出 '+p.zero+' · 落空 '+p.missed+' · 清理 '+p.cleared+' · 未结算 '+p.pending+'。'));
+  }
+  const hits=report.impacts.filter(impact=>impact.actionId===a.id);
+  if(hits.length){
+   const detail=element('details','','combat-review-impacts');
+   const list=element('ol','','encounter-timeline');
+   detail.append(element('summary','查看逐击记录 · '+hits.length+' 条'));
+   if(report.detailTruncated&&hits.length<a.contacts)detail.append(element('p','早期明细已归并到总数。'));
+   for(const hit of hits){
+    const result=hit.amount>0?numbers(hit.amount)+' HP':({shield:'护罩免伤',announcement:'相变免伤','phase-limit':'阶段限制',field:'不在允许场地'})[hit.reason]||'零输出';
+    list.append(element('li',(hit.tick/60).toFixed(2)+' 秒 · '+(hit.projectile?'弹体 '+hit.projectile+' · ':'')+result+
+     (hit.control?' · 新增控制 '+numbers(hit.control)+' 秒':'')));
+   }
+   detail.append(list);box.append(detail);
+  }
+  review.append(box);
+ }
+ const route=report.route;
+ if(route){
+  const section=element('section','','combat-review-action');
+  const label={start:'开始追踪',marker:'路标进入视野',inside:'进入实测门圈',hold:'开始留驻',arrived:'确认抵达',recovered:'恢复操控'};
+  const endings={active:'进行中',arrived:'已抵达',defeated:'途中阵亡',cancelled:'已取消追踪','different-gate':'从另一座门离开'};
+  section.append(element('strong',zoneName(route.from)+' → '+zoneName(route.to)+' · '+endings[route.outcome]));
+  const stages=element('ol','','encounter-timeline');
+  for(const [id,title] of Object.entries(label)){
+   const tick=route.steps[id];
+   stages.append(element('li',title+(tick===undefined?' · 未达成':' · '+((tick-route.steps.start)/60).toFixed(2)+' 秒')+
+    (id==='marker'&&route.marker?' · '+route.marker:'')+
+    (id==='hold'&&route.alreadyHeld?' · 启动追踪时已留驻 '+route.alreadyHeld.toFixed(2)+' 秒':'')));
+  }
+  section.append(stages,element('p','留驻 '+route.holds+' 次 · 离圈 '+route.left+' 次（原因未定） · 权限拒绝 '+
+   route.locked+' 次 · 传送未成功 '+route.rejected+' 次。'));
+  if(route.steps.arrived!==undefined)section.append(element('p','落点五秒窗口'+(route.windowComplete?'':'（观察中）')+
+   ' · 实际承伤 '+numbers(route.landingDamage)+' HP · '+route.landingHits+' 次有效受击。'));
+  review.append(section);
+ }
+ host.append(review);
+}
+globalThis.PetalFeedback=Object.freeze({renderCraft,animateCraft,renderEncounterInventory,renderDeathReview,renderCombatReview});
 })();
