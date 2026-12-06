@@ -24,6 +24,16 @@ test('a flower seed must be taken, carried, and delivered alive',()=>{
  assert.equal(finish(run,3.2,'won'),false);
  assert.equal(report(run).outcome,'defeated');
  assert.equal(report(run).returnDamage,1);
+ assert.equal(report(run).outboundTicks,120);
+ assert.equal(report(run).returnTicks,66,'waiting with the seed is part of the return leg');
+});
+
+test('a failed outbound leg still accounts for time and keeps its stage',()=>{
+ const run=create('returnGarden',{}, {start:camp,seed,paths});
+ assert.ok(finish(run,15,'timeout'));
+ assert.equal(report(run).phase,'outbound');
+ assert.equal(report(run).outboundTicks,900);
+ assert.equal(report(run).returnTicks,null);
 });
 
 test('west gate respects strict radius and 54 consecutive steps, followed by a separate reception',()=>{
@@ -44,6 +54,7 @@ test('west gate respects strict radius and 54 consecutive steps, followed by a s
  assert.equal(step(run,111/60,1/60,{...player,...receiver},'receive'),'won');
  assert.equal(report(run).segment,'gate');
  assert.equal(report(run).holds,2);
+ assert.equal(report(run).landingTicks,3);
 });
 
 test('a path preview connects waypoints around solid rocks',()=>{

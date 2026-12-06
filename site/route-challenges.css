@@ -103,6 +103,13 @@
 #returnTrialToken{color:#ffe19a}
 #returnTrialToken:empty{display:none}
 #returnTrialHold{width:74px;accent-color:#e1dba7}
+.return-trial-hud.ending #returnTrialClock{color:#ffd394;font-weight:700}
 .return-trial-active #portalBanner{display:none}
 .return-trial-active #toast{top:calc(clamp(168px,27dvh,225px) + env(safe-area-inset-top))}
-@media (max-height:420px) and (orientation:landscape){.return-trial-hud{font-size:12px}}
+@media (max-width:590px) and (orientation:portrait){
+ .return-trial-hud{left:auto;right:calc(8px + env(safe-area-inset-right));transform:none;width:min(218px,calc(100% - 162px));gap:4px 6px;padding:6px;font-size:12px}
+}
+@media (max-height:420px) and (orientation:landscape){
+ .return-trial-hud{top:calc(6px + env(safe-area-inset-top));width:min(354px,calc(100% - 388px));gap:4px 6px;padding:5px;font-size:12px}
+ .return-trial-active #toast{top:calc(96px + env(safe-area-inset-top))}
+}

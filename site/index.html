@@ -1413,6 +1413,7 @@ function constrainTraining(){if(!game.trial||game.trial.returnRun)return;const r
 function returnRouteLabel(route){return route==='short'?'直行短线':'地标绕行'}
 function returnModeLabel(mode){return mode==='calm'?'无敌情熟悉路线':'标准敌情'}
 function returnSegmentLabel(segment){return segment==='gate'?'局部门前练习':'完整试炼'}
+const RETURN_STAGE_LABELS=Object.freeze({outbound:'去程',holding:'取种后停留',return:'携种回营',deliverable:'营地待交付',gate:'西门留驻',landing:'门后落点',landed:'接应路段'});
 function returnLayout(type,segment){
  const [camp,dew,fork]=E.PILOT_ZONES.garden.safeRoute.waypoints;
  const home={...camp,r:108},seed={...fork,label:'种子花丛',r:88};
@@ -1449,7 +1450,7 @@ function setupReturnTrial(trial,config,seed){
   }
  }
  trial.startBuild=Object.freeze({
-  level:p.level,health:maxHP(),baseSpeed:p.speed,
+  level:p.level,health:maxHP(),walkSpeed:Number(movementSpeed(p).toFixed(1)),
   reach:Number(Math.max(...game.slots.map((s,i)=>orbitRadius(s.t,i,'attack',s.r)+petalContactRadius(pets[s.t]))).toFixed(1)),
   slots:Object.freeze(game.slots.map(s=>Object.freeze({key:inventoryKey(s.t,s.r),reload:petalReloadTime(s.t,s.r)}))),
  });
@@ -1503,16 +1504,21 @@ function syncReturnTrialHUD(){
  hud.classList.toggle('hidden',!visible);
  document.body.classList.toggle('return-trial-active',visible);
  if(!visible)return;
- const hint=returnTrialStatus(run);
+ const seconds=Math.max(0,Math.ceil(returnTrials.limit-game.time)),ending=seconds<=30;
+ const hint=returnTrialStatus(run)+(ending?' · 最后 30 秒':'');
  if($('returnTrialHint').textContent!==hint)$('returnTrialHint').textContent=hint;
  $('returnTrialToken').textContent=run.type==='returnGarden'?(run.carrying?'◆':'◇'):'';
- $('returnTrialClock').textContent='剩 '+Math.max(0,Math.ceil(returnTrials.limit-game.time))+' 秒';
+ $('returnTrialClock').textContent='剩 '+seconds+' 秒';
+ hud.classList.toggle('ending',ending);
  const hold=$('returnTrialHold');
  hold.hidden=run.phase!=='gate';
  if(!hold.hidden)hold.value=Math.min(100,Math.round(run.held*100/globalThis.PetalJourney.portalHold));
  const action=returnTrials.interactable(run,game.p),button=$('returnTrialAct');
  button.hidden=!action;
- if(action)button.textContent=({collect:'取种',deliver:'交付种子',receive:'确认接应'})[action]+' · Y';
+ if(action){
+  const label=({collect:'取种',deliver:'交付种子',receive:'确认接应'})[action]+' · Y';
+  if(button.textContent!==label)button.textContent=label;
+ }
 }
 function drawReturnTrialTrail(){
  const trial=game.trial,run=trial?.returnRun;
@@ -1541,10 +1547,12 @@ function returnTrialDetails(report){
  const r=report.returnRun,t=n=>n===null?'—':(n/60).toFixed(1)+' 秒';
  const deck=report.startBuild,slots=deck.slots.map(s=>displayPetalKey(s.key)+' · '+s.reload.toFixed(1)+' 秒').join('／');
  return '<br>'+returnModeLabel(r.mode)+' · '+returnSegmentLabel(r.segment)+' · '+returnRouteLabel(r.initialRoute)+
-  (r.routeChanges?' · 改道 '+r.routeChanges+' 次':'')+'<br>总用时 '+t(report.elapsedTicks)+' · 出程 '+t(r.outboundTicks)+
+  (r.routeChanges?' · 改道 '+r.routeChanges+' 次':'')+
+  (r.outcome==='won'?'':' · 终止于'+RETURN_STAGE_LABELS[r.phase])+
+  '<br>总用时 '+t(report.elapsedTicks)+' · 去程 '+t(r.outboundTicks)+
   (r.type==='returnGarden'?' · 带回 '+t(r.returnTicks):' · 落点到接应 '+t(r.landingTicks)+' · 离圈 '+r.left+' 次')+
-  '<br>出程失血 '+r.outboundDamage.toFixed(1)+(r.type==='returnGarden'?' · 带回失血 '+r.returnDamage.toFixed(1):' · 抵达后失血 '+r.landingDamage.toFixed(1))+
-  ' HP · 接敌距离内 '+t(report.combatTicks)+'<br>Lv '+deck.level+' · 生命上限 '+deck.health+' · 基础移速 '+deck.baseSpeed+
+  '<br>去程失血 '+r.outboundDamage.toFixed(1)+(r.type==='returnGarden'?' · 带回失血 '+r.returnDamage.toFixed(1):' · 抵达后失血 '+r.landingDamage.toFixed(1))+
+  ' HP · 接敌距离内 '+t(report.combatTicks)+'<br>Lv '+deck.level+' · 生命上限 '+deck.health+' · 起步移速 '+deck.walkSpeed+
   ' · 进攻接触外沿 '+deck.reach+'<details><summary>起步花瓣及装填</summary><p>'+slots+'</p></details>'+trialMetrics(report);
 }
 function renderReturnTrialSetup(host){
@@ -1706,10 +1714,17 @@ function renderTrainingPanel(){
 }
 function trainingComparison(reports){
  const rows=[...reports].sort((a,b)=>a.deck-b.deck);
+ const changed=rows[0].returnRun?rows[0].startBuild.slots.flatMap((slot,i)=>{
+  const other=rows[1].startBuild.slots[i];
+  return slot.key===other.key&&slot.reload===other.reload?[]:
+   ['第 '+(i+1)+' 格 · A '+displayPetalKey(slot.key)+' / B '+displayPetalKey(other.key)];
+ }):null;
  return '<section id="trialComparison"><h3>同场对照 · 构筑 A / B</h3><div class="inspection-grid">'+rows.map(r=>
  '<div class="inspect-box"><strong>构筑 '+(r.deck===0?'A':'B')+' · '+(r.result==='won'?'通过':'未通过')+
  '</strong>剩余生命 '+Math.round(r.hpPercent)+'%<br>'+trialReportDetails(r)+'</div>').join('')+
- '</div><p class="notice">用时应结合完成波次看。结果同时受配装、走位和技能时机影响，可作为复盘依据。</p></section>';
+ '</div>'+(changed?'<details><summary>起步配装有 '+changed.length+' 格差异</summary><p>'+changed.join('<br>')+'</p></details>':'')+
+ '<p class="notice">'+(changed?'并排比较每段用时与失血。':'用时应结合完成波次看。')+
+ '结果同时受配装、走位和技能时机影响，可作为复盘依据。</p></section>';
 }
 function trialMetrics(t){
  const uptime=t.slotTime>0?(100*t.readyTime/t.slotTime).toFixed(0)+'%':'—';
@@ -1796,6 +1811,7 @@ function activeSkill(name){if(!game.active||game.paused||game.dead||!Object.hasO
  if(t){t.activeSkills++;t.skillUses[name]=(t.skillUses[name]||0)+1;if(Number.isFinite(t.skillBudget))t.skillBudget--}
  game.skills[name]=game.time+cfg.cooldown;
  const action=game.records?.observe('cast',game.time,name,{cooldown:cfg.cooldown,budget:t?.skillBudget??null,
+  ...(t?.returnRun?{trialStage:RETURN_STAGE_LABELS[t.returnRun.phase]}:{}),
   ...(name==='barrier'||name==='overdrive'?{until:game.time+cfg.duration}:{}),
   ...(name==='heal'?{missing:maxHP()-p.hp,limit:cfg.limit,healing:cfg.heal}:{})});
  if(game.settings?.combatSound)playCombatTone('accept');
@@ -3266,6 +3282,12 @@ function die(){
  globalThis.PetalFeedback.renderCombatReview($('deathReview'),report?.combat,skillLabel,zoneLabel);
  $('death').classList.remove('hidden');$('respawnBtn').focus({preventScroll:true});saveGame()}
 function moveInput(){let dx=0,dy=0;if(keys.has('w')||keys.has('arrowup'))dy-=1;if(keys.has('s')||keys.has('arrowdown'))dy+=1;if(keys.has('a')||keys.has('arrowleft'))dx-=1;if(keys.has('d')||keys.has('arrowright'))dx+=1;if(joy.id!==null){dx=joy.dx;dy=joy.dy}else if(!dx&&!dy&&pointer.active&&game.settings.movement!=='keyboard'){const [ox,oy]=game.giantCamera?proj(game.p.x,game.p.y):[game.width/2,game.height/2];const mx=pointer.x-ox,my=pointer.y-oy,d=Math.hypot(mx,my);if(d>53){dx=mx/d*clamp((d-53)/95,0,1);dy=my/d*clamp((d-53)/95,0,1)}}const l=Math.hypot(dx,dy);return l>1?{dx:dx/l,dy:dy/l}:{dx,dy}}
+function movementSpeed(p){
+ return p.speed*(p.venomUntil>game.time?.79:1)*(syner('scout')?1+.07*syner('scout'):1)*
+  bodySpeedFactor()*(activeWater(p)?.7:1)*talentModifier('stride')*(1+specialization('wind'))*
+  (1+Math.min(.09,.03*activeCopies('windScale')))*(hasVariant('wing')?E.VARIANT_PETALS.galeSeed.speed:1)*
+  (activeBoon('swift')?1.22:1)*(game.mode==='defend'?.87:game.mode==='attack'?.94:1);
+}
 // V5.9: world-space petal geometry and directional creature collision silhouettes.
 // Distances remain in world units at any device zoom, keeping gameplay deterministic.
 const PETAL_WORLD_SCALE=.80;
@@ -3432,7 +3454,7 @@ if(!game.trial){
  else if(!game.frontierEvent)updateWorldEvents(dt);
  else updateFrontierEvent();
 }
-if(game.dead)return;if(!game.trial)updateParty();p.r=bodyRadius();p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.dashIFrames=Math.max(0,p.dashIFrames-dt);game.deckCooldown=Math.max(0,game.deckCooldown-dt);if(game.boon&&game.boon.until<=game.time)game.boon=null;updateShrines(map);const branch=!game.trial&&frontierEnabled()?E.branchState?.(game.zone,p.x,p.y,game.time,game.mode==='defend'):null;const v=moveInput(),speed=p.speed*(p.venomUntil>game.time?.79:1)*(syner('scout')?1+.07*syner('scout'):1)*bodySpeedFactor()*(activeWater(p)?.7:1)*talentModifier('stride')*(1+specialization('wind'))*(1+Math.min(.09,.03*activeCopies('windScale')))*(hasVariant('wing')?E.VARIANT_PETALS.galeSeed.speed:1)*(activeBoon('swift')?1.22:1)*(game.mode==='defend'?.87:game.mode==='attack'?.94:1);const oldPX=p.x,oldPY=p.y;if(p.dashTime>0){p.dashTime-=dt;slideCircle(p,p.dashVX*920*dt,p.dashVY*920*dt,p.r,map.rocks)}else slideCircle(p,(v.dx*speed*(branch?.speed??1)+(branch?.pushX||0))*dt,(v.dy*speed*(branch?.speed??1)+(branch?.pushY||0))*dt,p.r,map.rocks);
+if(game.dead)return;if(!game.trial)updateParty();p.r=bodyRadius();p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.dashIFrames=Math.max(0,p.dashIFrames-dt);game.deckCooldown=Math.max(0,game.deckCooldown-dt);if(game.boon&&game.boon.until<=game.time)game.boon=null;updateShrines(map);const branch=!game.trial&&frontierEnabled()?E.branchState?.(game.zone,p.x,p.y,game.time,game.mode==='defend'):null;const v=moveInput(),speed=movementSpeed(p);const oldPX=p.x,oldPY=p.y;if(p.dashTime>0){p.dashTime-=dt;slideCircle(p,p.dashVX*920*dt,p.dashVY*920*dt,p.r,map.rocks)}else slideCircle(p,(v.dx*speed*(branch?.speed??1)+(branch?.pushX||0))*dt,(v.dy*speed*(branch?.speed??1)+(branch?.pushY||0))*dt,p.r,map.rocks);
 if(game.trial)constrainTraining();else{
  if(game.returnLanding){
   game.records?.observe('returnStep',game.time,game.returnLanding,'recovered');

@@ -97,11 +97,13 @@
   return true;
  }
  function report(run){
+  const turn=run.type==='returnGarden'?run.collected:run.arrived;
+  const outboundEnd=turn??run.done;
   return Object.freeze({type:run.type,seed:run.seed,mode:run.mode,segment:run.segment,initialRoute:run.initialRoute,
    route:run.route,routeChanges:run.routeChanges,carrying:run.carrying,phase:run.endedPhase??run.phase,outcome:run.outcome??null,
-   outboundTicks:run.collected!==null?run.collected-run.start:run.arrived!==null?run.arrived-run.start:null,
-   returnTicks:run.returning!==null&&run.done!==null?run.done-run.returning:null,
-   landingTicks:run.recovered!==null&&run.done!==null?run.done-run.recovered:null,
+   outboundTicks:outboundEnd===null?null:outboundEnd-run.start,
+   returnTicks:run.collected!==null&&run.done!==null?run.done-run.collected:null,
+   landingTicks:run.arrived!==null&&run.done!==null?run.done-run.arrived:null,
    collectedTick:run.collected,arrivalTick:run.arrived,controlTick:run.recovered,
    holds:run.holds,left:run.left,outboundDamage:run.outboundDamage,returnDamage:run.returnDamage,landingDamage:run.landingDamage});
  }

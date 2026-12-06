@@ -20,7 +20,7 @@ const probe=[
  "  time:game.time,trail:r?returnTrials.trail(r):[],posed:{x:game.p.x,y:game.p.y,r:game.p.r}};},",
  " frame(n=1){for(let i=0;i<n;i++)update(1/60);syncHud(true);render();return this.state();},",
  " fatal(){game.p.hp=.001;game.p.venomUntil=game.time+1;game.p.venomSource='模拟毒伤';},",
- " atLimit(){game.time=returnTrials.limit-1/120;},",
+ " atLimit(seconds=1/120){game.time=returnTrials.limit-seconds;},",
  " near(point){return Math.hypot(game.p.x-point.x,game.p.y-point.y)},",
  " walk(to,within=43){",
  "  const p=game.p,map=game.mapData[game.zone],startZone=game.zone;let total=0;",
@@ -116,6 +116,8 @@ async function complete(page,type,touch=false){
  const finished=await interact(page,touch);
  assert.equal(finished.report.result,'won');
  assert.equal(finished.phase,'ended');assert.deepEqual(finished.bag,{});
+ const run=finished.report.returnRun;
+ assert.equal(run.outboundTicks+(type==='returnGarden'?run.returnTicks:run.landingTicks),finished.report.elapsedTicks);
  return finished.report;
 }
 try{
@@ -134,6 +136,8 @@ try{
   assert.notEqual(a.deck,b.deck);
   assert.equal(a.startBuild.slots.length,b.startBuild.slots.length);
   assert.notDeepEqual(a.startBuild.slots,b.startBuild.slots);
+  assert.notEqual(a.startBuild.walkSpeed,b.startBuild.walkSpeed);
+  assert.match(await page.locator('#trialComparison').innerText(),/起步配装有 [1-9]\d* 格差异/);
   for(const report of [a,b])results.push({type,route,seed,deck:report.deck,report:report.returnRun,ticks:report.elapsedTicks});
   await page.locator('#exitTraining').click();
   assert.deepEqual(await page.evaluate(()=>returnQA.main()),main);
@@ -144,11 +148,13 @@ try{
  await begin(page,'returnOcean','long',1100,'calm');
  const before=await state(page);
  assert.deepEqual(before.standardEnemies,[]);
+ await page.keyboard.press('f');
  await page.keyboard.press('Escape');
  assert.equal((await step(page,180)).time,before.time);
  await page.locator('#resumeTraining').click();
  await page.evaluate(()=>returnQA.fatal());await step(page,1);
  assert.equal((await state(page)).report.outcome,'defeated');
+ assert.equal((await state(page)).report.combat.actions.find(a=>a.name==='barrier')?.trialStage,'去程');
  await page.locator('#retryReturnGate').click();
  const local=await complete(page,'returnOcean');
  assert.equal(local.returnRun.segment,'gate');
@@ -166,6 +172,9 @@ try{
  assert.equal(defeated.report.outcome,'defeated','lethal simulation settles before queued delivery');
  await page.locator('#retryReturn').click();
  assert.equal((await state(page)).carrying,false);
+ await page.evaluate(()=>returnQA.atLimit(30));
+ await step(page,1);
+ assert.match(await page.locator('#returnTrialHint').innerText(),/最后 30 秒/);
  await page.evaluate(()=>returnQA.atLimit());
  assert.equal((await step(page,1)).report.outcome,'timeout');
  await page.locator('#exitTraining').click();
@@ -179,6 +188,10 @@ try{
   const button=mobile.locator('#returnTrialAct');
   const size=await button.boundingBox();
   assert.ok(size.width>=44&&size.height>=44&&size.y+size.height<=height);
+  const hud=await mobile.locator('#returnTrialHUD').boundingBox();
+  const top=await mobile.locator('#top').boundingBox();
+  if(height>width)assert.ok(hud.x>=top.x+top.width,'portrait HUD leaves the left status cards visible');
+  else assert.ok(hud.y+hud.height<height/2,'landscape HUD leaves the player and target visible');
   await mobile.screenshot({path:out+'/return_trial_'+width+'x'+height+'.png'});
   assert.equal((await interact(mobile,true)).carrying,true);
   assert.deepEqual(errors,[]);
