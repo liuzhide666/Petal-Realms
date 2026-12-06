@@ -1,6 +1,6 @@
 # 现行手册源与复现
 
-V1.2.0「背风寻径与潮声回信」使用 [V1.2_MANUAL_MANIFEST.json](V1.2_MANUAL_MANIFEST.json)。历次清单仍可按版本查阅。
+V1.2.1「花瓣归位」使用 [V1.2_MANUAL_MANIFEST.json](V1.2_MANUAL_MANIFEST.json)。历次清单仍可按提交和版本查阅。
 
 帮助页提供 [完整手册](../../site/Petal_Realms_Handbook.pdf) 和 [玩家手册](../../site/Petal_Realms_Player_Guide.pdf)。完整手册共 371 页，含现行封面 1 页、历史正文 354 页、玩家版 9 页和工程补编 7 页。
 

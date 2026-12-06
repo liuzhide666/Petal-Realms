@@ -1,7 +1,7 @@
 /* Original Canvas 2D skill marks. Pure presentation, no timers, state writes or RNG. */
 (()=>{'use strict';const TAU=Math.PI*2;
 const colors={storm:'#efe1a2',volley:'#a2dbea',barrier:'#b7dbed',heal:'#b7e5ab',overdrive:'#f4cb82',
- portal:'#b9f1e2',refraction:'#d5ecff'};
+ portal:'#b9f1e2',refraction:'#d5ecff',ready:'#f5e7af'};
 function ring(c,r,color,width=2){c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke()}
 function leaf(c,x,y,angle,size,color){c.save();c.translate(x,y);c.rotate(angle);c.fillStyle=color;c.beginPath();c.ellipse(0,0,size,size*.4,0,0,TAU);c.fill();c.restore()}
 function petal(c,x,y,angle,size,fill,vein){
@@ -65,7 +65,14 @@ function draw(c,e,time,{low=false,reduced=false}={}){
  c.save();c.translate(e.x,e.y);c.globalAlpha=(1-q)*.75;c.lineCap='round';
  if(e.type==='petals')petalBurst(c,e.radius,q,{low,reduced});
  else if(e.type==='lightning')bolt(c,e,q,{low,reduced});
- else if(e.type==='portal'){
+ else if(e.type==='ready'){
+  const radius=e.radius*(reduced?1:.58+q*.48);
+  ring(c,radius,color,e.count>1?2:1.3);
+  if(!low&&!reduced&&e.count===1)for(let i=0;i<4;i++){
+   const a=i*TAU/4;
+   petal(c,Math.cos(a)*radius,Math.sin(a)*radius,a,3.6,color,'#fff8e3');
+  }
+ }else if(e.type==='portal'){
   const radius=e.radius*(reduced?.85:.42+.63*q);
   ring(c,radius,color,3);ring(c,radius*.72,'#e6fbec',1.5);
   if(!low&&!reduced)for(let i=0;i<6;i++){

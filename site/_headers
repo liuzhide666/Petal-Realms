@@ -40,6 +40,9 @@
 /effects.js
   Cache-Control: no-cache, must-revalidate
 
+/encounter-record.js
+  Cache-Control: no-cache, must-revalidate
+
 /chronicle-content.js
   Cache-Control: no-cache, must-revalidate
 

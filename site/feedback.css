@@ -70,3 +70,17 @@
 .panel-nav[hidden]{display:none}
 .death-cause{font-weight:700;color:#ffccaf}.death-cause:empty{display:none}
 #trialComparison{margin-top:15px}
+.encounter-equipment,.encounter-details{margin:0 0 12px;padding:10px 12px;border:1px solid #d7efd24d;border-radius:12px;background:#152e27;color:#e3eedf;line-height:1.45}
+.encounter-equipment p,.encounter-details p{margin:6px 0;font-size:13px}
+.encounter-details summary{display:list-item;cursor:pointer;min-height:44px;align-content:center;font-weight:650}
+.encounter-list{list-style:none;margin:0;padding:0}
+.encounter-list li{border-top:1px solid #d7efd226;padding:8px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.encounter-list li small{flex:1 1 120px;color:#c6ddca}
+.encounter-list li button{margin-inline-start:auto;min-width:44px;min-height:44px}
+.encounter-list .encounter-missed{color:#c6d0ca}
+.encounter-timeline{margin:7px 0;padding-inline-start:1.5em;text-align:left;font-size:12px}
+.encounter-timeline li{margin:5px 0}
+.death-timeline{max-height:min(16rem,42dvh);overflow-y:auto;overscroll-behavior:contain}
+#deathReview .encounter-details{text-align:left}
+#death .deathbox{max-height:calc(100dvh - 24px);overflow:auto}
+#respawnBtn{min-height:44px}
