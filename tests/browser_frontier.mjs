@@ -350,7 +350,7 @@ try{
  });
  await check('guarded, connected exploration and classic anchor persist',async()=>{
   await action('show','expedition');await page.locator('#frontierToggle').click();
-  assert.deepEqual((await action('state')).geom,[11520,8640,3400,2500]);
+  assert.deepEqual((await action('state')).geom,[15360,8640,3400,2500]);
   assert.equal(await action('go','blacktide'),false);
   await action('init',{...(await action('state')).disk,guardians:{ocean:1}});
   await action('go','blacktide');
@@ -463,7 +463,7 @@ try{
  });
  await check('expanded classics load surrounding terrain and species without moving old portals',async()=>{
   for(const [zone,x,y,geom] of [
-   ['garden',8010,2550,[9600,7200,3400,2500]],
+   ['garden',8010,2550,[12800,7200,3400,2500]],
    ['desert',8030,2560,[9600,7200,3400,2500]],
    ['ant',7400,4500,[8400,6200,3400,2500]],
    ['sewer',7400,4500,[8400,6200,3400,2500]],
