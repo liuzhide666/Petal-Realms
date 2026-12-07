@@ -133,6 +133,67 @@
   ])
  });
 
+ const AURORA_WINGS=Object.freeze({
+  garden:Object.freeze({
+   from:9600,width:12800,name:'极光花境',tint:'#ad92db',ground:'#36564a',health:1.18,arcane:1.14,
+   range:Object.freeze([255,390]),
+   labels:Object.freeze({windMantis:'虹刃螳螂',rootBloom:'星冠花精',canopyWasp:'光翎巡蜂'}),
+   loot:Object.freeze(['starpetal','windScale','nectar']),
+   field:Object.freeze({x:11240,y:3600,radius:1180}),
+   route:Object.freeze({id:'garden.aurora',name:'极光花境 · LV255–390',waypoints:Object.freeze([
+    waypoint('garden.aurora.approach',8600,3600,'高阶花粉台'),
+    waypoint('garden.aurora.retreat',9860,3600,'花境撤退界碑'),
+    waypoint('garden.aurora.sanctum',10870,3600,'星冠花台')
+   ])})
+  }),
+  ocean:Object.freeze({
+   from:11520,width:15360,name:'镜潮礁域',tint:'#79e5d6',ground:'#214b5e',health:1.24,arcane:1.18,
+   range:Object.freeze([420,585]),
+   labels:Object.freeze({tidalCrab:'镜潮甲蟹',coilJelly:'棱光水母',trenchRay:'流彩潜鳐'}),
+   loot:Object.freeze(['tideNeedle','lotusMirror','prism']),
+   field:Object.freeze({x:13540,y:4400,radius:1390}),
+   route:Object.freeze({id:'ocean.aurora',name:'镜潮礁域 · LV420–585',waypoints:Object.freeze([
+    waypoint('ocean.aurora.approach',10940,4400,'东部潮标'),
+    waypoint('ocean.aurora.bend',11360,4205,'绕行珊瑚脊'),
+    waypoint('ocean.aurora.retreat',11920,4400,'礁域撤退界碑'),
+    waypoint('ocean.aurora.sanctum',13150,4400,'镜潮礁心')
+   ])})
+  })
+ });
+
+ function auroraGeometry(zone,bounds) {
+  const wing=AURORA_WINGS[zone];
+  return wing?.from===bounds.width?{...bounds,width:wing.width}:bounds;
+ }
+
+ function auroraLevel(wing,x) {
+  const depth=wing.field.radius-210;
+  const fraction=clamp((x-wing.field.x+depth)/(2*depth),0,1);
+  return Math.round(wing.range[0]+fraction*(wing.range[1]-wing.range[0]));
+ }
+
+ function protectsAuroraRoute(wing,x,y,bodyRadius) {
+  return x>=wing.from&&nearPath(wing.route.waypoints,x,y,160+bodyRadius);
+ }
+
+ const AURORA_RELICS=Object.freeze({
+  storm:Object.freeze({petal:'starpetal',title:'极光风暴',range:32,damage:1.18}),
+  volley:Object.freeze({petal:'tideNeedle',title:'镜潮散射',shots:4,range:85,damage:.90}),
+  barrier:Object.freeze({petal:'lotusMirror',title:'棱光屏障',duration:1.25,incoming:.50}),
+  heal:Object.freeze({petal:'starpetal',title:'星芽复苏',healing:.04}),
+  overdrive:Object.freeze({petal:'windScale',title:'极光超载',duration:1.6,contact:1.27})
+ });
+ const AURORA_RELIC_RANK=3, NECTAR_RECOVERY=30;
+
+ function auroraResonance(name,equipped) {
+  const relic=AURORA_RELICS[name];
+  return relic&&equipped.some(e=>e.t===relic.petal&&e.r>=AURORA_RELIC_RANK&&e.hp>0&&e.cd<=0)?relic:null;
+ }
+
+ function nectarDose(rank,maxHP,hp) {
+  return Math.max(0,Math.min(maxHP-hp,Math.round(maxHP*Math.min(.24,.14+.02*rank))));
+ }
+
  function segmentDistanceSquared(x, y, a, b) {
   const dx = b.x - a.x, dy = b.y - a.y;
   const lengthSquared = dx * dx + dy * dy;
@@ -379,7 +440,7 @@
 
  const CARDINAL = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
- function verifyReachability(rocks, dims, targets, { cellSize = 40, playerRadius = 24 } = {}) {
+ function verifyReachability(rocks, dims, targets, { cellSize = 40, playerRadius = 24, trace = false } = {}) {
   if (!Number.isFinite(cellSize) || cellSize <= 0 || !Number.isFinite(playerRadius) || playerRadius < 0) {
    throw new RangeError('Invalid reachability grid');
   }
@@ -420,6 +481,7 @@
   }
 
   const queue = connections(dims);
+  const parents = trace ? new Int32Array(cols * rows).fill(-1) : null;
   for (const idx of queue) visited[idx] = 1;
   for (let head = 0; head < queue.length; head++) {
    const idx = queue[head], row = Math.floor(idx / cols), col = idx % cols;
@@ -427,12 +489,30 @@
     const nextCol = col + dc, nextRow = row + dr, next = nextRow * cols + nextCol;
     if (!inside(nextCol, nextRow) || blocked[next] || visited[next]) continue;
     visited[next] = 1;
+    if (parents) parents[next] = idx;
     queue.push(next);
    }
   }
 
-  const unreachable = targets.filter(point => !connections(point).some(idx => visited[idx]));
-  return { reachableCells: queue.length, reachableArea: queue.length * cellSize ** 2, unreachable };
+  const access = targets.map(point => connections(point).find(idx => visited[idx]));
+  const unreachable = targets.filter((point, index) => access[index] === undefined);
+  const result = { reachableCells: queue.length, reachableArea: queue.length * cellSize ** 2, unreachable };
+  if (parents) result.paths = access.map((end,index) => {
+   if (end === undefined) return null;
+   const steps = [targets[index]];
+   for (let at=end; at>=0; at=parents[at]) steps.push({x:(at%cols)*cellSize+half,y:Math.floor(at/cols)*cellSize+half});
+   steps.push({x:dims.x,y:dims.y});
+   return steps.reverse();
+  });
+  return result;
+ }
+
+ function traceRoute(rocks, dims, points, playerRadius) {
+  return points.slice(1).map((point,index) => {
+   const origin=points[index];
+   if(rocks.every(o=>segmentDistanceSquared(o.x,o.y,origin,point)>(o.r+playerRadius+1)**2))return [origin,point];
+   return verifyReachability(rocks,{...dims,x:origin.x,y:origin.y},[point],{cellSize:28,playerRadius,trace:true}).paths[0];
+  });
  }
 
  function verifyPilotReachability(zoneId, rocks, dims, cellSize = 40, playerRadius = 24, additionalTargets = []) {
@@ -619,6 +699,15 @@
   FRONTIER_BRANCHES,
   PILOT_ZONES,
   CLASSIC_PASSAGES,
+  AURORA_WINGS,
+  AURORA_RELICS,
+  AURORA_RELIC_RANK,
+  NECTAR_RECOVERY,
+  auroraGeometry,
+  auroraLevel,
+  protectsAuroraRoute,
+  auroraResonance,
+  nectarDose,
   VARIANT_PETALS,
   ECOLOGY_CATALOG,
   ecologySlot,
@@ -634,6 +723,7 @@
   advanceEcologyEvent,
   settleEcologyEvent,
   createBuildChallenge,
+  traceRoute,
   verifyReachability,
   verifyPilotReachability
  });

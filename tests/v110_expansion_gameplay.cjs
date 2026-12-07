@@ -33,7 +33,7 @@ vm.runInContext(`
  ${section('function minZoneLevel(', 'function maxHP(')}
  ${section('const ZONE_BANDS=', 'const BAND_THRESHOLDS=')}
  ${section('for(const [id,z] of Object.entries(F.regions))', 'Object.assign(worldLayout')}
- ${section('function buildMap(', 'function classicActor(')}
+ ${section('function classicPortals(', 'function classicActor(')}
  ${section('function classicSlots(', 'function clearSpawn(')}
  ${section('function createLandmarks(', '// Expedition adapters:')}
  ${section('function tilePosition(', 'function pruneExpeditionTiles(')}

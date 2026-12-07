@@ -43,6 +43,9 @@
 /encounter-record.js
   Cache-Control: no-cache, must-revalidate
 
+/return-trial.js
+  Cache-Control: no-cache, must-revalidate
+
 /chronicle-content.js
   Cache-Control: no-cache, must-revalidate
 

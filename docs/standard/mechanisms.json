@@ -1,8 +1,8 @@
 {
   "standard": "PR-STD-003",
   "edition": "3.5",
-  "ruleset": "1.2.2",
-  "scope": "1.2.2 encounter feedback and accumulated rules",
+  "ruleset": "1.3.0",
+  "scope": "1.3.0 aurora expedition, encounter feedback and accumulated rules",
   "records": [
     {
       "id": "M001",
@@ -2434,6 +2434,54 @@
       "boundary": "Old saves can open unchanged; older client updates cannot remove completed records. Legacy Supabase is read-only for this feature.",
       "verification": "tests/chronicle.cjs; tests/browser_chronicle.mjs; tests/cloudflare_api.test.mjs",
       "anchor": "functions/api/[[path]].js: validateSave; putSave; site/chronicle.js: preserves",
+      "conformance": "implemented"
+    },
+    {
+      "id": "M153",
+      "chapter": 24,
+      "status": "I",
+      "title": "Aurora sector geometry and strength",
+      "equation": "W_new = (4/3)W_old; HP_new = round(HP_base * k); k = 1.18 or 1.24.",
+      "meaning": "Two eastern sectors use the same streamed terrain, scoped hostile movement and frontier resistance rules.",
+      "inputs": "Region, fixed geometry, generated spawn, tier, affix, expedition switch.",
+      "outputs": "Expanded playable bounds, bounded enemy level and a stable droppable item family.",
+      "clock": "Chunk stream and fixed simulation clock.",
+      "composition": "The final region geometry and authored route share one definition. Earlier chunks use the earlier bounds filter.",
+      "boundary": "No new save zone, item key or rarity ceiling. Hostile sector contact is contained by the same field geometry.",
+      "verification": "tests/aurora_expedition.cjs; tests/browser_aurora_expedition.mjs",
+      "anchor": "site/expansion.js: auroraGeometry; auroraLevel; site/index.html: syncExpeditionTiles",
+      "conformance": "implemented"
+    },
+    {
+      "id": "M154",
+      "chapter": 24,
+      "status": "I",
+      "title": "Aurora annulus and skill resonance",
+      "equation": "48 <= distance <= 168; windup = 2 s; skill boost requires ready equipped rank >= 3.",
+      "meaning": "The hostile light ring locks its position, and qualified petals boost the player skill at cast time.",
+      "inputs": "Skill ID, equipment durability, zone settings, caster position, target position.",
+      "outputs": "A warning ring, arcane damage in the band, or one effective resonant skill profile.",
+      "clock": "Fixed simulation clock and one cast-time snapshot.",
+      "composition": "The geometry both draws the annulus and computes hits. Existing cast IDs still drive the battle report.",
+      "boundary": "Field exit prevents hostile ring hits. Several copies of a relic never stack the skill bonus.",
+      "verification": "tests/aurora_expedition.cjs; tests/browser_aurora_expedition.mjs",
+      "anchor": "site/frontier.js: cast; hazardAt; site/index.html: updateFrontierMob; skillProfile",
+      "conformance": "implemented"
+    },
+    {
+      "id": "M155",
+      "chapter": 24,
+      "status": "I",
+      "title": "Nectar consumable transaction",
+      "equation": "gain = min(missing, round(maxHP * min(0.24, 0.14 + 0.02 * rank))); cooldown = 30 s.",
+      "meaning": "An unprotected nectar petal in inventory may be consumed to restore missing health.",
+      "inputs": "Current inventory, rank, role HP, cooldown, protection and save status.",
+      "outputs": "One consumed item and effective restoration, or the prior state on refusal.",
+      "clock": "Cooldown uses simulation time.",
+      "composition": "Draft inventory decrement and HP are persisted together before the current state changes.",
+      "boundary": "No consumption in training, at full health, at zero stock, or after a failed local write.",
+      "verification": "tests/aurora_expedition.cjs; tests/browser_aurora_expedition.mjs",
+      "anchor": "site/expansion.js: nectarDose; site/index.html: nectarPreview; drinkNectar",
       "conformance": "implemented"
     }
   ]

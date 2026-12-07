@@ -39,7 +39,11 @@ function buildCatalog(){
  const e=context.PetalExpansion;
  const expansion=JSON.parse(JSON.stringify({pilots:e.PILOT_ZONES,classicZones:e.STAGE4_CLASSIC_ZONES,
   frontierBranches:e.FRONTIER_BRANCHES,variants:e.VARIANT_PETALS,ecology:e.ECOLOGY_CATALOG,bossPhases:e.BOSS_PHASES,
-  classicFieldSpawn:e.CLASSIC_FIELD_SPAWN,classicFieldBands:[100,200,300]}));
+  classicFieldSpawn:e.CLASSIC_FIELD_SPAWN,classicFieldBands:[100,200,300],
+  auroraWings:Object.fromEntries(Object.entries(e.AURORA_WINGS).map(([id,wing])=>[id,{
+   ...wing,geometry:e.auroraGeometry(id,f.geometry(id,true))
+  }])),auroraRelics:e.AURORA_RELICS,auroraRelicRank:e.AURORA_RELIC_RANK,
+  nectarRecovery:e.NECTAR_RECOVERY}));
  const C=context.PetalChronicle,book=C.catalog();
  const chronicle=JSON.parse(JSON.stringify({format:C.FORMAT,activeLimit:C.LIMIT,
   tasks:book.list.length,main:book.list.filter(q=>q.kind==='story').length,side:book.list.filter(q=>q.kind==='side').length,
