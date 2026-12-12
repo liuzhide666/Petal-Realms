@@ -26,6 +26,13 @@ window.tideQA={
   return {zone:game.zone,width:W,wings:!!map.aurora,x:p.x,y:p.y,actual:PetalTide.region(game.zone,p.x,map.aurora?.from)};
  },
  draw(){render();PetalScore.tick(game,true)},
+ equipPreview(){
+  selectedDeck=0;game.slots[0]={t:'soil',r:0};game.p.hp=maxHP();
+  const hp=game.p.hp,preview=loadoutCost('basic@0',0);
+  const cap=maxHP(game.p.level,[{t:'basic',r:0},...game.slots.slice(1)]);
+  const stable=game.p.hp===hp&&game.slots[0].t==='soil';
+  return {hp,cap,preview,stable};
+ },
  capture(){return JSON.stringify({stream:game.random.snapshot(),save:currentSaveSnapshot(),rocks:game.mapData[game.zone].rocks.map(o=>[o.x,o.y,o.r])})},
  ring(){
   const c=F.cast('aurora',game.p,W,game.time);
@@ -128,11 +135,44 @@ try{
  const tabs=await p.locator('.panel-nav button').evaluateAll(a=>a.map(b=>b.dataset.panel));
  assert.equal(tabs.length,14);
  for(const tab of tabs){await panel(p,tab);assert.ok(await p.locator('#panelTitle').innerText());await shot(p,'tab-'+tab)}
+ await panel(p,'codex');
+ const book=p.locator('.tide-specimens');
+ await book.locator('summary').click();
+ report.petals=await book.locator('option').count();
+ for(const key of await book.locator('option').evaluateAll(opts=>opts.map(o=>o.value))){
+  await book.locator('select').selectOption(key);
+  assert.ok(await book.locator('h3').innerText());
+  assert.ok(await book.locator('canvas').evaluate(c=>c.getContext('2d').getImageData(0,0,288,288).data.some(v=>v)));
+ }
+ await book.locator('select').selectOption('prism');
+ await shot(p,'specimen');
  await panel(p,'map');
+ const folio=p.locator('.tide-folio'),title=folio.locator('h3');
+ const initial=await title.innerText(),save=await p.evaluate(()=>tideQA.capture());
+ report.notes=[];
+ await folio.evaluate(e=>e.scrollIntoView({block:'center'}));await shot(p,'folio');
+ for(let i=0;i<13;i++){
+  report.notes.push(await title.innerText());
+  await folio.locator('[aria-label="下一篇"]').click();
+ }
+ assert.equal(new Set(report.notes).size,13);assert.equal(await title.innerText(),initial);
+ await folio.locator('[aria-label="上一篇"]').click();
+ assert.equal(await title.innerText(),report.notes.at(-1));
+ assert.equal(await p.evaluate(()=>tideQA.capture()),save);
  assert.equal(await p.locator('.world-map image').count(),11);
  await p.locator('.world-map text').filter({hasText:'海洋'}).click();
  assert.equal(await p.locator('#panelLayer').isHidden(),true);
+ report.cost=await p.evaluate(()=>tideQA.equipPreview());
+ const {hp,cap,preview,stable}=report.cost;
+ assert.ok(stable&&hp>cap&&preview.includes('从 '+hp+' 降至 '+cap)&&preview.includes('2.5'));
  await p.close();
+ const q=await open(1366,768),play=q.locator('#tidePrelude');
+ await play.click();
+ await q.waitForFunction(()=>{PetalScore.tick({active:false},false);return PetalScore.status().zone==='title'&&PetalScore.status().voices>0});
+ report.title=await q.evaluate(()=>PetalScore.status());assert.equal(report.title.muted,false);
+ await play.click();
+ assert.ok(await q.evaluate(()=>!PetalScore.status().playing&&!PetalTide.prefs.audio));
+ await q.close();
  for(const [w,h] of [[320,568],[390,844],[844,390],[568,320]]){
   const m=await open(w,h,true);await start(m,'reef',true);
   assert.deepEqual(await m.evaluate(()=>tideQA.ring()),[false,false,true,true,true,false]);
@@ -149,7 +189,16 @@ try{
   }));
   assert.ok(bounds.slice(1).every(r=>r[1]<=bounds[0][0]&&r[4]>=44&&r[5]>=44));
   assert.ok(bounds.every(r=>r[0]>=0&&r[1]<=w&&r[2]>=0&&r[3]<=h));
-  await shot(m,'left-'+w);await m.close()
+  await shot(m,'left-'+w);
+  for(const tab of ['map','codex']){
+   await panel(m,tab);
+   if(tab==='codex')await m.locator('.tide-specimens summary').tap();
+   else await m.locator('.tide-folio [aria-label="下一篇"]').tap();
+   await m.locator('.tide-folio').evaluate(e=>e.scrollIntoView({block:'center'}));
+   await shot(m,tab+'-'+w);
+   assert.ok(await m.locator('#panelBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),tab+' '+w);
+  }
+  await m.close()
  }
  const fault=await open(390,844,true,true);await start(fault,'aurora');
  await panel(fault,'settings');await click(fault,'audio');

@@ -257,6 +257,16 @@
     "tide-reef.webp": "12b3c03011784675d8bf224f176d31fe0ad58cbf82a40ba11d292df3876c47a2",
     "tide-slash.webp": "cf2a904ad107e28485062d684eb073037a2fd05a2fdc1c9e848f4474cddca383",
     "tide-spark.webp": "363f5cee869774b86cca5e54194e190bec2b088957ebf8e99dd7f7ee1507a0ac",
-    "tide-star.webp": "a05b2ecfeeeccf2aa5187dbc4475823e9e021590bb6ea3c3d85bbd3c3316f8e7"
+    "tide-star.webp": "a05b2ecfeeeccf2aa5187dbc4475823e9e021590bb6ea3c3d85bbd3c3316f8e7",
+    "tide-folio.webp": "8e613158cf2aacb1ef6236044fe28c82b49d89f445f5223110f42746052490a4"
+  },
+  "folio": {
+    "origin": "Generated for Petal Realms V1.5, 2026-12-12. Project artwork, outside the third-party CC0 groups.",
+    "source": "docs/tide/art/folio-source.png",
+    "sha256": "380b70683d8a5269a063e0b8d305fd0bacf68ae7e961aad2872f6b362d0a093c",
+    "grid": [
+      4,
+      4
+    ]
   }
 }

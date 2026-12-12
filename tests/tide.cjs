@@ -27,3 +27,15 @@ for(const [file,hash] of Object.entries(assets.hashes)){
 }
 assert.ok(assets.audioBytes<350*1024);
 console.log('Flower Tide · 13 art and score profiles, preference isolation, assets and sound budget OK');
+
+// All illustrated entries need an accessible fallback, including both wings.
+assert.deepEqual(Object.keys(box.PetalTide.entries).sort(),zones.slice().sort());
+assert.equal(new Set(Object.values(box.PetalTide.entries).map(row=>row[0])).size,13);
+assert.equal(new Set(Object.values(box.PetalScore.arrangements).map(p=>p.theme)).size,6);
+assert.ok(assets.hashes['tide-folio.webp']);
+assert.match(page.slice(page.indexOf('function drawLoot('),page.indexOf('function drawFlower(')),/PetalTide\?\.icon/);
+assert.ok(page.includes('function loadoutCost('));
+assert.ok(page.includes('id="tidePrelude"'));
+// The pressure path caches the passive body, never the live guardian's warning.
+assert.match(page,/const reuse=framePressure\(\)>=3&&!m\.colossus/);
+assert.match(fs.readFileSync('site/tide.js','utf8'),/crestTiles/);

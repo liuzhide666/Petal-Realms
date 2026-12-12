@@ -465,12 +465,33 @@ function surface(c,z,left,top,w,h,opt,t,from,until){
    }));
    c.drawImage(img,-sx,-sx,sx*2,sx*2);c.restore();
   }
-  if(v%6<3){
+  // Pigment clusters are decorative. Keep the original stroke drawing on low and on decode failure.
+  const specimen=z==='garden'&&k!==0?13:z==='ocean'&&k!==0?14:entries[z][0];
+  let painted=false;
+  if(!opt.low&&v%6<2){
+   const size=124+v%66;
+   at(c,x,y,(k-1)*.24,1,()=>{
+    c.globalAlpha=.72;
+    painted=illustration(c,specimen,0,0,size);
+   })
+  }
+  if(!painted&&v%6<3){
    const im=memo(cache,52,'relic'+z+k,()=>sheet(174,174,g=>at(g,87,87,(k-1)*.42,1.22,()=>relic(g,z,k))));
    const r=(z==='garden'?41:57)+((v>>13)&31);
    c.globalAlpha=z==='garden'?.82:.61;c.drawImage(im,x-r,y-r,r*2,r*2);c.globalAlpha=1;
   }
   if(opt.low||opt.reduced)continue;
+  if(painted){
+   const f=(t*.32+(v%43)/43)%1;
+   if(z==='sewer'||z==='jungle'){
+    oval(c,x+14,y+17+f*22,1.8,3.6,'#d6fff7ac');
+    oval(c,x+14,y+40,3+13*f,1+4*f,null,'rgba(202,255,242,'+(.66*(1-f))+')',1.5)
+   }else if(z==='desert'||z==='ant'){
+    for(let i=0;i<4;i++)oval(c,x-67+f*124,y+36+4*S(i*17+f*8),1+i,1,'#ffe8ae8d',null,1,-.13)
+   }else if(z==='factory'){
+    at(c,x-53,y+32,Math.floor(t*5)*.071,.56,()=>{c.globalAlpha=.51;gear(c,palettes.factory,true)})
+   }
+  }
   const phase=(t*.58+v%53),dx=9*S(phase),dy=16*C(phase*.64);
   if((wind&&k===2)||z==='eclipse'){
    at(c,x+dx,y+dy,-.37,.95,()=>{
@@ -527,6 +548,15 @@ function crown(c,r,t,mode,b){
 function icon(c,t,size,color){
  if(!prefs.models)return false;
  if(['basic','rose','stinger','leaf'].includes(t)){mark(c,t,0,0,size/(t==='basic'?15.8:19));return true}
+ if(t==='prism'||t==='glass'){
+  at(c,0,0,t==='prism'?.24:0,size/20,()=>{
+   path(c,'M-15 -6L-4 -20L12 -11L15 5L3 20L-11 10Z',color,'#293750',1.8);
+   path(c,'M-15 -6L-4 -20L0 -4L-11 10Z','#ffffffa3');
+   path(c,'M0 -4L15 5L3 20L-11 10Z','#46307855');
+   path(c,'M-4 -20L0 -4L3 19M-15 -6L0 -4L12 -11',null,'#fffcea',1.3);
+   if(t==='prism'){path(c,'M-11 9L3 18L12 5',null,'#76ecdb',2);path(c,'M-11 7L2 15L12 3',null,'#fff3af',1.8)}
+  });return true
+ }
  if(!['windScale','lotusMirror','tideNeedle','starpetal','nectar','lightning'].includes(t))return false;
  at(c,0,0,-.12,size/18,()=>{
   if(t==='starpetal'||t==='lotusMirror'){
@@ -588,6 +618,65 @@ function creature(c,m,hit,time,still){
  if(m.hit>0)oval(c,0,0,27,27,'#fffce567');
  c.restore();return true;
 }
+// Applied after the animated body, in the same local coordinates as its collider.
+// Only the real protection/weakness windows move the two shell halves.
+const crests={
+ guardianGarden:['#733e30','#b3493d','#f5bb68','sprout'],
+ guardianOcean:['#563140','#c06166','#ffcf9a','reef'],
+ guardianDesert:['#613a23','#c37a30','#ffe7a0','sand'],
+ guardianJungle:['#204433','#569863','#cfe891','leaf'],
+ guardianHel:['#311e2e','#62404a','#ff9650','lava'],
+ guardianAnt:['#532920','#874832','#ffc169','amber'],
+ guardianSewer:['#382c4e','#715373','#eac5a3','coil'],
+ guardianFactory:['#223846','#467375','#e8bd72','brass'],
+ canopyWarden:['#412e27','#865936','#ecc479','bark'],
+ tideWarden:['#134151','#398288','#ddf7ca','coral'],
+ eclipsePrime:['#342047','#654681','#f6d7a7','orbit']
+};
+const crestTiles=new Map();
+function crest(c,m,shape,t){
+ const p=crests[m.t];if(!prefs.models||!p)return;
+ const [edge,mid,rim,kind]=p,e=m.encounter;
+ const open=e?.phase===2&&e.openUntil>t;
+ const sealed=e?.phase===2&&e.index!==0&&!open&&!e.primed&&t>=e.announceUntil;
+ // Geometry is fixed for each species and phase. Keep the phase decision live.
+ const tile=memo(crestTiles,33,m.t+(open?'o':sealed?'s':'n'),()=>sheet(192,152,g=>{
+  g.translate(96,76);g.scale(1.6,1.6);paintCrest(g,edge,mid,rim,kind,open,sealed)
+ }));
+ c.drawImage(tile,-shape.rx*2,-shape.ry*19/12,shape.rx*4,shape.ry*19/6);
+}
+function paintCrest(c,edge,mid,rim,kind,open,sealed){
+ for(const side of [-1,1]){
+  c.save();c.scale(side,1);
+  at(c,open?21:sealed?11:16,1,open?.52:-.13,1,()=>{
+   if(kind==='leaf'||kind==='sprout'||kind==='sand'||kind==='lava'){
+    const shape=kind==='leaf'?'M-7 9Q-13 -13 17 -24Q21 -6 7 9L-1 15Z':
+     kind==='sprout'?'M-8 15Q-15 -11 4 -9L14 -23L13 -4Q20 9 -8 15Z':
+     kind==='sand'?'M-9 12L-6 -12L9 -17L16 -3L6 15Z':'M-7 14L-12 -5L-4 -19L3 -9L9 -24L14 -2L8 9Z';
+    path(c,shape,mid,edge,2);path(c,'M-5 10L1 -3L9 -11M1 -3L0 -8M-2 5L7 1',null,rim,1.7);
+   }else if(kind==='reef'||kind==='coral'){
+    for(let i=0;i<4;i++)at(c,0,6,i*.43-.46,1,()=>{
+     path(c,'M-4 2Q-9 -20 0 -25Q8 -20 4 2Z',mid,edge,1.4);
+     path(c,'M0 -19V-3',null,rim,1.4)
+    });
+    if(side===1)for(const [x,y,r] of [[6,-9,6],[1,-4,4],[11,-2,4],[-4,-12,3]]){
+     oval(c,x,y,r,r*.85,rim,edge,1);oval(c,x+1,y,r*.44,r*.35,edge)
+    }
+   }else if(kind==='brass'||kind==='orbit'){
+    if(kind==='brass')at(c,0,0,0,.43,()=>gear(c,palettes.factory,false));
+    else{oval(c,0,0,9,17,mid,edge,2,.36);oval(c,0,0,15,7,null,rim,2,-.54);oval(c,0,-3,4,4,rim)}
+   }else{
+    oval(c,0,0,12,15,mid,edge,2,-.3);
+    if(kind==='amber')path(c,'M-7 -3L2 -12L8 -4L4 9L-6 5Z',rim,edge,1.4);
+    else for(let j=1;j<=3;j++)oval(c,2-j,2,2.9*j,4*j,null,j===2?edge:rim,1.25,-.3);
+    if(kind==='bark')at(c,-5,-9,-.39,.68,()=>blade(c,'#a4bc63',edge,'#fff1b5'));
+    if(kind==='coil')path(c,'M-7 10Q17 18 13 -8L10 -16',null,rim,2)
+   }
+  });c.restore()
+ }
+ if(sealed)path(c,'M-10 -9H10V1L0 12L-10 1Z',edge,rim,2);
+ if(open)path(c,'M0 -12L4 -4L12 0L4 4L0 12L-4 4L-12 0L-4 -4Z','#ffecad',edge,2);
+}
 function hatching(c,cast){
  if(!prefs.fx)return;
  c.save();c.setLineDash([]);c.beginPath();
@@ -602,6 +691,12 @@ function hatching(c,cast){
 function adorn(c,e,q,{low,reduced}){
  if(!prefs.fx||low)return;
  const type=e.type,r=e.radius;
+ if(e.resonant&&r>0&&type!=='lightning'){
+  for(let j=0;j<4;j++)at(c,0,0,j*PI/2+(reduced?.5:.5+.68*q),r/110,()=>{
+   path(c,'M-12 -83Q-6 -101 0 -102Q6 -101 12 -83L0 -89Z','#ffe7a9','#544266',1.4);
+   path(c,'M-18 -84Q-32 -73 -39 -76M18 -84Q32 -73 39 -76',null,'#b5f8ec',2)
+  })
+ }
  if(type==='storm'){
   if(reduced)return;
   const sprites={slash:asset('slash'),star:asset('star'),magic:asset('magic')};
@@ -661,9 +756,70 @@ function navigation(nav,modal){
  const item=all[index];
  if(item)nav.scrollLeft=Math.max(0,item.offsetLeft-nav.offsetLeft-nav.clientWidth*.4);
 }
-function atlas(root,zones){
+// Index in the 4x4 gouache atlas, region, object, field note, musical cue.
+// The notebook only changes its own page. It cannot grant travel or discovery.
+const entries=Object.freeze({
+ garden:[0,'花园','一角春天','瓷沿的蓝花缺了一瓣。雨停时，酢浆草把一片叶子搭在了缺口上。','露铃初晴 · 钢琴'],
+ ocean:[1,'海洋','潮水的回信','白瓷上也有那朵蓝花。藤壶在旧缺口里搭了家，浪来时，花就完整了一瞬。','礁石回声 · 竖琴'],
+ desert:[2,'沙漠','朝西的罐口','半只陶罐接住了整夜的风。罐口迎风的一边磨成了白色，背风处留着一捧细沙。','埋在土里的钟 · 拨弦'],
+ jungle:[3,'丛林','叶间小雨','林外早已放晴。雨珠从一层叶尖跳到下一层，最后落进姜花的红盏。','叶脉之上 · 木音'],
+ hel:[4,'地狱','慢慢冷下来的山','琉璃般的岩面映着一点橙光。细小的脆响过去，裂口又暗了一寸。','缺了一角的星盘 · 低音'],
+ ant:[5,'蚁穴','种壳摇篮','蚁群在空种壳里铺了细沙。睡得最熟的那几粒，明天就要长出脚了。','埋在土里的钟 · 短奏'],
+ sewer:[6,'下水道','水位退到这里','弯管的铜绿下留着一圈白盐。蕨叶刚好长到上次水涨的位置。','埋在土里的钟 · 滴水回声'],
+ factory:[7,'工厂','空了一拍','传动带经过缺齿处，车间有一瞬安静。听久了，才知道每一次停顿都在同一个地方。','埋在土里的钟 · 偏拍'],
+ canopy:[8,'云脊冠层','一封没有地址的信','风把丝带缠在断枝上，白羽倒一直没飞走。从这里往下看，云影在叶子背面。','叶脉之上 · 远钟'],
+ blacktide:[9,'黑潮深域','船肋上的花','缆绳还拴得很紧。木梁早已沉入深水，绳结上却开出一小簇蓝绿的海葵。','礁石回声 · 低八度'],
+ eclipse:[10,'星蚀裂境','最后一颗星','黄铜环上缺了一角。透过缺口，恰好能看见紫晶深处倒映的星星。','缺了一角的星盘 · 钟琴'],
+ aurora:[11,'极光花境','逆风的一朵','晶叶都倒向一边，只有一朵淡紫的小花朝着风来的方向张开。','露铃初晴 · 长音'],
+ reef:[12,'镜潮礁域','珊瑚的年轮','珊瑚扇下压着一枚螺壳。把目光沿着壳纹绕回去，就到了潮水最安静的地方。','礁石回声 · 断奏']
+});
+function illustration(c,id,x,y,w){
+ const im=asset('folio');
+ if(!im?.naturalWidth)return false;
+ const side=im.naturalWidth/4;
+ c.drawImage(im,id%4*side+1,Math.floor(id/4)*side+1,side-2,side-2,x-w/2,y-w/2,w,w);
+ return true;
+}
+function fieldNotes(svg,here){
+ const data=Object.values(entries),box=document.createElement('section');
+ box.className='tide-folio';box.setAttribute('aria-label','沿途手记');
+ box.innerHTML='<button type="button" aria-label="上一篇">‹</button><div class="tide-plate" aria-hidden="true"></div><div aria-live="polite"><small></small><h3></h3><p></p></div><button type="button" aria-label="下一篇">›</button>';
+ let n=entries[here]?.[0]??0;
+ const paint=()=>{
+  const [id,zone,title,copy,music]=data[n];
+  const style=box.children[1].style;
+  style.backgroundPosition=(id%4*100/3)+'% '+(Math.floor(id/4)*100/3)+'%';
+  box.querySelector('small').textContent=String(n+1).padStart(2,'0')+' / 13　'+zone+'　·　'+music;
+  box.querySelector('h3').textContent=title;
+  box.querySelector('p').textContent=copy;
+ };
+ box.firstElementChild.onclick=()=>{n=(n+data.length-1)%data.length;paint()};
+ box.lastElementChild.onclick=()=>{n=(n+1)%data.length;paint()};
+ paint();svg.after(box);
+}
+// An optional specimen page uses the same family and quality-zero icon as combat.
+function specimens(root,pets,mobs){
+ if(!prefs.ui)return;
+ const fold=document.createElement('details');fold.className='tide-specimens';
+ fold.innerHTML='<summary>花瓣标本册 · '+Object.keys(pets).length+' 种</summary><label>查看标本 <select aria-label="选择花瓣标本"></select></label><article class="tide-folio"><canvas width="288" height="288" aria-hidden="true"></canvas><div aria-live="polite"><small></small><h3></h3><p></p><p></p></div></article>';
+ const select=fold.querySelector('select'),canvas=fold.querySelector('canvas'),c=canvas.getContext('2d');
+ for(const [key,d] of Object.entries(pets))select.add(new Option(d.name,key));
+ function paint(){
+  const key=select.value,d=pets[key];
+  c.clearRect(0,0,288,288);
+  at(c,144,144,0,1,()=>{if(!icon(c,key,101,d.color))globalThis.PetalArt.fieldPetal(c,key,101,d.color,ink)});
+  fold.querySelector('small').textContent='花瓣标本　/　'+String(select.selectedIndex+1).padStart(2,'0');
+  fold.querySelector('h3').textContent=d.name;
+  fold.querySelector('p').textContent=d.desc;
+  const names=Object.values(mobs).filter(m=>m.drop?.includes(key)).map(m=>m.name);
+  fold.querySelector('p:last-child').textContent=names.length?'掉落目录 · '+names.join('、'):'请查阅配方与奖励。';
+ }
+ select.onchange=paint;fold.ontoggle=()=>{if(fold.open)paint()};root.prepend(fold);
+}
+function atlas(root,zones,here){
  if(!prefs.ui)return;
  const svg=root.querySelector('.world-map');if(!svg)return;
+ fieldNotes(svg,here);
  const labels=svg.querySelectorAll('text');
  for(const [i,[z]] of zones.entries()){
   const label=labels[i],circle=label?.previousElementSibling,button=root.querySelector('button[data-nav="'+z+'"]');
@@ -682,5 +838,5 @@ function atlas(root,zones){
   }
  }
 }
-globalThis.PetalTide=Object.freeze({atlas,navigation,prefs,palettes,world,region,rock,crown,icon,creature,hatching,adorn,settings});
+globalThis.PetalTide=Object.freeze({atlas,entries,specimens,crest,navigation,prefs,palettes,world,region,rock,crown,icon,creature,hatching,adorn,settings});
 })();
