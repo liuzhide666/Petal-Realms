@@ -173,3 +173,7 @@ body[data-tide=on] #panelBody #petalWorkbench button{min-height:44px;white-space
  body[data-tide=on] #gate .brand-panel h1{letter-spacing:.07em;font-size:24px}
  body[data-tide=on] #gate .brand-panel h1 span{font-size:16px;letter-spacing:.1em}
 }
+/* Keep the first dialog crisp. Avoid composing and blurring an entire second UI below it. */
+body[data-tide=on]:has(#welcomeDialog[open]) #gate-inner{display:none}
+body[data-tide=on] #welcomeDialog::backdrop{backdrop-filter:none;background:linear-gradient(150deg,#132c21bd,#102e2880 55%,#142822ab)}
+body[data-tide=on]:has(#welcomeDialog[open]) #gate{background-color:#243c30}
