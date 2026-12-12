@@ -110,6 +110,7 @@ function draw(c,e,time,{low=false,reduced=false}={}){
   c.beginPath();c.arc(e.field.x,e.field.y,e.field.radius,0,TAU);c.clip();
  }
  c.translate(e.x,e.y);c.globalAlpha=(1-q)*.90;c.lineCap='round';
+ globalThis.PetalTide?.adorn(c,e,q,options);
  if(e.type==='petals')petalBurst(c,e.radius,q,{low,reduced});
  else if(e.type==='lightning')bolt(c,e,q,{low,reduced});
  else if(e.type==='auroraImpact')auroraImpact(c,e,q,options);

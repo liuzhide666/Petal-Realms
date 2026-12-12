@@ -1,0 +1,272 @@
+{
+  "dated": "2026-12-12",
+  "scope": "Source references from the V1.4 field kit. CC0 covers the listed third-party source assets only. The two garden and reef plates were generated for Petal Realms. The arrangements, interface and procedural art are project work.",
+  "license": "CC0-1.0",
+  "terms": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "groups": [
+    {
+      "name": "Kenney / Particle Pack",
+      "url": "https://kenney.nl/assets/particle-pack",
+      "source": "https://opengameart.org/sites/default/files/kenney_particlePack.zip",
+      "license_evidence": "docs/tide/particles-license.txt",
+      "files": [
+        {
+          "kit": "media/magic_03.png",
+          "original": "PNG/magic_03.png",
+          "sha256": "d6d41342a586c223c057d0f4000725e639787d31d8ec9ec72c58948b58177c75",
+          "bytes": 43622
+        },
+        {
+          "kit": "media/slash_02.png",
+          "original": "PNG/slash_02.png",
+          "sha256": "4c226fe5bcc428ad8859f49832c1a933e31450dc0bafca8ab33610d15d3ea876",
+          "bytes": 28122
+        },
+        {
+          "kit": "media/spark_03.png",
+          "original": "PNG/spark_03.png",
+          "sha256": "89c6159f0a532c3d2409e20e36f9885435ceaa42817da40f5f37112527ffd869",
+          "bytes": 72740
+        },
+        {
+          "kit": "media/star_05.png",
+          "original": "PNG/star_05.png",
+          "sha256": "3c017dd5e0d6f81b6a18ca5541de30216398aaaec1929cbfbf235497a5eb91aa",
+          "bytes": 39630
+        }
+      ],
+      "archive_sha256": "163b839ba7f62f8a420da93a62beaa80013588d5d6b1eb30841e1a553635ad70"
+    },
+    {
+      "name": "Kenney / Interface Sounds",
+      "url": "https://kenney.nl/assets/interface-sounds",
+      "source": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "license_evidence": "docs/tide/interface-license.txt",
+      "files": [
+        {
+          "kit": "source/raw/Audio/click_002.ogg",
+          "original": "Audio/click_002.ogg",
+          "sha256": "adcd1f4adc35f1b41bc1b5bbefeff7aa44f2f3f0d96d3199b544140c7c1e761c",
+          "bytes": 4275
+        },
+        {
+          "kit": "source/raw/Audio/pluck_001.ogg",
+          "original": "Audio/pluck_001.ogg",
+          "sha256": "be97ec4893a02d6eccfb678daa76c83e34cb2583b834ec2593d2641def739fa4",
+          "bytes": 6317
+        },
+        {
+          "kit": "source/raw/Audio/drop_003.ogg",
+          "original": "Audio/drop_003.ogg",
+          "sha256": "43d086d50f90493a98cd2e09aa6dbf150d164f1578e1ec768d21cb185571ad87",
+          "bytes": 6288
+        },
+        {
+          "kit": "source/raw/Audio/glass_004.ogg",
+          "original": "Audio/glass_004.ogg",
+          "sha256": "2379b58f953e3d86982aa8cddcae763022c6258e9820171bf905ce58b4e97766",
+          "bytes": 8323
+        },
+        {
+          "kit": "source/raw/Audio/select_001.ogg",
+          "original": "Audio/select_001.ogg",
+          "sha256": "aec0c31ea934a35936ae0d2ab8fac8123c93aa5647f935853a58dbaf90278b7a",
+          "bytes": 5468
+        }
+      ],
+      "archive_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232"
+    },
+    {
+      "name": "ambientCG / Paper 001",
+      "url": "https://ambientcg.com/view?id=Paper001",
+      "source": "https://ambientcg.com/get?file=Paper001_1K-JPG.zip",
+      "license_evidence": "https://docs.ambientcg.com/license/",
+      "files": [
+        {
+          "kit": "media/paper.jpg",
+          "original": "Paper001_1K-JPG_Color.jpg",
+          "sha256": "e8db6f5b91f7882f4711ab5b2dc5c2e91f822d4f80a7d0081991532cf5cd9b9a",
+          "bytes": 398173
+        }
+      ],
+      "archive_sha256": "5be094ffad8a6343ed96ec728e6eda3d84ae542cd2b16c32bc2ad67bb57a0013"
+    },
+    {
+      "name": "Poly Haven / Book Pattern",
+      "url": "https://polyhaven.com/a/book_pattern",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/book_pattern/book_pattern_col1_1k.jpg",
+      "license_evidence": "https://polyhaven.com/license",
+      "files": [
+        {
+          "kit": "media/book.jpg",
+          "original": "book_pattern_col1_1k.jpg",
+          "sha256": "30661c007bd43e5fda5c11a8edb49e0949e19b1b55fdbe3baf7139fb3a0f8a70",
+          "bytes": 357132
+        }
+      ]
+    },
+    {
+      "name": "Versilian Studios / VSCO 2 Community Edition",
+      "url": "https://versilian-studios.com/vsco-community/",
+      "source": "https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e",
+      "license_evidence": "docs/tide/VSCO-LICENSE.txt",
+      "files": [
+        {
+          "kit": "source/raw/UR1_C2_pp_RR1.wav",
+          "original": "Keys/Upright Nr1/UR1_C2_pp_RR1.wav",
+          "sha256": "965d05d098e65226bfebbfff2951aa649d527c4a90545e6437e8ced9d703de08",
+          "bytes": 1866674,
+          "git_blob": "aad159499f633ad8f5b5f1679ffd00e8c9077085"
+        },
+        {
+          "kit": "source/raw/UR1_G2_pp_RR1.wav",
+          "original": "Keys/Upright Nr1/UR1_G2_pp_RR1.wav",
+          "sha256": "3ac70e5610a9fd33e0b5512fdd29a29e2d4abeecea7edda53644cab5a16a6aa8",
+          "bytes": 2302416,
+          "git_blob": "06820c56e752e1e6a5f7dbe0da3bc87c9ff461a5"
+        },
+        {
+          "kit": "source/raw/UR1_C3_pp_RR1.wav",
+          "original": "Keys/Upright Nr1/UR1_C3_pp_RR1.wav",
+          "sha256": "2fbe80d44b96c24980762eb805594cff6b84a5b4ed06ddfed70a8f8c692b856f",
+          "bytes": 1252962,
+          "git_blob": "b9b046afcfb96255f219242cf1eaaa96c6c18435"
+        },
+        {
+          "kit": "source/raw/UR1_G3_pp_RR1.wav",
+          "original": "Keys/Upright Nr1/UR1_G3_pp_RR1.wav",
+          "sha256": "328f35968d8c52f854baae364529e41d4b1eeffc3c42de6fefe506617ddb4e88",
+          "bytes": 1805230,
+          "git_blob": "33c8b7e4ecd74b38ce5d31b4ce610a01ff6dde9f"
+        },
+        {
+          "kit": "source/raw/UR1_C4_pp_RR1.wav",
+          "original": "Keys/Upright Nr1/UR1_C4_pp_RR1.wav",
+          "sha256": "0354bf405b644eb16b0d1223e304de93b4abef4e2191c552665563784d40f1ea",
+          "bytes": 1948154,
+          "git_blob": "a5a8d82859df78cfd1c4ffdedd1b9b8ac209d6d4"
+        },
+        {
+          "kit": "source/raw/UR1_G4_pp_RR1.wav",
+          "original": "Keys/Upright Nr1/UR1_G4_pp_RR1.wav",
+          "sha256": "23c25a7d2757a0aaca9292b6e9a9197223fd34a946dc4fa19883fda1f7bed9a2",
+          "bytes": 1840722,
+          "git_blob": "d4f2fb2465ddb686035519575bdd29e684ae40f6"
+        },
+        {
+          "kit": "source/raw/UR1_C5_pp_RR1.wav",
+          "original": "Keys/Upright Nr1/UR1_C5_pp_RR1.wav",
+          "sha256": "e0d5353f67afe55e4d6d49253651f2a8aa0c456603f538175e103769e1e1e73c",
+          "bytes": 1573878,
+          "git_blob": "b18f8dd3cfc2115befe960866a646d80c5c078ee"
+        },
+        {
+          "kit": "source/raw/UR1_G5_pp_RR1.wav",
+          "original": "Keys/Upright Nr1/UR1_G5_pp_RR1.wav",
+          "sha256": "6006fc831f64d3f459825d58d5a51474ba77d59a009bd8282788abb410f7c174",
+          "bytes": 1531990,
+          "git_blob": "d11b161a1d509ecb76953ceac32b246855268148"
+        },
+        {
+          "kit": "source/raw/UR1_C6_pp_RR1.wav",
+          "original": "Keys/Upright Nr1/UR1_C6_pp_RR1.wav",
+          "sha256": "d5c574169167c0a3186bda3a3c721073c4b5435d58357285182e09e18f957ea8",
+          "bytes": 1019544,
+          "git_blob": "baaa90c2bb98c0b070013aec41a953803e0adf08"
+        },
+        {
+          "kit": "source/raw/KSHarp_G3_mf.wav",
+          "original": "Strings/Harp/KSHarp_G3_mf.wav",
+          "sha256": "62600eb1b37bc2829ca65351f7ca7e506c9ae472abd5bea0765a8b8fa7df2772",
+          "bytes": 1806874,
+          "git_blob": "a2f7fcc2bce81d039d9c0c529a94159f589f36e1"
+        },
+        {
+          "kit": "source/raw/KSHarp_B3_mf.wav",
+          "original": "Strings/Harp/KSHarp_B3_mf.wav",
+          "sha256": "f6f71be8c640822ef48a448b245585659acdfcc7ed5774e10f37be2fc02fcab4",
+          "bytes": 1981130,
+          "git_blob": "8d06cd55bc871d19f25a2bb1b56c7a567aabbc6b"
+        },
+        {
+          "kit": "source/raw/KSHarp_D4_mf.wav",
+          "original": "Strings/Harp/KSHarp_D4_mf.wav",
+          "sha256": "ebfde8aab4411019e37e3426f4dd88d6a52a38c2d0261d7f10ec63d8ff584dc7",
+          "bytes": 1921690,
+          "git_blob": "342eec5072e2c0a7fb7cb03b6f5b46d84ed6ac69"
+        },
+        {
+          "kit": "source/raw/KSHarp_F4_mf.wav",
+          "original": "Strings/Harp/KSHarp_F4_mf.wav",
+          "sha256": "db27ebbb37334c10e06f2ae63f4d9ff555e4d11704fcc6f0bcf503863867e577",
+          "bytes": 1913498,
+          "git_blob": "a1966639b165b623ac533270d616814cbc5389ef"
+        },
+        {
+          "kit": "source/raw/KSHarp_A4_mf.wav",
+          "original": "Strings/Harp/KSHarp_A4_mf.wav",
+          "sha256": "3665f3975cad4a33f46784aa4f896f4b4319ba2b7831e892d975bc38c9f09f23",
+          "bytes": 2143618,
+          "git_blob": "acbece38a84e886cb5516e0f29d6ff5d38900fe1"
+        },
+        {
+          "kit": "source/raw/KSHarp_C5_mf.wav",
+          "original": "Strings/Harp/KSHarp_C5_mf.wav",
+          "sha256": "7c8b862f6fd3f1442ed87537af976d84bda8c05a5b4900e8907d570b5202a517",
+          "bytes": 1237142,
+          "git_blob": "748b4b1366616972c2a22e81fc48a86178801c45"
+        },
+        {
+          "kit": "source/raw/KSHarp_E5_mf.wav",
+          "original": "Strings/Harp/KSHarp_E5_mf.wav",
+          "sha256": "95dd9ddb0bd15bee7687906e00f25aafcaa43020cc9501f0e8b6cabf0e9a53ec",
+          "bytes": 1171586,
+          "git_blob": "20675907d698db011d0c8bc72cf9af4e7a1ac971"
+        },
+        {
+          "kit": "source/raw/KSHarp_G5_mf.wav",
+          "original": "Strings/Harp/KSHarp_G5_mf.wav",
+          "sha256": "f2004dfc617997fbabc6f849add2af06f4f859361c44a8fca0f993dc7f999540",
+          "bytes": 1049778,
+          "git_blob": "8e3593345c95368ae9d74591c1046d21de6a8e60"
+        },
+        {
+          "kit": "source/raw/glock_medium_G4.wav",
+          "original": "Percussion/Glock/glock_medium_G4.wav",
+          "sha256": "6c4649b13e24fa01e4634edad8fe8edf18aef33facc5d49fe53097b376bac4da",
+          "bytes": 1271310,
+          "git_blob": "a7d9ca6c68e4c56327d83f0653ee3e16e4810265"
+        },
+        {
+          "kit": "source/raw/Tamb1-Shake_v1_rr1_Sum.wav",
+          "original": "Percussion/Tamb1-Shake_v1_rr1_Sum.wav",
+          "sha256": "b1d75eb17eef1ee45b5d31a8b185da34bfc682b83d2d283bd5ba94a0e1f0a670",
+          "bytes": 258948,
+          "git_blob": "81fe6eb985f6aa698843375933a326f6a8134876"
+        }
+      ]
+    }
+  ],
+  "audioBytes": 318644,
+  "hashes": {
+    "tide-bank.mp3": "29fd997a9ff98ad5d2bfa4d9f774a356bb733e0741ed15020459eeedc1403f73",
+    "tide-book.webp": "dc88aa84ad7c43c1f26dea6ce9d6b3e594c804fab88f98097289c3efc14c3c40",
+    "tide-garden.webp": "c9ceec0f2b72d6de0efdf1d4d9884073d0ae0dcf5cab57ca33166dbc73dc599c",
+    "tide-magic.webp": "4d6d8d9013f4d5d496dca9d9e143056557fc77bd14a48c34db89c56991b4f609",
+    "tide-paper.webp": "2c710c2869c0a82fa31892e0c3b997d80cedb18a1fed62152cd1bbb8db7e3c9e",
+    "tide-reef.webp": "12b3c03011784675d8bf224f176d31fe0ad58cbf82a40ba11d292df3876c47a2",
+    "tide-slash.webp": "cf2a904ad107e28485062d684eb073037a2fd05a2fdc1c9e848f4474cddca383",
+    "tide-spark.webp": "363f5cee869774b86cca5e54194e190bec2b088957ebf8e99dd7f7ee1507a0ac",
+    "tide-star.webp": "a05b2ecfeeeccf2aa5187dbc4475823e9e021590bb6ea3c3d85bbd3c3316f8e7",
+    "tide-folio.webp": "8e613158cf2aacb1ef6236044fe28c82b49d89f445f5223110f42746052490a4"
+  },
+  "folio": {
+    "origin": "Generated for Petal Realms V1.5, 2026-12-12. Project artwork, outside the third-party CC0 groups.",
+    "source": "docs/tide/art/folio-source.png",
+    "sha256": "380b70683d8a5269a063e0b8d305fd0bacf68ae7e961aad2872f6b362d0a093c",
+    "grid": [
+      4,
+      4
+    ]
+  }
+}

@@ -54,3 +54,12 @@
 
 /route-challenges.css
   Cache-Control: no-cache, must-revalidate
+
+/tide.js
+  Cache-Control: no-cache, must-revalidate
+
+/score.js
+  Cache-Control: no-cache, must-revalidate
+
+/tide.css
+  Cache-Control: no-cache, must-revalidate

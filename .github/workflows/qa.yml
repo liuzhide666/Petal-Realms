@@ -21,6 +21,7 @@ jobs:
           node tests/v515_rules.cjs
           node tests/v516_workshop.cjs
           node tests/v518_field.cjs
+          node tests/tide.cjs
           node tests/standard_catalog.cjs
       - name: Syntax and public-key safety
         run: node tests/js_syntax.cjs
@@ -126,6 +127,7 @@ jobs:
           node tests/browser_encounter_receipts.mjs
           node tests/browser_return_trial.mjs
           node tests/browser_aurora_expedition.mjs
+          node tests/browser_tide.mjs
           node tests/browser_journey.mjs
           node tests/browser_frontier.mjs
           node tests/verify_v110_browser.mjs
