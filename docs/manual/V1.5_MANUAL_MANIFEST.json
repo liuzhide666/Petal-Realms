@@ -1,0 +1,75 @@
+{
+  "version": "1.5.0",
+  "date": "2026-12-12",
+  "historicalPages": 354,
+  "guidePages": 10,
+  "engineeringPages": 7,
+  "completePages": 372,
+  "retainedHistoricalTextAndDrawingStreams": true,
+  "baselineSha256": "d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4",
+  "catalogSha256": "36ffdc1449506c1ad5e718e68b2fad1adb8200b722c86bb067078c7e9398cf34",
+  "runtimeBundleSha256": "0d3230b86e77444b562ccaa07be45352acaab659526f990783f6dc29974737e0",
+  "runtimeFiles": {
+    "docs/standard/V5.22_JOURNEY.md": "8b9c769e60cf703af8c7bcfd434fd4679ba3bacbcce41970153c1c2f4d0338d8",
+    "docs/standard/V5.23_FRONTIER.md": "c27d6b0ad449522fbabf61874952bfb19b66568498b2db65e6aaeddcd12c0c41",
+    "docs/standard/V5.24_CHRONICLE.md": "0c744760b9d527c0123529d5c7a3e9b9fe932ab702c5e4de7da7f0147880a24b",
+    "docs/standard/mechanisms.json": "57c5149420c8dc4f1bd61d8e39265d5c9c4e069fa781f0517fd0048b84b43c60",
+    "docs/standard/ruleset.json": "f1cf9f50571f47d7df8a8630e9f1df5268dbd6717c728367037483221c0c7e89",
+    "functions/api/[[path]].js": "30a9c6b2584fc50e569881b205fb57c62bb11c2c1cb7e10f56598bd4564119da",
+    "package-lock.json": "bbe9a3e5a688ab5d3d81e5f5cec4eb751436877741d3f9d8fd71e268d0140eeb",
+    "package.json": "b27eed3dc6782ad1425d7b24b12c615460ff1b8cf1b4b92486543692ceeee2b8",
+    "site/_headers": "c9c7feb9b0ac7ae00a72adc2a4b267e3840bfad922d7de6727bf94d2b2f07374",
+    "site/art.js": "7e08cf7ba93478d6d393dc326a0c3c70f909c7f3023a31511b6280b44d73ce9e",
+    "site/chronicle-content.js": "f6c9f3898c9d41a747854a226ca5cb89caa6ff2bf9f580bbf56bccf61aba5f16",
+    "site/chronicle-ui.js": "a337a2d6ef8b2fd284bba5a1778ae2d8507afd76589dd3b4592f8424133ba441",
+    "site/chronicle.css": "067ba74c03f977471b726694b01c16c560b9fa3e0a7788849782c52fd1729b04",
+    "site/chronicle.js": "e62268dac46cd563392fadc92fb0614c0fe5ca2ce1a0d6cf36142b86b85aeed3",
+    "site/combat-visuals.js": "4b79875181d643f8d13e57396f4580589a26b4a3aedfe1c9b55dbdba2c161fac",
+    "site/effects.js": "d121da405682f2b0865cd8f86a45def195f5a5388ba0c24dcff56edfaadbbd23",
+    "site/encounter-record.js": "849a16c6afac77d6d8fa64f18fac68e7259bb1dff136b7b0ab83789f8be9ef41",
+    "site/expansion.js": "29d1d359edf9662d861c2bf9629cfe0669968c728c131be4c2882e8ea1160c2c",
+    "site/feedback.css": "bc91bfca27659a94b6c6c9c2c1a282751e1cd10e2fa48c05af1ebcb0fb91cdb1",
+    "site/feedback.js": "c963d1baab7476b00706c163d176627a4163661a1e09c2bc56fe34663af39cfd",
+    "site/frontier-world.js": "04770df2188b5294baec88ba72dc1efe4bf4ed4e2acfe8bf39c2aeb164108d81",
+    "site/frontier.js": "efe9457025e7a6eca817a7266149f1ca218f21fc555e03d09407378e34f48e19",
+    "site/index.html": "891975a2ecb7d721d26117ab8bcd1d500dcbd6bfa455296d09a717f6b6ac8ae0",
+    "site/interface.js": "57a439ee330d0cefc58b39189b2500e0b5753c2e129634a6a34f73ee007a5a41",
+    "site/journey.js": "bf06e1890d66aede33f7605224a4602438c7052bba1a1213c7923752dd6999af",
+    "site/release.json": "ac383b5304676d73e654bc8a307f815210872678452b19bd6bc82e1ce7ea5f55",
+    "site/return-trial.js": "fd0dee311a97ae272424ac5e366ecac230730626a23407d91b36eab045d61d9b",
+    "site/route-challenges.css": "8f9904b55f4f8502fb575358cf4826271a006b937f2ed4298669575f2817f7cb",
+    "site/route-challenges.js": "fddc02fef4b5d565590432348cd53f17520c27275fdec9051fd3162dc88ec3c9",
+    "site/rules.js": "a46fc233c3b5b16e4a05518d7cf80d4b4e41cff781bb252d210163c1a151452e",
+    "site/save-store.js": "aef1b1f055c5588410932f7f2e470fcf59c8975cfbb0ff9b13c4d9a9e67e25f4",
+    "site/score.js": "6073178eeee4793441479cf5f728085cc526e560b32c060dafad5985d7296ad4",
+    "site/tide-assets.json": "0717e30b41fd3bbcaafc3dd63bafde3438793a9277e666d8d3f1aec7ab2886f0",
+    "site/tide.css": "1a80c08340f3c310a391670c513502ecc1de085b3fd30a2cf8d8a0b1f52351c5",
+    "site/tide.js": "c6840181a4a964b05bee4f25a4d6c505083ee3a159239e195ba6dda4aae0f8d6",
+    "site/trials.js": "532f6fc0d9792e90bded0505176756af360553a99abc93ff9993f60b46a65872",
+    "site/workshop.js": "7d6083bdf915809c1961ccfca5d22dcf43fde10657828b867f630ab1126fec2f",
+    "wrangler.jsonc": "8c1ecd2fb0e760a66abdb01c8e72145ab259c0146f6e5e8842a64fc411ea7d5f"
+  },
+  "fonts": {
+    "NotoSansCJKsc-Regular.otf": {
+      "file": "NotoSansCJK-Regular.ttc",
+      "sha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a",
+      "index": 2
+    },
+    "NotoSerifCJKsc-Regular.otf": {
+      "file": "NotoSerifCJK-Regular.ttc",
+      "sha256": "5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d",
+      "index": 2
+    }
+  },
+  "latinFontSha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
+  "pdfs": {
+    "Petal_Realms_Handbook.pdf": {
+      "bytes": 3139722,
+      "sha256": "3b71bb03239aabcd9787a4331f3f7f6b734ba00d7231d0c356e39931c52709b5"
+    },
+    "Petal_Realms_Player_Guide.pdf": {
+      "bytes": 1050344,
+      "sha256": "72c4a9c4e718d6ab3c71bca965c174dcd933ec245d83cb9c8057e054156f2a13"
+    }
+  }
+}

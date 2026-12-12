@@ -363,6 +363,7 @@
 
   // A rounded collar bounds the six crown petals and the inset botanical core.
   const edge = dead ? '#414d43' : hurt ? '#ff9f81' : deckStroke;
+  if(dead||!globalThis.PetalTide?.crown(c,r,reduced?0:time,mode,isDeckB)){
   fillEllipse(c, 0, 0, r, r, edge);
   const rotation = reduced || dead ? 0 : time * .32;
   const crownDist = r * (mode === 'attack' ? .72 : mode === 'defend' ? .67 : .70);
@@ -380,6 +381,7 @@
     c.ellipse(px, py, petalWidth, petalLength, angle, 0, TAU);
    }
    c.fill();
+  }
   }
   fillEllipse(c, 0, 0, r * .66, r * .65, edge);
   fillEllipse(c, 0, -r * .025, r * .59, r * .58, dead ? '#bbc0a0' : hurt ? '#fff8e2' : isDeckB ? '#d9f7f6' : '#f7d88e');

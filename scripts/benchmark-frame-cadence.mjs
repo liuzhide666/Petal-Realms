@@ -82,7 +82,7 @@ window.startCadenceBenchmark = ({count,warmup,duration,quality}) => {
 const original = fs.readFileSync('site/index.html', 'utf8');
 const html = original.replace('})();</script>', probe + '\n})();</script>');
 assert.notEqual(original, html);
-const contentTypes = {'.html':'text/html;charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json'};
+const contentTypes = {'.html':'text/html;charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.mp3':'audio/mpeg'};
 const server = http.createServer((req,res) => {
  const name = new URL(req.url, 'http://localhost').pathname;
  const file = path.join('site',name);
@@ -94,7 +94,7 @@ const server = http.createServer((req,res) => {
   res.setHeader('Content-Type',contentTypes['.json']);
   return res.end('{"account":null}');
  }
- if (!/^\/[\w.-]+\.(js|css|json)$/.test(name) || !fs.existsSync(file)) {
+ if (!/^\/[\w.-]+\.(js|css|json|webp|mp3)$/.test(name) || !fs.existsSync(file)) {
   res.writeHead(404);return res.end();
  }
  res.setHeader('Content-Type',contentTypes[path.extname(file)]);

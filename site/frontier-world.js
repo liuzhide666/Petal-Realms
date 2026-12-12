@@ -74,13 +74,16 @@
    if(d.shape==='annulus'){ctx.moveTo(cast.inner,0);ctx.arc(0,0,cast.inner,0,Math.PI*2)}
   }
   ctx.fill('evenodd');ctx.stroke();ctx.setLineDash([]);
+  if(d.shape==='annulus')globalThis.PetalTide?.hatching(ctx,cast);
   ctx.fillStyle='#fcfff6';ctx.strokeStyle='#122332';ctx.lineWidth=4;ctx.textAlign='center';ctx.font='700 16px system-ui';
   const caption=(label||d.name)+(remain>0?' · '+remain.toFixed(1)+' 秒':'');
   const labelY=d.shape==='annulus'?-cast.r-10:5;
   ctx.strokeText(caption,0,labelY);ctx.fillText(caption,0,labelY);
   if(d.shape==='annulus'){
    ctx.font='600 12px system-ui';ctx.fillStyle='#cff5dc';
-   ctx.strokeText('安全内环',0,4);ctx.fillText('安全内环',0,4);
+   const hintY=globalThis.PetalTide?.prefs.fx?-cast.inner-8:4;
+   const hint=globalThis.PetalTide?.prefs.fx?'↓ 安全内环 ↓':'安全内环';
+   ctx.strokeText(hint,0,hintY);ctx.fillText(hint,0,hintY);
   }
   ctx.restore();
  }
