@@ -38,6 +38,39 @@
  }
  const shortestRoute=(zones,from,to)=>shortestRoutes(zones,from)(to);
 
+ // Passage rejoining is one navigation operation, independent of physics and persistence.
+ const passageRadius=28, passageJoinRadius=165;
+ function lineProjection(p,a,b) {
+  const dx=b.x-a.x,dy=b.y-a.y,len2=dx*dx+dy*dy;
+  const t=len2?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/len2)):0;
+  return (p.x-a.x-t*dx)**2+(p.y-a.y-t*dy)**2;
+ }
+ function passageLineClear(actor,to,{width,height},rocks=[],hazards=[]) {
+  const edge=actor.r+27;
+  if([actor,to].some(p=>p.x<edge||p.x>width-edge||p.y<edge||p.y>height-edge))return false;
+  return rocks.every(o=>lineProjection(o,actor,to)>=(o.r+actor.r+1)**2)
+   &&hazards.every(h=>lineProjection(h,actor,to)>(h.radius+actor.r)**2);
+ }
+ function passageJoin(points,actor,portal,bounds,rocks=[],hazards=[],previous=null) {
+  if(!points.length||!portal)return null;
+  const end=points.length-1,min=previous??0;
+  // The real gate owns its dwell and reports arrival; never replace its counter.
+  if(portalProximity([portal],actor).close)return end;
+  const clear=i=>passageLineClear(actor,points[i],bounds,rocks,hazards);
+  const anchors=points.map((p,i)=>({i,d:Math.hypot(actor.x-p.x,actor.y-p.y)}))
+   .filter(x=>x.d<=passageRadius).sort((a,b)=>a.d-b.d||a.i-b.i);
+  if(anchors.length){
+   const i=Math.min(end,anchors[0].i+1);
+   return i>=min&&clear(i)?i:null;
+  }
+  const legs=points.slice(1).map((b,i)=>({i:i+1,d:Math.sqrt(lineProjection(actor,points[i],b))}))
+   .filter(x=>x.i>=min&&x.d<=passageJoinRadius).sort((a,b)=>a.d-b.d||a.i-b.i);
+  if(!legs.length)return null;
+  // Near a fork, preserve the current leg when it is a comparably good and clear match.
+  const near=legs.filter(x=>x.d<=legs[0].d+passageRadius);
+  if(previous!==null&&near.some(x=>x.i===previous)&&clear(previous))return previous;
+  return near.find(x=>clear(x.i))?.i??null;
+ }
  const portalHold=.9;
  const portalRadius=(portal,actor)=>portal.r+actor.r*.42;
  function portalProximity(portals,actor) {
@@ -50,5 +83,5 @@
   return { close:null,near,gap };
  }
  globalThis.PetalJourney=Object.freeze({maxLevel,stackLimit,batchLimit,awardExperience,craftBounds,shortestRoute,shortestRoutes,
-  portalHold,portalRadius,portalProximity});
+  passageRadius,passageLineClear,passageJoin,portalHold,portalRadius,portalProximity});
 })();

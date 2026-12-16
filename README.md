@@ -1,5 +1,9 @@
 # Petal Realms · 花瓣之境
 
+**V1.5.5 · 潮路手帖**　从地图、暂停或 L 进入旅途总览。在海洋漂灯埠选择巡看或守望，沿北潮返回花园，把真实的拓印和拾取记在同一张回执。新绘封面、四种地表纹理、半路寻路与首屏触控按钮不改变战斗、掉率或 v5 存档。
+
+[进入游戏](https://petal-realms.pages.dev/) · [V1.5.5 版本说明](docs/RELEASE_V1.5.5.md) · [玩家手册](site/Petal_Realms_Player_Guide.pdf)
+
 **V1.5.0 · 花潮手记**　从花园的蓝边瓷片到星蚀裂境的缺角星盘，十一张地图与两处东部扩区换上新地景。登录页可试听《翻开第一页》，世界地图收入十三则沿途手记，图鉴新增三十二种花瓣标本。打开「暂停 → 操作与显示」开启配乐、调整五路音量、切换左手操作或分别恢复旧画面。
 
 [进入游戏](https://petal-realms.pages.dev/) · [本版说明](docs/RELEASE_V1.5.0.md) · [视听素材与核验方法](docs/tide/README.md) · [玩家手册](site/Petal_Realms_Player_Guide.pdf)

@@ -63,3 +63,12 @@
 
 /tide.css
   Cache-Control: no-cache, must-revalidate
+
+/field-journal.js
+  Cache-Control: no-cache, must-revalidate
+
+/field-journal.css
+  Cache-Control: no-cache, must-revalidate
+
+/field-journal-art.json
+  Cache-Control: no-cache, must-revalidate

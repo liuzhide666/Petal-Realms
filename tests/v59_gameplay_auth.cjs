@@ -21,7 +21,7 @@ ok(html.includes("!mobCircleOverlap(m,e.x,e.y,petalContactRadius(def))"),'petal 
 ok(/function drawPetal\(e\)\{[^\n]*size=d\.size\*PETAL_WORLD_SCALE/.test(html),'petal rendering uses same scale');
 ok(html.includes('ctx.rotate(m.facing??0)'),'creature facing drives sprite orientation');
 ok(html.includes('function drawMobHitbox(m)')&&html.includes("$('hitboxToggle').onclick"),'optional visual collision debugger');
-ok(html.includes('mobSupportRadius(a,dx,dy)+mobSupportRadius(b,-dx,-dy)'),'mob separation respects silhouettes');
+ok(html.includes('mobSupportRadius(a,dx,dy,d)+mobSupportRadius(b,-dx,-dy,d)'),'mob separation respects silhouettes');
 
 const uiStart=html.indexOf('// Shared controls for inventory and forging'),uiEnd=html.indexOf('function renderModal(){',uiStart);
 ok(uiStart>0&&uiEnd>uiStart,'inventory helpers scoped outside rendering');

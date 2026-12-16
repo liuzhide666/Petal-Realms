@@ -1,4 +1,4 @@
-// Run from repository root. Argument is a clean V1.3.0 checkout. No account operations.
+// Run from repository root. Argument is a clean baseline checkout. No account operations.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,6 +7,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?
  process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright':'playwright');
+assert.ok(process.argv[2],'Pass the baseline checkout path');
 const old=path.resolve(process.argv[2]),sha=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const probe=`
 window.restoreQA=({payload,region})=>{
@@ -34,6 +35,7 @@ async function restore(root,region,payload){
  const p=await browser.newPage();
  p.on('pageerror',e=>errors.push(e.message));
  const dir=path.join(root,'site');
+ const version=JSON.parse(fs.readFileSync(path.join(dir,'release.json'),'utf8')).version;
  const html=fs.readFileSync(path.join(dir,'index.html'),'utf8')
   .replaceAll('requestAnimationFrame(loop);','').replace('})();</script>',probe+'\n})();</script>');
  await p.route('**/*',r=>{
@@ -48,7 +50,7 @@ async function restore(root,region,payload){
  await p.waitForFunction(()=>!document.getElementById('authSubmit').disabled);
  const data=await p.evaluate(x=>restoreQA(x),{region,payload});
  await p.close();
- assert.equal(data.zone,region);assert.equal(data.random.version,root===old?'1.3.0':'1.5.0');
+ assert.equal(data.zone,region);assert.equal(data.random.version,version);
  delete data.random.version;
  return data;
 }
@@ -59,9 +61,12 @@ try{
   assert.ok(source.save.chronicle.active['m.garden.arrival']);
   const previous=await restore(old,region,source.save);
   const actual=await restore('.',region,source.save);
-  const again=await restore('.',region,actual.save);
-  assert.deepEqual(actual,previous);assert.deepEqual(again,previous);assert.deepEqual(actual.save,source.save);
-  console.log(JSON.stringify({region,save:source.save,stateSHA256:sha(actual),rocks:actual.rocks.length,
+  const back=await restore(old,region,actual.save);
+  const again=await restore('.',region,back.save);
+  assert.deepEqual(actual,previous);assert.deepEqual(back,previous);assert.deepEqual(again,previous);
+  assert.deepEqual(actual.save,source.save);
+  console.log(JSON.stringify({region,format:source.save.version,transition:'base→candidate→base→candidate',
+   saveSHA256:sha(source.save),stateSHA256:sha(actual),rocks:actual.rocks.length,
    portals:actual.portals.length,mobs:actual.mobs.length,passed:true}));
  }
  assert.deepEqual(errors,[]);

@@ -160,7 +160,7 @@ const region=(zone,x,from)=>x>=from&&zone==='garden'?'aurora':x>=from&&zone==='o
 const images={},cache=new Map(),planes=new Map();
 function asset(name){
  if(!images[name]&&typeof Image!=='undefined'){
-  const im=new Image();im.decoding='async';im.src='tide-'+name+'.webp?v=1.5.0';images[name]=im;
+  const im=new Image();im.decoding='async';im.src='tide-'+name+'.webp?v=1.5.5';images[name]=im;
  }
  return images[name];
 }
@@ -270,9 +270,17 @@ function relic(c,z,v){
  }
 }
 
-function tile(c,z){
+const groundFamily={garden:0,jungle:0,canopy:0,aurora:0,ocean:1,reef:1,blacktide:1,desert:2,ant:2,hel:2,sewer:3,factory:3,eclipse:3};
+function tile(c,z,grain){
  const [base,d,s,m,l,a]=palettes[z],rand=rng(mix(base.charCodeAt(1),base.charCodeAt(4)));
  c.fillStyle=base;c.fillRect(0,0,640,640);
+ // Bake the new, nearly flat grain into the cached repeat; no per-frame overlay or gameplay draws.
+ if(grain){
+  c.save();c.globalAlpha=.68;
+  for(let y=0;y<640;y+=128)for(let x=0;x<640;x+=128)
+   c.drawImage(grain,128*groundFamily[z],0,128,128,x,y,128,128);
+  c.restore();
+ }
  // Repeat the overhanging ink on the opposite edge, including the four corners.
  function scatter(n,margin,fn){
   for(let i=0;i<n;i++){
@@ -436,7 +444,8 @@ function surface(c,z,left,top,w,h,opt,t,from,until){
  const x0=Math.max(left,from),x1=Math.min(left+w,until);if(x1<=x0)return;
  const [,d,,m,l,a]=palettes[z],flow=z==='ocean'||z==='reef'||z==='blacktide',wind=z==='aurora'||z==='canopy';
  c.save();c.beginPath();c.rect(x0,top,x1-x0,h);c.clip();
- c.fillStyle=memo(planes,2,z,()=>c.createPattern(sheet(640,640,g=>tile(g,z)),'repeat'));
+ const tex=asset('grain'),grain=tex?.naturalWidth===512?tex:null;
+ c.fillStyle=memo(planes,3,z+'|'+!!grain,()=>c.createPattern(sheet(640,640,g=>tile(g,z,grain)),'repeat'));
  c.fillRect(x0,top,x1-x0,h);
  if(!opt.low){
   for(let j=Math.floor((top-210)/660);j<=(top+h+210)/660;j++)for(let i=Math.floor((x0-260)/830);i<=(x1+260)/830;i++){
@@ -515,7 +524,7 @@ function world(c,game,map,h,opt,pressure){
  const {x,y}=game.camera,w=game.width/game.zoom,from=map.aurora?.from??Infinity;
  // At high pressure, reuse one padded world-aligned painting. Repaint only across its margin.
  if(pressure>=3&&w<=3200&&h<=2300){
-  const scale=Math.min(.68,1280/(w+320),910/(h+320)),key=[game.zone,from,w,h,scale].join('|');
+  const scale=Math.min(.68,1280/(w+320),910/(h+320)),key=[game.zone,from,w,h,scale,asset('grain')?.naturalWidth===512].join('|');
   if(!flat||key!==flat.key||x<flat.x||x+w>flat.end||y<flat.y||y+h>flat.bottom){
    const left=Math.floor(x)-160,top=Math.floor(y)-160;
    const image=sheet(Math.ceil((w+320)*scale),Math.ceil((h+320)*scale),g=>{
@@ -718,7 +727,7 @@ function settings(root,refresh,notify){
  const group=document.createElement('section');group.className='tide-settings';
  const labels={silent:'全部静音',scene:'地景与材质',models:'花冠、装备与生物',fx:'魔法纹样',ui:'手记界面',left:'左手操作 · 摇杆在右',audio:'音乐与环境声'};
  const buses={music:'配乐',air:'环境',action:'动作',cues:'预警与归途',touch:'界面'};
- group.innerHTML='<h3>花潮手记</h3><p>仅保存在这台设备上。下方的战斗音效开关单独控制攻击声和技能声。</p>'+
+ group.innerHTML='<h3>潮路手帖</h3><p>仅保存在这台设备上。下方的战斗音效开关单独控制攻击声和技能声。</p>'+
   Object.entries(labels).map(([k,label])=>'<div class="setting-row"><label for="tide-'+k+'">'+label+'</label><button id="tide-'+k+'" type="button"></button></div>').join('')+
   '<div class="tide-mix">'+Object.entries(buses).map(([k,l])=>'<label>'+l+'<input type="range" min="0" max="100" id="tide-'+k+'" value="'+prefs[k]+'"><output>'+prefs[k]+'</output></label>').join('')+'</div><p id="tideNotice" role="status"></p>';
  root.prepend(group);
@@ -740,7 +749,9 @@ function settings(root,refresh,notify){
 function navigation(nav,modal){
  let tabs=document.querySelector('#tideSections');
  if(!prefs.ui||nav.hidden){tabs?.remove();return}
- const groups=[['行装','bag',0],['旅程','quests',6],['研究','codex',10],['系统','settings',12]];
+ const groups=[['行装','bag',['bag','workshop','craft','skills','talents','stats']],
+  ['旅途','fieldJournal',['fieldJournal','quests','chronicle','map','expedition']],
+  ['研究','codex',['codex','probability']],['系统','settings',['settings','help','pause']]];
  if(!tabs){
   tabs=document.createElement('div');tabs.id='tideSections';
   tabs.setAttribute('aria-label','手记分卷');tabs.setAttribute('role','group');
@@ -751,7 +762,7 @@ function navigation(nav,modal){
   document.querySelector('.panel-head').insertBefore(tabs,document.querySelector('#panelClose'))
  }
  const all=[...nav.querySelectorAll('button')],index=all.findIndex(b=>b.dataset.panel===modal);
- const active=groups.findLastIndex(g=>index>=g[2]);
+ const active=groups.findIndex(g=>g[2].includes(modal));
  [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
  const item=all[index];
  if(item)nav.scrollLeft=Math.max(0,item.offsetLeft-nav.offsetLeft-nav.clientWidth*.4);
@@ -820,22 +831,18 @@ function atlas(root,zones,here){
  if(!prefs.ui)return;
  const svg=root.querySelector('.world-map');if(!svg)return;
  fieldNotes(svg,here);
- const labels=svg.querySelectorAll('text');
- for(const [i,[z]] of zones.entries()){
-  const label=labels[i],circle=label?.previousElementSibling,button=root.querySelector('button[data-nav="'+z+'"]');
-  if(!circle||!button)continue;
+ for(const [z] of zones){
+  const node=svg.querySelector('[data-map-region="'+z+'"]');
+  const label=node?.querySelector('text'),circle=node?.querySelector('.map-node-disc');
+  if(!circle||!label)continue;
   const cx=Number(circle.getAttribute('cx')),cy=Number(circle.getAttribute('cy'));
   const ns='http://www.w3.org/2000/svg',plate=document.createElementNS(ns,'image');
   const img=memo(cache,52,'map'+z,()=>sheet(128,128,g=>at(g,64,68,0,1,()=>relic(g,z,z==='garden'?3:1))));
   plate.setAttribute('href',img.toDataURL());plate.setAttribute('x',cx-27);plate.setAttribute('y',cy-27);
   plate.setAttribute('width','54');plate.setAttribute('height','54');plate.style.pointerEvents='none';
-  circle.setAttribute('fill',palettes[z][0]);circle.after(plate);label.setAttribute('y',cy+34);
+  circle.setAttribute('fill',palettes[z][0]);circle.after(plate);
   label.setAttribute('font-size','15');label.setAttribute('stroke','#193333');label.setAttribute('stroke-width','4');
   label.style.paintOrder='stroke';label.style.fontFamily='var(--serif)';
-  for(const e of [circle,label]){
-   e.style.cursor=button.disabled?'not-allowed':'pointer';e.onclick=()=>button.click();
-   if(button.disabled)e.setAttribute('opacity','.66')
-  }
  }
 }
 globalThis.PetalTide=Object.freeze({atlas,entries,specimens,crest,navigation,prefs,palettes,world,region,rock,crown,icon,creature,hatching,adorn,settings});
