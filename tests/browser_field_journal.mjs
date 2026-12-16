@@ -55,7 +55,7 @@ const fixture=
 ' durable(){return JSON.stringify({s:currentSaveSnapshot(),rng:game.random.snapshot()})},'+
 ' state(){return {zone:game.zone,level:game.p.level,nav:game.navTarget,live:!!game.fieldJournal.active,phase:game.fieldJournal.active?.phase,'+
 '  held:game.fieldJournal.active?.held,receipt:game.fieldJournal.latest,bag:game.bags,fx:game.fieldJournal.fx,'+
-'  paused:game.paused,x:game.p.x,y:game.p.y,dash:game.p.dashTime,dead:game.dead,clocks:game.time,main:currentSaveSnapshot()};},'+
+'  paused:game.paused,mode:actMode(),left:pointer.left,right:pointer.right,x:game.p.x,y:game.p.y,dash:game.p.dashTime,dead:game.dead,clocks:game.time,main:currentSaveSnapshot()};},'+
 ' die(){die()}'+
 '};';
 const html=source.replaceAll('requestAnimationFrame(loop);','').replace('})();</script>',fixture+'\n})();</script>');
@@ -203,6 +203,22 @@ try{
     }
    }
    await p.close();
+   const desktop=await fresh(browser,1280,800,false);
+   await desktop.evaluate(()=>fieldQA.init('ocean',true));await open(desktop);
+   await desktop.locator('#fieldStart-guard').click();await desktop.evaluate(()=>fieldQA.atMark());
+   const mouse=desktop.mouse,point={x:640,y:399};
+   await mouse.move(point.x,point.y);await mouse.down({button:'right'});
+   const right=await desktop.evaluate(()=>fieldQA.raw(65));assert.equal(right.held,65,'normal right mouse holds guard');
+   await mouse.down({button:'left'});const both=await get(desktop);
+   await mouse.up({button:'right'});const attack=await get(desktop);
+   await mouse.up({button:'left'});const free=await get(desktop);
+   await mouse.down({button:'left'});await mouse.down({button:'right'});const reversed=await get(desktop);
+   await mouse.up({button:'left'});const defense=await get(desktop);
+   await mouse.up({button:'right'});const done=await get(desktop);
+   const modes=[right,both,attack,free,reversed,defense,done].map(x=>x.mode),expected=['defend','defend','attack','normal','defend','defend','normal'];
+   results.push({engine,kind:'chorded-mouse-release',modes,expected,guardAfterRightRelease:attack.held,
+    passed:modes.every((m,i)=>m===expected[i])&&both.left&&both.right&&attack.held===0&&!done.left&&!done.right});
+   await desktop.close();
    for(const [w,h] of [[320,568],[390,510],[390,844],[568,320],[844,390],[1280,800]]){
     const p=await fresh(browser,w,h,w<1000);
     await p.evaluate(()=>fieldQA.init('ocean',true));await open(p,'pause');

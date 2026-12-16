@@ -131,8 +131,8 @@
     },
     {
       "path": "site/index.html",
-      "bytes": 512299,
-      "sha256": "15d3d13a65788a35c7721b8567962fdcb66e77ffe87e9a96a7a302aa42fe2fdc"
+      "bytes": 512973,
+      "sha256": "ab87a3bc455925934c87457d2667c09fa48a9dfcac6d53279b392208af6bab4c"
     },
     {
       "path": "site/interface.js",
@@ -3428,53 +3428,68 @@
     },
     {
       "path": "site/index.html",
+      "name": "syncCombatPointerButtons",
+      "line": 5137
+    },
+    {
+      "path": "site/index.html",
+      "name": "syncOwnedCombatPointer",
+      "line": 5143
+    },
+    {
+      "path": "site/index.html",
+      "name": "clearOwnedCombatPointer",
+      "line": 5146
+    },
+    {
+      "path": "site/index.html",
       "name": "updateHostingStatus",
-      "line": 5176
+      "line": 5197
     },
     {
       "path": "site/index.html",
       "name": "partyRoomName",
-      "line": 5190
+      "line": 5211
     },
     {
       "path": "site/index.html",
       "name": "partySend",
-      "line": 5191
+      "line": 5212
     },
     {
       "path": "site/index.html",
       "name": "partySnapshot",
-      "line": 5192
+      "line": 5213
     },
     {
       "path": "site/index.html",
       "name": "partyPresence",
-      "line": 5193
+      "line": 5214
     },
     {
       "path": "site/index.html",
       "name": "leaveParty",
-      "line": 5194
+      "line": 5215
     },
     {
       "path": "site/index.html",
       "name": "joinParty",
-      "line": 5195
+      "line": 5216
     },
     {
       "path": "site/index.html",
       "name": "updateParty",
-      "line": 5203
+      "line": 5224
     },
     {
       "path": "site/index.html",
       "name": "drawRemotePlayers",
-      "line": 5204
+      "line": 5225
     },
     {
       "path": "site/index.html",
       "name": "renderPartyPanel",
-      "line": 5205
+      "line": 5226
     },
     {
       "path": "site/interface.js",

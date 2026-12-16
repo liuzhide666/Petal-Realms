@@ -7,8 +7,8 @@
   "completePages": 373,
   "retainedHistoricalTextAndDrawingStreams": true,
   "baselineSha256": "d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4",
-  "catalogSha256": "1221a8ecfda880fb0123b1deb383b2ef9e2ecf3997ef436574fa71e599a16742",
-  "runtimeBundleSha256": "cd286ffcf0e57f02cc41ccf653a5bf04156dbde4edd02c3db2335762ef13a265",
+  "catalogSha256": "3fcc2fb1c04376a8c8bf69f36f86d057cc6c0984c542dc0e547250afeed8e033",
+  "runtimeBundleSha256": "03c8ae446f7737977db829357f876f18389ee4731c481443019c0f97e564074e",
   "runtimeFiles": {
     "docs/standard/V5.22_JOURNEY.md": "8b9c769e60cf703af8c7bcfd434fd4679ba3bacbcce41970153c1c2f4d0338d8",
     "docs/standard/V5.23_FRONTIER.md": "c27d6b0ad449522fbabf61874952bfb19b66568498b2db65e6aaeddcd12c0c41",
@@ -35,7 +35,7 @@
     "site/field-journal.js": "33461027e3c24b439de90bba23183774551743829007e7777de682a6c5b99fce",
     "site/frontier-world.js": "04770df2188b5294baec88ba72dc1efe4bf4ed4e2acfe8bf39c2aeb164108d81",
     "site/frontier.js": "efe9457025e7a6eca817a7266149f1ca218f21fc555e03d09407378e34f48e19",
-    "site/index.html": "15d3d13a65788a35c7721b8567962fdcb66e77ffe87e9a96a7a302aa42fe2fdc",
+    "site/index.html": "ab87a3bc455925934c87457d2667c09fa48a9dfcac6d53279b392208af6bab4c",
     "site/interface.js": "57a439ee330d0cefc58b39189b2500e0b5753c2e129634a6a34f73ee007a5a41",
     "site/journey.js": "8d2bd0c69e025c970a9f76cba2d785b0109fb66a197b28f606d61493a003dd4b",
     "site/release.json": "bb34f5c4cab63ed56e1ecdad7eb2ac863b2cdb0aae890d48764a5352c10e0632",
@@ -67,12 +67,12 @@
   "latinFontSha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
   "pdfs": {
     "Petal_Realms_Handbook.pdf": {
-      "bytes": 3191736,
-      "sha256": "256c22125c6e31e02dfee234501987840efab7af7818c1252c775d14b98341aa"
+      "bytes": 3192082,
+      "sha256": "fe43c3a9fbc71c85b384327d9ec8dd97a253b15c78dc0d16046d7bb51f08e7a1"
     },
     "Petal_Realms_Player_Guide.pdf": {
-      "bytes": 1101341,
-      "sha256": "a85ef20e322a251601d1f14680ba7e83a29b2b2826f9043d91cfe519ad653eae"
+      "bytes": 1101666,
+      "sha256": "62761018fa41e6b86ad8627e663cb9cfcfbf072655382e2ecd5d3535a2491824"
     }
   }
 }

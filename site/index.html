@@ -479,7 +479,7 @@ for(const [id,z] of Object.entries(F.regions)){
  GUARDIANS[id]=z.mob[3]; QUESTS[id]={goal:18,petal:FW.enemies[z.mob[0]].drop[0]};
 }
 Object.assign(worldLayout,{canopy:[.91,.60],blacktide:[.95,.35],eclipse:[.78,.87]});
-const pointer={x:innerWidth/2,y:innerHeight/2,active:false,left:false,right:false},keys=new Set(),joy={dx:0,dy:0,id:null},touch={atk:false,def:false};
+const pointer={x:innerWidth/2,y:innerHeight/2,active:false,left:false,right:false,combatId:null},keys=new Set(),joy={dx:0,dy:0,id:null},touch={atk:false,def:false};
 let modal=null,authMode='login',toastTimer=null;
 // Cloud email/password is the primary account model; legacy local saves remain available on demand.
 // Safe to place a Supabase publishable key here. NEVER place a secret/service_role key here.
@@ -5108,7 +5108,7 @@ function releaseFieldGuardIfUnheld(){
 function resetInputs(){
  if(game.trial?.returnRun)game.trial.returnAction=null;
  cancelBagDrag?.();
- pointer.left=pointer.right=pointer.active=false;touch.atk=touch.def=false;keys.clear();joy.id=null;joy.dx=joy.dy=0;
+ pointer.left=pointer.right=pointer.active=false;pointer.combatId=null;touch.atk=touch.def=false;keys.clear();joy.id=null;joy.dx=joy.dy=0;
  releaseFieldGuardIfUnheld();
  for(const refs of heldTouch.values())refs.clear();
  $('touchAtk')?.classList.remove('active');$('touchDef')?.classList.remove('active');
@@ -5133,10 +5133,31 @@ function joyEnd(e){if(e.pointerId===joy.id){joy.id=null;joy.dx=joy.dy=0;kn.style
 js.addEventListener('pointerup',joyEnd);js.addEventListener('pointercancel',joyEnd);js.addEventListener('lostpointercapture',joyEnd);
 bindTouchButton($('touchAtk'),'atk');bindTouchButton($('touchDef'),'def');
 canvas.addEventListener('pointermove',onCanvasMove);
-canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||!game.active||game.paused)return;e.preventDefault();canvas.focus({preventScroll:true});pointer.active=true;pointer.x=e.clientX;pointer.y=e.clientY;if(e.button===0)pointer.left=true;if(e.button===2)pointer.right=true;try{canvas.setPointerCapture(e.pointerId)}catch{}});
-window.addEventListener('pointerup',e=>{if(e.pointerType==='touch')return;if(e.button===0)pointer.left=false;if(e.button===2){pointer.right=false;releaseFieldGuardIfUnheld()}});
-// Touch controls release only their own pointer; cancellation must preserve other held fingers.
-window.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')resetInputs()});window.addEventListener('blur',resetInputs);
+// A second mouse button and its release arrive as pointermove, not a new pointerdown/up.
+function syncCombatPointerButtons(buttons){
+ const heldDefense=pointer.right;
+ pointer.left=(buttons&1)!==0;pointer.right=(buttons&2)!==0;
+ if(!buttons)pointer.combatId=null;
+ if(heldDefense&&!pointer.right)releaseFieldGuardIfUnheld();
+}
+function syncOwnedCombatPointer(event){
+ if(event.pointerType!=='touch'&&event.pointerId===pointer.combatId)syncCombatPointerButtons(event.buttons);
+}
+function clearOwnedCombatPointer(event){
+ if(event.pointerType==='touch'||event.pointerId!==pointer.combatId)return;
+ syncCombatPointerButtons(0);pointer.active=false;
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'||!game.active||game.paused||game.dead)return;
+ e.preventDefault();canvas.focus({preventScroll:true});pointer.active=true;pointer.x=e.clientX;pointer.y=e.clientY;
+ pointer.combatId=e.pointerId;syncCombatPointerButtons(e.buttons);
+ try{canvas.setPointerCapture(e.pointerId)}catch{}
+});
+window.addEventListener('pointermove',syncOwnedCombatPointer);
+window.addEventListener('pointerup',syncOwnedCombatPointer);
+// A cancelled pointer cannot cancel a separate keyboard or touch defense.
+window.addEventListener('pointercancel',clearOwnedCombatPointer);canvas.addEventListener('lostpointercapture',clearOwnedCombatPointer);
+window.addEventListener('blur',resetInputs);
 document.addEventListener('click',e=>{if(e.detail>0&&game.active&&!game.paused&&e.target.closest?.('#ui button'))canvas.focus({preventScroll:true})});
 canvas.addEventListener('pointerleave',()=>{pointer.active=false});
 document.addEventListener('contextmenu',e=>{if(!isEditing(e.target))e.preventDefault()});
