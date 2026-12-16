@@ -60,9 +60,11 @@ body[data-tide=on] #panelLayer[data-panel=pause] .pause-primary button{min-heigh
  .field-choices{grid-template-columns:1fr}
  .field-journey-hud{top:calc(182px + env(safe-area-inset-top));max-width:70vw;font-size:11px}
 }
-@media(max-width:590px) and (max-height:650px) and (orientation:portrait) and (pointer:coarse){
- /* A fourth toolbar row pushes Chronicle into Attack. The map and pause retain the same journal action. */
+@media (max-width:590px) and (max-height:650px), (max-height:480px) and (orientation:landscape){
+ /* Keep the original action/route rows intact in short viewing areas. Map and Pause retain the new entry. */
  #ui #fieldBookBtn{display:none!important}
+}
+@media(max-width:590px) and (max-height:650px) and (orientation:portrait) and (pointer:coarse){
  #ui:has(#bossHud:not(.hidden),#eventRibbon:not(.hidden)) ~ .field-journey-hud{display:none}
 }
 @media(max-height:480px) and (orientation:landscape){

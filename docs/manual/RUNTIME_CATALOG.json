@@ -111,8 +111,8 @@
     },
     {
       "path": "site/field-journal.css",
-      "bytes": 6309,
-      "sha256": "6cdb06ffd2ea1ebb5e4cec779b8dcb118dc587ead4cc0bf4468ae60f6c7dc403"
+      "bytes": 6410,
+      "sha256": "380646cd60e35bd8bb79c8d852d7cd91df3e4a9e0677c6bbfdc63ec5f1a9a00b"
     },
     {
       "path": "site/field-journal.js",

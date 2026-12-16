@@ -159,8 +159,9 @@ try{
     const imageRequested=await p.evaluate(()=>getComputedStyle(document.querySelector('.field-cover')).backgroundImage.includes('field-journal-cover.webp'));
     assert.equal(imageRequested,true);
     await p.locator('#fieldStart-survey').click();
+    if((w<=590&&h<=650)||(w>h&&h<=480))
+     assert.equal(await p.locator('#fieldBookBtn').isVisible(),false,'short layout uses map or pause entry without an additional side row');
     if(w===390&&h===510){
-     assert.equal(await p.locator('#fieldBookBtn').isVisible(),false,'short touch layout uses map or pause entry instead of an additional side row');
      await p.evaluate(()=>document.querySelector('#eventRibbon').classList.remove('hidden'));
      assert.equal(await p.locator('#fieldJourneyHUD').isVisible(),false,'encounter alert takes priority over guidance');
      await p.evaluate(()=>document.querySelector('#eventRibbon').classList.add('hidden'));
