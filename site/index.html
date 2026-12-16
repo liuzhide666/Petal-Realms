@@ -3590,7 +3590,10 @@ if(!game.trial){
  else if(!game.frontierEvent)updateWorldEvents(dt);
  else updateFrontierEvent();
 }
-if(game.dead)return;if(!game.trial)updateParty();p.r=bodyRadius();p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.dashIFrames=Math.max(0,p.dashIFrames-dt);game.deckCooldown=Math.max(0,game.deckCooldown-dt);if(game.boon&&game.boon.until<=game.time)game.boon=null;updateShrines(map);const branch=!game.trial&&frontierEnabled()?E.branchState?.(game.zone,p.x,p.y,game.time,game.mode==='defend'):null;const v=moveInput(),speed=movementSpeed(p);const oldPX=p.x,oldPY=p.y;if(p.dashTime>0){p.dashTime-=dt;slideCircle(p,p.dashVX*920*dt,p.dashVY*920*dt,p.r,map.rocks)}else slideCircle(p,(v.dx*speed*(branch?.speed??1)+(branch?.pushX||0))*dt,(v.dy*speed*(branch?.speed??1)+(branch?.pushY||0))*dt,p.r,map.rocks);
+if(game.dead)return;if(!game.trial)updateParty();p.r=bodyRadius();p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.dashIFrames=Math.max(0,p.dashIFrames-dt);game.deckCooldown=Math.max(0,game.deckCooldown-dt);if(game.boon&&game.boon.until<=game.time)game.boon=null;updateShrines(map);const branch=!game.trial&&frontierEnabled()?E.branchState?.(game.zone,p.x,p.y,game.time,game.mode==='defend'):null;const v=moveInput(),speed=movementSpeed(p);const oldPX=p.x,oldPY=p.y,playerDashing=p.dashTime>0;if(playerDashing){p.dashTime-=dt;slideCircle(p,p.dashVX*920*dt,p.dashVY*920*dt,p.r,map.rocks)}else slideCircle(p,(v.dx*speed*(branch?.speed??1)+(branch?.pushX||0))*dt,(v.dy*speed*(branch?.speed??1)+(branch?.pushY||0))*dt,p.r,map.rocks);
+// Read voluntary displacement before ecology, enemy separation or post-collision relaxation.
+const fieldControl=game.fieldJournal?.active?.phase==='landing'&&(
+ (p.x-oldPX)*(playerDashing?p.dashVX:v.dx)+(p.y-oldPY)*(playerDashing?p.dashVY:v.dy)>1e-7);
 if(game.trial)constrainTraining();else{
  if(game.returnLanding){
   game.records?.observe('returnStep',game.time,game.returnLanding,'recovered');
@@ -3695,7 +3698,7 @@ map.living=map.living.filter(m=>{
  game.nextSpawn=1.3;
 }
 if(!game.trial&&game.fieldJournal?.active)
- tickFieldJourney(!!(v.dx||v.dy)&&(p.x!==oldPX||p.y!==oldPY));
+ tickFieldJourney(fieldControl);
 if(game.trial?.returnRun)updateReturnTrial(dt);else updatePortals(dt,map);
 if(game.trial)constrainTraining();followCamera(globalThis.PetalRules.frameAlpha(8/60,dt));game.uiTime-=dt;game.saveTime+=dt;if(game.uiTime<=0){syncHud();game.uiTime=.13}if(game.saveTime>12){saveGame();game.saveTime=0}}
 function shoot(m,dx,dy){const speed=195+(zones[game.zone].drop*20);game.bullets.push({x:m.x+dx*m.r,y:m.y+dy*m.r,vx:dx*speed,vy:dy*speed,r:8,dmg:m.dmg*.70*(m.enraged?1.20:1),life:2.5,color:mobs[m.t].color,field:m.classicField,source:mobName(m)+' · 弹体'})}
@@ -4057,7 +4060,7 @@ function applyFieldJourneyEvent(event){
  const book=game.fieldJournal,point=event.point||game.p;
  if(event.kind==='marked'||event.receipt?.outcome==='complete')
   book.fx={x:point.x,y:point.y,start:game.time,complete:event.kind!=='marked'};
- if(event.kind==='marked')toast('已拓下潮痕 · 沿北潮回程前往花园西门');
+ if(event.kind==='marked')toast('已拓下潮痕 · 经海洋西门返回花园');
  else if(event.kind==='finished'){
   book.latest=event.receipt;book.active=null;
   // A fresh receipt starts at the top, not at the old start-button scroll position.
@@ -4135,7 +4138,7 @@ function renderFieldJournal(){
  if(run){
   const phase=fieldJournal.status(run);
   status.append(makeFieldEl('p','field-current',phase.text),
-   makeFieldEl('p','field-note','记录随本次冒险保留，不发放经验、货币或额外花瓣。正常拾取仍按原来的规则入库。'));
+   makeFieldEl('p','field-note','限时 10 分钟，暂停停表。松开守势或切出游戏后，未完成的守望重新计时。正常拾取照常入库。'));
   const actions=makeFieldEl('div','field-actions');
   actions.append(btn('继续走这段路',closeModal,'field-primary','fieldContinue'),
    btn('结束路签',()=>{applyFieldJourneyEvent(fieldJournal.finish(run,'cancelled',game.time,fieldJournalMetrics()));renderModal();$('panelBody').scrollTop=0},'','fieldCancel'));
@@ -5098,10 +5101,15 @@ function keyForEvent(e){
  return String(e.key||'').toLowerCase();
 }
 function isEditing(node){return !!node?.closest?.('input,textarea,select,[contenteditable=""],[contenteditable="true"]')}
+function releaseFieldGuardIfUnheld(){
+ const run=game.fieldJournal?.active;
+ if(run&&actMode()!=='defend')fieldJournal.releaseGuard(run);
+}
 function resetInputs(){
  if(game.trial?.returnRun)game.trial.returnAction=null;
  cancelBagDrag?.();
  pointer.left=pointer.right=pointer.active=false;touch.atk=touch.def=false;keys.clear();joy.id=null;joy.dx=joy.dy=0;
+ releaseFieldGuardIfUnheld();
  for(const refs of heldTouch.values())refs.clear();
  $('touchAtk')?.classList.remove('active');$('touchDef')?.classList.remove('active');
  if($('joyKnob'))$('joyKnob').style.transform='translate(-50%,-50%)';
@@ -5110,7 +5118,11 @@ function onCanvasMove(e){if(e.pointerType!=='mouse'||!game.active||game.paused)r
 function bindTouchButton(node,key){
  const refs=new Set();heldTouch.set(key,refs);
  node.addEventListener('pointerdown',e=>{if(!game.active||game.paused||game.dead)return;e.preventDefault();try{node.setPointerCapture(e.pointerId)}catch{}refs.add(e.pointerId);touch[key]=true;node.classList.add('active')});
- const end=e=>{refs.delete(e.pointerId);touch[key]=refs.size>0;if(!touch[key])node.classList.remove('active')};
+ const end=e=>{
+  const held=refs.delete(e.pointerId);touch[key]=refs.size>0;
+  if(!touch[key])node.classList.remove('active');
+  if(held&&key==='def'&&!touch.def)releaseFieldGuardIfUnheld();
+ };
  node.addEventListener('pointerup',end);node.addEventListener('pointercancel',end);node.addEventListener('lostpointercapture',end);
 }
 const js=$('joystick'),kn=$('joyKnob');
@@ -5122,7 +5134,7 @@ js.addEventListener('pointerup',joyEnd);js.addEventListener('pointercancel',joyE
 bindTouchButton($('touchAtk'),'atk');bindTouchButton($('touchDef'),'def');
 canvas.addEventListener('pointermove',onCanvasMove);
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||!game.active||game.paused)return;e.preventDefault();canvas.focus({preventScroll:true});pointer.active=true;pointer.x=e.clientX;pointer.y=e.clientY;if(e.button===0)pointer.left=true;if(e.button===2)pointer.right=true;try{canvas.setPointerCapture(e.pointerId)}catch{}});
-window.addEventListener('pointerup',e=>{if(e.pointerType==='touch')return;if(e.button===0)pointer.left=false;if(e.button===2)pointer.right=false});
+window.addEventListener('pointerup',e=>{if(e.pointerType==='touch')return;if(e.button===0)pointer.left=false;if(e.button===2){pointer.right=false;releaseFieldGuardIfUnheld()}});
 // Touch controls release only their own pointer; cancellation must preserve other held fingers.
 window.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')resetInputs()});window.addEventListener('blur',resetInputs);
 document.addEventListener('click',e=>{if(e.detail>0&&game.active&&!game.paused&&e.target.closest?.('#ui button'))canvas.focus({preventScroll:true})});
@@ -5148,7 +5160,10 @@ window.addEventListener('keydown',e=>{
  else if(k==='y'){if(game.trial?.returnRun)requestReturnTrialAction();else actChronicle()}else if(k==='q')performDash();else if(k==='r')swapLoadout();else if(k==='h')reverseOrbit();
  else if(k==='p'&&cloudSession)openPanel('party');else if(/^[0-9]$/.test(k))openPanel('bag',k==='0'?9:Number(k)-1);
 });
-window.addEventListener('keyup',e=>keys.delete(keyForEvent(e)));window.addEventListener('resize',resize);
+window.addEventListener('keyup',e=>{
+ const key=keyForEvent(e),held=keys.delete(key);
+ if(held&&key==='shift')releaseFieldGuardIfUnheld();
+});window.addEventListener('resize',resize);
 window.visualViewport?.addEventListener('resize',()=>{if(!isEditing(document.activeElement))resize()});
 document.addEventListener('visibilitychange',()=>{
  last=performance.now();acc=0;

@@ -27,6 +27,14 @@ for(let t=121;t<151;t++)assert.equal(step(r,t,guard,true),null);
 assert.equal(step(r,151,at,true),null);assert.equal(r.held,0);
 for(let t=152;t<271;t++)assert.equal(step(r,t,guard,true),null);
 assert.equal(step(r,271,guard,true).kind,'marked');
+r=make('guard');
+for(let t=1;t<=65;t++)step(r,t,guard,true);
+J.releaseGuard(r);assert.equal(r.held,0);
+assert.equal(step(r,66,guard,true),null);assert.equal(r.held,1);
+for(let t=67;t<185;t++)step(r,t,guard,true);
+assert.equal(step(r,185,guard,true).kind,'marked');
+J.releaseGuard(r);assert.equal(r.held,120,'an already recorded mark is not cancelled by release');
+
 r=make();assert.equal(J.finish(r,'complete',5,m),null,'requires real marked, arrived and regained-control chain');
 assert.equal(J.transfer(r,{from:'ocean',to:'garden',time:5,metrics:m}).receipt.outcome,'unrecorded');
 r=make();assert.equal(J.transfer(r,{from:'ocean',to:'jungle',time:5,metrics:m}).receipt.outcome,'diverted');

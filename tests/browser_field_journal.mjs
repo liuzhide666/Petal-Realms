@@ -25,10 +25,18 @@ const fixture=
 ' show:showModal,'+
 ' at(x,y){game.p.x=x;game.p.y=y;followCamera(1);render()},'+
 ' atMark(){const p=game.fieldJournal.active.point;this.at(p.x,p.y)},'+
+' raw(n){for(let i=0;i<n;i++)update(1/60);syncHud(true);render();return this.state()},'+
+' blockedWithBody(){'+
+'  const p=game.p,map=game.mapData[game.zone];map.rocks=[];map.classicFields=[];map.chunks=null;'+
+'  game.nextSpawn=game.nextEventAt=Infinity;this.at(bodyRadius()+27,p.y);'+
+'  const a=classicActor("garden",zones.garden.mob[0],p.x+6,p.y-15,()=>.5,{level:1,rank:0});'+
+'  a.id=++mobUid;a.speed=0;map.living=[a];'+
+'  return this.state()},'+
+
 ' atGate(to){const p=game.mapData[game.zone].portals.find(x=>x.to===to);this.at(p.x,p.y);game.portalCool=0;},'+
 ' loot(){const p=game.p;game.drops.push({x:p.x,y:p.y,t:"leaf",r:0,life:10,ang:0})},'+
-' steps(n,guard=false,movement=null){resetInputs();if(guard)keys.add("shift");if(movement)keys.add(movement);'+
-'  for(let i=0;i<n;i++)update(1/60);resetInputs();syncHud(true);render();return this.state();},'+
+' steps(n,guard=false,movement=null){keys.clear();joy.id=null;joy.dx=joy.dy=0;if(guard)keys.add("shift");if(movement)keys.add(movement);'+
+'  for(let i=0;i<n;i++)update(1/60);keys.clear();syncHud(true);render();return this.state();},'+
 ' drive(){'+
 '  const p=game.p,start=game.zone;let elapsed=0;'+
 '  while(elapsed<85*60&&game.fieldJournal.active&&!game.dead){'+
@@ -47,7 +55,7 @@ const fixture=
 ' durable(){return JSON.stringify({s:currentSaveSnapshot(),rng:game.random.snapshot()})},'+
 ' state(){return {zone:game.zone,level:game.p.level,nav:game.navTarget,live:!!game.fieldJournal.active,phase:game.fieldJournal.active?.phase,'+
 '  held:game.fieldJournal.active?.held,receipt:game.fieldJournal.latest,bag:game.bags,fx:game.fieldJournal.fx,'+
-'  paused:game.paused,x:game.p.x,y:game.p.y,dead:game.dead,clocks:game.time,main:currentSaveSnapshot()};},'+
+'  paused:game.paused,x:game.p.x,y:game.p.y,dash:game.p.dashTime,dead:game.dead,clocks:game.time,main:currentSaveSnapshot()};},'+
 ' die(){die()}'+
 '};';
 const html=source.replaceAll('requestAnimationFrame(loop);','').replace('})();</script>',fixture+'\n})();</script>');
@@ -97,7 +105,7 @@ try{
     await p.evaluate(()=>{fieldQA.atMark();fieldQA.loot()});
     if(mode==='guard'){
      assert.equal((await p.evaluate(()=>fieldQA.steps(65,true))).held,65);
-     await open(p);assert.equal((await p.evaluate(()=>fieldQA.steps(120,true))).held,65,'paused time cannot fill the meter');
+     await open(p);assert.equal((await p.evaluate(()=>fieldQA.steps(120,true))).held,0,'pause cuts off the old hold; it cannot fill the meter');
      await p.locator('#fieldContinue').click();
      assert.equal((await p.evaluate(()=>fieldQA.steps(1))).held,0,'releasing guard resets the meter');
      assert.equal((await p.evaluate(()=>fieldQA.steps(119,true))).held,119);
@@ -135,6 +143,57 @@ try{
     assert.equal(e.bag['leaf@0'],4);
     results.push({engine,kind:'terminal',scenario,passed:true});
    }
+   const startRoute=async mode=>{
+    await p.evaluate(()=>fieldQA.init('ocean',true));await open(p);await p.locator('#fieldStart-'+mode).click();
+    await p.evaluate(()=>fieldQA.atMark());
+   };
+   const arrive=async()=>{
+    await startRoute('survey');
+    const e=await p.evaluate(()=>{fieldQA.raw(1);fieldQA.atGate('garden');return fieldQA.raw(54)});
+    assert.equal(e.phase,'landing');return e;
+   };
+   for(const action of ['keyboard','touch']){
+    const old=await arrive();
+    if(action==='keyboard')await p.keyboard.press('q');else await p.locator('#touchDash').tap();
+    assert.ok((await get(p)).dash>0,action+' actually enters the normal dash action');
+    const actual=await p.evaluate(()=>fieldQA.raw(1));
+    const distance=Math.hypot(actual.x-old.x,actual.y-old.y);
+    assert.ok(distance>0,'the dash really displaced the player');
+    results.push({engine,kind:'dash-only-recovery',action,distance,outcome:actual.receipt?.outcome,phase:actual.phase,
+      passed:actual.receipt?.outcome==='complete'&&actual.receipt.controlTick>actual.receipt.arrivalTick});
+   }
+   await arrive();
+   const wall=await p.evaluate(()=>fieldQA.blockedWithBody());await p.keyboard.down('a');
+   const pushed=await p.evaluate(()=>fieldQA.raw(1));await p.keyboard.up('a');
+   const bodyPush=Math.hypot(pushed.x-wall.x,pushed.y-wall.y);
+   assert.ok(bodyPush>.5,'a genuine classic creature, not a test teleport, displaced the player');
+   results.push({engine,kind:'body-push-not-controls',distance:bodyPush,phase:pushed.phase,receipt:pushed.receipt,
+    passed:pushed.phase==='landing'&&!pushed.receipt});
+   await startRoute('guard');await p.keyboard.down('Shift');
+   const held=await p.evaluate(()=>fieldQA.raw(65));assert.equal(held.held,65);
+   await p.keyboard.press('Escape');await p.keyboard.up('Shift');
+   const midpoint=await p.evaluate(()=>fieldQA.raw(20));assert.equal(midpoint.clocks,held.clocks);
+   await p.keyboard.press('Escape');await p.keyboard.down('Shift');
+   const heldAgain=await p.evaluate(()=>fieldQA.raw(1));await p.keyboard.up('Shift');
+   results.push({engine,kind:'pause-release-guard',old:held.held,paused:midpoint.held,restarted:heldAgain.held,
+    passed:midpoint.held===0&&heldAgain.held===1});
+   await startRoute('guard');await p.keyboard.down('Shift');
+   await p.evaluate(()=>fieldQA.raw(65));
+   await p.evaluate(()=>window.dispatchEvent(new Event('blur')));await p.keyboard.up('Shift');await p.keyboard.down('Shift');
+   const afterBlur=await p.evaluate(()=>fieldQA.raw(1));await p.keyboard.up('Shift');
+   results.push({engine,kind:'blur-release-guard',restarted:afterBlur.held,passed:afterBlur.held===1});
+   await startRoute('guard');await p.keyboard.down('Shift');
+   await p.evaluate(()=>fieldQA.raw(65));await p.keyboard.up('Shift');await p.keyboard.down('Shift');
+   const between=await p.evaluate(()=>fieldQA.raw(1));
+   results.push({engine,kind:'same-tick-release-guard',restarted:between.held,passed:between.held===1});
+   const other=p.locator('#touchDef'),contact={pointerType:'touch',pointerId:33,bubbles:true};
+   await other.dispatchEvent('pointerdown',contact);await p.keyboard.up('Shift');
+   const stillDefending=await p.evaluate(()=>fieldQA.raw(1));assert.equal(stillDefending.held,between.held+1,'one released source cannot clear the other held defense');
+   await other.dispatchEvent('pointercancel',contact);await p.keyboard.down('Shift');
+   const afterCancel=await p.evaluate(()=>fieldQA.raw(1));await p.keyboard.up('Shift');
+   results.push({engine,kind:'last-defense-pointer-cancel',retainedWhileHeld:stillDefending.held,restarted:afterCancel.held,
+    passed:afterCancel.held===1});
+
    if(engine==='chromium'){
     for(const mode of ['survey','guard']){
      await p.evaluate(()=>fieldQA.init('ocean',false));await open(p);await p.locator('#fieldStart-'+mode).click();
@@ -180,6 +239,7 @@ try{
   }finally{await browser.close()}
  }
  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+ assert.deepEqual(results.filter(x=>!x.passed),[],'landing and guard audit must follow actual accepted input');
 }finally{
  await new Promise(r=>server.close(r));
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({scope:'Isolated loopback main-world browser tests; no production or real-device claim',results,writes,errors},null,2)+'\n');

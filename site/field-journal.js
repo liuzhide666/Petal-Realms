@@ -57,13 +57,16 @@
   run.phase='landing';
   return {kind:'arrived'};
  }
+ function releaseGuard(run){
+  if(run?.phase==='outbound'&&run.mode==='guard')run.held=0;
+ }
  function status(run){
   if(!run)return null;
   const mode=modes[run.mode];
   if(run.phase==='outbound')return {key:'mark',text:mode.verb,held:run.held,max:mode.hold};
-  if(run.phase==='returning')return {key:'gate',text:'已拓印 · 沿北潮回程到花园西门'};
-  if(run.phase==='landing')return {key:'land',text:'已抵达花园 · 移动一步，确认归途'};
+  if(run.phase==='returning')return {key:'gate',text:'已拓印 · 经海洋西门返回花园'};
+  if(run.phase==='landing')return {key:'land',text:'已抵达花园 · 移动或闪避，确认归途'};
   return {key:'done',text:outcomes[run.receipt?.outcome]};
  }
- globalThis.PetalFieldJournal=Object.freeze({modes,outcomes,limitTicks,begin,step,transfer,finish,status});
+ globalThis.PetalFieldJournal=Object.freeze({modes,outcomes,limitTicks,begin,step,transfer,finish,releaseGuard,status});
 })();
