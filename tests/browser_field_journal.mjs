@@ -144,7 +144,7 @@ try{
     }
    }
    await p.close();
-   for(const [w,h] of [[320,568],[390,844],[568,320],[844,390],[1280,800]]){
+   for(const [w,h] of [[320,568],[390,510],[390,844],[568,320],[844,390],[1280,800]]){
     const p=await fresh(browser,w,h,w<1000);
     await p.evaluate(()=>fieldQA.init('ocean',true));await open(p,'pause');
     const min=await p.locator('#fieldJournalFromPause').evaluate(e=>e.getBoundingClientRect().height);
@@ -159,6 +159,14 @@ try{
     const imageRequested=await p.evaluate(()=>getComputedStyle(document.querySelector('.field-cover')).backgroundImage.includes('field-journal-cover.webp'));
     assert.equal(imageRequested,true);
     await p.locator('#fieldStart-survey').click();
+    if(w===390&&h===510){
+     assert.equal(await p.locator('#fieldBookBtn').isVisible(),false,'short touch layout uses map or pause entry instead of an additional side row');
+     await p.evaluate(()=>document.querySelector('#eventRibbon').classList.remove('hidden'));
+     assert.equal(await p.locator('#fieldJourneyHUD').isVisible(),false,'encounter alert takes priority over guidance');
+     await p.evaluate(()=>document.querySelector('#eventRibbon').classList.add('hidden'));
+     assert.equal(await p.locator('#fieldJourneyHUD').isVisible(),true,'guidance returns when alert clears');
+    }
+
     const hud=await p.locator('#fieldJourneyHUD').evaluate(e=>{
      const r=e.getBoundingClientRect();return {visible:!e.hidden,left:r.left,right:r.right,bottom:r.bottom,pointer:getComputedStyle(e).pointerEvents};
     });
