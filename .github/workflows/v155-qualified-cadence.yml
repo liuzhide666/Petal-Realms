@@ -1,0 +1,122 @@
+# One no-cost public-repository QA job on a fresh standard x64 VM.
+# This branch/test installs no services, creates no account or production deployment.
+name: V1.5.5 isolated release cadence
+on:
+  push:
+    branches: ['qa/v155-cadence-20261217']
+    paths: ['.github/workflows/v155-qualified-cadence.yml']
+permissions:
+  contents: read
+concurrency:
+  group: petal-realms-v155-release-cadence
+  cancel-in-progress: false
+jobs:
+  same-vm-cadence:
+    name: Six sequential A/B samples on one fresh x64 VM
+    runs-on: ubuntu-24.04
+    timeout-minutes: 165
+    env:
+      BASE: b937fb29785ceafc9334befb698981d3253bbbe9
+      BASE_TREE: b417691dc3c896023451d0d57090eb7b35f893a1
+      CANDIDATE: 6d2c57ff130a14a9f270c61973bbd5a909a7edf2
+      CANDIDATE_TREE: c40738ee4c17680dba2f29e2cd0f83434d9a4222
+      PETAL_BENCH_WARMUP_SECONDS: '90'
+      PETAL_BENCH_SAMPLE_SECONDS: '1200'
+      PETAL_BENCH_ACTORS: '112'
+      PETAL_BENCH_SEED: '520'
+      PETAL_BENCH_QUALITY: auto
+      PETAL_BENCH_VIEWPORT: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare exact trees and pinned browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          old="$RUNNER_TEMP/petal-cadence-old"
+          new="$RUNNER_TEMP/petal-cadence-new"
+          evidence="$RUNNER_TEMP/petal-cadence-evidence"
+          kit="$RUNNER_TEMP/petal-cadence-kit"
+          mkdir -p "$evidence" "$kit"
+          git worktree add --detach "$old" "$BASE"
+          git worktree add --detach "$new" "$CANDIDATE"
+          test "$(git -C "$old" rev-parse 'HEAD^{tree}')" = "$BASE_TREE"
+          test "$(git -C "$new" rev-parse 'HEAD^{tree}')" = "$CANDIDATE_TREE"
+          test -z "$(git -C "$old" status --porcelain)"
+          test -z "$(git -C "$new" status --porcelain)"
+          npm install --prefix "$kit" --no-audit --no-fund --ignore-scripts --save-exact playwright@1.58.0 @sparticuz/chromium@143.0.4
+          chrome=$(node -e "require(process.argv[1]).executablePath().then(console.log)" "$kit/node_modules/@sparticuz/chromium")
+          "$chrome" --version | grep -F '143.0.7499.0'
+          {
+            printf 'PETAL_CHROMIUM=%s\n' "$chrome"
+            printf 'CODEX_PRIMARY_RUNTIME_NODE_MODULES=%s\n' "$kit/node_modules"
+          } >> "$GITHUB_ENV"
+          {
+            printf 'runner os=%s architecture=%s name=%s logicalCPU=%s\n' "$RUNNER_OS" "$RUNNER_ARCH" "$RUNNER_NAME" "$(nproc)"
+            printf 'dates UTC only, fresh single standard VM; physical hosting not claimed\n'
+            node -v
+            "$chrome" --version
+            awk -F : '/^model name/{sub(/^ +/,"",$2); print $2; exit}' /proc/cpuinfo
+            sha256sum /proc/sys/kernel/random/boot_id "$chrome" "$old/site/index.html" "$new/site/index.html" "$new/scripts/benchmark-frame-cadence.mjs" "$new/scripts/compare-frame-cadence.mjs"
+            printf 'baseline=%s / %s\ncandidate=%s / %s\n' "$BASE" "$BASE_TREE" "$CANDIDATE" "$CANDIDATE_TREE"
+          } | tee "$evidence/environment.txt"
+      - name: Run identical 90 + 1200 second near-mobile load sequentially
+        shell: bash
+        run: |
+          set -euo pipefail
+          old="$RUNNER_TEMP/petal-cadence-old"
+          new="$RUNNER_TEMP/petal-cadence-new"
+          evidence="$RUNNER_TEMP/petal-cadence-evidence"
+          unset PETAL_BENCH_DISABLE PETAL_BENCH_PROFILE
+          snapshot() {
+            printf '%s %s %s ' "$(date -u +%FT%TZ)" "$1" "$(sha256sum /proc/sys/kernel/random/boot_id | cut -d ' ' -f1)"
+            cat /proc/loadavg | tr '\n' ' '
+            head -1 /proc/stat
+          }
+          monitor() {
+            while true; do snapshot heartbeat | tee -a "$evidence/host.txt"; sleep 40; done
+          }
+          monitor & monitor_pid=$!
+          trap 'kill "$monitor_pid" 2>/dev/null || true' EXIT
+          for part in A1 B1 B2 A2 A3 B3; do
+            if [[ "$part" == A* ]]; then tree="$old"; else tree="$new"; fi
+            snapshot "START_$part" | tee -a "$evidence/host.txt"
+            PETAL_BENCH_CHECKOUT="$tree" PETAL_BENCH_OUTPUT="$evidence/$part.json" node "$new/scripts/benchmark-frame-cadence.mjs" | tee "$evidence/$part.log"
+            snapshot "END_$part" | tee -a "$evidence/host.txt"
+            sleep 2
+          done
+          kill "$monitor_pid" 2>/dev/null || true
+      - name: Apply the exact existing gate and summarize
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/petal-cadence-evidence"
+          new="$RUNNER_TEMP/petal-cadence-new"
+          node "$new/scripts/compare-frame-cadence.mjs" "$e/A1.json" "$e/B1.json" "$e/A2.json" "$e/B2.json" "$e/A3.json" "$e/B3.json" > "$e/comparison.json"
+          {
+            printf '### V1.5.5 long software cadence release gate\n\n'
+            printf 'Six consecutive jobs were not used. A single freshly provisioned standard VM ran all six measurements sequentially. This is not a physical phone.\n\n'
+            printf 'Environment and raw SHA-256 manifest follows (relative paths).\n\n'
+            printf '```text\n'; cat "$e/environment.txt"
+            ( cd "$e"; sha256sum *.json *.log host.txt environment.txt ) | tee "$e/SHA256SUMS"
+            printf '```\n\n```json\n'; cat "$e/comparison.json"; printf '```\n'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          node -e 'const x=require(process.argv[1]);if(x.qualified!==true){console.error("NOT QUALIFIED");process.exit(1)}' "$e/comparison.json"
+      - name: Preserve recomputable evidence in the run log (no artifact storage bill)
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/petal-cadence-evidence"
+          if [ ! -d "$e" ]; then exit 0; fi
+          cd "$e"
+          tar -czf "$RUNNER_TEMP/petal-cadence-evidence.tgz" ./
+          sha="$(sha256sum "$RUNNER_TEMP/petal-cadence-evidence.tgz" | cut -d ' ' -f1)"
+          printf 'PETAL_EVIDENCE_BEGIN SHA256=%s LINES=1024-wide\n' "$sha"
+          base64 -w 1024 "$RUNNER_TEMP/petal-cadence-evidence.tgz" | sed 's/^/PETAL_EVIDENCE_B64 /'
+          printf '\nPETAL_EVIDENCE_END\n'
