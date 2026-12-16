@@ -33,6 +33,7 @@ body[data-tide=on] .field-cover,body[data-tide=on] #gate .brand-panel{
 .field-branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}
 .field-branches article{display:grid;grid-template-rows:auto auto 1fr auto;gap:2px}
 .field-receipt{margin-top:11px;border-left:3px solid #e6c87e}
+#panelLayer[data-panel=fieldJournal] .panel-body{overflow-anchor:none;scroll-behavior:auto}
 .field-journey-hud{
  position:absolute;z-index:8;pointer-events:none;left:50%;transform:translateX(-50%);top:calc(122px + env(safe-area-inset-top));
  max-width:min(460px,72vw);display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 7px;

@@ -68,8 +68,8 @@ const origin='http://127.0.0.1:'+server.address().port;
 const results=[];
 const get=p=>p.evaluate(()=>fieldQA.state());
 const open=(p,modal='fieldJournal')=>p.evaluate(mode=>fieldQA.show(mode),modal);
-async function fresh(browser,w=390,h=844,touch=true){
- const p=await browser.newPage({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
+async function fresh(browser,w=390,h=844,touch=true,motion='reduce'){
+ const p=await browser.newPage({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch,reducedMotion:motion});
  p.setDefaultTimeout(13000);
  p.on('pageerror',e=>errors.push(e.message));
  await p.goto(origin);await p.locator('#welcomeContinue').click();await p.waitForFunction(()=>!document.querySelector('#authSubmit').disabled);
@@ -80,7 +80,7 @@ try{
  for(const engine of (process.env.PETAL_FIELD_ENGINES||'chromium,webkit').split(',')){
   const browser=await engines[engine].launch({headless:true,...(engine==='chromium'?{executablePath:process.env.PETAL_CHROMIUM,args:['--no-sandbox','--disable-dev-shm-usage']}:{})});
   try{
-   const p=await fresh(browser);
+   const p=await fresh(browser,390,844,true,'no-preference');
    await p.evaluate(()=>fieldQA.init());
    await open(p,'map');await p.locator('#fieldJournalFromMap').click();
    assert.match(await p.locator('#panelTitle').innerText(),/旅途手帖/);
@@ -118,7 +118,7 @@ try{
     await open(p);assert.match(await p.locator('#fieldReceipt').innerText(),/实际拾取 1 片/);
     const visibleReceipt=await p.locator('#fieldReceipt').evaluate(el=>{
      const a=el.getBoundingClientRect(),b=document.querySelector('#panelBody').getBoundingClientRect();
-     return a.top>=b.top&&a.bottom<=b.bottom;
+     return a.top>=b.top&&a.bottom<=b.bottom&&document.querySelector('#panelBody').scrollTop===0;
     });
     assert.ok(visibleReceipt,'a closed-out route shows receipt without scrolling on the mobile preview');
     if(engine==='chromium'&&mode==='survey')await p.screenshot({path:path.join(out,'complete-390.jpg'),quality:84,animations:'disabled'});
@@ -131,6 +131,7 @@ try{
     }else if(scenario==='defeated')await p.evaluate(()=>fieldQA.die());
     else await p.evaluate(to=>{fieldQA.atGate(to);fieldQA.steps(54)},scenario==='diverted'?'jungle':'garden');
     const e=await get(p);assert.equal(e.receipt.outcome,scenario);assert.equal(e.live,false);checkSnapshot(e);
+    if(scenario==='cancelled')assert.equal(await p.locator('#panelBody').evaluate(el=>el.scrollTop),0);
     assert.equal(e.bag['leaf@0'],4);
     results.push({engine,kind:'terminal',scenario,passed:true});
    }

@@ -4060,6 +4060,8 @@ function applyFieldJourneyEvent(event){
  if(event.kind==='marked')toast('已拓下潮痕 · 沿北潮回程前往花园西门');
  else if(event.kind==='finished'){
   book.latest=event.receipt;book.active=null;
+  // A fresh receipt starts at the top, not at the old start-button scroll position.
+  panelPositions.delete('fieldJournal');
   toast(fieldJournal.outcomes[event.receipt.outcome]+' · 在旅途手帖看回执');
  }
  canvasDirty=true;
@@ -4136,7 +4138,7 @@ function renderFieldJournal(){
    makeFieldEl('p','field-note','记录随本次冒险保留，不发放经验、货币或额外花瓣。正常拾取仍按原来的规则入库。'));
   const actions=makeFieldEl('div','field-actions');
   actions.append(btn('继续走这段路',closeModal,'field-primary','fieldContinue'),
-   btn('结束路签',()=>{applyFieldJourneyEvent(fieldJournal.finish(run,'cancelled',game.time,fieldJournalMetrics()));renderModal()},'','fieldCancel'));
+   btn('结束路签',()=>{applyFieldJourneyEvent(fieldJournal.finish(run,'cancelled',game.time,fieldJournalMetrics()));renderModal();$('panelBody').scrollTop=0},'','fieldCancel'));
   status.append(actions);
  }else if(game.zone==='ocean'){
   const near=dist(game.p.x,game.p.y,3400,2500)<=184;
