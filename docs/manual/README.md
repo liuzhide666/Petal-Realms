@@ -1,8 +1,8 @@
 # 现行手册源与复现
 
-V1.3.0「归途试炼」使用 [V1.3_MANUAL_MANIFEST.json](V1.3_MANUAL_MANIFEST.json)。V1.2 系列沿用 [V1.2_MANUAL_MANIFEST.json](V1.2_MANUAL_MANIFEST.json) 及相应提交。
+现行手册的内容指纹见 [V1.5_MANUAL_MANIFEST.json](V1.5_MANUAL_MANIFEST.json)。V1.3.0「归途试炼」使用 [V1.3_MANUAL_MANIFEST.json](V1.3_MANUAL_MANIFEST.json)。V1.2 系列沿用 [V1.2_MANUAL_MANIFEST.json](V1.2_MANUAL_MANIFEST.json) 及相应提交。
 
-帮助页提供 [完整手册](../../site/Petal_Realms_Handbook.pdf) 和 [玩家手册](../../site/Petal_Realms_Player_Guide.pdf)。完整手册共 371 页，含现行封面 1 页、历史正文 354 页、玩家版 9 页和工程补编 7 页。
+帮助页提供 [完整手册](../../site/Petal_Realms_Handbook.pdf) 和 [玩家手册](../../site/Petal_Realms_Player_Guide.pdf)。完整手册的页数和各部分页码以当前清单及封面为准；其中保留历史正文 354 页。
 
 `site/index.html` 和 `site/rules.js` 持有现行公式及实现；`docs/standard/` 记录配置与稳定的机制编号。当前 `RUNTIME_CATALOG.json` 绑定现行代码的摘要、具名声明、参数和数据。具名声明是词法定位，不包括全部匿名函数，不是完整调用图。历史 V5.21 目录继续独立查验。
 

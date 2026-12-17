@@ -48,3 +48,16 @@ ok(html.includes("ctx.arc(0,0,petalContactRadius(d),0,TAU);ctx.stroke()"),'petal
 ok(html.includes("&&mobCircleOverlap(a,p.x,p.y,p.r+.5)"),'eligible player body contact uses exact ellipse vs circle');
 ok(html.includes("!mobCircleOverlap(m,e.x,e.y,petalContactRadius(def))"),'orbit petals use exact ellipse vs circle');
 console.log(JSON.stringify({passed:n,reference_geometry_comparisons:comparisons,status:'ok',scope:'deterministic geometry; not a native-phone test'}));
+
+const supportOffsets=[0,-0,1e-15,-1e-9,.01,1,17,-122.5,4096.125,16384];
+let sharedLenCases=0;
+for(const t of ['ant','bee','crab','mechaFlower','tideWarden','guardianDesert'])
+ for(const r of [18,44,122,260])for(const facing of [0,Math.PI/8,Math.PI/2,-Math.PI,NaN])
+  for(const dx of supportOffsets)for(const dy of supportOffsets){
+   const actor={t,r,facing};
+   const len=Math.hypot(dx,dy);
+   ok(Object.is(c.mobSupportRadius(actor,dx,dy),c.mobSupportRadius(actor,dx,dy,len)),'shared distance exact forward');
+   ok(Object.is(c.mobSupportRadius(actor,-dx,-dy),c.mobSupportRadius(actor,-dx,-dy,len)),'shared distance exact reverse');
+   sharedLenCases+=2;
+  }
+console.log('Exact signed shared-distance supports:',sharedLenCases);

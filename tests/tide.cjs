@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto');
 const zones=['garden','ocean','desert','jungle','hel','ant','sewer','factory','canopy','blacktide','eclipse','aurora','reef'];
-const page=fs.readFileSync('site/index.html','utf8');
+const page=fs.readFileSync('site/index.html','utf8'),version=JSON.parse(fs.readFileSync('site/release.json')).version;
 const box={localStorage:{getItem(){throw Error('blocked')}},document:{body:{dataset:{}},addEventListener(){}},addEventListener(){}};
 for(const file of ['tide.js','score.js']){
- assert.ok(page.includes('src="'+file+'?v=1.5.0"'));
+ assert.ok(page.includes('src="'+file+'?v='+version+'"'));
  const src=fs.readFileSync('site/'+file,'utf8');
  assert.doesNotMatch(src,/Math\.random|game\.random|fetch\(['"]\/api/);
  vm.runInNewContext(src,box);

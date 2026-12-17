@@ -1,0 +1,21 @@
+{
+  "design": "Original procedural illustration and seamless surface grain, no external images",
+  "script": "scripts/build-field-journal-art.py",
+  "seed": 155520,
+  "materialFamilyOrder": [
+    "moss",
+    "shallows",
+    "sand",
+    "stone"
+  ],
+  "files": {
+    "field-journal-cover.webp": {
+      "bytes": 57028,
+      "sha256": "db5acd612e0c05a2de9a98cedaabe37877ce09e4cfc9047a889ef5571bb6f86a"
+    },
+    "tide-grain.webp": {
+      "bytes": 43988,
+      "sha256": "272d2250f347a853baf07ccc5c2147a87f8862cc916718a30a78583e743d0119"
+    }
+  }
+}

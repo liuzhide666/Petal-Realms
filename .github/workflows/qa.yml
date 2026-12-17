@@ -128,6 +128,8 @@ jobs:
           node tests/browser_return_trial.mjs
           node tests/browser_aurora_expedition.mjs
           node tests/browser_tide.mjs
+          PETAL_FIELD_ENGINES=chromium node tests/browser_field_journal.mjs
+          PETAL_MAP_ENGINES=chromium PETAL_MAP_OUTPUT=artifacts/qa/passage_chromium_browser.json node tests/browser_passage_mobile.mjs
           node tests/browser_journey.mjs
           node tests/browser_frontier.mjs
           node tests/verify_v110_browser.mjs
@@ -154,6 +156,7 @@ jobs:
             artifacts/qa/*_browser.json
             artifacts/qa/v524_browser_chronicle.json
             artifacts/qa/input_continuity.json
+            artifacts/qa/v155-field/**
           if-no-files-found: ignore
   browser-webkit:
     runs-on: ubuntu-24.04
@@ -171,6 +174,16 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.58.0
           npx playwright install --with-deps webkit
           PETAL_QA_ENGINE=webkit node tests/browser_cloud_conflict.mjs
+          PETAL_FIELD_ENGINES=webkit node tests/browser_field_journal.mjs
+          PETAL_MAP_ENGINES=webkit PETAL_MAP_OUTPUT=artifacts/qa/passage_webkit_browser.json node tests/browser_passage_mobile.mjs
+      - name: Preserve WebKit map touch receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webkit-map-touch
+          path: |
+            artifacts/qa/passage_webkit_browser.json
+            artifacts/qa/v155-field/**
   balance-preview:
     if: github.event_name == 'push' && (github.ref_name == 'balance/v110-rules-and-encounters' || github.ref_name == 'balance/v110-acceptance')
     runs-on: ubuntu-24.04

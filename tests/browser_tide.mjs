@@ -133,7 +133,7 @@ try{
  await p.evaluate(()=>tideQA.close());
  await start(p,'garden');
  const tabs=await p.locator('.panel-nav button').evaluateAll(a=>a.map(b=>b.dataset.panel));
- assert.equal(tabs.length,14);
+ assert.equal(tabs.length,15);
  for(const tab of tabs){await panel(p,tab);assert.ok(await p.locator('#panelTitle').innerText());await shot(p,'tab-'+tab)}
  await panel(p,'codex');
  const book=p.locator('.tide-specimens');

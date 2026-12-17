@@ -82,7 +82,7 @@ const server = http.createServer((req, res) => {
   }
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-const browser = await chromium.launch({ args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath:process.env.PETAL_CHROMIUM, args: ['--no-sandbox'] });
 try {
   const page = await browser.newPage();
   await page.goto('http://127.0.0.1:' + server.address().port);

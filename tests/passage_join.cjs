@@ -1,0 +1,34 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const box={};
+vm.runInNewContext(fs.readFileSync('site/journey.js','utf8'),box);
+const J=box.PetalJourney;
+const point=(x,y)=>({x,y});
+const body=(x,y,r=20)=>({x,y,r});
+const pts=[point(200,200),point(500,200),point(500,500),point(850,500)];
+const gate={...pts.at(-1),r:51};
+const limits={width:1000,height:1000};
+const join=(p,rocks=[],hazards=[],prior=null)=>J.passageJoin(pts,p,gate,limits,rocks,hazards,prior);
+assert.equal(join(body(200,200)),1,'camp begins at the first forward landmark');
+assert.equal(join(body(500,200)),2,'exact landmark advances');
+assert.equal(join(body(500,500)),3,'last landmark approaches the door');
+assert.equal(join(body(850,500)),3,'inside the real door it remains the final target');
+for(const [i,a,b] of [[1,pts[0],pts[1]],[2,pts[1],pts[2]],[3,pts[2],pts[3]]])
+ for(const t of [.25,.5,.75])
+  assert.equal(join(body(a.x+t*(b.x-a.x),a.y+t*(b.y-a.y))),i,'mid-leg follows direction');
+assert.equal(join(body(500,228)),2,'arrival includes exactly 28 units');
+assert.equal(join(body(500,228+.001)),2,'a near but not arrived player stays on the relevant forward leg');
+assert.equal(join(body(500,172-.001)),1,'outside the arrival circle on the back of an elbow');
+assert.equal(join(body(300,200),[],[],2),null,'reselecting same route never points back past completed progress');
+assert.equal(join(body(536,240),[],[],2),2,'preserve valid previous leg');
+assert.equal(join(body(399,889)),null,'no blind straight arrow from far away');
+assert.equal(join(body(678,500),[{x:787,y:500,r:21}]),null,'blocked direct segment has explicit fallback');
+assert.equal(join(body(678,500),[],[{x:787,y:500,radius:21}]),null,'no shortcut through dangerous field');
+assert.equal(join(body(20,200)),null,'respect the same bounded movement inset');
+assert.equal(J.passageLineClear(body(180,220),point(400,220),limits,[{x:300,y:262,r:20}]),true);
+assert.equal(J.passageLineClear(body(180,220),point(400,220),limits,[{x:300,y:260.999,r:20}]),false);
+assert.equal(J.passageLineClear(body(180,220,25),point(400,220),limits,[{x:300,y:262,r:20}]),false,'use actual body radius');
+assert.equal(J.passageJoin([],body(300,200),gate,limits),null);
+assert.equal(J.passageJoin(pts,body(300,200),null,limits),null);
+console.log('Passage joining: anchors, directed legs, gates, no regression, hazards, walls and body radius PASS');
