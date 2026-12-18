@@ -1,0 +1,6 @@
+tree ceabac4854350dd98a6f7f412a29122aeb868ec8
+parent c3bd41073339dd7fc38a75c6cbaa38a56017a975
+author Petal QA <petal-qa@example.invalid> 1797560483 -0800
+committer Petal QA <petal-qa@example.invalid> 1797560483 -0800
+
+Record C150 startup evidence scope and lock measurement candidate

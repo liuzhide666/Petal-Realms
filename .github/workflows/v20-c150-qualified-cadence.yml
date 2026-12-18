@@ -1,0 +1,38 @@
+name: C150 exact runtime performance QA
+on:
+  push:
+    branches: ['qa/v20-c150-cadence-20261218']
+permissions:
+  contents: read
+concurrency:
+  group: petal-v20-c150-cadence
+  cancel-in-progress: false
+jobs:
+  cadence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 165
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruct and verify the exact benchmark runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash .qa-c150/run.sh
+      - name: Preserve raw evidence in the run log only
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/petal-c150-evidence"
+          test -d "$e"
+          tar --exclude=A --exclude=B --exclude=run -czf "$RUNNER_TEMP/petal-c150-evidence.tgz" -C "$e" .
+          sha256sum "$RUNNER_TEMP/petal-c150-evidence.tgz"
+          echo 'PETAL_EVIDENCE_BEGIN'
+          base64 -w 1024 "$RUNNER_TEMP/petal-c150-evidence.tgz"
+          echo 'PETAL_EVIDENCE_END'
