@@ -1,0 +1,10 @@
+#panelLayer[data-panel="probability"] .probability-tools{background:linear-gradient(130deg,#265444,#1b3b37);border:1px solid #689780;border-radius:13px;padding:12px;margin:0 0 12px;color:#eaf5dc}
+#panelLayer[data-panel="probability"] .probability-use{margin:0;color:#dcf2de}
+.probability-filter,.probability-shortcuts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#panelLayer[data-panel="probability"] .probability-tools button{min-height:44px;min-width:44px;border:1px solid #87b39d;border-radius:8px;padding:7px 10px;background:#2b564a;color:#f7f2df}
+#panelLayer[data-panel="probability"] .probability-tools button[aria-pressed="true"]{border-color:#f0d991;color:#faebbe;background:#426755}
+#panelLayer[data-panel="probability"] .probability-tools :focus-visible{outline:2px solid #f0d991;outline-offset:2px}
+.probability-filter-status{margin:4px 0;color:#bde0c9}
+[data-probability-desk] .encounter-card[hidden],.probability-empty[hidden]{display:none!important}
+[data-probability-desk] .encounter-card[data-drop-blocked="true"] .drop-families strong{color:#ffd29f}
+[data-probability-desk] .contact-details{overflow-x:auto}

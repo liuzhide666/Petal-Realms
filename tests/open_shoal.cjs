@@ -1,0 +1,18 @@
+const a=require('node:assert/strict');
+require('../site/shoal-trial.js');require('../site/open-shoal.js');
+const q=globalThis.PetalOpenShoal;
+const bounds={width:9600,height:7200},camp={x:3400,y:2500};
+const site=q.locate([],bounds,camp,24);
+a.deepEqual(site,{cx:2865,cy:3090,start:{x:2535,y:3090}});
+const rocks=[{x:2865,y:2980,r:35}];
+a.notDeepEqual(q.locate(rocks,bounds,camp,24),site);
+const p={...site.start,r:18};
+const run=q.begin(site,p,12);
+a.equal(run.active.side,-1);
+a.equal(q.begin(site,{x:site.cx,y:site.cy},12),null);
+a.equal(q.step(run,{x:site.cx,y:site.cy+500},15),'left');
+a.equal(q.step(run,p,164),'timeout');
+a.equal(q.finish(run,15,'cancelled').outcome,'cancelled');
+a.equal(q.finish(run,15,'cancelled').elapsedTicks,180);
+a.ok(Object.isFrozen(q.finish(run,15,'cancelled').sample));
+console.log('Open shoal: deterministic safe placement, real start proximity, finite optional box, fixed timer and no permanent wallet PASS');

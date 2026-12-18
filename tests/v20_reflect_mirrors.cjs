@@ -1,0 +1,17 @@
+const a=require('node:assert/strict');
+require('../site/reflect-mirrors.js');
+const api=globalThis.PetalReflectMirrors,q=api.create(0,0);
+a.equal(api.act(q,q.camp,0,false),null);
+a.equal(api.act(q,q.mirror,1,false),'fire');
+a.equal(api.act(q,q.mirror,2,true),null);a(q.shot.vx>0&&q.shot.vy===0);
+for(let t=2;t<=101;t++)api.step(q,t);
+a.deepEqual(q.counts,[1,0]);a.equal(q.events.filter(e=>e.type==='redirect').length,1);a.equal(q.events.find(e=>e.type==='passed-harmless').damage,0);
+a.equal(api.act(q,q.mirror,104,false),'fire');
+for(let t=105;t<=204;t++)api.step(q,t);
+a.deepEqual(q.counts,[1,0]);a(q.events.some(e=>e.type==='repeat'));
+a.equal(api.act(q,q.mirror,210,true),'toggle');a.equal(api.act(q,q.mirror,212,false),'fire');
+for(let t=213;t<=315;t++)api.step(q,t);
+a.deepEqual(q.counts,[1,1]);a.equal(q.phase,'return');a.equal(api.act(q,q.mirror,318,false),null);
+a.equal(api.act(q,q.camp,324,false),'done');a.equal(api.report(q).outcome,'both');a.equal(api.act(q,q.camp,335,false),null);
+const f=api.create(0,0);a.equal(api.act(f,f.camp,2,true),'done');a.equal(api.report(f).outcome,'withdrawn');
+console.log('Reflecting mirrors: swept travel, physically redirected trajectory, exact two distinct receivers, witness non-damage.');

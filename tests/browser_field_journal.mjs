@@ -131,6 +131,23 @@ try{
     assert.ok(visibleReceipt,'a closed-out route shows receipt without scrolling on the mobile preview');
     if(engine==='chromium'&&mode==='survey')await p.screenshot({path:path.join(out,'complete-390.jpg'),quality:84,animations:'disabled'});
     results.push({engine,kind:'main-portal',mode,passed:true,receipt:end.receipt});
+    if(mode==='survey'&&process.env.PETAL_BOOKLET_QA==='1'){
+     const immutable=await p.evaluate(()=>fieldQA.durable()),booklet=p.locator('#fieldBooklet'),boxes=booklet.locator('input[type=checkbox]'),exportButton=booklet.locator('button');
+     assert.equal(await boxes.count(),2);assert.equal(await exportButton.isDisabled(),true);
+     await boxes.nth(0).check();assert.equal(await exportButton.isDisabled(),true);
+     await boxes.nth(1).check();assert.equal(await exportButton.isEnabled(),true);
+     assert.match(await booklet.locator('#fieldBookletStatus').textContent(),/完整/);
+     const downloading=p.waitForEvent('download');await exportButton.click();const d=await downloading,raw=JSON.parse(fs.readFileSync(await d.path(),'utf8'));
+     assert.deepEqual(raw.evidence.map(e=>e.type),['arrival','observation']);
+     assert.equal(raw.evidence[0].tick,end.receipt.arrivalTick);assert.equal(raw.evidence[1].tick,end.receipt.recordedTick);
+     assert.equal(raw.complete,true);
+     await booklet.locator('select').selectOption('craft');
+     assert.equal(await exportButton.isDisabled(),true);
+     assert.match(await booklet.locator('#fieldBookletStatus').textContent(),/已领取/);
+     assert.equal(await p.evaluate(()=>fieldQA.durable()),immutable);
+     results.push({engine,kind:'field-booklet-real-arrival-and-topography',passed:true,exported:raw});
+    }
+
    }
    for(const scenario of ['cancelled','diverted','unrecorded','defeated']){
     await p.evaluate(()=>fieldQA.init('ocean',true));await open(p);await p.locator('#fieldStart-survey').click();

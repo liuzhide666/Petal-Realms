@@ -1,0 +1,12 @@
+const a=require('node:assert/strict');
+require('../site/order-shield.js');
+const q=globalThis.PetalOrderShield;
+const t=q.create(920061,0,0),nodes=[{done:false},{done:false}],at={x:0,y:240};
+a.deepEqual(q.order(t),[1,0]);a.equal(q.permits(t,nodes,0,10),false);a.equal(q.permits(t,nodes,0,11),false);a.equal(t.attempts,1);
+a.equal(q.permits(t,nodes,1,12),true);nodes[1].done=true;q.accept(t,1,12);a.equal(q.target(t,nodes),0);
+q.advance(t,at,12);q.advance(t,at,84);a.equal(t.pulse.impact,156);a.deepEqual(q.advance(t,at,156),{hit:true});
+q.advance(t,at,276);a.ok(q.cut(t,at,277));a.equal(q.cut(t,at,278),false);a.equal(q.advance(t,at,349),null);
+q.close(t,360);a.deepEqual(q.order(t),[0,1]);a.ok(t.quiet);a.equal(t.cuts,1);
+a.equal(q.receipt(t).events.find(e=>e.id==='reset').order[0],0);
+a.ok(Object.isFrozen(q.receipt(t).holds[0]));
+console.log('Order shield: deterministic order, wrong-order rejection, 72-tick warning, true pulse, disabled emitter/reversal and frozen provenance PASS');

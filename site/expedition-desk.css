@@ -1,0 +1,12 @@
+.expedition-desk{display:grid;gap:.7rem;margin:0 0 .8rem}
+.expedition-desk .path-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:.55rem;margin:0}
+.expedition-desk .path-summary>div{padding:.55rem .65rem;border-radius:.55rem;border:1px solid #386467;background:linear-gradient(145deg,#172d35,#182829)}
+.expedition-desk .path-summary dt{font-size:.77rem;color:#b8d4d0}.expedition-desk .path-summary dd{margin:0;color:#eefff8;font-weight:700;overflow-wrap:anywhere}
+.expedition-desk .fast-controls,.expedition-desk .desk-filters{display:flex;gap:.45rem;flex-wrap:wrap}.expedition-desk button,.expedition-card button{min-height:44px}
+.expedition-desk [aria-pressed=true]{border-color:#8ce1c1;color:#eaffd8;background:#234947}
+.expedition-card{display:grid;gap:.35rem;align-content:start}.expedition-card[hidden]{display:none}.expedition-card[data-expedition-state=here]{border-color:#8ddab0}
+.expedition-card h3,.expedition-card p{font-size:inherit;margin:0}.expedition-card .expedition-state{font-size:.82rem;color:#d8e9bf}
+.expedition-card[data-expedition-state=locked] .expedition-state,.expedition-card[data-expedition-state=off] .expedition-state{color:#efd7a8}
+#panelBody :is(.expedition-desk,.expedition-card) button{min-width:44px;min-height:46px}
+#panelBody .expedition-route-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:.65rem}
+#panelBody .expedition-route-grid .expedition-card{min-width:0;overflow-wrap:anywhere}

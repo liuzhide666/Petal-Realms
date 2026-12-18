@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');require('../site/scout-inscription.js');
+const api=globalThis.PetalScoutInscription,O={x:0,y:0},T={x:10,y:0};
+const mk=(x,y,kind='danger',valid=true)=>({x,y,kind,valid,label:x+'/'+y});
+const points=[mk(44,0,'loot'),mk(-18,0),mk(25,0,false),mk(0,43),mk(700,0),mk(150,5),mk(32,2),mk(80,10),mk(380,24),mk(12,1,'danger',false)];
+const d=api.take('garden','danger',17,O,T,points);
+assert.deepEqual(d.points.map(p=>p.label),['32/2','80/10','150/5']);
+assert(api.active(d,'garden',40.999));assert.equal(api.active(d,'garden',41),null);
+assert.equal(api.active(d,'ocean',17),null);assert.equal(api.take('garden','both',17,O,T,points),null);
+const l=api.take('garden','loot',17,O,T,points);assert.deepEqual(l.points.map(p=>p.label),['44/0']);
+assert(Object.isFrozen(d.points)&&Object.isFrozen(d.points[0]));points[6].x=104;assert.equal(d.points[0].x,32);
+assert.deepEqual(api.take('garden','danger',17,O,T,[]).points,[]);
+console.log('Scout inscription: exclusive type, actual cone, top-three bound and precise TTL / transfer expiry PASS');

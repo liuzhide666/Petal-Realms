@@ -1,16 +1,16 @@
 /* Cotton paper, dark book cloth and cobalt. No decoration covers an input. */
 body[data-tide="on"]{
  --ink:#fff2d7;--ink-soft:#ece4c9;--muted:#d0d5c4;--line:#c2b99163;--line-strong:#cfb781;--gold:#f2ce8b;
- --cloth:linear-gradient(118deg,#193430f0,#142f32fc),url(tide-book.webp?v=1.5.5) center/290px;
- --paper:linear-gradient(120deg,#f8f0d7c4,#efdfba92),url(tide-paper.webp?v=1.5.5) center/360px;
+ --cloth:linear-gradient(118deg,#193430f0,#142f32fc),url(tide-book.webp?v=2.0.0) center/290px;
+ --paper:linear-gradient(120deg,#f8f0d7c4,#efdfba92),url(tide-paper.webp?v=2.0.0) center/360px;
  --serif:"Songti SC","STSong","Noto Serif CJK SC",SimSun,serif;
 }
-body[data-tide=on] #gate{background:linear-gradient(90deg,#1531264f,#17372d22),url(tide-garden.webp?v=1.5.5) 50% 45%/cover;backdrop-filter:none}
+body[data-tide=on] #gate{background:linear-gradient(90deg,#1531264f,#17372d22),url(tide-garden.webp?v=2.0.0) 50% 45%/cover;backdrop-filter:none}
 body[data-tide=on] #gate-inner,body[data-tide=on] #panelLayer .panel,body[data-tide=on] .deathbox,body[data-tide=on] dialog.botanical-dialog{
  border:1px solid #c4aa73;border-radius:6px 17px 7px 15px;box-shadow:0 18px 46px #14262158,0 0 0 4px #192d29,0 0 0 5px #9d8b60;background:var(--cloth);color:var(--ink)
 }
 body[data-tide=on] #gate-inner{max-width:900px;width:min(92vw,900px);grid-template-columns:minmax(0,1.07fr) minmax(350px,1fr);overflow:hidden}
-body[data-tide=on] #gate .brand-panel{padding:38px 32px;min-height:0;background:linear-gradient(175deg,#102a25ca,#15372d5c 42%,transparent 62%,#152d2a8f),url(tide-reef.webp?v=1.5.5) 19% 50%/cover;color:#fff4da;border:0}
+body[data-tide=on] #gate .brand-panel{padding:38px 32px;min-height:0;background:linear-gradient(175deg,#102a25ca,#15372d5c 42%,transparent 62%,#152d2a8f),url(tide-reef.webp?v=2.0.0) 19% 50%/cover;color:#fff4da;border:0}
 body[data-tide=on] .brand-flower{display:none}
 body[data-tide=on] .brand-panel .brand-kicker{font:700 18px var(--serif);letter-spacing:.14em;color:#f9d99c}
 body[data-tide=on] #gate .brand-panel h1{font:normal clamp(35px,4.3vw,60px)/1.02 Georgia,serif;letter-spacing:.035em;margin:18px 0 8px;color:#fff4dc}
@@ -23,7 +23,7 @@ body[data-tide=on] #gateNews,body[data-tide=on] .ghost{border-color:#c3b08091;co
 body[data-tide=on] dialog.botanical-dialog::backdrop{background:#12272185;backdrop-filter:blur(4px)}
 body[data-tide=on] #welcomeDialog .dialog-scroll{padding:0 26px 14px;color:var(--ink)}
 body[data-tide=on] #welcomeDialog .welcome-masthead{
- margin:0 -26px 16px;padding:36px 24px 20px;min-height:114px;background:linear-gradient(85deg,#182e21e8,#1b3c2445 72%),url(tide-garden.webp?v=1.5.5) 57% 41%/cover;border-bottom:2px solid #c4a96c
+ margin:0 -26px 16px;padding:36px 24px 20px;min-height:114px;background:linear-gradient(85deg,#182e21e8,#1b3c2445 72%),url(tide-garden.webp?v=2.0.0) 57% 41%/cover;border-bottom:2px solid #c4a96c
 }
 body[data-tide=on] .welcome-masthead h2{color:#fff5d9;text-shadow:0 1px 2px #122519}
 body[data-tide=on] .welcome-emblem{background:transparent;border:0;color:#fed695}
@@ -101,7 +101,7 @@ body[data-tide=on] #panelLayer .panel-head{align-items:center}
 #tideSections button{font:600 14px var(--serif);background:transparent;color:#34483d;border:1px solid transparent;padding:7px 10px;border-radius:3px}
 #tideSections button[aria-pressed=true]{border-color:#9b8051;background:#244437;color:#fff0c8}
 #tideSections button:focus-visible{outline-color:#8e4c36}
-body[data-tide=on] .world-map{background:linear-gradient(125deg,#173843e6,#223d34e6),url(tide-reef.webp?v=1.5.5) center/cover;border:1px solid #aaa375}
+body[data-tide=on] .world-map{background:linear-gradient(125deg,#173843e6,#223d34e6),url(tide-reef.webp?v=2.0.0) center/cover;border:1px solid #aaa375}
 body[data-tide=on] #panelLayer .panel-body .setting-row :is(button,select),body[data-tide=on] #panelLayer .panel-nav button,.tide-settings button{min-height:44px}
 body[data-tide=on] #ui #sideBtns .side-btn{font-size:12px}
 body[data-tide=on] #panelLayer #panelBody .petal-values{display:flex;flex-wrap:wrap}
@@ -148,7 +148,7 @@ body[data-tide=on]:has(#welcomeDialog[open]) #gate .brand-panel{background:#1735
 .tide-folio p{font:15px/1.8 var(--serif);color:#324239;margin:0;overflow-wrap:anywhere}
 .tide-folio button{width:44px;height:44px;min-width:44px;background:#254a42;color:#ffefca;border:1px solid #b3a174;font:28px/1 Georgia,serif;border-radius:50%;padding:0}
 .tide-folio button:focus-visible{outline-color:#744020}
-.tide-plate{width:100%;aspect-ratio:1;background:url(tide-folio.webp?v=1.5.5) no-repeat 0 0/400% 400%}
+.tide-plate{width:100%;aspect-ratio:1;background:url(tide-folio.webp?v=2.0.0) no-repeat 0 0/400% 400%}
 .tide-specimens{border:1px solid #c3af7b80;background:#1e3937;padding:0 14px;border-radius:5px 13px;margin:0 0 12px}
 .tide-specimens summary{cursor:pointer;color:#f3d89c;font:600 16px/1.55 var(--serif);padding-block:12px}
 .tide-specimens select{min-height:44px;margin-inline:8px;background:#284b43;color:#fff1d2;border:1px solid #baa570;border-radius:4px;padding:6px 10px}
@@ -177,3 +177,11 @@ body[data-tide=on] #panelBody #petalWorkbench button{min-height:44px;white-space
 body[data-tide=on]:has(#welcomeDialog[open]) #gate-inner{display:none}
 body[data-tide=on] #welcomeDialog::backdrop{backdrop-filter:none;background:linear-gradient(150deg,#132c21bd,#102e2880 55%,#142822ab)}
 body[data-tide=on]:has(#welcomeDialog[open]) #gate{background-color:#243c30}
+
+/* Narrow entry already contains its original inline SVG illustration. Do not fetch the
+   wide environmental raster behind it before the player enters the game. */
+@media(max-width:720px){
+ body[data-tide=on] #gate{background:radial-gradient(ellipse at 30% 8%,#557c597a,transparent 58%),linear-gradient(155deg,#173629,#142a25 65%,#182824);}
+ body[data-tide=on] #gate .brand-panel{background-color:#19392f}
+ body[data-tide=on] #welcomeDialog .welcome-masthead{background:radial-gradient(ellipse at 92% 12%,#bd935b45,transparent 48%),repeating-linear-gradient(168deg,transparent 0 26px,#c5e4a80b 27px 28px,transparent 29px 42px),linear-gradient(115deg,#294834,#1b3830 65%,#172d23);}
+}

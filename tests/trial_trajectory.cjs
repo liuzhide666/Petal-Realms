@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');
+require('../site/trial-trajectory.js');
+const r=globalThis.PetalTrialTrajectory,b=r.create(),p={x:0,y:0};
+for(let i=0;i<=700;i++){p.x=i+.09;r.observe(b,i,p,{x:i+15,y:3,name:'实际附近者'});}
+assert.equal(b.size,101);assert.equal(b.frames.length,101);assert.equal(b.lastTick,699);
+r.hit(b,700,p,{x:33,y:5,name:'附近敌影'},'真实来源',8.2);
+const last=b.lastHit;assert.equal(last.tick,700);assert.ok(last.duration<=300&&last.duration>=297);
+assert.ok(last.frames.length<=101);
+assert.equal(last.frames.at(-1).actor.x,700.1);assert.equal(last.frames.at(-1).foe.name,'附近敌影');
+assert.ok(Object.isFrozen(last.frames[0].actor));assert.ok(Object.isFrozen(last.frames));
+r.hit(b,701,p,null,'免伤不得写入',0);assert.equal(b.lastHit,last);
+for(let i=701;i<1050;i++)r.observe(b,i,{x:0,y:i},null);
+assert.equal(last.frames.at(-1).actor.x,700.1);
+const fresh=r.create();r.hit(fresh,13,p,null,'未采到五秒',2);assert.equal(fresh.lastHit.duration,0);
+const goal={sourceTick:300,baselinePace:'normal-isolated'};
+assert.equal(r.compare(goal,null,299,0).result,'unknown-short');
+assert.equal(r.compare(goal,null,300,0).result,'not-seen-by-reference');
+assert.equal(r.compare(goal,{tick:220,loss:7},240,0).result,'repeated');
+assert.equal(r.compare(goal,null,420,1).result,'unknown-pace');
+assert.equal(r.compare({...goal,baselinePace:'tempo-practice'},null,420,0).result,'unknown-pace');
+console.log('Trajectory: bounded rolling buffer, real timestamp, read-only frames, frozen result and empty history PASS');

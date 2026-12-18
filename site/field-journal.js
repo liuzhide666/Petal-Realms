@@ -70,3 +70,22 @@
  }
  globalThis.PetalFieldJournal=Object.freeze({modes,outcomes,limitTicks,begin,step,transfer,finish,releaseGuard,status});
 })();
+(function(g){
+'use strict';
+const modes=['survey','guard'];
+function create(){return {stamps:{survey:null,guard:null},lastId:0,duplicates:0,full:null};}
+const validTick=n=>Number.isSafeInteger(n)&&n>=0;
+function add(q,r){
+ if(!r||r.outcome!=='complete'||r.previous!=='landing'||!modes.includes(r.mode)||!Number.isSafeInteger(r.id)||r.id<1)return null;
+ if(![r.startTick,r.recordedTick,r.arrivalTick,r.controlTick,r.endTick].every(validTick)||r.startTick>=r.recordedTick||r.recordedTick>r.arrivalTick||r.arrivalTick>=r.controlTick||r.controlTick!==r.endTick)return null;
+ if(r.id<=q.lastId)return null;
+ q.lastId=r.id;
+ if(q.stamps[r.mode]){q.duplicates++;return 'known-route';}
+ const {id,mode,startTick,recordedTick,arrivalTick,controlTick}=r;
+ q.stamps[r.mode]=Object.freeze({id,mode,startTick,recordedTick,arrivalTick,controlTick});
+ if(q.stamps.survey&&q.stamps.guard){q.full=Object.freeze({survey:q.stamps.survey.id,guard:q.stamps.guard.id,tick:controlTick});return 'full';}
+ return 'stamp';
+}
+function snapshot(q){return Object.freeze({survey:q.stamps.survey,guard:q.stamps.guard,full:q.full,duplicates:q.duplicates});}
+g.PetalDualVisa=Object.freeze({create,add,snapshot});
+})(globalThis);

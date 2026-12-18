@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../site/camp-warning.js');
+const W=globalThis.PetalCampWarning,q=W.create(1000,1000,'wind'),p=q.camp;
+assert.equal(W.act(q,p,0),'observe');assert.equal(q.confidence,'未确认');
+const shove=(a,x,y)=>{a.x+=x;a.y+=y};
+const src={...q.source,visible:true,kind:'wind',id:'wanted'};
+const wall={x:(q.post.x+src.x)/2,y:(q.post.y+src.y)/2,r:41};
+for(let n=1;n<200;n++)W.step(q,n/60,1/60,shove,[wall],src);
+assert.equal(q.observed,0);assert.equal(q.confidence,'未确认');
+for(let n=200;n<410;n++)W.step(q,n/60,1/60,shove,[],src);
+assert.equal(q.cause,'风击松动的标铃');assert.equal(q.confidence,'已确认');assert.equal(q.phase,'home');
+assert.equal(W.act(q,p,410/60),'done');assert.equal(W.act(q,p,411/60),false);
+assert.ok(Object.isFrozen(W.report(q).trace));
+console.log('Camp warning: real sight line, independent observation, return, and exactly-once receipt verified.');

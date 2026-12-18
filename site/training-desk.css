@@ -1,0 +1,26 @@
+.training-desk-terminal,.training-desk-history-head,.training-desk-history-card{--desk-quiet:#9cbaaa;--desk-gold:#e1c98e;isolation:isolate}
+.training-desk-terminal{border-radius:15px!important;padding:15px 17px!important;position:relative;overflow:hidden}
+.training-desk-terminal::after,.training-desk-history-head::after{content:"";position:absolute;z-index:-1;inset:auto -30% -80% 55%;height:120%;border:1px solid #cbdcab35;transform:rotate(-19deg);border-radius:52%}
+.training-desk-tag{display:block;color:#e4ce94;letter-spacing:.10em;font-weight:700;font-size:11px;margin:0 0 5px}
+.training-desk-terminal .atlas-result-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:.65rem 0}
+.training-desk-terminal .atlas-result-metrics div{background:#102c287c;padding:8px;border-radius:7px;min-width:0;overflow-wrap:anywhere}
+.training-desk-terminal[data-desk-outcome=recorded]{border-color:#c19783}
+.training-desk-return{color:#e4e9d3;max-width:48ch}
+#panelLayer[data-panel=trialResult] #panelFooter #exitTraining{min-height:44px;background:#d7dd9f;color:#172d25;border:1px solid #eff1b5;padding:6px 16px}
+.training-desk-history-head{background:linear-gradient(143deg,#1f4939,#18332d);position:relative;overflow:hidden;border:1px solid #75927e80;border-radius:14px;padding:13px;margin:0 0 11px}
+.training-desk-history-head h3{font-size:20px;margin:0}
+.training-desk-history-head #trialHistoryBack{min-height:44px;margin:.25rem 0}
+.training-desk-filter{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.training-desk-filter button{min-height:44px;min-width:48px}
+.training-desk-filter button,.training-desk-history-head #trialHistoryBack{background:#234b41;color:#e9efdc;border:1px solid #86a18c;border-radius:8px;box-shadow:none;padding:6px .65rem}
+.training-desk-filter [aria-pressed=true]{background:#d3dcaa;color:#182c23;border-color:#e6e5b3}
+.training-desk-filter button:focus-visible,#panelLayer[data-panel=trialResult] #panelFooter button:focus-visible{outline:2px solid #ffe0a2;outline-offset:2px}
+.training-desk-history-meta{color:#ebdaa3;font-size:12px;margin:0 0 6px;letter-spacing:.02em}
+.training-desk-history-card{margin:0 0 8px;display:block;border-inline-start:4px solid #65947f}
+.training-desk-history-card[data-desk-outcome=recorded]{border-inline-start-color:#d0b69a}
+.training-desk-history-card[data-desk-outcome=left]{border-inline-start-color:#dacf95}
+.training-desk-history-card[data-desk-outcome=failed]{border-inline-start-color:#cb8b80}
+.training-desk-history-card[hidden]{display:none!important}
+.training-desk-count{color:#e9e8c2;min-height:1.55em;margin:.4em 0 0}
+@media(max-width:550px){.training-desk-terminal .atlas-result-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.training-desk-terminal *, .training-desk-history-head *{animation-duration:0s!important;transition-duration:0s!important}}

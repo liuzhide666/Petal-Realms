@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');require('../site/nest-relay.js');const a=globalThis.PetalNestRelay;
+const protect=a.create('protect',0,0),clear=a.create('clear',0,0);
+assert(!a.act(protect,protect.home,0));assert(!a.act(clear,clear.egg,0));a.killed(clear,'retinue');assert(!a.can(clear,clear.egg));a.killed(clear,'sentry');assert(a.can(clear,clear.egg));
+assert(a.act(protect,protect.egg,2));assert(!a.act(protect,protect.egg,2));assert.equal(a.impact(protect,10,true,2.2),false);assert.equal(protect.intact,3);assert.equal(protect.protected,1);
+assert.equal(a.act(protect,protect.home,5),'returned');assert.equal(protect.phase,'done');
+assert(a.act(clear,clear.egg,2));assert(a.impact(clear,10,false,2.2));assert(!a.impact(clear,10,false,2.4));assert(a.act(clear,clear.home,5));assert.equal(clear.phase,'done');
+const bad=a.create('protect',0,0);a.act(bad,bad.egg,2);a.impact(bad,6,false,3);a.act(bad,bad.home,5);assert.equal(bad.phase,'failed');assert(a.report(bad).received!==null);
+const broken=a.create('clear',0,0);a.killed(broken,'sentry');a.act(broken,broken.egg,2);
+for(const at of [3,4,5])a.impact(broken,8,false,at);
+assert.equal(broken.phase,'failed');assert.equal(broken.received,null);
+console.log('Nest relay: real pickup, no sentry bypass, defensive escort, visible failed delivery, no repeat PASS');

@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../site/local-waymarks.js');
+const W=globalThis.PetalLocalWaymarks,store=new Map([['existing','unchanged']]),storage={setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)??null};
+const all=[{id:'a',x:0,y:0,r:12},{id:'b',x:90,y:0,r:12},{id:'c',x:-1,y:0,r:12}];
+const q=W.create(all);
+assert.ok(W.edit(q,'add','a'));assert.ok(W.edit(q,'add','b'));assert.ok(W.edit(q,'add','c'));
+assert.equal(W.turns(q.draft.map(k=>all.find(x=>x.id===k))).backtracks,1);
+assert.ok(W.edit(q,'up','c'));assert.equal(q.draft[1],'c');
+assert.ok(W.edit(q,'undo'));assert.deepEqual(q.draft,['a','b','c']);assert.ok(W.publish(q,storage,'garden'));
+assert.equal(store.get('existing'),'unchanged');assert.deepEqual(W.load(storage,'ocean',all),[]);
+assert.deepEqual(W.load(storage,'garden',all),['a','b','c']);assert.equal(W.publish(q,null,'garden'),false);
+const r=W.run(q,0,'garden',all[0]);assert.equal(W.arrive(r,all[1],1,true),false,'later checkpoint cannot skip');
+assert.equal(W.arrive(r,all[0],2,false),false,'nonvoluntary position cannot claim');
+assert.equal(W.arrive(r,all[0],3,true),true);
+assert.equal(W.arrive(r,all[1],4,true),true);assert.equal(W.arrive(r,all[2],5,true),true);
+assert.equal(r.done,5);assert.equal(W.arrive(r,all[2],6,true),false);
+console.log('Local waymarks: reversible local persistence, route order, voluntary arrival and no duplicate verified.');

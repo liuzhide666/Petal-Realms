@@ -31,7 +31,7 @@ ok(run("togglePetalProtection('not-an-item')")===false,'invalid item cannot be p
 ok(html.includes('protectedPetals:game.protectedPetals')&&html.includes('game.protectedPetals=sanitizeProtectedPetals(a.protectedPetals)'),'protection round-trips via version-5 save JSON');
 ok(html.includes('id="toggleCraftLock"')&&html.includes("lockBtn.onclick=()=>"),'touch-accessible crafting lock action wired');
 ok(html.includes("craftReadyOnly&&(count<5||rank>=rarity.length-1||isPetalProtected(card.dataset.craft))"),'craft-ready filter excludes protected inputs');
-const gStart=html.indexOf('function mobCollider('),gEnd=html.indexOf('function mobCircleOverlap(',gStart);
+const gStart=html.indexOf('const PETAL_WORLD_SCALE='),gEnd=html.indexOf('function mobCircleOverlap(',gStart);
 ok(gStart>0&&gEnd>gStart,'directional ellipse geometry available');
 const geom={console,Math};vm.createContext(geom);vm.runInContext(html.slice(gStart,gEnd),geom);
 const maxReach=(m,dx,dy)=>vm.runInContext('mobSupportRadius('+JSON.stringify(m)+','+dx+','+dy+')',geom);

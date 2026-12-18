@@ -1,0 +1,49 @@
+/* Candidate entry surfaces, independent of account and storage execution. */
+#gate{--entrance-edge:#779a82;--entrance-gold:#efd696;--entrance-ivory:#e9f3e7;--entrance-ink:#102922;background:radial-gradient(ellipse at 18% 15%,#45917c55,transparent 50%),linear-gradient(129deg,#142824eb,#132a27e8 57%,#182b3bea);scrollbar-color:#a9b99c #213f39}
+body[data-visual] #gate-inner,#gate-inner{isolation:isolate;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(315px,.87fr);gap:0;max-width:none;width:min(970px,100%);min-height:0;overflow:hidden;border:1px solid var(--entrance-edge);border-radius:29px;background:#142d25;box-shadow:0 30px 100px #081b18bc}
+body[data-visual] #gate .brand-panel,#gate .brand-panel{min-width:0;display:flex;isolation:isolate;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:clamp(20px,4.7vw,58px);min-height:420px;background:#1f453a;border:0;border-inline-end:1px solid #78978380;box-shadow:inset 0 0 42px #253e3270;overflow:hidden}
+#gate .entrance-terraces{position:absolute;inset:auto -8% -2% auto;width:117%;max-width:640px;min-height:140px;height:57%;pointer-events:none;z-index:-1}
+#gate .brand-flower{width:clamp(73px,13vw,135px);height:auto;top:auto;bottom:15%;right:4%;opacity:.94;transform:rotate(-12deg);filter:drop-shadow(0 6px 14px #18271788)}
+#gate .brand-panel::before,#gate .brand-panel::after{display:none}
+body[data-visual] #gate .brand-panel h1,#gate .brand-panel h1{margin:.25em 0 .3em;font-size:clamp(32px,5.8vw,70px);font-weight:820;letter-spacing:-.07em;line-height:.98;color:#f3f4df}
+body[data-visual] #gate .brand-panel h1 span,#gate .brand-panel h1 span{display:block;font-size:.57em;color:var(--entrance-gold);letter-spacing:.02em;margin-top:.42em}
+body[data-visual] #gate .brand-panel p,#gate .brand-panel p{font-size:clamp(13px,1.4vw,17px);margin:0 0 14px;max-width:27ch;color:#e0ebdf}
+#gate .brand-kicker{color:#d5e5d5;letter-spacing:.12em}
+#gate .brand-line{font-size:12px;color:#f1dfb0;max-width:32ch}
+#gate .auth-panel{min-width:0;padding:clamp(20px,3.3vw,37px);border:0;background:linear-gradient(165deg,#1d3d33,#142d28 78%);box-shadow:none;color:var(--entrance-ivory)}
+#gate :is(button,summary,input:not([type=checkbox])){min-height:44px}
+#gate :is(button,summary, input):focus-visible,.botanical-dialog :is(button,a):focus-visible{outline:2px solid #ffe2a2;outline-offset:3px}
+#gate .auth-panel .route-list{gap:7px}
+#gate .auth-panel .route-list button,#gate .auth-panel .tabs button{min-width:0;white-space:normal}
+#gate #guestBtn{background:#bdd6a5;color:#122e25;border-color:#d4e4b0}
+#gate #rememberWrap{display:flex;min-height:44px;align-items:center;gap:8px;flex-direction:row}
+#gate #rememberWrap input{margin:0;inline-size:18px;block-size:18px}
+#gate #authError:not(:empty){color:#ffd0c1;border-inline-start:3px solid #e19b74;padding:.45rem .64rem;background:#6c352966}
+#gate #authError:empty,#gate #mailCooldown:empty{padding:0;margin:0}
+#gate #cfCloudChoice:not([hidden]),#gate #cfPendingControls[open],#gate #resetForm:not([style*="display:none"]):not([style*="display: none"]){border:1px solid #8baf9173;border-radius:12px;padding:11px;background:#142d25}
+#gate #cfPendingControls summary{display:flex;align-items:center;cursor:pointer;padding-inline:.3rem}
+.botanical-dialog{--entry-line:#7d987f;color:#eff3e4;max-width:min(620px,calc(100% - 26px));max-height:min(680px,calc(100% - 26px));border:1px solid var(--entry-line);border-radius:20px;background:linear-gradient(163deg,#264b3a,#172e2b 59%);box-shadow:0 24px 100px #0a1c14ca}
+.botanical-dialog :is(button,.close){min-height:44px;min-width:44px}
+#releaseState:not(:empty){display:block;border-inline-start:3px solid #d7c98a;padding:.48rem .7rem;background:#53644955;color:#f5e5aa;border-radius:0 8px 8px 0;overflow-wrap:anywhere}
+#welcomeDialog[data-entry-loading=true] #releaseState{border-inline-start-style:dashed}
+#confirmDialog .panel-eyebrow{color:#edd396}
+#confirmDialog #confirmMessage{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.68}
+.botanical-dialog .dialog-footer{gap:8px}
+@media(max-width:630px){body[data-visual] #gate-inner,#gate-inner{grid-template-columns:minmax(0,1fr);width:min(490px,100%);border-radius:17px}body[data-visual] #gate .brand-panel,#gate .brand-panel{min-height:170px;padding:19px 22px;border-inline-end:0;border-block-end:1px solid #78978380}#gate .entrance-terraces{width:100%;height:84%;min-height:110px;right:0}#gate .brand-flower{width:79px;bottom:18%;right:4%}.botanical-dialog[open]{display:flex;flex-direction:column}}
+@media(max-height:430px){#gate{padding:8px}#gate-inner{border-radius:14px}body[data-visual] #gate .brand-panel,#gate .brand-panel{padding:15px 21px;min-height:140px}#gate .auth-panel{padding:15px}.botanical-dialog .dialog-footer{position:sticky;bottom:0;background:#1f3b32;padding-block:5px}}
+@media(prefers-reduced-motion:reduce){#gate *, .botanical-dialog *{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}}
+
+.save-action-card{border:1px solid #bba37870;border-radius:12px;padding:10px 12px;background:#142829;margin:8px 0;color:#ede5d1}
+.save-action-card h3,.save-action-card summary{margin:0;font-size:14px;font-weight:700}
+.save-action-card :is(button,summary){min-height:44px}
+.save-action-card [role=status]:empty{display:none}
+.save-action-card .field-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.save-action-card .field-actions button{flex:1 1 160px;min-width:0;white-space:normal}
+.save-action-card .save-comparison-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:430px){.save-action-card .save-comparison-grid{grid-template-columns:1fr}}
+
+.entry-state{padding:8px 10px;border-radius:10px;border:1px solid #7da89880;background:#163532;color:#e8f0e4;line-height:1.5}
+.entry-state[data-state=loading]{border-style:dashed}
+.entry-state[data-state=offline]{background:#302d20;border-color:#cba56c;color:#fff1c9}
+#cfRecoverProgress:empty{display:none}
+#cfRecoverForm :is(input,button){min-height:44px}

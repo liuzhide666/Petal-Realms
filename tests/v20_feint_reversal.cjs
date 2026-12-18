@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');require(process.argv[2]||'../site/ice-shelf.js');require(process.argv[3]||'../site/feint-reversal.js');
+const F=globalThis.PetalFeintReversal,q=F.create(500,500),far={x:725,y:620,r:24},on={x:725,y:500,r:24},side={x:725,y:690,r:24};
+assert.equal(F.step(q,far,1).threat,false);
+assert.equal(F.step(q,on,26).threat,false);
+assert.equal(F.step(q,on,59).threat,false);
+assert.equal(q.read,true);
+assert.equal(F.mark(q,{x:0,y:1},on,66),false);
+F.step(q,on,89);
+assert.equal(F.mark(q,{x:1,y:0},on,99),false);
+assert.equal(F.mark(q,{x:0,y:1},on,126),true);
+assert.equal(F.step(q,side,139).threat,false);assert.equal(q.evaded,true);
+assert.equal(F.accepted(q,{x:510,y:500},145,14),false);
+assert.equal(F.accepted(q,side,155,14),true);
+assert.equal(F.accepted(q,side,156,20),false);
+const b=F.create(500,500);F.step(b,on,26);F.step(b,on,59);F.step(b,on,89);
+assert.equal(F.step(b,on,139).threat,true);assert.equal(b.evaded,false);F.noteHit(b,139,8);
+F.step(b,on,206);assert.equal(b.failedReads,1);assert.equal(F.report(b).realHits,1);
+console.log('Feint: no threshold damage before true sweep, legal lateral and outside follow-up only, repeat recovery PASS');

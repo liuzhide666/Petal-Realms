@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../site/lily-crossing.js');
+const E=globalThis.PetalLilyCrossing,q=E.create(1500,1500),p={x:q.west-10,y:q.left.y,r:19};
+const then=(n)=>E.step(q,p,n/60,1/60,{dx:0,dy:0},260,(a,x,y)=>{a.x+=x;a.y+=y});
+assert.equal(E.act(q,p,100/60),false,'no boarding without west dock');
+assert.equal(E.act(q,p,465/60),'board');
+assert.equal(q.finish,null);
+for(let n=466;n<683;n++)then(n);
+assert.ok(p.x<q.east);
+assert.equal(E.act(q,p,683/60),'alight');
+assert.equal(q.finish,null,'intent not arrival');
+for(let n=684;n<723;n++)then(n);
+assert.ok(p.x>=q.east);assert.equal(q.phase,'done');
+assert.ok(Object.isFrozen(E.report(q).trace));
+console.log('Lily crossing: true dock phases, continuous position and frozen receipt verified.');

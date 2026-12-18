@@ -1,0 +1,6 @@
+#panelBody .skill-atlas-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+#panelBody .skill-atlas-switch button{min-height:44px;white-space:normal}
+#panelBody .skill-atlas-switch button[aria-pressed=true]{border:2px solid #d5d99d;background:#345647;color:#fcf0b5}
+#panelBody .skill-atlas-count{margin:.3rem 0;color:#cddabf}
+#panelBody .skill-set-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,101px),1fr));gap:.35rem;margin:.4rem 0}
+#panelBody .skill-set-pair span{padding:.35rem .4rem;border:1px solid #526b61;border-radius:.35rem;overflow-wrap:anywhere;background:#244137;color:#dce9cc}

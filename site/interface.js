@@ -17,7 +17,8 @@ function paintNews(state){
 async function refresh(){
  if(loading)return loading;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
- loading=(async()=>{try{const r=await fetch('release.json',{cache:'no-store',signal:controller.signal});if(!r.ok)throw Error('Unavailable');const raw=await r.text();if(raw.length>16384)throw Error('Too large');const x=globalThis.PetalWorkshop.release(JSON.parse(raw));if(!x)throw Error('Invalid');news=x;checkedAt=new Date();paintNews('已获取本站最新公告 · '+checkedAt.toLocaleTimeString('zh-CN',{hour12:false}));}catch{paintNews(news?'刷新未完成，保留上次获取的公告':'暂时无法获取公告，显示随版本附带的内容');}finally{clearTimeout(timer);loading=null;$('refreshRelease').disabled=false}})();
+ $('welcomeDialog').dataset.entryLoading='true';$('releaseHighlights').setAttribute('aria-busy','true');paintNews(news?'正在核对最新公告，仍显示上次获取的公告':'正在核对最新公告，仍显示随版本附带的内容');
+ loading=(async()=>{try{const r=await fetch('release.json',{cache:'no-store',signal:controller.signal});if(!r.ok)throw Error('Unavailable');const raw=await r.text();if(raw.length>16384)throw Error('Too large');const x=globalThis.PetalWorkshop.release(JSON.parse(raw));if(!x)throw Error('Invalid');news=x;checkedAt=new Date();paintNews('已获取本站最新公告 · '+checkedAt.toLocaleTimeString('zh-CN',{hour12:false}));}catch{paintNews(news?'刷新未完成，保留上次获取的公告':'暂时无法获取公告，显示随版本附带的内容');}finally{clearTimeout(timer);loading=null;$('welcomeDialog').dataset.entryLoading='false';$('releaseHighlights').setAttribute('aria-busy','false');$('refreshRelease').disabled=false}})();
  $('refreshRelease').disabled=true;return loading;
 }
 function welcome(){

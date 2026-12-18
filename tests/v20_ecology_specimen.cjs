@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');
+require('../site/ecology-specimen.js');require('../site/scout-inscription.js');
+const group=PetalEcologySpecimen.create(),record=PetalEcologySpecimen.accepts,ready=PetalEcologySpecimen.ready;
+assert(!ready(group));assert(record(group,'tide','site:first',12));assert(!record(group,'foam','site:first',13));assert(!record(group,'tide','site:other',14));
+assert(record(group,'foam','site:second',18));assert(!ready(group));assert(record(group,'shell','creature:7',24));assert(ready(group));
+assert(!record(group,'shell','creature:9',32));const saved=PetalEcologySpecimen.snapshot(group);
+assert(Object.isFrozen(saved)&&Object.isFrozen(saved.shell));
+const target={x:10,y:0},here={x:0,y:0},items=[40,170,240,471,490].map(x=>({x,y:0,valid:true,kind:'danger',label:String(x)}));
+const scan=globalThis.PetalScoutInscription;
+assert.deepEqual(scan.take('ocean','danger',5,here,target,items).points.map(p=>p.x),[40,170,240]);
+assert.deepEqual(scan.take('ocean','danger',5,here,target,items,true).points.map(p=>p.x),[40,170,240,471]);
+console.log('Three different ecological evidence classes, no reskin fake counts, and actual wider yet bounded kit: PASS');

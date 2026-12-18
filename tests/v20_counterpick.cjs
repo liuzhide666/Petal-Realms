@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict');require('../site/counterpick.js');const E=globalThis.PetalCounterpick,q=E.create(1100,1100);
+assert.equal(E.act(q,q.bench,0,()=>({index:1}),'swap'),false);
+assert.equal(E.step(q,{x:1100,y:1100,r:17},72).inRange,false);
+assert.equal(E.step(q,{x:1000,y:1100,r:17},72).inRange,true);
+assert.equal(E.step(q,q.center,312),null);assert.equal(q.phase,'draft');
+assert.equal(E.act(q,q.center,6,()=>({index:1}),'swap'),false);
+assert.equal(E.act(q,q.bench,6,()=>({index:1,from:'claw',to:'lotusMirror'}),'swap'),'swap');
+assert.equal(E.act(q,q.bench,6.1,()=>({index:2}),'swap'),false);assert.equal(q.presses,1);
+assert.deepEqual(q.plans[0].slice().sort(),q.plans[1].slice().sort());assert.notDeepEqual(q.plans[0],q.plans[1]);
+assert.equal(E.step(q,{x:1200,y:1100,r:17},432).kind,'right');
+assert.ok(Object.isFrozen(E.report(q).rounds));
+console.log('Counterpick: same set shuffled, real hit shape, prior selection only, frozen comparison verified.');

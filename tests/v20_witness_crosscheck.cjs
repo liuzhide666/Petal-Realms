@@ -1,0 +1,11 @@
+const a=require('node:assert/strict');
+require('../site/witness-crosscheck.js');
+const api=globalThis.PetalWitnessCrosscheck,q=api.create(0,0),[left,right]=q.talkers,[north,south]=q.places;
+a.equal(api.act(q,left,1,true),null);a.equal(api.act(q,left,2,false),'hear');a.equal(api.act(q,left,3,false),null);a.equal(api.act(q,left,4,true),null);
+a.equal(api.act(q,right,10,false),'hear');a.equal(api.phase(q,125),'rise');a.equal(api.phase(q,126),'ebb');a.equal(api.phase(q,250),'rise');
+a.equal(api.act(q,left,20,true),'choose');a.equal(api.act(q,north,30,false),'inconclusive');a.equal(api.act(q,north,35,false),null);
+a.equal(api.act(q,right,50,true),'choose');a.equal(api.act(q,south,60,false),'inconclusive');a.equal(q.resolved,null);
+a.equal(api.act(q,south,126,false),'proved');a.equal(q.resolved.correct,true);a.equal(q.resolved.where,1);
+a.equal(api.act(q,q.desk,160,false),'done');a.equal(api.report(q).mistakes,2);a.equal(api.report(q).outcome,'verified');
+const t=api.create(0,0);a.equal(api.act(t,t.desk,5,true),'done');a.equal(api.report(t).outcome,'withdrawn');
+console.log('Witness crosscheck: independent accounts, real tide bounds, repeat refusal and feedback after same-session correction.');

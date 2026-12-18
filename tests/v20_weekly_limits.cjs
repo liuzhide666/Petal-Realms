@@ -1,0 +1,12 @@
+const a=require('node:assert/strict');
+require('../site/weekly-limits.js');
+const api=globalThis.PetalWeeklyLimits;
+const sunday=api.key(Date.parse('2026-12-13T23:59:59Z')),monday=api.key(Date.parse('2026-12-14T00:00:00Z')),next=api.key(Date.parse('2026-12-20T23:59:59Z'));
+a.equal(sunday.week,'2026-12-07');a.equal(monday.week,'2026-12-14');a.notEqual(sunday.seed,monday.seed);a.deepEqual(monday,next);
+a.equal(api.key(Infinity),null);
+const ward=api.create('ward',monday,0,0);a(api.barrier(ward,1,false));a.equal(ward.shields,0);a(api.barrier(ward,2,true));a(!api.barrier(ward,1240,false));a(!api.barrier(ward,1240,true));a.equal(ward.shields,1);
+const ring=api.create('ring',monday,0,0),p={x:600,y:0,r:24};
+a(api.restrict(ring,p,20));a.equal(p.x,392);a.equal(ring.edgeTouches,1);p.x=404;a(api.restrict(ring,p,21));a.equal(ring.edgeTouches,1);
+p.x=-360;a(!api.restrict(ring,p,22));p.x=-450;a(api.restrict(ring,p,24));a.equal(ring.edgeTouches,2);
+a(api.barrier(ring,30,true));a(api.barrier(ring,1300,true));a.equal(api.report(ring).shields,2);a.equal(api.report(ring).r,416);a.equal(api.report(ward).seed,api.report(ring).seed);
+console.log('Weekly restriction keys: UTC Monday, same seed, exact barrier consumption, true ring, valid retreat marker.');

@@ -21,9 +21,18 @@
   const {state,zone}=ctx,{regions,list,byRegion,replies,get}=CH.catalog();
   filters.zone??=state.pin?get(state.pin).region:zone;
   const n=Object.keys(state.active).length;
+  const pinned=state.pin?get(state.pin):null;
+  const ready=Object.keys(state.active).filter(id=>{const q=get(id);return q&&state.active[id].step===q.stages.length});
+  const trackedPoint=pinned?ctx.waypoint(pinned.id):null;
   const daily=CH.dailyXPBudget(state.budget,ctx.currentNeed,ctx.day);
   if(!ctx.enabled){root.innerHTML='<p class="journey-notice">旧邮箱云角色的同步通道暂不支持剧情任务簿。请使用本机角色，或迁移到当前的云端角色。原有远征任务仍可游玩。</p>';return}
-  root.innerHTML='<div class="chronicle-book"><p class="journey-notice"><strong>'+state.done.length+' / '+list.length+' 项归档 · '+n+' / '+CH.LIMIT+' 项追踪栏</strong><br>今日支线经验剩余 <b id="chronicleDailyXP">'+daily.remain+' / '+daily.limit+' XP</b> · 北京时间每日 08:00 更新。每步任选一个方法，远征花瓣奖励在「任务」。</p>'+
+  root.innerHTML='<div class="chronicle-book"><section class="chronicle-board" aria-label="任务动态">'+
+   '<div class="chronicle-board-main"><small>纪事航标 / FIELD CHRONICLE</small><h3>现在可以做什么</h3><p>'+state.done.length+' / '+list.length+' 项归档 · '+n+' / '+CH.LIMIT+' 项任务栏占用</p></div>'+
+   '<aside class="chronicle-board-quota"><strong>支线经验额度</strong><b><span id="chronicleBudget">'+daily.remain+'</span> / '+daily.limit+' XP</b><small>北京时间 08:00 重置</small></aside>'+
+   '<div class="chronicle-board-pin"><strong>'+(pinned?pinned.title:'未设追踪')+'</strong><p>'+(!pinned?'在任务卡选择追踪，或查看已有任务。':trackedPoint?'下一地点 · '+(trackedPoint.at?.name||regions[trackedPoint.zone]?.name||regions[pinned.region].name):'查看该任务的当前阶段与条件。')+'</p>'+
+   (pinned?'<button id="chroniclePinOpen" type="button">查看所追踪任务</button>':'')+
+   '<div class="chronicle-board-actions"><button id="chronicleQuickActive" type="button">全部进行中 · '+(n-ready.length)+'</button>'+
+   '<button id="chronicleQuickReady" type="button">全部可结算 · '+ready.length+'</button></div></div></section>'+
    '<div class="chronicle-filters"><label>区域<select id="chronicleZone">'+options({all:'全部区域',...Object.fromEntries(Object.values(regions).map(z=>[z.id,z.name+(ctx.access(z.id)?'':' · 未解锁')]))})+'</select></label>'+
    '<label>类型<select id="chronicleKind">'+options(groups)+'</select></label><label>状态<select id="chronicleStatus">'+options(statuses)+'</select></label>'+
    '<label>搜索<input id="chronicleSearch" type="search" placeholder="地点、剧情、编号" maxlength="60"></label></div>'+
@@ -33,6 +42,14 @@
   for(const [key,control] of Object.entries(controls)){
    control.value=filters[key];control.addEventListener(key==='search'?'input':'change',()=>{filters[key]=control.value;filters.page=1;update()});
   }
+  function quick(status,task=null){
+   filters.zone=task?.region??'all';filters.kind='all';filters.status=status;filters.search=task?.id??'';filters.page=1;
+   for(const [key,control] of Object.entries(controls))control.value=filters[key];
+   update();el('Page')?.focus({preventScroll:true});
+  }
+  el('Page').tabIndex=-1;
+  el('QuickActive').onclick=()=>quick('active');el('QuickReady').onclick=()=>quick('ready');
+  if(pinned)el('PinOpen').onclick=()=>quick('all',pinned);
   el('Prev').onclick=()=>{filters.page--;update()};el('Next').onclick=()=>{filters.page++;update()};
   cards.onclick=e=>{
    const b=e.target.closest('button[data-task]');if(!b||!cards.contains(b))return;
@@ -49,10 +66,10 @@
    const pin=state.pin===q.id,r=state.active[q.id],opts=r?CH.currentOptions(state,q.id):[];
    const type=q.kind==='story'?'主线':arcs[q.arc][0]+' · '+q.id.split('.').at(-1)+'/3';
    const award=s==='done'||s==='locked'?null:CH.previewXP(q,state.budget,ctx.currentNeed,ctx.day);
-   const ocean=q.region==='ocean';
    const objectives=(r?opts:q.stages[0].map(o=>({o,progress:0}))).map(({o,progress})=>{
-    const label=ocean&&r?(o.type==='credit'?'互认记录 · ':ctx.optionHere(o)?'当前在场 · ':''):'';
-    return '<li>'+label+describe(o,ctx)+(o.count>1&&r?' <b>('+progress+'/'+o.count+')</b>':'')+'</li>';
+    const here=!!r&&ctx.optionHere(o),credit=!!r&&o.type==='credit';
+    const label=credit?'互认记录 · ':here?'当前在场 · ':'';
+    return '<li'+(here?' data-objective-here':'')+'>'+label+describe(o,ctx)+(o.count>1&&r?' <b>('+progress+'/'+o.count+')</b>':'')+'</li>';
    }).join('');
    let actions='',hint='';
    if(s==='available')actions=button(q.id,'accept','接取'+(n?'':'并追踪'),n>=CH.LIMIT?'disabled':'');
@@ -84,7 +101,7 @@
      '已记录实际过门。前往丛林树皮台核对接应信号。')+'</p>';
     actions+=button('m.ocean.reply','inspect','查看当地回音');
    }
-   return '<article class="chronicle-card" data-quest="'+q.id+'"><header><div><small>'+type+' · '+(statuses[s]||'未解锁')+(pin?' · 正在追踪':'')+'</small><h3>'+q.title+'</h3></div></header><p>'+q.text+'</p>'+
+   return '<article class="chronicle-card" data-quest="'+q.id+'" data-quest-state="'+s+'"><header><div><small>'+type+(pin?' · 正在追踪':'')+'</small><h3>'+q.title+'</h3></div><span class="chronicle-card-state">'+(statuses[s]||'未解锁')+'</span></header><p>'+q.text+'</p>'+
     (award?'<p class="chronicle-step" data-quest-xp="'+award.gain+'">基础奖励 '+q.baseXP+' XP · 等级上限 '+CH.levelXPMaximum(q,ctx.currentNeed)+' XP'+
      (q.kind==='story'?'':' · 今日余额 '+daily.remain+' XP')+' · 当前可领取 '+award.gain+' XP</p>':'')+
     (s==='active'?'<p class="chronicle-step">步骤 '+(r.step+1)+' / '+q.stages.length+' · 以下任选其一</p>':'')+

@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict');require('../site/tether-escape.js');const E=globalThis.PetalTetherEscape,q=E.create(1000,1000);
+assert.equal(E.act(q,q.routes.short,0),false);
+assert.equal(E.act(q,q.origin,0),'unhook');assert.equal(q.cut,0);
+const p={...q.routes.short,r:18};
+assert.equal(E.step(q,p,66/60,false),false);assert.equal(E.act(q,p,66/60),false,'forced movement or teleport cannot confirm exit');
+assert.equal(E.step(q,p,67/60,true),true);E.injury(q,67,4);
+assert.equal(E.act(q,p,68/60),'short');assert.equal(E.act(q,p,69/60),false);
+assert.equal(E.report(q).loss,4);assert.ok(Object.isFrozen(E.report(q).trace));
+console.log('Tether escape: accessible stationary release, physical movement, exact pulse and exclusive result verified.');

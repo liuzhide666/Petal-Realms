@@ -1,0 +1,13 @@
+const a=require('node:assert/strict');
+require('../site/fallback-contract.js');
+const api=globalThis.PetalFallbackContract,c=api.create(0,0);
+a.equal(api.act(c,c.counter,1),null);
+a.equal(api.act(c,c.camp,5),'begin');a.equal(c.deadline,107);api.advance(c,107);a.equal(c.state,'urgent');
+a.equal(api.act(c,c.counter,107),'done');a.equal(api.report(c).score,5);a.equal(api.act(c,c.ledger,200),null);
+const f=api.create(0,0);api.act(f,f.camp,5);api.advance(f,108);a.equal(f.missed,108);a.equal(api.act(f,f.counter,110),null);
+a.equal(api.act(f,f.camp,115),'undertake');a.equal(api.act(f,f.scrap,118),null);
+a.equal(api.act(f,f.signal,122),'signal');a.equal(api.act(f,f.signal,125),null);a.equal(api.act(f,f.ledger,130),null);
+a.equal(api.act(f,f.scrap,138),'collect');a.equal(api.act(f,f.ledger,145),'done');a.equal(api.report(f).score,2);
+const z=api.create(0,0);api.act(z,z.camp,5);a.equal(api.act(z,z.camp,108,true),'done');a.equal(api.report(z).score,0);
+a.equal(api.act(z,z.signal,220),null);a(Object.isFrozen(api.report(z).events));
+console.log('Fallback contract: inclusive expiry, ordered recovery, mutually exclusive outcomes verified.');

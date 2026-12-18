@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');require('../site/panel-atlas.js');
+const a=globalThis.PetalPanelAtlas;
+assert.equal(Object.keys(a.registry).length,22);
+assert.ok(Object.values(a.registry).every(x=>x.length===3&&x.every(Boolean)));
+assert.equal(a.serviceModel({guest:true,pending:true}).kind,'quiet');
+assert.equal(a.serviceModel({conflict:true,busy:true,pending:true}).kind,'blocked');
+assert.equal(a.serviceModel({busy:true,pending:true}).text,'正在同步');
+assert.equal(a.serviceModel({pending:true}).text,'本机有待同步');
+assert.equal(a.serviceModel({cloud:true,network:false}).kind,'pending');
+assert.equal(a.serviceModel({cloud:true,note:'云端已保存'}).text,'云端已保存');
+console.log('Panel atlas: 22 named destinations, current state precedence and separate offline statuses PASS');
