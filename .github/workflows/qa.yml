@@ -20,6 +20,7 @@ jobs:
       - run: npx playwright install --with-deps --only-shell chromium
       - run: PETAL_NO_TRAIN=1 node multiplayer/test.cjs --browser
       - run: node multiplayer/test.cjs --browser
+      - run: PETAL_WORLD_TEST=1 node multiplayer/test.cjs --browser
       - uses: actions/upload-artifact@v4
         with:
           name: isolated-beacons

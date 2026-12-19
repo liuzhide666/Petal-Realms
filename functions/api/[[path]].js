@@ -150,6 +150,17 @@ export async function onRequest({request,env}) {
     const db=env.PETAL_DB, url=new URL(request.url), path=url.pathname.slice(5), method=request.method;
     if(!['GET','POST','PUT'].includes(method)) return reply({error:'请求方法不支持。'},405,{Allow:'GET, POST, PUT'});
     if(method!=='GET'&&request.headers.get('Origin')!==url.origin) fail(403,'请求来源不匹配。请从游戏主站重新操作。');
+    if(method==='GET'&&/^world\/(garden|ocean|desert|jungle|hel|ant|sewer|factory|canopy|blacktide|eclipse)$/.test(path)){
+      if(!env.BEACONS||request.headers.get('Upgrade')?.toLowerCase()!=='websocket')fail(426,'需要实时连接');
+      if(request.headers.get('Origin')!==url.origin||request.headers.get('Sec-WebSocket-Protocol')!=='petal-world-v1')fail(403,'来源不匹配');
+      const account=await accountFor(db,request);
+      if(!account)fail(401,'请登录');
+      const scope=url.hostname+':'+path;
+      const id=env.BEACONS.idFromName(hash(scope));
+      return env.BEACONS.get(id).fetch(new Request(url.origin+'/world',{headers:{
+        Upgrade:'websocket','Sec-WebSocket-Protocol':'petal-world-v1','x-room-actor':hash(scope+':'+account.id).slice(0,32)
+      }}));
+    }
     if(path==='beacon'&&method==='GET'){
       if(!env.BEACONS)return reply({available:false});
       const upgrade=request.headers.get('Upgrade')?.toLowerCase()==='websocket';

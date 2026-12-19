@@ -37,7 +37,7 @@ function event(ws,type,cond=()=>true){return new Promise((pass,fail)=>{
     const {spawn}=require('node:child_process');
     const url=String(await mf.ready);
     await new Promise((resolve,reject)=>{
-      const child=spawn(process.execPath,['multiplayer/browser.mjs'],{stdio:'inherit',env:{...process.env,PETAL_SOURCE:source,PETAL_RELAY_TEST_ORIGIN:url,PETAL_FIXTURE_COOKIES:JSON.stringify(keys)}});
+      const child=spawn(process.execPath,[process.env.PETAL_WORLD_TEST?'multiplayer/world-test.mjs':'multiplayer/browser.mjs'],{stdio:'inherit',env:{...process.env,PETAL_SOURCE:source,PETAL_RELAY_TEST_ORIGIN:url,PETAL_FIXTURE_COOKIES:JSON.stringify(keys)}});
       child.once('error',reject);child.once('exit',code=>code===0?resolve():reject(Error('browser test exit '+code)));
     });
     const stored=await db.prepare('SELECT count(*) AS count FROM saves WHERE revision=1 AND payload=?').bind(payload).first();
