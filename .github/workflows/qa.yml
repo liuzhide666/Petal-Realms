@@ -4,6 +4,28 @@ on:
     branches: [main, 'balance/**']
   pull_request:
 jobs:
+  beacon-multiplayer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: node multiplayer/test.cjs
+      - run: npm install --no-save --package-lock=false playwright@1.58.0
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: PETAL_NO_TRAIN=1 node multiplayer/test.cjs --browser
+      - run: node multiplayer/test.cjs --browser
+      - run: PETAL_WORLD_TEST=1 node multiplayer/test.cjs --browser
+      - uses: actions/upload-artifact@v4
+        with:
+          name: isolated-beacons
+          path: artifacts/qa/v20-relay-beacons-chromium.json
+          if-no-files-found: error
   static-checks:
     runs-on: ubuntu-latest
     permissions:

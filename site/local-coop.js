@@ -10,7 +10,9 @@ function create(x,y,{code='',mode='solo',channelFactory=n=>new BroadcastChannel(
  if(output.mode==='pair'){
   try{
    const conn=channelFactory('petal-v20-local-coop:'+output.code);output.channel=conn;
+   conn.onleave=id=>{if(!id||output.peer?.id===id){output.peer=null;output.held=0;}};
    conn.onmessage=ev=>{
+    if(output.channel!==conn||output.mode!=='pair'||output.close)return;
     const a=ev.data;if(!a||a.v!==1||typeof a.id!=='string'||a.id===seat||a.id.length>96||!Number.isSafeInteger(a.seq)||a.seq<0||!(a.site===null||tone.includes(a.site)))return;
     expire(output);
     if(output.peer&&output.peer.id!==a.id&&output.clock()-output.peer.received<=fresh)return;
