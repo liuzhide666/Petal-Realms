@@ -224,7 +224,7 @@ const probe=`window.balanceQA={
    const search=$('chronicleSearch');
    search.value='s.garden.b.survey.1';
    search.dispatchEvent(new Event('input'));search.focus();
-   const inspect=()=>({remaining:$('chronicleDailyXP').textContent,
+   const inspect=()=>({remaining:$('chronicleBudget').parentElement.textContent,
     award:Number($('chronicleCards').querySelector('[data-quest-xp]').dataset.questXp),
     search:$('chronicleSearch').value,focused:document.activeElement.id});
    const before=inspect(),snapshot=currentSaveSnapshot();
