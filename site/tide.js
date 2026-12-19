@@ -160,7 +160,7 @@ const region=(zone,x,from)=>x>=from&&zone==='garden'?'aurora':x>=from&&zone==='o
 const images={},cache=new Map(),planes=new Map();
 function asset(name){
  if(!images[name]&&typeof Image!=='undefined'){
-  const im=new Image();im.decoding='async';im.src='tide-'+name+'.webp?v=2.0.0';images[name]=im;
+  const im=new Image();im.decoding='async';im.src='tide-'+name+'.webp?v=2.0.1';images[name]=im;
  }
  return images[name];
 }

@@ -42,5 +42,35 @@ function create(key,fetcher=g.fetch.bind(g)){
  };
  return c;
 }
-g.PetalPeerClient=Object.freeze({create,code,isCode:x=>codePattern.test(x)});
+function online(key){
+ if(!codePattern.test(key))throw Error('房间码无效');
+ const endpoint=new URL('/api/beacon',location.href);
+ endpoint.protocol=location.protocol==='https:'?'wss:':'ws:';
+ const channel={state:'connecting',onmessage:null};
+ let socket,closed=false,retries=0,timer;
+ function connect(){
+  if(closed)return;
+  const ws=socket=new WebSocket(endpoint,['petal-v1','room.'+key]);
+  channel.state='connecting';
+  ws.onmessage=e=>{
+   if(closed||ws!==socket)return;
+   let x;try{x=JSON.parse(e.data)}catch{return}
+   if(x.event==='ready'){channel.state='linked';retries=0;}
+   else if(x.event==='peer-left')channel.onleave?.(x.id);
+   else if(x.v===1)channel.onmessage?.({data:x});
+  };
+  ws.onclose=e=>{
+   if(closed||ws!==socket)return;
+   channel.onleave?.();
+   if(e.code===4001||retries>=3){channel.state='lost';return;}
+   channel.state='retry';timer=setTimeout(connect,1000*2**retries++);
+  };
+ }
+ channel.postMessage=x=>{
+  if(!closed&&socket.readyState===1)socket.send(JSON.stringify({v:1,seq:x.seq,site:x.site}));
+ };
+ channel.close=()=>{closed=true;clearTimeout(timer);channel.state='closed';socket?.close()};
+ connect();return channel;
+}
+g.PetalPeerClient=Object.freeze({create,online,code,isCode:x=>codePattern.test(x)});
 })(globalThis);

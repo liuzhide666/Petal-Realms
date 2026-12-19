@@ -2,7 +2,7 @@
 :root{--field-paper:#fff3d9;--field-teal:#b1dfd3;--field-line:#91c9b160;--field-card:#25433b;--field-deep:#142e2c;--field-gold:#dfc78d}
 .field-cover{position:relative;isolation:isolate;min-height:11rem;display:grid;align-content:end;gap:.4rem;margin:0 0 14px;padding:1.15rem 1.3rem;border:1px solid #aeaa7480;border-radius:14px;overflow:hidden;color:var(--field-paper);background:#28524b}
 body[data-tide=on] .field-cover,body[data-tide=on] #gate .brand-panel{
- background:linear-gradient(90deg,#102625ed 0%,#132c2bb3 52%,#14302c35 100%),url(field-journal-cover.webp?v=2.0.0) center 53%/cover;
+ background:linear-gradient(90deg,#102625ed 0%,#132c2bb3 52%,#14302c35 100%),url(field-journal-cover.webp?v=2.0.1) center 53%/cover;
 }
 .field-cover::after{content:"";position:absolute;z-index:-1;inset:6px;border:1px solid #ead6a83d;border-radius:10px;pointer-events:none}
 .field-cover h3{margin:0;font:700 clamp(1.25rem,3.7vw,2rem)/1.25 var(--serif,serif);text-shadow:0 2px 8px #0c241f99}

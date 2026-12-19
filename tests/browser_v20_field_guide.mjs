@@ -22,7 +22,7 @@ try{
   await help();
   check(label+' player opens real help and no simulation resumes', (await read()).modal==='help'&&(await read()).t===initial.t&&(await read()).paused);
   check(label+' actual movement tips match profile and all cards exist',await page.locator('.field-guide-hero').textContent().then(s=>s.includes(mobile?'按触屏':'按键盘'))&&await page.locator('.field-guide-card').count()===9);
-  check(label+' two existing manuals open in protected tab',await page.locator('.field-guide-docs a').evaluateAll(a=>a.length===2&&a.every(n=>n.target==='_blank'&&n.rel==='noopener'&&n.href.includes('.pdf?v=2.0.0'))));
+  check(label+' two existing manuals open in protected tab',await page.locator('.field-guide-docs a').evaluateAll(a=>a.length===2&&a.every(n=>n.target==='_blank'&&n.rel==='noopener'&&n.href.includes('.pdf?v=2.0.1'))));
   const sizes=await page.evaluate(()=>{const b=document.querySelector('#panelBody'),xs=[...b.querySelectorAll('#fieldGuideQuery,#fieldGuideGroups button,.field-guide-steps button')];const bt=b.querySelector('#fieldGuideGroups button'),p=b.closest('.panel');return {width:b.clientWidth,scroll:b.scrollWidth,m:getComputedStyle(bt).minHeight,m2:getComputedStyle(bt).transform,px:getComputedStyle(p).transform,anim:getComputedStyle(p).animationName,stage:document.querySelector('link[href^="field-guide.css"]')?.sheet?.cssRules.length,short:xs.filter(x=>x.getBoundingClientRect().height<43.99).map(v=>[v.textContent,v.getBoundingClientRect().height])};});
   check(label+' real title searchable and actual 44px controls '+JSON.stringify(sizes),sizes.width+1>=sizes.scroll&&!sizes.short.length);
   await search().fill('西门  海洋');

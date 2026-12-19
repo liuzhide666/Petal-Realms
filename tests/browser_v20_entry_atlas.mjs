@@ -23,7 +23,7 @@ try{
   const act=id=>mobile?page.locator(id).tap():page.locator(id).click();
   await page.waitForFunction(()=>document.querySelector('#welcomeDialog').open&&document.querySelector('#releaseHighlights').getAttribute('aria-busy')==='true');
   const title=await page.title();
-  check(label+' visible truthful fetch progress without changing loaded identity',/正在核对/.test(await page.locator('#releaseState').innerText())&&title.includes('2.0.0'));
+  check(label+' visible truthful fetch progress without changing loaded identity',/正在核对/.test(await page.locator('#releaseState').innerText())&&title.includes('2.0.1'));
   await page.waitForFunction(()=>document.querySelector('#releaseHighlights').getAttribute('aria-busy')==='false');
   const state=await page.locator('#releaseState').innerText();
   check(label+' normal or offline status names actual source',label==='desktop'?state.includes('已获取'):state.includes('显示随版本')&&!state.includes('已获取'));

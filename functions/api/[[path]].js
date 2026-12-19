@@ -150,9 +150,25 @@ export async function onRequest({request,env}) {
     const db=env.PETAL_DB, url=new URL(request.url), path=url.pathname.slice(5), method=request.method;
     if(!['GET','POST','PUT'].includes(method)) return reply({error:'请求方法不支持。'},405,{Allow:'GET, POST, PUT'});
     if(method!=='GET'&&request.headers.get('Origin')!==url.origin) fail(403,'请求来源不匹配。请从游戏主站重新操作。');
+    if(path==='beacon'&&method==='GET'){
+      if(!env.BEACONS)return reply({available:false});
+      const upgrade=request.headers.get('Upgrade')?.toLowerCase()==='websocket';
+      if(upgrade&&request.headers.get('Origin')!==url.origin)fail(403,'来源不匹配');
+      const account=await accountFor(db,request);
+      if(!upgrade)return reply({available:!!account});
+      if(!account)fail(401,'请登录后加入');
+      const offered=request.headers.get('Sec-WebSocket-Protocol')||'';
+      const room=/^petal-v1, *room[.]([A-HJ-NP-Z2-9]{26})$/.exec(offered)?.[1];
+      if(!room)fail(400,'房间码无效');
+      const id=env.BEACONS.idFromName(hash(url.hostname+':'+room));
+      const actor=hash(room+':'+account.id).slice(0,32);
+      return env.BEACONS.get(id).fetch(new Request(url.origin+'/join',{headers:{
+        Upgrade:'websocket','Sec-WebSocket-Protocol':'petal-v1','x-room-actor':actor
+      }}));
+    }
     if(path==='migrate')fail(410,'旧角色迁移已关闭，请注册新的邮箱云账号。');
     if(method==='GET'&&path==='session') {const a=await accountFor(db,request);return reply({account:a?publicAccount(a):null});}
-    if(method==='GET'&&path==='health') {await db.prepare('SELECT id FROM players LIMIT 1').first();await verifyPasswordRuntime();return reply({ok:true,version:'2.0.0',provider:'cloudflare',passwordHash:'scrypt'});}
+    if(method==='GET'&&path==='health') {await db.prepare('SELECT id FROM players LIMIT 1').first();await verifyPasswordRuntime();return reply({ok:true,version:'2.0.1',provider:'cloudflare',passwordHash:'scrypt'});}
     const account=await accountFor(db,request);
     if(account&&['save','auth/password','auth/logout'].includes(path)&&request.headers.get('X-Petal-Account')!==account.id)
       fail(409,'此浏览器已切换到其他账号。已停止操作，请在当前标签页重新登录。');
