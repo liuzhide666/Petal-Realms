@@ -23,16 +23,25 @@ const check=(name,ok)=>{checks.push({name,ok:!!ok});assert.ok(ok,name)};
 try{
  for(const [label,width,height] of [['desktop',1280,800],['portrait',390,844],['short',568,320]]){
   const mobile=width<600,page=await browser.newPage({viewport:{width,height},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'}),errors=[],writes=[];
+  await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.method())});
   await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('#welcomeContinue').click();await page.waitForFunction(()=>!document.querySelector('#authSubmit').disabled);
   await page.evaluate(()=>__codexQA.start());const read=()=>page.evaluate(()=>__codexQA.inspect()),act=id=>mobile?page.locator(id).tap():page.locator(id).click();
   const search=async val=>{await page.locator('#creatureSearch').fill(val);await act('#creatureSubmit');};
   const warning=page.locator('.creature-sheet');
+  const world=()=>page.locator('#game').evaluate(c=>c.toDataURL());
+  const hidden=await warning.textContent();
+  check(label+' unknown masks identity and has no portrait',!hidden.includes('guardianGarden')&&!await page.locator('.creature-desk canvas').count());
+
   await act('[data-filter=seen]');check(label+' seen filter before native proximity has no matches',!await page.locator('[data-creature]').count()&&/无观察档案/.test(await warning.textContent()));
   await search('花园');check(label+' locked species are not searchable by unrevealed region',!await page.locator('[data-creature]').count());
   await act('#creatureClear');check(label+' physical proximity tick reveals exact real guardian',await page.evaluate(()=>__codexQA.observe()));
   const seen=await read();check(label+' near is not a kill and highest observed is real 42',seen.observed.maxLevel===42&&seen.observed.kills===0);
   await search('花园');check(label+' seen guard matches native region and exactly one portrait',await page.locator('[data-creature=guardianGarden]').isVisible()&&await page.locator('.creature-desk canvas').count()===1&&await page.locator('.creature-desk canvas').evaluate(im=>im.width===112));
+  const guardCanvas=page.locator('.creature-desk canvas');
+  check(label+' selected garden guard has nontransparent, varied portrait pixels',await guardCanvas.evaluate(c=>{const x=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let live=0;const colors=new Set();for(let i=0;i<x.length;i+=4)if(x[i+3]){live++;colors.add(x[i]*65536+x[i+1]*256+x[i+2]);}return live>40&&colors.size>8;}));
+  const before=await world();await act('[data-filter=missing]');await act('[data-filter=seen]');
+  check(label+' portrait switches leave exact game canvas unchanged',await world()===before);
   check(label+' habitat absolute consequence and gameplay caveat',/花园/.test(await warning.textContent())&&/不会增加掉落概率/.test(await warning.textContent()));
   await act('[data-filter=missing]');check(label+' filter cannot keep the guard detail and dropdown visible',!await page.locator('#codexGoalRank').count()&&!await page.locator('[data-creature=guardianGarden]').count());
   await act('[data-filter=seen]');await page.locator('#codexGoalRank').selectOption('1');
