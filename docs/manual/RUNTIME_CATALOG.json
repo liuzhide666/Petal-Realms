@@ -871,8 +871,8 @@
     },
     {
       "path": "wrangler.jsonc",
-      "bytes": 680,
-      "sha256": "8c1ecd2fb0e760a66abdb01c8e72145ab259c0146f6e5e8842a64fc411ea7d5f"
+      "bytes": 928,
+      "sha256": "83d201f6f036535b3ea2d417efa29720473eff03360e5d4ac7e9c93d63327246"
     }
   ],
   "namedFunctionAnchors": [

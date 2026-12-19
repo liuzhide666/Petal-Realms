@@ -7,8 +7,8 @@
   "completePages": 393,
   "retainedHistoricalTextAndDrawingStreams": true,
   "baselineSha256": "d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4",
-  "catalogSha256": "fe7830ee776f69e760f3d627a31c1f991d395828ad41b0feedb9a129e174a16f",
-  "runtimeBundleSha256": "c76373045154c6611e0e9f358b5b921aaa6434e1128db6a3a98b5a12811dfa6a",
+  "catalogSha256": "159e57df777fd31d20bbf95c507503229900af40d651465bfcdd9eeef2d7d4fc",
+  "runtimeBundleSha256": "474a461c1188fd1e7eda4561857cb27191952d94d9278d6c04532418e99248f6",
   "runtimeFiles": {
     "docs/standard/V5.22_JOURNEY.md": "8b9c769e60cf703af8c7bcfd434fd4679ba3bacbcce41970153c1c2f4d0338d8",
     "docs/standard/V5.23_FRONTIER.md": "c27d6b0ad449522fbabf61874952bfb19b66568498b2db65e6aaeddcd12c0c41",
@@ -183,7 +183,7 @@
     "site/wind-vane.js": "5a24e040a2437b526f6680b1bf0ef43b20e60c715b98218e85e06e155be62cef",
     "site/witness-crosscheck.js": "a616745be29eb452b6db6c17ece3eb18e91409d45b08b2fd9aebaef5f6e2e5b2",
     "site/workshop.js": "7d6083bdf915809c1961ccfca5d22dcf43fde10657828b867f630ab1126fec2f",
-    "wrangler.jsonc": "8c1ecd2fb0e760a66abdb01c8e72145ab259c0146f6e5e8842a64fc411ea7d5f"
+    "wrangler.jsonc": "83d201f6f036535b3ea2d417efa29720473eff03360e5d4ac7e9c93d63327246"
   },
   "fonts": {
     "NotoSansCJKsc-Regular.otf": {
@@ -200,8 +200,8 @@
   "latinFontSha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
   "pdfs": {
     "Petal_Realms_Handbook.pdf": {
-      "bytes": 3709430,
-      "sha256": "4883c1689a2d00a986c86a78c21cdec7f36c070ea048759006703b7663ff597c"
+      "bytes": 3709434,
+      "sha256": "bae1b1b524a266a6fdf97c82eb38f1837714a44ef836642b3eed193b52061842"
     },
     "Petal_Realms_Player_Guide.pdf": {
       "bytes": 1602372,
