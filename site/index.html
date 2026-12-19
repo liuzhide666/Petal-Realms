@@ -9273,6 +9273,25 @@ function updateParty(){for(const [id,p]of Object.entries(party.peers))if(p.recei
 function drawWorldPeers(){
  if(game.trial||!cfAccount)return;
  const now=performance.now();
+ const g=PetalWorld.guardian;
+ if(g&&visible(g.x,g.y,180)){
+  ctx.save();ctx.translate(g.x,g.y);
+  const alive=g.hp>0,pulse=Math.max(0,1-(now-g.hit)/600);
+  ctx.strokeStyle=alive?'#fff1ab99':'#b8ffde';ctx.lineWidth=2;ctx.setLineDash([7,8]);
+  ctx.beginPath();ctx.arc(0,0,150,0,TAU);ctx.stroke();ctx.setLineDash([]);
+  ctx.translate(0,-81+4*Math.sin(now/420)-pulse*7);
+  ctx.save();ctx.rotate(now/2600);
+  for(let k=0;k<8;k++){
+   ctx.rotate(TAU/8);ctx.beginPath();ctx.ellipse(0,-24-pulse*9,9,17,0,0,TAU);
+   ctx.fillStyle=alive?(k%2?'#62897f':'#31546a'):'#ffe095';ctx.fill();
+   ctx.strokeStyle='#ffedba';ctx.stroke();
+  }
+  ctx.restore();circle(0,0,18,alive?'#284653':'#ffdc83','#fff1cf',2);
+  for(const dx of [-6,6])circle(dx,0,3,alive?'#ffe492':'#76491a');
+  ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.strokeStyle='#173a41';ctx.lineWidth=4;ctx.fillStyle='#fff4cf';
+  const label=alive?'潮铃守卫 · '+g.hp+'/6':'合击成功 · 潮铃绽放';
+  ctx.strokeText(label,0,-53);ctx.fillText(label,0,-53);ctx.restore();
+ }
  for(const r of PetalWorld.peers.values()){
   if(r.zone!==game.zone||!visible(r.x,r.y,80))continue;
   const t=Math.min(1,(now-r.at)/180),x=r.fromX+(r.x-r.fromX)*t,y=r.fromY+(r.y-r.fromY)*t;
@@ -9297,9 +9316,9 @@ function publicPanel(b){
  greet.onclick=()=>{PetalWorld.greet();closeModal()};
  const toggle=makeFieldEl('button','','');toggle.type='button';toggle.id='worldPrivacy';
  toggle.onclick=()=>{PetalWorld.toggle();refreshPublicPanel()};
- card.append(state,makeFieldEl('p','','登录后自动与同图玩家相遇。沿小地图的青色标记靠近花伴，花瓣会一起变成金色。'),greet,toggle);
+ card.append(state,makeFieldEl('p','','登录后自动与同图玩家相遇。沿小地图的青色标记靠近花伴，花瓣会一起变成金色。相距不足 120 时问好可唤醒潮铃守卫。两人保持靠近并留在圈内，自动合击六次。'),greet,toggle);
  const list=makeFieldEl('p','field-note','');list.id='worldPlayers';
- b.append(card,list,makeFieldEl('p','field-note','仅分享游戏内位置和问好信号。每张地图最多 32 人。切换到后台、进入训练或隐身都会断开。战斗和掉落独立结算。'));
+ b.append(card,list,makeFieldEl('p','field-note','仅分享游戏内位置和问好信号。每张地图最多 32 人。切换到后台、进入训练或隐身都会断开。潮铃守卫共享血量，无掉落。普通战斗和掉落独立结算。'));
  refreshPublicPanel();
 }
 let lastWorldPaint=0;

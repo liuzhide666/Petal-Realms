@@ -381,8 +381,8 @@
     },
     {
       "path": "site/index.html",
-      "bytes": 910092,
-      "sha256": "9c23850d320c4b90d6ea8ae7c56c240dd4eb01a6de996de4f8eff7a7067f022b"
+      "bytes": 911282,
+      "sha256": "993442990bc03e4e7bc3306d3852b948b7d2cbeb6bce2851bf255480f2b02889"
     },
     {
       "path": "site/interface.js",
@@ -536,8 +536,8 @@
     },
     {
       "path": "site/public-world.js",
-      "bytes": 2288,
-      "sha256": "14221cfb7b7f14e0cf0da33704d11187bb7a23344ccf0148820d09acecca1eec"
+      "bytes": 2547,
+      "sha256": "026259fefb692c96f4bda6a466ca72c0d61a881ce9ffdd62b40a7e4efd2bbff2"
     },
     {
       "path": "site/rain-shell.js",
@@ -6099,27 +6099,27 @@
     {
       "path": "site/index.html",
       "name": "publicPanel",
-      "line": 9292
+      "line": 9311
     },
     {
       "path": "site/index.html",
       "name": "refreshPublicPanel",
-      "line": 9306
+      "line": 9325
     },
     {
       "path": "site/index.html",
       "name": "drawRemotePlayers",
-      "line": 9314
+      "line": 9333
     },
     {
       "path": "site/index.html",
       "name": "refreshPartyPanel",
-      "line": 9315
+      "line": 9334
     },
     {
       "path": "site/index.html",
       "name": "renderPartyPanel",
-      "line": 9332
+      "line": 9351
     },
     {
       "path": "site/interface.js",
@@ -7144,17 +7144,17 @@
     {
       "path": "site/public-world.js",
       "name": "tick",
-      "line": 11
+      "line": 12
     },
     {
       "path": "site/public-world.js",
       "name": "toggle",
-      "line": 40
+      "line": 44
     },
     {
       "path": "site/public-world.js",
       "name": "greet",
-      "line": 41
+      "line": 45
     },
     {
       "path": "site/rain-shell.js",

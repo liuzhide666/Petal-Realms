@@ -45,6 +45,20 @@ function event(ws,type,cond=()=>true){return new Promise((pass,fail)=>{
     return;
  }
  const call=(room,k,origin='http://localhost')=>mf.dispatchFetch('http://localhost/api/beacon',{headers:{Upgrade:'websocket',Origin:origin,'Sec-WebSocket-Protocol':'petal-v1, room.'+room,...(k===null?{}:{Cookie:'__Host-petal_session='+keys[k]})}});
+ const world=async k=>{
+   const res=await mf.dispatchFetch('http://localhost/api/world/garden',{headers:{Upgrade:'websocket',Origin:'http://localhost','Sec-WebSocket-Protocol':'petal-world-v1',Cookie:'__Host-petal_session='+keys[k]}});
+   const sock=res.webSocket;assert.ok(sock);sock.accept();return sock;
+ };
+ const one=await world(0),two=await world(1),hits=[];
+ one.addEventListener('message',e=>{const v=JSON.parse(e.data);if(v.event==='guardian')hits.push(v.hp)});
+ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ one.send(JSON.stringify({x:100,y:100,hi:true,hp:0}));
+ await delay(180);
+ two.send(JSON.stringify({x:500,y:100,hi:true,hp:0}));
+ await delay(180);
+ assert.deepEqual(hits,[]);
+ one.close();two.close();
+ console.log('PASS solo and out-of-range cannot summon or set health');
  assert.equal((await call(a,null)).status,401);
  assert.equal((await call(a,0,'https://invalid.example')).status,403);
  assert.equal((await call('invalid',0)).status,400);
