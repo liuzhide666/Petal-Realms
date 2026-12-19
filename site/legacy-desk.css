@@ -1,0 +1,7 @@
+#panelBody .legacy-desk{display:grid;gap:.65rem}
+#panelBody .legacy-desk header{padding:.75rem;border:1px solid #52766c;border-radius:.6rem;background:#203936}
+#panelBody .legacy-desk header small{color:#abd1c2}
+#panelBody .legacy-desk header h3,#panelBody .legacy-desk header p{margin:.3rem 0 0}
+#panelBody .legacy-desk .legacy-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.55rem;margin:0}
+#panelBody .legacy-desk .legacy-options>section{display:grid;gap:.35rem;align-content:start}
+#panelBody .legacy-desk button,#panelBody .legacy-desk input[type=file]{min-height:44px;max-width:100%}

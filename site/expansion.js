@@ -356,7 +356,7 @@
   const wave=age<10?1:2;
   const impact=wave===1?0:14,end=impact+2;
   const stage=age<impact?'warning':age<end?'gust':'rest';
-  return {phase:stage,wave,x:event.x,y:event.y,radius:event.radius,halfWidth:105,
+  return {phase:stage,wave,x:event.x,y:event.y,radius:event.radius,halfWidth:105,windX:1,
    remaining:(stage==='warning'?impact:stage==='gust'?end:10)-age,damage:stage==='gust'?.06:0};
  }
 

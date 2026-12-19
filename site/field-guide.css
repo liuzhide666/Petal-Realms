@@ -1,0 +1,18 @@
+#panelBody .field-guide-hero{padding:14px 16px;margin:0 0 12px;background:linear-gradient(113deg,#143e36,#184552);border:1px solid #a5ddbc61;border-radius:16px}
+.field-guide-hero h3{margin:.32em 0;font-size:1.3rem;color:#f5ebd6}
+.field-guide-hero p,.field-guide-status,.field-guide-card p{margin:.4em 0;color:#cedfd0;line-height:1.45}
+.field-guide-hero small,.field-guide-card small{color:#d7c38d}
+.field-guide-search,.field-guide-options,.field-guide-docs,.field-guide-steps{display:flex;flex-wrap:wrap;gap:8px;margin:.5em 0 .7em;align-items:stretch}
+.field-guide-query{flex:1 1 130px;min-width:0;min-height:44px;border:1px solid #afc4ab8c;border-radius:9px;padding:0 .65em;background:#0c2021;color:#f2eedc}
+.field-guide-search button,.field-guide-options button,.field-guide-steps button,.field-guide-docs a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid #abc7a080;background:#193532;color:#faeed3;padding:.45em .8em;white-space:normal;text-align:center}
+.field-guide-options button[aria-pressed="true"]{background:#d9d7a7;color:#142621;font-weight:750}
+.field-guide-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.field-guide-card{min-width:0;overflow-wrap:anywhere;background:#122926;border:1px solid #9bb79a5a;border-radius:12px;padding:12px}
+.field-guide-card h3{font-size:1rem;margin:.29em 0}
+.field-guide-docs a{font-size:.88rem}
+.field-guide-empty{grid-column:1/-1;padding:.6em;border:1px dashed #a7b19c;border-radius:10px}
+@media(max-width:650px){.field-guide-results{grid-template-columns:minmax(0,1fr)}}
+@keyframes field-guide-arrive{from{opacity:.77}to{opacity:1}}
+#panelLayer:not(.hidden) .panel:has(.field-guide-hero){animation:field-guide-arrive .16s ease-out both}
+@media(prefers-reduced-motion:reduce){#panelLayer:not(.hidden) .panel:has(.field-guide-hero){animation:none}}
+#panelBody .field-guide-search button,#panelBody .field-guide-options button,#panelBody .field-guide-steps button,#panelBody .field-guide-docs a{min-height:46px}

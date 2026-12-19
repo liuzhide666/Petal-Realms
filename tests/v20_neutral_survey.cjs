@@ -1,0 +1,16 @@
+'use strict';
+const a=require('node:assert/strict');
+require('../site/neutral-survey.js');
+const s=globalThis.PetalNeutralSurvey, q=s.create(0,0);
+q.subjects=[16,19];const n=q.pads[0],second=q.pads[1],first={x:n.x+145,y:n.y,id:16,t:'bee'}, other={x:second.x+150,y:second.y,id:19,t:'ladybug'};
+s.update(q,n,0,[first,other],[{x:n.x+45,y:n.y,r:12}]);a.equal(q.focusStart,null);
+s.update(q,n,1,[first,other],[]);s.update(q,n,45,[first,other],[]);a.equal(q.samples.length,0);
+s.update(q,n,46,[first,other],[]);a.equal(q.samples.length,1);
+s.update(q,n,150,[first,other],[]);a.equal(q.samples.length,1);
+s.update(q,second,151,[first,other],[]);s.update(q,second,196,[first,other],[]);a.equal(q.phase,'exit');
+a.equal(s.hit(q,16,196,0,'physical'),false);
+a.equal(s.act(q,n,4),false);a.equal(s.act(q,q.exit,4),'done');a.equal(s.report(q).outcome,'neutral-passage');
+const fail=s.create(0,0);a.equal(s.hit(fail,16,197,3.5,'arcane'),true);s.act(fail,fail.exit,4);
+a.equal(s.report(fail).outcome,'combat-invalid');a.equal(s.report(fail).firstDamage.amount,3.5);
+const premature=s.create(0,0);s.act(premature,premature.exit,4);a.equal(s.report(premature).outcome,'incomplete-survey');
+console.log('neutral survey unit: line of sight, genuine contact and three exit outcomes');

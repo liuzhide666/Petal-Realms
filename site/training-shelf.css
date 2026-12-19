@@ -1,0 +1,28 @@
+.training-shelf{margin:0 0 14px}.training-shelf-hero{padding:12px 15px;border:1px solid #96ae855e;border-radius:13px;background:radial-gradient(ellipse at 4% 0%,#396354,transparent 75%),#1a423c;color:#edf5db}
+.training-shelf-hero small{color:#bfedc4}.training-shelf-hero h2{font-size:clamp(17px,3.7vw,23px);margin:3px 0;color:#ffefab}.training-shelf-hero p{margin:3px 0;font-size:13px}
+.training-shelf-filter{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.training-shelf-filter button,.training-shelf-search button{min-height:44px;border:1px solid #83b294;border-radius:8px;background:#244a42;color:#edf7dd;padding:7px 12px}
+.training-shelf-filter button[aria-pressed=true]{background:#bce5b1;color:#173229;font-weight:700}
+.training-shelf-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}.training-shelf-search label{grid-column:1/-1;color:#dbedd0;font-size:13px}
+.training-shelf-search input,.training-shelf-search button{min-height:44px}.training-shelf-search button:disabled{opacity:.5}
+#panelBody .training-shelf :is(button,input){min-height:44px}.training-shelf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));align-items:start;gap:9px}
+.training-shelf-grid .training-shelf-card{margin:0;min-width:0}.training-shelf-grid .training-shelf-card[hidden],#trainingShelfEmpty[hidden]{display:none!important}
+.training-shelf-grid article,.training-shelf-grid section:not(.return-setup){min-width:0;overflow-wrap:anywhere}
+.training-shelf-grid .return-setup{grid-column:1/-1}.training-shelf-grid .tide-lab-card strong{color:#f0e8b2}.training-shelf-card button{margin:4px 0}
+#trainingShelfCount,#trainingShelfEmpty{margin:6px 0;color:#c8e1d8;font-size:13px}
+@media(max-width:420px){.training-shelf-filter button{flex:1 1 auto;padding-inline:8px}}
+
+.training-shelf-settings{margin:6px 0 9px;padding:3px 9px;background:#103632a8;border:1px solid #8bb09b5c;border-radius:9px}
+.training-shelf-settings summary{min-height:44px;font-size:13px}.training-shelf-settings > div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 9px}
+.training-shelf-settings .setting-row{padding:5px 2px;display:flex;flex-wrap:wrap;font-size:12px}.training-shelf-settings .setting-row label{color:#d3ead1}
+.training-shelf-settings .setting-row input,.training-shelf-settings .setting-row select{max-width:100%;min-height:42px;width:100%}
+#panelBody .training-shelf-card button{border:1px solid #dce7ad;border-radius:9px;background:linear-gradient(155deg,#e4dea0,#b9d89b);color:#183229;padding:7px 13px;font-weight:750}
+#panelBody .training-shelf-card button:focus-visible,#trainingShelfClear:focus-visible,.training-shelf-filter button:focus-visible{outline:2px solid #ffe287;outline-offset:2px}
+.training-shelf-grid .return-settings label{overflow-wrap:anywhere}
+#panelBody .training-shelf-grid .return-settings select{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.training-shelf-grid .return-settings{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
+
+.training-shelf-paging{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:7px 0}
+#panelLayer .training-shelf-paging button{min-width:44px;min-height:44px;padding:6px 10px;border:1px solid #7caa90;background:#27574a;color:#eff2da;border-radius:9px}
+#panelLayer .training-shelf-paging button[aria-pressed="true"]{border-color:#ffebac}
+#trainingShelfPage{color:#c4e5d4;min-width:62px;text-align:center}
+.training-shelf-paging [hidden]{display:none!important}

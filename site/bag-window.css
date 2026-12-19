@@ -1,0 +1,5 @@
+#panelBody .atlas-bag-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:.5rem;margin-bottom:.7rem}
+#panelBody .atlas-bag-top>div{background:#182f31;border:1px solid #477166;padding:.6rem;border-radius:.5rem;display:grid;gap:.2rem}
+#panelBody .atlas-bag-top strong{color:#eaffdb}#panelBody .atlas-bag-top small{color:#b6d5ca}
+#panelBody .bag-pages{display:flex;justify-content:space-between;align-items:center;gap:.45rem;margin:.7rem 0}
+#panelBody .bag-pages button,#panelBody .inventory-slot-list button{min-height:44px;min-width:44px}

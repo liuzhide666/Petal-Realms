@@ -1,0 +1,12 @@
+const a=require('node:assert/strict');
+require('../site/sound-markers.js');
+const api=globalThis.PetalSoundMarkers,q=api.create(0,0),[wrong,correct]=q.guesses;
+a.equal(api.act(q,correct,0,false),'unverified');
+a.equal(api.act(q,q.camp,1,true,()=>{throw Error('silent');}),'query');a.equal(q.beacons[0].audio,false);
+a.equal(api.act(q,q.camp,54,true),null);a.equal(api.act(q,wrong,55,false),'miss');a.equal(api.act(q,q.camp,56,false),'mode');
+let callback=null;
+a.equal(api.act(q,correct,65,true,(p,b)=>{callback=[p,b];return true;}),'query');a.deepEqual(callback,[9,2]);
+a.equal(api.act(q,correct,66,false),'found');a.equal(api.act(q,correct,70,false),null);
+a.equal(api.act(q,q.camp,88,false),'done');a.equal(api.act(q,q.camp,89,false),null);
+a.equal(api.report(q).done,88);a.equal(api.report(q).misses,1);
+console.log('Sound markers: no sound in silent path, unique short-range audio code, bounded replay, real target and return.');

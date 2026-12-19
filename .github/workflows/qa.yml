@@ -119,6 +119,7 @@ jobs:
           node tests/browser_v516.mjs
           node tests/browser_v517.mjs
           node tests/browser_v518.mjs
+          PETAL_PANEL_ENGINE=chromium node tests/browser_v20_codex_desk.mjs
           node tests/browser_input_continuity.mjs
           node tests/browser_v519.mjs
           node tests/browser_v520.mjs
@@ -156,6 +157,7 @@ jobs:
             artifacts/qa/*_browser.json
             artifacts/qa/v524_browser_chronicle.json
             artifacts/qa/input_continuity.json
+            artifacts/qa/v20-codex-desk-chromium.json
             artifacts/qa/v155-field/**
           if-no-files-found: ignore
   browser-webkit:
@@ -174,6 +176,7 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.58.0
           npx playwright install --with-deps webkit
           PETAL_QA_ENGINE=webkit node tests/browser_cloud_conflict.mjs
+          PETAL_PANEL_ENGINE=webkit node tests/browser_v20_codex_desk.mjs
           PETAL_FIELD_ENGINES=webkit node tests/browser_field_journal.mjs
           PETAL_MAP_ENGINES=webkit PETAL_MAP_OUTPUT=artifacts/qa/passage_webkit_browser.json node tests/browser_passage_mobile.mjs
       - name: Preserve WebKit map touch receipts
@@ -182,6 +185,7 @@ jobs:
         with:
           name: webkit-map-touch
           path: |
+            artifacts/qa/v20-codex-desk-webkit.json
             artifacts/qa/passage_webkit_browser.json
             artifacts/qa/v155-field/**
   balance-preview:

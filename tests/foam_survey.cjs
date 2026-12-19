@@ -1,0 +1,18 @@
+const a=require('node:assert/strict');
+require('../site/foam-survey.js');
+const q=globalThis.PetalFoamSurvey,s=q.locate([],{width:9600,height:7200},{cx:2850,cy:3100},24),r=q.start(s,s.start,10),v=s.placed[0];
+a.equal(s.placed.length,3);
+a.equal(q.start(s,{x:s.x,y:s.y},10),null);
+a.equal(q.sampleClock(r,v,11.533333333333).fresh,true);
+a.equal(q.sampleClock(r,v,11.55).fresh,false);
+a.ok(Math.hypot(q.drift(v,q.sampleClock(r,v,11.55)).x-v.x,q.drift(v,q.sampleClock(r,v,11.55)).y-v.y)>50);
+a.equal(q.act(r,q.drift(v,q.sampleClock(r,v,11.55)),11.55),null);
+a.equal(q.act(r,v,11.55).outcome,'too-late');a.equal(q.act(r,v,11.6).outcome,'too-late');a.equal(r.ignored,1);
+a.equal(q.act(r,v,15.55).outcome,'sampled');
+a.equal(q.act(r,v,15.6),null);
+a.equal(q.act(r,s.placed[1],15.53).outcome,'sampled');
+a.equal(q.act(r,s.placed[2],13.45).outcome,'sampled');
+a.equal(q.act(r,s.start,18).outcome,'done');
+a.equal(q.finish(r,18,'done').observed.length,3);
+a.equal(q.step(r,{x:s.x+500,y:s.y},20),'left');
+console.log('Foam survey: three independent source timings, drift not accepted, duplicate prevented, real roundtrip receipt PASS');

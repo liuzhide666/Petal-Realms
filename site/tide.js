@@ -160,7 +160,7 @@ const region=(zone,x,from)=>x>=from&&zone==='garden'?'aurora':x>=from&&zone==='o
 const images={},cache=new Map(),planes=new Map();
 function asset(name){
  if(!images[name]&&typeof Image!=='undefined'){
-  const im=new Image();im.decoding='async';im.src='tide-'+name+'.webp?v=1.5.5';images[name]=im;
+  const im=new Image();im.decoding='async';im.src='tide-'+name+'.webp?v=2.0.0';images[name]=im;
  }
  return images[name];
 }
@@ -727,7 +727,7 @@ function settings(root,refresh,notify){
  const group=document.createElement('section');group.className='tide-settings';
  const labels={silent:'全部静音',scene:'地景与材质',models:'花冠、装备与生物',fx:'魔法纹样',ui:'手记界面',left:'左手操作 · 摇杆在右',audio:'音乐与环境声'};
  const buses={music:'配乐',air:'环境',action:'动作',cues:'预警与归途',touch:'界面'};
- group.innerHTML='<h3>潮路手帖</h3><p>仅保存在这台设备上。下方的战斗音效开关单独控制攻击声和技能声。</p>'+
+ group.innerHTML='<h3>潮汐远征</h3><p>仅保存在这台设备上。「操作与战斗提示」中的战斗音效开关单独控制攻击声和技能声。</p>'+
   Object.entries(labels).map(([k,label])=>'<div class="setting-row"><label for="tide-'+k+'">'+label+'</label><button id="tide-'+k+'" type="button"></button></div>').join('')+
   '<div class="tide-mix">'+Object.entries(buses).map(([k,l])=>'<label>'+l+'<input type="range" min="0" max="100" id="tide-'+k+'" value="'+prefs[k]+'"><output>'+prefs[k]+'</output></label>').join('')+'</div><p id="tideNotice" role="status"></p>';
  root.prepend(group);

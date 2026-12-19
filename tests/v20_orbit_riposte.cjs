@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../site/orbit-riposte.js');
+const E=globalThis.PetalOrbitRiposte,q=E.create(1050,1050),a=q.target;
+assert.equal(E.contact(q,90,1,0,a.x,a.y,22),'ordinary');
+assert.equal(E.clicked(q,61,-1),true);assert.equal(q.used,null);
+assert.equal(E.contact(q,81,-1,0,a.x,a.y,22),'ordinary');
+assert.equal(E.contact(q,82,-1,1,a.x,a.y,22),'ordinary');
+assert.equal(E.contact(q,83,-1,0,a.x,a.y,0),'');
+assert.equal(E.contact(q,84,-1,0,a.x,a.y,22),'counter');
+assert.equal(q.used.amount,22,'counter does not modify native damage');
+assert.equal(E.contact(q,84,-1,0,a.x,a.y,22),'','does not score same-frame duplicate');
+assert.ok(E.finish(q,85));assert.equal(E.finish(q,86),false);
+const early=E.side(q,{x:q.launch.x,y:q.launch.y-98,r:15},71);
+const real=E.side(q,{x:q.launch.x,y:q.launch.y-98,r:15},72);
+assert.equal(early.fire,false);assert.equal(real.fire,true);assert.equal(real.inside,true);
+assert.ok(Object.isFrozen(E.report(q).events));
+console.log('Orbit counter: real direction, window/slot/positive HP, single result and sweep geometry verified.');

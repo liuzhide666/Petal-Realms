@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+require('../site/slot-oath.js');
+const a=globalThis.PetalSlotOath, original=[{t:'leaf',r:1},{t:'stinger',r:0}],valid=[{t:'leaf',r:1},{t:'basic',r:2}];
+assert.equal(a.create(original,0),null);assert.equal(a.create(original,3),null);
+const run=a.create(original,1);
+assert(a.swap(run,valid));assert(!a.swap(run,[{t:'leaf',r:2},original[1]]));assert(!a.swap(run,[{t:'cactus',r:1},original[1]]));assert.equal(run.blocked,2);
+assert(!a.hit(run,1,1,7,1,5));assert(!a.hit(run,0,2,7,1,5));assert(!a.hit(run,0,1,8,1,0));
+assert(a.hit(run,0,1,9,1,10));assert(!a.hit(run,0,1,9,1,10));assert(a.hit(run,0,1,10,1,10));assert(a.hit(run,0,1,10,2,10));assert(!a.hit(run,0,1,10,3,10));
+const q=a.receipt(run);assert(q.fulfilled&&q.hits.length===3&&q.allowed===1&&Object.isFrozen(q.hits)&&Object.isFrozen(q.hits[0]));
+console.log('Slot oath: actual slot + rarity identity, alternate legal deck, bounded first wave genuine hit and immutable receipt PASS');

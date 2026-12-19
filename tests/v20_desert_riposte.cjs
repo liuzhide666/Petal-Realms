@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');require('../site/desert-riposte.js');
+const a=globalThis.PetalDesertRiposte;
+const mk=sideExit=>({launchTick:10,sideExit,riposte:a.create()});
+const stage=(attack,tick,gap,charge=false,contact=false,recovering=true)=>a.sample(attack,{tick,gap,charge,contact,recovering});
+const hit=(r,opts={})=>a.accept(r,{time:4,tick:23,until:4.5,gap:32,contact:false,amount:7,orbital:true,...opts});
+const good=mk(true);
+stage(good,22,100,true);assert(!hit(good));stage(good,23,90);stage(good,24,64);
+assert(!hit(good,{orbital:false}));assert(!hit(good,{time:4.5}));assert(!hit(good,{amount:0}));assert(!hit(good,{gap:0}));
+assert(hit(good));assert(!hit(good));assert.equal(good.riposte.hit.amount,7);assert.equal(good.riposte.outsideTick,23);assert.equal(good.riposte.edgeTick,24);
+const contact=mk(true);stage(contact,22,4,true,true);stage(contact,23,90);stage(contact,24,60);assert.equal(contact.riposte.failure,'charge-contact');assert(!hit(contact));
+const failed=mk(false);stage(failed,23,90);assert.equal(failed.riposte.failure,'no-side-exit');assert(!hit(failed));
+const expired=mk(true);stage(expired,23,90);stage(expired,24,64);stage(expired,25,64,false,false,false);assert.equal(expired.riposte.failure,'window');assert(!hit(expired));
+console.log('Desert riposte: real side exit, true fresh re-entry and unexpired orbital damage only PASS');

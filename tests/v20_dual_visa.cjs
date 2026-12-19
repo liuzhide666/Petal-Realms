@@ -1,0 +1,13 @@
+const a=require('node:assert/strict');
+require('../site/field-journal.js');
+const api=globalThis.PetalDualVisa,q=api.create(),run=(id,mode,overrides={})=>({id,mode,outcome:'complete',previous:'landing',startTick:1,recordedTick:5,arrivalTick:5,controlTick:6,endTick:6,...overrides});
+a.equal(api.add(q,run(1,'survey',{outcome:'unrecorded'})),null);
+a.equal(api.add(q,run(2,'survey',{controlTick:5,endTick:5})),null);
+a.equal(api.add(q,run(3,'survey',{previous:'outbound'})),null);
+a.equal(api.add(q,run(4,'survey')),'stamp');a.equal(api.snapshot(q).survey.id,4);
+a.equal(api.add(q,run(4,'guard')),null);a.equal(api.add(q,run(5,'survey')),'known-route');
+a.equal(api.snapshot(q).guard,null);a.equal(api.snapshot(q).duplicates,1);
+a.equal(api.add(q,run(7,'guard')),'full');a.equal(api.snapshot(q).full.guard,7);a.equal(api.snapshot(q).full.survey,4);
+a.equal(api.add(q,run(8,'guard')),'known-route');a.equal(api.snapshot(q).full.guard,7);
+a(Object.isFrozen(api.snapshot(q).full));
+console.log('Dual route passport: valid route provenance only, deduplication and true control after arrival.');

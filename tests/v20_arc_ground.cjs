@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../site/arc-ground.js');
+const E=globalThis.PetalArcGround;
+const q=E.create(2000,2000),p={...q.launch,r:19};
+assert.equal(E.step(q,p,62,false),'wait');assert.equal(q.realHits,0);
+const moved={...p,y:p.y+123};assert.equal(E.step(q,moved,122,false),'miss');assert.equal(q.zero,1);assert.equal(q.emission,null);
+const ground=E.create(2000,2000);
+E.step(ground,p,62,false);assert.equal(E.step(ground,{...ground.ground,r:19},122,true),'ground');
+assert.equal(E.own(ground,122,2,3,14),false);
+assert.equal(E.step(ground,p,122,true),'wait','same resolution accepts exactly once');
+assert.equal(E.own(ground,199,2,3,14),false);
+assert.equal(E.own(ground,200,2,3,14),true);assert.ok(E.ready(ground,201));
+const dual=E.create(2000,2000);
+E.step(dual,p,62,false);assert.equal(E.step(dual,p,122,false),'threat');
+E.enemy(dual,122,21,p);E.own(dual,122,2,3,13);assert.equal(E.report(dual).dual,1);assert.ok(Object.isFrozen(E.report(dual).events));
+console.log('Arc ground: zero, one accepted jump, grounding expiry, simultaneous source records verified.');

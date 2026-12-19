@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../site/thread-intercept.js');
+const E=globalThis.PetalThreadIntercept,q=E.create(1000,1000,'trial-1'),a=q.anchors[0];
+assert.ok(E.act(q,a,0));assert.equal(E.act(q,a,0),false,'same socket does not duplicate installs');
+assert.equal(E.schedule(q,69).length,0);
+const [near,other,shot]=E.schedule(q,70);
+assert.equal(E.schedule(q,70).length,0);
+const move=b=>({...b,x:q.lineX+4});
+const old=q.lineX-4;
+assert.equal(E.cross(q,{...move(shot),thread:{...shot.thread,runId:'foreign'}},old,shot.y,100),false,'cannot consume foreign target even on exact trajectory');
+assert.equal(q.spent,false);
+assert.equal(E.cross(q,move(other),old,other.y,101),false);assert.equal(q.passed,0);
+assert.equal(E.cross(q,move(near),old,near.y,101),false);assert.equal(q.passed,1);
+assert.equal(E.cross(q,move(shot),old,shot.y,106),true);assert.equal(E.cross(q,move(shot),old,shot.y,106),false,'does not duplicate hit');
+assert.equal(E.seal(q,123),false);assert.equal(E.seal(q,124),true);assert.equal(E.seal(q,125),false);
+assert.ok(Object.isFrozen(E.report(q).events));
+console.log('Thread intercept: scoped nonce, real line geometry, untouched decoy, one intercept, frozen seal verified.');

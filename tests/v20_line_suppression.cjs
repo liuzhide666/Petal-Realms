@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../site/line-suppression.js');
+const E=globalThis.PetalLineSuppression;
+const guard=E.create(1900,1900,'guard'),a={x:guard.line.x-2,y:guard.line.y},b={x:guard.line.x+2,y:guard.line.y};
+assert.ok(E.contact(guard,0,a,b,40));assert.equal(guard.mobs[0].crossed,null);assert.equal(guard.gateMisses,0);
+assert.ok(E.trace(guard,0,a,b,45));assert.equal(guard.gateMisses,1);
+const paired=E.create(1900,1900,'draw');
+assert.ok(E.act(paired,paired.levers[0],0));assert.ok(E.trace(paired,0,a,b,112));assert.ok(E.act(paired,paired.levers[1],2));
+assert.ok(E.trace(paired,1,a,b,220));assert.equal(paired.gateMisses,1,'two enemy bodies simultaneously beyond line is not separated');
+const sorted=E.create(1900,1900,'draw');
+E.trace(sorted,0,a,b,111);E.death(sorted,0,112);E.trace(sorted,1,a,b,151);E.death(sorted,1,170);assert.ok(E.step(sorted,b,false,[],175));
+assert.equal(sorted.finish,175);assert.ok(Object.isFrozen(E.report(sorted).trace));
+console.log('Line suppression: causal crossing, passive push, isolated ordering, receipt verified.');

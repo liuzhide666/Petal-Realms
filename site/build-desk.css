@@ -1,0 +1,15 @@
+#panelBody .build-desk{color:#f3eecf}
+#panelBody .build-desk-head{display:grid;gap:.35rem;padding:.8rem;border:1px solid #547565;border-radius:.65rem;background:linear-gradient(115deg,#203c35,#1c322d)}
+#panelBody .build-desk-head h3,#panelBody .build-desk-head p{margin:0}
+#panelBody .build-desk-head small{color:#c3ddba}
+#panelBody .build-desk .workshop-policies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+#panelBody .build-desk button,#panelBody .build-desk summary{min-height:44px}
+#panelBody .build-desk button[aria-pressed=true]{border:2px solid #e2d99a;color:#f8e4a9}
+#panelBody .build-desk .workshop-slot{min-width:0;overflow-wrap:anywhere}
+#panelBody .build-desk .workshop-slot.changed{border-color:#b5aa70}
+#panelBody .build-desk .workshop-slot small.origin{font-size:11px;color:#c3d5bf}
+#panelBody .build-desk .build-inventory-lines{display:grid;gap:.35rem;list-style:none;padding:0}
+#panelBody .build-desk .build-inventory-lines li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem;padding:.35rem;border-bottom:1px solid #43574c}
+#panelBody .build-desk details>summary{display:list-item;padding-block:.5rem;cursor:pointer}
+#panelBody .build-desk .build-confirm{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+#panelBody .build-desk #applyWorkshop{white-space:normal}

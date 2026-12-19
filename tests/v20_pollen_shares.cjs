@@ -1,0 +1,15 @@
+const a=require('node:assert/strict');
+require('../site/pollen-shares.js');
+const api=globalThis.PetalPollenShares,q=api.create(0,0),[sun,moon]=q.plot,bag={};
+const bank=(k,n)=>({before:bag[k]||0,after:(bag[k]=(bag[k]||0)+n)});
+const act=(p,t=0,alt=false)=>api.act(q,p,t,alt,bank);
+a.equal(act(q.camp),null);a.equal(act(sun,0,true),null);a.equal(act({x:400,y:0}),null);
+for(let i=0;i<5;i++)a.equal(act(sun),'add');
+a.equal(act(sun,1,true),'refund');for(let i=0;i<4;i++)a.equal(act(moon),'add');
+a.equal(q.free,0);a.equal(sun.put+moon.put,q.total);a.equal(act(moon),null);
+a.equal(act(q.camp,10),'sow');a.equal(sun.ready,105);a.equal(moon.ready,157);
+a.equal(act(sun,104),null);a.equal(act(sun,105),'harvest');a.equal(act(sun,109),null);
+a.equal(act(moon,156),null);a.equal(act(moon,157),'harvest');a.deepEqual(bag,{leaf:1,nectar:1});
+a.equal(act(q.camp,169),'done');a.equal(act(q.camp,170),null);
+const r=api.report(q);a.equal(r.done,169);a.equal(r.events.at(-2).after,1);a(Object.isFrozen(r.plots));
+console.log('Pollen allotment: before/after, totals, readiness and single settlement verified.');

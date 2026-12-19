@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../site/main-sand-flags.js');
+const f=globalThis.PetalMainSandFlags,evt={kind:'sandVeil',zone:'desert',slot:1,radius:1050};
+const sand={phase:'gust',damage:.06,remaining:1.3,windX:1,wave:1,x:3100,y:3300,halfWidth:105};
+const marks=f.points(evt,sand),q=Object.create(null);
+assert.equal(marks.length,2);
+assert.equal(f.sample(q,evt,sand,sand,'gorge',20),false);
+assert.equal(f.sample(q,evt,sand,marks[0],'ridge',22).phase,'gust');
+assert.equal(f.sample(q,evt,sand,marks[0],'ridge',23),false);
+assert.equal(f.sample(q,evt,{...sand,phase:'rest',damage:0},marks[1],'gorge',150).direction,1);
+assert.equal(f.points(evt,null).length,0);
+assert.match(f.advice(null),/没有可验证/);
+assert.match(f.advice(sand),/正在扫带/);
+assert.throws(()=>{q.ridge.phase='rest'},TypeError);
+console.log('Main sand signs: sampled canonical wave and phase, two world positions, no remote read or duplicate and expired directions hidden.');

@@ -1,0 +1,16 @@
+#panelLayer[data-panel="stats"] .role-stats-desk{--stats-ink:#edf1d9;--stats-soft:#bad6c3;--stats-gold:#f4dfad;color:var(--stats-ink);display:grid;gap:12px}
+.role-stats-desk h3,.role-stats-desk h4,.role-stats-desk h5{margin:1px 0 6px;color:var(--stats-gold)}.role-stats-desk :is(h3,h4){font-family:var(--serif,serif)}
+.role-stats-banner,.role-stats-box,.role-slot-card{background:#1a4036;border:1px solid #688e75;border-radius:13px;padding:12px;box-sizing:border-box;min-width:0}
+.role-stats-banner{background:linear-gradient(130deg,#32664a,#183d35);padding:14px 18px;display:grid;gap:3px}.role-stats-banner p{margin:0;color:var(--stats-soft)}
+.role-prelude{font-size:11px;letter-spacing:.12em}.role-health{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.role-health progress{accent-color:#b7d68c;max-width:100%;width:min(280px,100%);height:14px}
+.role-stats-grid,.role-slot-list{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.role-slot-list h4{grid-column:1/-1}.role-stats-facts,.role-slot-facts{display:grid;gap:5px;margin:0}
+.role-stats-fact{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0;border-bottom:1px solid #78b29c37;padding-bottom:3px}
+.role-stats-fact dt{color:var(--stats-soft);font-size:12px}.role-stats-fact dd{margin:0;font-size:12px;text-align:right;font-weight:bold;overflow-wrap:anywhere}
+.role-stats-caveat,.role-slot-trait{font-size:12px;color:var(--stats-soft);margin:0}
+.role-slot-state{color:#e2eeb3;margin:4px 0}
+.role-slot-card[data-ready="false"] .role-slot-state{color:#fac397}
+#panelLayer[data-panel="stats"] .role-stats-desk button{min-height:44px;min-width:44px;background:#2a5a4b;border:1px solid #9fb998;color:#ffefca;margin-top:6px;padding:5px 9px}
+.role-stats-links{display:flex;gap:7px;flex-wrap:wrap}.role-stats-desk button:focus-visible{outline:2px solid #f4dfad;outline-offset:2px}
+@media(max-width:680px){.role-stats-grid{grid-template-columns:1fr}.role-slot-list{grid-template-columns:repeat(2,minmax(0,1fr))}.role-slot-card .role-stats-fact{flex-wrap:wrap}}
+@media(max-width:350px){.role-slot-list{grid-template-columns:1fr}}

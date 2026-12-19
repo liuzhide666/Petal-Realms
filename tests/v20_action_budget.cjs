@@ -1,0 +1,12 @@
+const a=require('node:assert/strict');
+require('../site/action-budget.js');
+const api=globalThis.PetalActionBudget,q=api.create(0,0);
+a.equal(api.canDash(q,q.camp),null);a(!api.dash(q,q.camp,0,0));a.equal(q.left.dash,2);
+a.equal(api.act(q,q.bridge,1),null);a.equal(api.canDash(q,q.starts[0]),0);a(api.dash(q,q.starts[0],2,0));
+a(!api.sample(q,q.targets[1],6,true));a(api.sample(q,q.targets[0],7,true));a.equal(q.seen[0],true);
+a.equal(api.canDash(q,q.starts[0]),null);a.equal(api.act(q,q.bridge,20),'pull');a.equal(api.act(q,q.bridge,21),null);
+a.equal(api.act(q,q.gate,24),'done');a.equal(api.report(q).outcome,'optimal');a.equal(api.report(q).steps,2);
+const f=api.create(0,0);a(api.dash(f,f.starts[0],10,0));a(!api.sample(f,f.targets[0],22,false));a.equal(f.seen[0],false);
+a(api.dash(f,f.starts[1],330,1));a(api.sample(f,f.targets[1],334,true));a.equal(f.left.dash,0);a.equal(api.act(f,f.bridge,350),'pull');
+a.equal(api.act(f,f.gate,360),'done');a.equal(api.report(f).outcome,'completed');a.equal(api.report(f).steps,3);
+console.log('Action budget: no cost on rejected requests, real aligned landing, single lever, shortest receipt.');

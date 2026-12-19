@@ -1,0 +1,10 @@
+'use strict';
+const a=require('node:assert/strict');require('../site/timed-salvage.js');
+const S=globalThis.PetalTimedSalvage,q=S.create(0,0);
+a.equal(S.act(q,q.bags[0],1),'pick');a.equal(q.score,0);a.equal(S.act(q,q.bags[1],1.1),false);
+S.update(q,173);a.equal(q.held,'tonic');S.update(q,174);a.equal(q.held,null);a.equal(q.bags[0].state,'expired');
+a.equal(S.act(q,q.bags[0],3),false);
+a.equal(S.act(q,q.bags[1],3),'pick');a.equal(S.act(q,q.camp,4),'deliver');a.equal(q.score,4);
+a.equal(S.act(q,q.camp,4),'leave');a.equal(S.act(q,q.camp,4),false);
+a.equal(S.report(q).score,4);a.ok(Object.isFrozen(S.report(q).events));
+console.log('timed salvage unit: one carry, separate delivery, exact native expiry, one terminal result');

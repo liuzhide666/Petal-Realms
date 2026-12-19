@@ -1,0 +1,16 @@
+#panelBody .local-waymark-studio{margin:12px 0;background:#172f2d;padding:12px;border:1px solid #99c4ab80;border-radius:15px}
+.local-waymark-studio h3{margin:.1em 0;color:#efe7c7}
+.local-waymark-studio p{margin:.45em 0;color:#c1dbca}
+.local-waymark-choices,.local-waymark-actions{display:flex;gap:6px;flex-wrap:wrap}
+#panelBody .local-waymark-studio button{min-height:46px;white-space:normal}
+.local-waymark-list{padding-left:1.25rem;margin:.5em 0;color:#e9e5c9}
+.local-waymark-list li{padding:5px 2px}
+.local-waymark-list strong{display:inline-block;min-width:5rem;margin-right:.4em}
+.local-waymark-list button{margin-right:5px}
+#localWaymarkHUD{position:absolute;z-index:8;left:12px;bottom:max(80px,12dvh);pointer-events:none;background:#14242bea;color:#ffe8b9;border:1px solid #ead08c77;border-radius:9px;padding:7px 9px;max-width:min(360px,43vw);font-size:.8rem}
+#panelBody .local-waymark-studio button{color:#f4edd6;background:#25423c;border:1px solid #97b9a27e;border-radius:10px;padding:.45em .7em;font:inherit;box-shadow:inset 0 1px #d8e8bc1c}
+#panelBody .local-waymark-studio button:not(:disabled):hover{background:#35544b}
+#panelBody .local-waymark-studio button:focus-visible{outline:2px solid #f3df9d;outline-offset:2px}
+#panelBody .local-waymark-studio button:disabled{color:#b4c0ae;background:#172a29;border-color:#42605b;opacity:.76}
+#panelBody .local-waymark-studio button:is([data-waymark-action="publish"],[data-waymark-action="run"]):not(:disabled){background:#e7daa0;color:#152824;font-weight:730}
+.local-waymark-list li+li{border-top:1px solid #688d7859}

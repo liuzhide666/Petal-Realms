@@ -1,0 +1,16 @@
+const a=require('node:assert/strict');
+require('../site/ice-probe.js');
+const api=globalThis.PetalIceProbe,q=api.create(0,0);
+const [ridge,thin]=q.cross,p={x:thin.x,y:40};
+a.equal(api.move(q,p,47,1),'blocked');a.equal(p.y,46);a.equal(q.arrived,null);
+a.equal(api.act(q,thin.probe,2,false),'probe');a.equal(q.read[1].cap,190);
+p.y=40;a.equal(api.move(q,p,48,3),'break');a.equal(p.y,94);a.equal(q.breaks,1);a.equal(q.read[1],null);
+p.y=40;a.equal(api.move(q,p,48,4),'blocked');a.equal(q.breaks,1);
+a.equal(api.act(q,q.source,8,true),'weight');a.equal(api.mass(q),145);
+a.equal(api.act(q,thin.probe,11,false),'probe');a.equal(q.read[1].cap,168);
+p.y=40;a.equal(api.move(q,p,48,12),null);p.y=-45;a.equal(api.move(q,p,-32,17),'landed');
+a.equal(q.arrived.mass,145);a.equal(q.arrived.cap,168);
+a.equal(api.act(q,q.returnPad,22,false),'done');a.equal(api.report(q).done,22);
+const heavy=api.create(0,0),x={x:ridge.x,y:40};a.equal(api.act(heavy,ridge.probe,4,false),'probe');
+api.move(heavy,x,48,6);x.y=-44.1;a.equal(api.move(heavy,x,-38,9),'landed');a.equal(heavy.arrived.mass,260);a.equal(heavy.arrived.cap,340);
+console.log('Ice probe: valid weight, actual break invalidates prior measure; both real lanes and verified north arrival.');

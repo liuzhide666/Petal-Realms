@@ -25,7 +25,7 @@ try{
  const h=await health.json();check('health version matches source',health.ok()&&h.ok&&h.version===expected);
  const session=await api.request.get(new URL('/api/session',origin).href);check('anonymous session stays anonymous',session.ok()&&(await session.json()).account===null);
  const files=fs.readdirSync('site').filter(name=>name!=='_headers').sort();
- const responses=await Promise.all(files.map(file=>api.request.get(new URL(file==='index.html'?'/':'/'+file,origin).href)));
+ const responses=[];for(let i=0;i<files.length;i+=10){responses.push(...await Promise.all(files.slice(i,i+10).map(file=>api.request.get(new URL(file==="index.html"?"/":"/"+file,origin).href,{maxRetries:2,timeout:60000}))));}
  for(const [i,file] of files.entries()){
   const response=responses[i];
   check('deployed bytes '+file,response.ok()&&(await response.body()).equals(fs.readFileSync('site/'+file)));

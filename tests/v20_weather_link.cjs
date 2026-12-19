@@ -1,0 +1,14 @@
+'use strict';
+const a=require('node:assert/strict');require('../site/weather-link.js');
+const S=globalThis.PetalWeatherLink,q=S.create(0,0,42);
+a.equal(S.act(q,q.exit,0,'primary'),null);
+a.equal(S.act(q,q.near[0],10,'primary'),'raw');a.equal(S.act(q,q.near[0],11,'raw'),null);
+a.equal(S.act(q,q.base,20,'primary'),'reference');a.equal(S.act(q,q.base,21,'primary'),null);
+a.equal(S.act(q,q.near[0],30,'primary'),'calibrated');a.equal(S.act(q,q.near[0],31,'primary'),null);
+a.equal(q.samples[1].corrected,S.pointReading(0,30,q.near[0].phase));
+a.equal(S.act(q,q.near[1],40,'raw'),'raw');a.equal(q.samples[2].corrected,null);
+a.equal(S.act(q,q.near[1],60,'primary'),'calibrated');a.equal(q.samples[3].corrected,S.pointReading(1,60,q.near[1].phase));
+a.equal(S.act(q,q.exit,80,'primary'),'done');a.equal(S.report(q).outcome,'calibrated');
+a.ok(Object.isFrozen(S.report(q).readings[0]));
+const r=S.create(0,0,42);S.act(r,r.near[0],1,'primary');S.act(r,r.exit,2,'primary');a.equal(S.report(r).outcome,'uncalibrated');
+console.log('weather stations unit: raw and actual correction stay separate; no duplicate sample; calibrated and safe raw finish');

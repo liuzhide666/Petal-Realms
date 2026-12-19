@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');require('../site/hot-slot.js');const H=globalThis.PetalHotSlot,q=H.create(1000,1000);
+let timers=[2.1,3.2];const f={cooldowns:()=>timers.slice(),swap(){timers.reverse();return true;}};
+assert.equal(H.act(q,q.bench,0,f,true),'hot');
+assert.deepEqual(q.events[0].before,[2.1,3.2]);assert.deepEqual(q.events[0].after,[3.2,2.1]);
+H.contact(q,0,10,43);assert.equal(H.multiplier(q,0),1.32);assert.equal(H.multiplier(q,1),1);
+H.contact(q,0,10,43);assert.equal(q.heat,39);
+H.contact(q,0,11,43);assert.equal(H.multiplier(q,0),.66);
+H.sample(q,0,.66);const keep=q.heat;
+assert.equal(H.act(q,q.bench,1,f,true),'exchange');assert.equal(q.heat,keep);assert.deepEqual(timers,[2.1,3.2]);
+H.step(q,1);assert.equal(H.multiplier(q,0),1.32);
+assert.equal(H.act(q,q.bench,2,f),'final');assert.equal(H.act(q,q.bench,3,f),false);
+assert.ok(Object.isFrozen(H.report(q).events));
+console.log('Hot slot: heat on actual contact, overheat cost, warm recharge, exact clocks and no duplicate proof.');

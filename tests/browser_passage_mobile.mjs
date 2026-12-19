@@ -203,6 +203,7 @@ try {
    }
    const edge=await b.newPage({viewport:{width:844,height:900},isMobile:true,hasTouch:true});
    await ready(edge);await edge.evaluate(()=>passageQA.init('garden',true));await panel(edge);
+   await edge.locator('svg.world-map').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
    const ocean=await inspect(edge,points.icon),lock=await inspect(edge,'.world-map [data-map-region="blacktide"] .map-node-disc');
    const measurements=await edge.evaluate(()=>{
     const s=document.querySelector('svg.world-map').getBoundingClientRect();

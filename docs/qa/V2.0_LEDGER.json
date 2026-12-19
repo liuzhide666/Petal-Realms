@@ -1,0 +1,3707 @@
+{
+  "productionSHA": "4ee28c38e06ff19f42018876d2bfac51b18e4a9d",
+  "candidateBaseline": "99a327a8569a4dc5116affaed4fd6e8d115032e4",
+  "lastVerifiedCheckpoint": "C150",
+  "completeDefinition": "developmentStatus 与 reviewStatus 分开计。候选局部落地可标 partial；全功能收工须标 complete 且记对应提交。只有完整审查、正反例、回归及适用真机或真人证据齐全，reviewStatus 才可 accepted 并把汇总状态标 verified。",
+  "mechanics": [
+    {
+      "id": "M001",
+      "category": "岸路",
+      "name": "浅滩听潮",
+      "stage": "一",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "潮汐表",
+      "action": "在岔口听两段潮声并择时穿过露出的浅滩",
+      "feedback": "安全抵达记下所用潮窗；错时可退岸",
+      "acceptance": "同种子早到与晚到各有不同可行路线",
+      "status": "partial",
+      "candidateCommit": "b25a87e856450202994a8b107364b579b6931e5e",
+      "evidence": [
+        "tests/open_shoal.cjs",
+        "tests/browser_v20_open_shoal.mjs",
+        "tests/browser_v20_shoal.mjs",
+        "tests/browser_field_journal.mjs",
+        "artifacts/qa/v20-open-shoal-chromium.json",
+        "artifacts/qa/v20-open-shoal-webkit.json"
+      ],
+      "remaining": "同种子两种去回潮窗与错时退岸落地，已核对实际海洋、物理路线结束、原西门、两种浏览器。物理设备、真人和精确候选长稳仍需独立审核。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M002",
+      "category": "岸路",
+      "name": "浮叶锚桥",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "新",
+      "dependency": "桥位槽",
+      "action": "将浮叶锚在两个固定点，搭一条临时回路",
+      "feedback": "撤下一端即断桥，撤回材料",
+      "acceptance": "完整、漏锚、重进三区碰撞正确",
+      "status": "partial",
+      "candidateCommit": "15cc848fd51908e71bcf67051803957ce5a77fe9",
+      "evidence": [
+        "tests/tide_workshop.cjs",
+        "tests/browser_v20_tide_workshop.mjs",
+        "artifacts/qa/v20-tide-workshop.json (26 checks)",
+        "tests/browser_v20_anchor_recall.mjs",
+        "npm test",
+        "site/native-waterline.js",
+        "tests/browser_v20_native_waterline.mjs",
+        "tests/browser_field_journal.mjs",
+        "npm test"
+      ],
+      "remaining": "海洋原生图完成两个锚、实际穿越、同局回收闭桥与对侧复位；正常离区/重入重建不保留水线，常规自动存档不含试场；无旧地图毁损。双核各47，旧路签42与旧工坊26。真机、真人与全版待签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M003",
+      "category": "岸路",
+      "name": "逆流结绳",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "新",
+      "dependency": "水流矢量",
+      "action": "在上游或下游选绳位，拉自己逆流渡回",
+      "feedback": "显示绳长、落点、到点消耗",
+      "acceptance": "同帧破绳不跨过岸界",
+      "status": "partial",
+      "candidateCommit": "265c39f3ec0613357c354d5e4f8e7e3a50c8fe48",
+      "evidence": [
+        "tests/v20_current_knot.cjs",
+        "tests/browser_v20_current_knot.mjs",
+        "artifacts/qa/v20-current-knot-chromium.json (24 checks)",
+        "artifacts/qa/v20-current-knot-webkit.json (24 checks)",
+        "Chromium Counter Tide 28, shelf 30, original trials 117",
+        "npm test"
+      ],
+      "remaining": "两内核实际长短绳、急漂断绳和重系成功；单测实坐标同一 tick 破绳优先。真人、真机、独占长时性能和发布待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "水流有实际逆推、快漂；不同起点、绳长、到点位置和速度。只有对应起拉点可启、拉中不允许用走位或闪避抢岸，可松手。长绳扛同拍急漂、短绳同拍断、择平稳水时短绳真过岸，破绳同帧不跨岸。"
+    },
+    {
+      "id": "M004",
+      "category": "岸路",
+      "name": "水下气袋",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "潜行分层",
+      "action": "按气袋间距选择停留或越过一个补气点",
+      "feedback": "回到空气或自动退回上一气袋",
+      "acceptance": "气尽不丢永久库存且退路可达",
+      "status": "partial",
+      "candidateCommit": "9c432c2f220ce133253d9d7c00fe4532101fa1f3",
+      "evidence": [
+        "site/air-pockets.js",
+        "tests/v20_air_pockets.cjs",
+        "tests/browser_v20_air_pockets.mjs"
+      ],
+      "remaining": "双浏览器实际下潜、可跳过两种不同气窝、耗尽、早撤和旧档无增量；海洋正式区接入、真机、真人与整版签核未做。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M005",
+      "category": "岸路",
+      "name": "沙幕观旗",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "沙漠锚点",
+      "action": "用两面旗的方向判断该走背风脊还是峡谷",
+      "feedback": "过幕保留所走路线和错窗原因",
+      "acceptance": "方向与真实沙幕相同",
+      "status": "partial",
+      "candidateCommit": "eb3199184b6e7ed2f090eb782399509ef81b8972",
+      "evidence": [
+        "tests/sand_ridge.cjs",
+        "tests/browser_v20_sand_ridge.mjs",
+        "artifacts/qa/v20-sand-ridge.json (17 checks)",
+        "site/main-sand-flags.js",
+        "tests/browser_v20_main_sand_flags.mjs",
+        "tests/v20_main_sand_flags.cjs",
+        "tests/browser_route_challenges.mjs"
+      ],
+      "remaining": "独立沙脊与实际主图真实事件的两旗已接；读取共享时段、世界坐标和扫带方向，无正式进度、事件值或 RNG 改动。真人、真机、长时和整版签核待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M006",
+      "category": "岸路",
+      "name": "洞顶穿升",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "高度图",
+      "action": "寻找可穿出的薄层，从洞内升到地表",
+      "feedback": "路标显示出口与双向交通限制",
+      "acceptance": "厚层拒绝、薄层落地可控",
+      "status": "partial",
+      "candidateCommit": "ed76519fadaa7dbfd948bbf43e9d0a250c46afa1",
+      "evidence": [
+        "site/ceiling-exit.js",
+        "tests/browser_v20_ceiling_exit.mjs",
+        "tests/v20_ceiling_exit.cjs"
+      ],
+      "remaining": "隔离洞层两处有效穿升、厚梁和未探点拒绝、平面坐标不位移及界碑真实到达；正式生态、真机、真人和长时性能独立待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M007",
+      "category": "岸路",
+      "name": "极地测冰",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "冰面负荷",
+      "action": "用探针测厚并放轻携带，过一片会裂的冰",
+      "feedback": "纹样显示裂变；断裂退回安全点",
+      "acceptance": "库存重轻实际能走不同路径",
+      "status": "partial",
+      "candidateCommit": "dd754e521cd26749fc1c297e867ee55a84df8c35",
+      "evidence": [
+        "tests/v20_ice_probe.cjs",
+        "tests/browser_v20_ice_probe.mjs",
+        "v20-ice-probe-chromium.json",
+        "v20-ice-probe-webkit.json"
+      ],
+      "remaining": "两引擎各17项，负载260走承重340，轻载145走真实190或裂后重测168；失败退南岸、取消旧测、北岸实到，原档无写。真机、真人与版级待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M008",
+      "category": "岸路",
+      "name": "蚁穴气味回路",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "地图标记层",
+      "action": "先铺三段气味，再在黑暗中沿自己的线折返",
+      "feedback": "过期标记标明，旧轨迹可重铺",
+      "acceptance": "路径与敌追踪标记分得开",
+      "status": "partial",
+      "candidateCommit": "747da4a55b9d915fcbb7e4bdd56e4bd169579178",
+      "evidence": [
+        "site/scent-trail.js",
+        "tests/browser_v20_scent_trail.mjs",
+        "tests/v20_scent_trail.cjs"
+      ],
+      "remaining": "独立试场双线留痕、逆向核对、低动效和主动撤离已验证。真机、真人、长时性能及主线自然接入不计为完成。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M009",
+      "category": "岸路",
+      "name": "莲叶渡",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "新",
+      "dependency": "位移平台",
+      "action": "选莲叶出发时机、在正对岸时跳下",
+      "feedback": "等错可继续漂，不传送",
+      "acceptance": "跨平台时速度合成不穿墙",
+      "status": "partial",
+      "candidateCommit": "025a9217f155e5a8505fce9ba2b6405f0678a168",
+      "evidence": [
+        "tests/v20_lily_crossing.cjs",
+        "tests/browser_v20_lily_crossing.mjs",
+        "artifacts/qa/v20-lily-crossing-chromium.json (31 checks)",
+        "artifacts/qa/v20-lily-crossing-webkit.json (31 checks)",
+        "Chromium Current Knot 24, shelf 30, original trials 117",
+        "npm test"
+      ],
+      "remaining": "双内核实位移、错过再绕、碰撞及回流、正式主线零写通过；待真人真机、独占长时性能和发布。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "上叶原坐标保留；首次实际落岸233tick，错过后1153tick，原地按键不冒充过岸。挡体实际46受限tick和约1世界单位净间隙；中路156tick失去支撑，247tick回西岸。"
+    },
+    {
+      "id": "M010",
+      "category": "岸路",
+      "name": "边境折返信标",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "复",
+      "dependency": "远征计时",
+      "action": "出发时只带一枚可部署信标，决定用在哪里作为撤退点",
+      "feedback": "激活方向标与退回资格，不产生位移捷径",
+      "acceptance": "放在危险区明确拒绝",
+      "status": "partial",
+      "candidateCommit": "9e5700b9cd24a111584a56f213a05b6537016c34",
+      "evidence": [
+        "site/return-beacon.js",
+        "tests/v20_return_beacon.cjs",
+        "tests/browser_v20_return_beacon.mjs"
+      ],
+      "remaining": "试场已实现独立机制，确认阵风真实施位移、拒绝保留工具、可核早撤/实到信标/实返原营，不进入正式档。未做真机、真人与整版签核。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M011",
+      "category": "岸路",
+      "name": "盲区声标",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "复",
+      "dependency": "可访问标记",
+      "action": "静音或听声找被草挡的固定回营路标",
+      "feedback": "声音和脉冲图形互为备用",
+      "acceptance": "静音者与灰度模式都可完成",
+      "status": "partial",
+      "candidateCommit": "9830b675e2acb3c3eaf17c6ccb042663829f80db",
+      "evidence": [
+        "tests/v20_sound_markers.cjs",
+        "tests/browser_v20_sound_markers.mjs",
+        "v20-sound-markers-chromium.json",
+        "v20-sound-markers-webkit.json"
+      ],
+      "remaining": "双内核各21项验证浏览器 AudioContext 确实排音、东北8声/脚边9声、全局静音优先与灰度独立回营；真机扬声、读屏与真人待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M012",
+      "category": "岸路",
+      "name": "双钥绕行",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "机关路径",
+      "action": "先从高路开一扇门或先从低路取一枚钥匙",
+      "feedback": "开门永久本局，但保留返程",
+      "acceptance": "两顺序均合法且时间与风险不同",
+      "status": "partial",
+      "candidateCommit": "7dbbd05cc2a3842f0ac105c7e0b0e21bcec0c71e",
+      "evidence": [
+        "site/double-key.js",
+        "tests/browser_v20_double_key.mjs"
+      ],
+      "remaining": "隔离工厂两种顺序、缺任一拒开、实地过门/复核/返营及主动撤离。真机、真人、主线和整版门禁尚未验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M013",
+      "category": "岸路",
+      "name": "带货绕急涧",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "复",
+      "dependency": "运输实例",
+      "action": "选窄近路搬一件还是缓坡多次搬运",
+      "feedback": "到站按完整件数计入",
+      "acceptance": "未送达不付奖励",
+      "status": "partial",
+      "candidateCommit": "10a8d35a7dcd5fe32c1ce56a47a6b425e7e0c71e",
+      "evidence": [
+        "site/ravine-haul.js",
+        "tests/v20_ravine_haul.cjs",
+        "tests/browser_v20_ravine_haul.mjs",
+        "npm test"
+      ],
+      "remaining": "独立候选通过双核心三视口真实移动/顺序验点/唯一货件到账各40，主档不写；地图按示意路径验点，并非发布承诺，真机、真人、全版审核待做。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M014",
+      "category": "环境",
+      "name": "分水导渠",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "新",
+      "dependency": "潮水局部状态",
+      "action": "在岸上扳闸把洪水导进盆地或较长水道",
+      "feedback": "一侧开放、另一侧蓄水",
+      "acceptance": "中断后两分支可复位",
+      "status": "partial",
+      "candidateCommit": "15cc848fd51908e71bcf67051803957ce5a77fe9",
+      "evidence": [
+        "tests/tide_workshop.cjs",
+        "tests/browser_v20_tide_workshop.mjs",
+        "artifacts/qa/v20-tide-workshop.json (26 checks)",
+        "tests/browser_v20_anchor_recall.mjs",
+        "npm test",
+        "site/native-waterline.js",
+        "tests/browser_v20_native_waterline.mjs",
+        "tests/browser_field_journal.mjs",
+        "npm test"
+      ],
+      "remaining": "海洋原生图完成两个锚、实际穿越、同局回收闭桥与对侧复位；正常离区/重入重建不保留水线，常规自动存档不含试场；无旧地图毁损。双核各47，旧路签42与旧工坊26。真机、真人与全版待签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M015",
+      "category": "环境",
+      "name": "捕风铃棚",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "风向事件",
+      "action": "旋转挡风叶片，让脆弱标本在无风窗可采",
+      "feedback": "风压下降但友军行进变慢",
+      "acceptance": "真实风向决定遮蔽",
+      "status": "partial",
+      "candidateCommit": "f634b28a05a4d4eef13405df1a4c3b8a98fa70dd",
+      "evidence": [
+        "site/wind-vane.js",
+        "tests/browser_v20_wind_vane.mjs",
+        "tests/v20_wind_vane.cjs"
+      ],
+      "remaining": "真风推、真翻挡板、实地标本稳定窗与归棚通过双浏览器；旧雨壳回归通过。非真人/非真机，正式区域生态接入及长测未验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M016",
+      "category": "环境",
+      "name": "菌丝信号网",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "节点连线",
+      "action": "选择连哪两个湿土节点给营地通报",
+      "feedback": "连线后警报提前，断线即时提示",
+      "acceptance": "重连不重发事件",
+      "status": "partial",
+      "candidateCommit": "7c1992b46ffcc5573062f394e2835044c8a40e4d",
+      "evidence": [
+        "site/mycelium.js",
+        "tests/browser_v20_mycelium.mjs"
+      ],
+      "remaining": "两条单连路线、90/156帧实际传播、提前到站不能冒领及物理返回。仍为独立试场，真机、真人、主图接入及整版验收未签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M017",
+      "category": "环境",
+      "name": "昼暮追踪",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "可控昼夜相位",
+      "action": "白天找到足迹，暮色辨认回巢方向",
+      "feedback": "夜间显示新的追踪词，不自动发现",
+      "acceptance": "中途回区相位连续",
+      "status": "partial",
+      "candidateCommit": "ce8f87b9e9f8c36fe73e21f91a059cccf10e9f3e",
+      "evidence": [
+        "site/dusk-track.js",
+        "tests/browser_v20_dusk_track.mjs",
+        "tests/browser_field_journal.mjs",
+        "npm test"
+      ],
+      "remaining": "两合法地图与多次实际穿门不重置日相，错误相位无回巢奖励、真实观察及取消。双核心各20，原手帖42。真机、真人与整版审查未签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M018",
+      "category": "环境",
+      "name": "雪地保温棚",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "热量状态",
+      "action": "选依次预热两个火塘还是保存燃料待回程",
+      "feedback": "热量下降前提示受影响动作",
+      "acceptance": "零燃料不会软锁返程",
+      "status": "partial",
+      "candidateCommit": "57352ff953dad4c0b70354b18bbd53628cff8de8",
+      "evidence": [
+        "site/snow-shelter.js",
+        "tests/browser_v20_snow_shelter.mjs",
+        "npm test"
+      ],
+      "remaining": "双核心三视口各21：两份试场燃料可在去/回程合法使用，预热真实改变热量，降步速但零热量仍 72% 徒步可返。样本与燃料不进主档。真人、物理设备及整版性能未签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M019",
+      "category": "环境",
+      "name": "桥洞引兽",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "中立动物路由",
+      "action": "把可引导动物带过桥洞开外门",
+      "feedback": "动物停在合法安全位置，不发击杀奖",
+      "acceptance": "敌我对象不能误触",
+      "status": "partial",
+      "candidateCommit": "0846418adf3c072332b8df5a3e9b131ef9966d6e",
+      "evidence": [
+        "tests/browser_v20_bridge_lure.mjs"
+      ],
+      "remaining": "实际引饵、友兽移动、物理桥门和真实外侧验收。敌影和玩家不能误开；待真人与整版签核。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M020",
+      "category": "环境",
+      "name": "递火花粉塔",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "时序节点",
+      "action": "用短火花接力点塔，选择近线快接或远线安全",
+      "feedback": "超时只清本轮，不损库存",
+      "acceptance": "可观察逐塔间隔",
+      "status": "partial",
+      "candidateCommit": "8da6a3a4400e256fe4617cb131a8438c0004a2a3",
+      "evidence": [
+        "site/pollen-torches.js",
+        "tests/browser_v20_pollen_torches.mjs",
+        "npm test"
+      ],
+      "remaining": "独立候选近远两条真实移动/实际点亮与计时/熄火局部重置和抵达才结算，Chromium/WebKit 各26。时限146/230模拟帧，不影响旧档库存；真人、真机、整版审核待做。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M021",
+      "category": "环境",
+      "name": "遮阳投影谜",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "世界方向关键位",
+      "action": "转遮阳伞对齐两个目标影子",
+      "feedback": "正确投影给出暗门轮廓",
+      "acceptance": "真正对齐前没有完成提示",
+      "status": "partial",
+      "candidateCommit": "858f5df50c471b4883491e31cb9d5ef801fb3ac7",
+      "evidence": [
+        "site/sun-projection.js",
+        "tests/browser_v20_sun_projection.mjs",
+        "npm test"
+      ],
+      "remaining": "独立候选双核心三视口各28：两种先后顺序、两个方向转动、实时投影端点真实相交、单边严格不开门，实际到门核验与回营。真机、真人、整版待签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M022",
+      "category": "环境",
+      "name": "漂浮孢子过滤",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "可交互危害",
+      "action": "先放滤网或随风绕过孢子带",
+      "feedback": "减轻暴露或绕行节省材料",
+      "acceptance": "不依赖颜色理解浓度",
+      "status": "partial",
+      "candidateCommit": "85e84c4dabf00998cb9e010399fc98cbbd949261",
+      "evidence": [
+        "site/spore-screen.js",
+        "tests/browser_v20_spore_screen.mjs",
+        "npm test"
+      ],
+      "remaining": "独立候选双核心三屏各32，实际漂动浓度、滤网持有及到期、无网绕行零暴露、实地检测/回营，无主档资源增量。待真人、实机、整版验收。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M023",
+      "category": "环境",
+      "name": "关系性采样",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "图鉴观察",
+      "action": "先观察两种生物的相遇行为再登记共同栖位",
+      "feedback": "记行为与地点，区分未观察个体",
+      "acceptance": "仅击杀不能解锁记录",
+      "status": "partial",
+      "candidateCommit": "73c28c3c20fe7059a24047380337ede863eabd03",
+      "evidence": [
+        "tests/v20_relation_study.cjs",
+        "tests/browser_v20_relation_study.mjs",
+        "artifacts/qa/v20-relation-study-chromium.json (17 checks)",
+        "artifacts/qa/v20-relation-study-webkit.json (17 checks)",
+        "Chromium atlas 56, camp 27, journey 16",
+        "npm test"
+      ],
+      "remaining": "双引擎真实原生两实体/击杀不解锁/遮挡/图鉴归档已核；自然遇见频率、真人、真机、性能独占长测和发布仍待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "花园两真实实体以同ID相邻连续看满80tick且实移动22.54，胜于仅靠数量；在492tick主动登记，待确证地点3606.27/2493.34，未写旧存档。杀蜂只完成击杀，没有生态记录；墙后双实体均没有可见证据。"
+    },
+    {
+      "id": "M024",
+      "category": "环境",
+      "name": "复植坡地",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "植被小块",
+      "action": "在可回收点选择铺草或栽灌木防流失",
+      "feedback": "下一轮改变可通行边，不永久改主地图",
+      "acceptance": "两选择有效且图块可撤回",
+      "status": "partial",
+      "candidateCommit": "0ff39835304e77e1bb18952d7fb15976e0838c49",
+      "evidence": [
+        "site/replant-slope.js",
+        "tests/browser_v20_replant_slope.mjs",
+        "npm test"
+      ],
+      "remaining": "双核心三视口各40：未生根不通、两种植被开放各自真实碰撞口、回收关闭碰撞、往返核验及零正式地图/存档变化。真机、真人和整版未签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M025",
+      "category": "环境",
+      "name": "小潮泡调查",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "新",
+      "dependency": "样本对象",
+      "action": "挑泡沫源头点采集，避开碎泡干扰",
+      "feedback": "得到样本和来源，误采只记未知",
+      "acceptance": "三处来源同图可区分",
+      "status": "partial",
+      "candidateCommit": "0277bbd3107b6a550bc14530b698204ac2d222b3",
+      "evidence": [
+        "tests/foam_survey.cjs",
+        "tests/browser_v20_foam_survey.mjs",
+        "artifacts/qa/v20-foam-survey-chromium.json",
+        "artifacts/qa/v20-foam-survey-webkit.json"
+      ],
+      "remaining": "海洋三区泡源真相位、拒绝漂泡/重复、不同顺序真实采样及返岸完成。正式候选与物理真机和真人识别需独立签核。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M026",
+      "category": "环境",
+      "name": "雨壳护送",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "对象防护状态",
+      "action": "停下罩壳保护湿敏标本或冒小雨抢时间",
+      "feedback": "干湿分别影响记录完整度",
+      "acceptance": "阶段轴区分天气与战伤",
+      "status": "partial",
+      "candidateCommit": "4fa4a444335ee3fad7469b891bf6a7f9b70a08c4",
+      "evidence": [
+        "site/rain-shell.js",
+        "tests/browser_v20_rain_shell.mjs"
+      ],
+      "remaining": "雨壳移动效能0.74、无遮湿送和不同路线的真实晾干；隔离试场双引擎已过，正式生态、真人、真机及整版审核未验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M027",
+      "category": "战术",
+      "name": "轨道换向反击",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "花瓣轨道",
+      "action": "读侧招后换向让指定花瓣擦中弱点",
+      "feedback": "计合法反击，不改变现有全局伤害",
+      "acceptance": "错误方向只记普通命中",
+      "status": "partial",
+      "candidateCommit": "7978a066746377c9da00e25043b8dd485a6f6a3c",
+      "evidence": [
+        "tests/v20_orbit_riposte.cjs",
+        "tests/browser_v20_orbit_riposte.mjs",
+        "artifacts/qa/v20-orbit-riposte-chromium.json (18 checks)",
+        "artifacts/qa/v20-orbit-riposte-webkit.json (18 checks)",
+        "Chromium Feint 24, Thread 16, original trials 117",
+        "npm test"
+      ],
+      "remaining": "两内核真实 H 与触屏、错误正向只普通伤害、同帧去重、真扣血；待真人真机、独占长测及发布。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "第64tick键盘和实际环绕按钮都改变真实旋转方向；第118tick第一槽有效原生实扣228.98，与其余接触不混。错误方向实际扣血但零反击；僵站实际侧扫范围内第72tick真扣61.01。未改全局伤害。"
+    },
+    {
+      "id": "M028",
+      "category": "战术",
+      "name": "潮痕定向格挡",
+      "stage": "一",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "实际防御入账",
+      "action": "在潮痕试场面向来招守住，再选进攻或回撤",
+      "feedback": "提示格挡来源与下一可用窗口",
+      "acceptance": "面向错、正确、取消三条状态",
+      "status": "partial",
+      "candidateCommit": "a4c99272057bf361c20614203285ed20ee0427c8",
+      "evidence": [
+        "tests/tide_facing.cjs",
+        "tests/browser_v20_tide_facing.mjs",
+        "artifacts/qa/v20-tide-facing-chromium.json",
+        "artifacts/qa/v20-tide-facing-webkit.json"
+      ],
+      "remaining": "相关玩家操作与正反例已齐，实际Linux Chromium/WebKit 验证；仍需物理设备、真人可理解性及完整版本长稳签核。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M029",
+      "category": "战术",
+      "name": "穿线拦截",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "新",
+      "dependency": "弹体标签",
+      "action": "将编环放在特定弹道上挡一次实弹",
+      "feedback": "显示拦截对象与轨道位置",
+      "acceptance": "不吞无关弹体且不可重复",
+      "status": "partial",
+      "candidateCommit": "6bcf9b1d8efb969a50398a46e8ede545c3d9a82f",
+      "evidence": [
+        "tests/v20_thread_intercept.cjs",
+        "tests/browser_v20_thread_intercept.mjs",
+        "artifacts/qa/v20-thread-intercept-chromium.json (16 checks)",
+        "artifacts/qa/v20-thread-intercept-webkit.json (16 checks)",
+        "Chromium arc 18, P0/P2 action bounds 9, original trials 117",
+        "npm test"
+      ],
+      "remaining": "两内核真实同线干扰通过、错线下一轮、各发原生弹体时序、一次性和外来编号防误识别；待真人真机、独占长测和发布。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "工厂上环与下环实际安装；上环第115 tick 放过同线青色实际干扰弹仍存活，第120 tick 仅除标记实弹，第138 tick冻结。下环错过首标记后第352 tick 真截，未装备保持弹体继续。任何外来 runId 或同弹二次判定无效。"
+    },
+    {
+      "id": "M030",
+      "category": "战术",
+      "name": "反相镜瓣",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "反弹事件",
+      "action": "选左或右镜面将指定弹体引入机关",
+      "feedback": "机关接受反射来源而非普通伤害",
+      "acceptance": "不可打到不可伤的对象",
+      "status": "partial",
+      "candidateCommit": "34c661bafa83da4970ed7dc2ae16da739bb6524a",
+      "evidence": [
+        "tests/v20_reflect_mirrors.cjs",
+        "tests/browser_v20_reflect_mirrors.mjs",
+        "v20-reflect-mirrors-chromium.json",
+        "v20-reflect-mirrors-webkit.json"
+      ],
+      "remaining": "双引擎各19项；法术真实移到镜面再实际折射与扫碰，北先和南先都能封存，两次同侧不重复，安全退回，非敌对象无扣血。物理设备、真人与版级待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M031",
+      "category": "战术",
+      "name": "电弧接地",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "连锁来源",
+      "action": "敌弧成线时进接地槽，选择保命或保输出",
+      "feedback": "接地槽吸收合法一跳，显示谁吸收",
+      "acceptance": "零跳与同时双方放电可区分",
+      "status": "partial",
+      "candidateCommit": "4703e3a6af43959fc08b55087873efee02cf4298",
+      "evidence": [
+        "tests/v20_arc_ground.cjs",
+        "tests/browser_v20_arc_ground.mjs",
+        "artifacts/qa/v20-arc-ground-chromium.json (18 checks)",
+        "artifacts/qa/v20-arc-ground-webkit.json (18 checks)",
+        "Chromium line suppression 21, Foam 30, original trials 117",
+        "npm test"
+      ],
+      "remaining": "两内核实际原生接触连锁、接地时禁止扣血，精确同帧夹具和零跳/致死回执通过；真人真机、独占长测和发布待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "守势进圈实吸一跳0伤，同帧原生连锁测试真实被压制；78tick后普通雷瓣接触触发连锁149.134。精确同tick通过原有链路实扣敌方88.14、我方80.5，按来源分开；走出轴线是零跳无伤，最后4HP真实致死也保留到结算。"
+    },
+    {
+      "id": "M032",
+      "category": "战术",
+      "name": "护瓣接力",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "装备实例寿命",
+      "action": "轮换两个护瓣接住分节冲击",
+      "feedback": "各瓣消耗与接力窗口可见",
+      "acceptance": "重复激活不虚报格挡",
+      "status": "partial",
+      "candidateCommit": "32dbe6910874c0493785b488f7a6a5e73eccd2a8",
+      "evidence": [
+        "site/shield-relay.js",
+        "tests/browser_v20_shield_relay.mjs"
+      ],
+      "remaining": "独立试场实际键鼠和模拟触屏守势控制，两个花瓣实际承冲与磨损共44，重复护槽不给分。保存隔离、真机、真人及整版验收分别登记，后者未验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M033",
+      "category": "战术",
+      "name": "诱招草傀",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "敌招对象选择",
+      "action": "放临时草傀骗一次带方向的招，再跨过安全边",
+      "feedback": "预警锁定能看到，敌未转向不宣称成功",
+      "acceptance": "只对可诱招类型有效",
+      "status": "partial",
+      "candidateCommit": "b6211ebcce29b8c44874cf8a5a1188beb9a4a579",
+      "evidence": [
+        "tests/v20_straw_lure.cjs",
+        "tests/browser_v20_straw_lure.mjs",
+        "v20-straw-lure-chromium.json",
+        "v20-straw-lure-webkit.json"
+      ],
+      "remaining": "双内核各13项实走核对草傀实际换向约69.4度、位移46.5、第三方狙击不改向及同向空失败；真人、物理设备与长期发布门禁待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M034",
+      "category": "战术",
+      "name": "低血脱钩",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "撤离状态",
+      "action": "主动脱离锁定圈，从两出口选一条活路",
+      "feedback": "战报标脱钩、撤回无奖励重复",
+      "acceptance": "定身仍能发现合法脱离方式",
+      "status": "partial",
+      "candidateCommit": "852d550cf7182d31343c4633067673db7daee789",
+      "evidence": [
+        "tests/v20_tether_escape.cjs",
+        "tests/browser_v20_tether_escape.mjs",
+        "artifacts/qa/v20-tether-escape-chromium.json (22 checks)",
+        "artifacts/qa/v20-tether-escape-webkit.json (22 checks)",
+        "Chromium gearless 19, boss retreat 22, old 117",
+        "npm test"
+      ],
+      "remaining": "低血定身、原地切环、两路真实撤回及受击不可越权，双内核3视口已核。真人、真机、独占长测及总体发布待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "38%生命开局主控位移、Q全拒；原地32tick可用交互切锁。短路实走164.39、实际两击144.89后仍活，长路绕两岩393.67零伤；近侧实际剩4HP最后一击实扣4先判阵亡，不给撤回。"
+    },
+    {
+      "id": "M035",
+      "category": "战术",
+      "name": "裂瓣封口",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "槽状态",
+      "action": "牺牲一个临时瓣让地图裂缝暂闭而非攻击",
+      "feedback": "回执扣的是该试场资源并标时间",
+      "acceptance": "取消投放不扣槽",
+      "status": "partial",
+      "candidateCommit": "0e2782f634c22789f9e2146b5b6cd2ba61e2f27c",
+      "evidence": [
+        "site/crack-seal.js",
+        "tests/browser_v20_crack_seal.mjs",
+        "npm test"
+      ],
+      "remaining": "双核心三视口各29，取消保留槽，确认实际押第3槽，228帧实走、禁止换套补回，未封实伤；南绕不押。真机、真人、整版待签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M036",
+      "category": "战术",
+      "name": "定序破罩",
+      "stage": "一",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "守卫相位和局内顺序记忆",
+      "action": "读一局内轮换的节点次序并决定先截掉干扰或直接抢顺序",
+      "feedback": "错误节点暂停其回执窗口而不是减血，正确解开新的试场机关",
+      "acceptance": "两节点旧黑潮逻辑不变，新机关在错误/正确顺序与重试有独立回执",
+      "status": "partial",
+      "candidateCommit": "53cdacaec6038d7d5847278fbba2be38839286bf",
+      "evidence": [
+        "tests/order_shield.cjs",
+        "tests/browser_v20_order_shield.mjs",
+        "artifacts/qa/v20-order-shield.json (14 checks)",
+        "tests/browser_frontier.mjs"
+      ],
+      "remaining": "可选隔离版本真实双波、顺序、护罩窗口、截断或绕开真实脉冲；仍需真人独立完成两条路线、真实端性能与后续地图接入审查。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "可选择截断/不截断、两节点不同次序及开窗复位已实际落地，旧黑潮自动两套通过。"
+    },
+    {
+      "id": "M037",
+      "category": "战术",
+      "name": "合击延迟印",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "动作事件队列",
+      "action": "用一次命中挂印，再决定立刻引爆或留到群聚",
+      "feedback": "显示延时和因果链",
+      "acceptance": "同一印仅兑现一次",
+      "status": "partial",
+      "candidateCommit": "4040762566bdc718ec11f79eb5320ecc73ddc18b",
+      "evidence": [
+        "site/delay-mark.js",
+        "tests/browser_v20_delay_mark.mjs",
+        "npm test"
+      ],
+      "remaining": "隔离真实首伤挂印，手动即时1目标/延时192帧按固定几何实扣3目标；双核心三屏各19，间距为受控夹具，不冒充真人自然聚怪数据。整版实机、真人和性能未签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M038",
+      "category": "战术",
+      "name": "落瓣拾回",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "临时耐久状态",
+      "action": "在装备破瓣后回头抢拾耐久碎片或先保命",
+      "feedback": "补回临时槽可用时长",
+      "acceptance": "不把临时碎片加入永久背包",
+      "status": "partial",
+      "candidateCommit": "b92f52e98a2ac3cc27acef698d287c78d1bb028c",
+      "evidence": [
+        "site/petal-fragment.js",
+        "tests/browser_v20_petal_fragment.mjs",
+        "npm test"
+      ],
+      "remaining": "正常模拟走位/花瓣接触真实破瓣后实取，只加速同一槽对象，不改变正式背包。过期用固定接触夹具；可退出。双核心各16；真机、真人和全版本待签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M039",
+      "category": "战术",
+      "name": "守线压制",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "守势和击退",
+      "action": "选择守过一道门或主动引出两个守卫分开处理",
+      "feedback": "依实体越线次数结算",
+      "acceptance": "身体推挤不误计主动攻守",
+      "status": "partial",
+      "candidateCommit": "6e52171e59dfc5ce4f6db2f65cf66bbcd27afcfe",
+      "evidence": [
+        "tests/v20_line_suppression.cjs",
+        "tests/browser_v20_line_suppression.mjs",
+        "artifacts/qa/v20-line-suppression-chromium.json (21 checks)",
+        "artifacts/qa/v20-line-suppression-webkit.json (21 checks)",
+        "Chromium Boss Retreat 22, Lily 31, original trials 117",
+        "npm test"
+      ],
+      "remaining": "真实双兵敌人、两分支、未守主动越线、双兵压力/被动推挤因果已核；待真人、真机独占长测及发布。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "真实守势128tick、实际承伤87.135；无守势第110tick兵蚁主动过线；分放两兵在各自过线后确由既有风暴击杀；双放第203tick同时施压失败。真实同帧推挤由3429.982到3459.643，跨过x3432，但不是主动越线；即使同帧阵亡也分别记。"
+    },
+    {
+      "id": "M040",
+      "category": "构筑",
+      "name": "热槽调排",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "新",
+      "dependency": "装备绑定",
+      "action": "在整备位决定把频繁施放的瓣装热槽还是保留备用",
+      "feedback": "展示温升上限与冷却交换",
+      "acceptance": "换装不会清空已有计时",
+      "status": "partial",
+      "candidateCommit": "c4e6fa895049f43c62db47c98fd4b7519c2a0bcf",
+      "evidence": [
+        "tests/v20_hot_slot.cjs",
+        "tests/browser_v20_hot_slot.mjs",
+        "artifacts/qa/v20-hot-slot-chromium.json (17 checks)",
+        "artifacts/qa/v20-hot-slot-webkit.json (17 checks)",
+        "Chromium tether 22, shelf 30, old 117",
+        "npm test"
+      ],
+      "remaining": "双引擎实际热量、碰撞、冷热装填倍率、多构筑交换、存档零写；真人真机独占长时及发布待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "第一槽原生碰撞升温，刺瓣峰77.85、1.32×温段和0.66×过热均实测，霜瓣峰100。回整备台将两实际实例的冷却 3.0865s/0.8067s 完全反序，耐久仍随原物；霜瓣两槽也复现。热量留在槽位，原配置零写。"
+    },
+    {
+      "id": "M041",
+      "category": "构筑",
+      "name": "整备借瓣",
+      "stage": "一",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "训练夹具",
+      "action": "选借爆发、续航或原构筑进入同一短关",
+      "feedback": "练习归还，报告按真实构筑标识",
+      "acceptance": "借瓣无法带进主线",
+      "status": "partial",
+      "candidateCommit": "e4feda17c926a456b0a95fa5a4bb52c0e473a970",
+      "evidence": [
+        "tests/browser_v20_tide_loans.mjs",
+        "artifacts/qa/v20-tide-loans.json (60 checks)"
+      ],
+      "remaining": "试场原构筑、爆发与续航已真实可选。同种子同一首波与保存隔离均实测；需真人衡量同场构筑代价与 iOS/Android 实机验证。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "原构筑、爆发、续航实名目且可按原等级同种子试装，退出原物品/存档逐值一致。"
+    },
+    {
+      "id": "M042",
+      "category": "构筑",
+      "name": "配方分流",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "新",
+      "dependency": "事务预演",
+      "action": "用指定材料组装工具或拿相同材料做升阶尝试",
+      "feedback": "两个入口分别显示产物和消耗",
+      "acceptance": "缓存预演不消费随机数",
+      "status": "partial",
+      "candidateCommit": "f0f8fbfab3d3f9b37d8ffb511dda0374bf719a5e",
+      "evidence": [
+        "tests/workshop_split.cjs",
+        "tests/browser_v20_workshop_split.mjs",
+        "artifacts/qa/v20-workshop-split-chromium.json (22 checks)",
+        "artifacts/qa/v20-workshop-split-webkit.json (22 checks)",
+        "tests/browser_v20_tide_workshop.mjs (26 old-route WebKit checks)",
+        "npm test"
+      ],
+      "remaining": "候选三路操作与保存隔离已复验；物理设备和真人选择、经济价值及整个版本正式审核仍未验证。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "同一局内材料可直接组装或按 64% 尝试升阶；实际消耗、绳道宽度或浮筏沉定和结果分开记账；预览和重复请求不推进随机流。"
+    },
+    {
+      "id": "M043",
+      "category": "构筑",
+      "name": "双槽协作回充",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "充能账本",
+      "action": "把回充瓣与主动作瓣相邻或隔开",
+      "feedback": "回充只作用声明的真实邻槽",
+      "acceptance": "换排不能复制本次充能",
+      "status": "partial",
+      "candidateCommit": "85c7684be41069470d3ce77edef4b0742587baa9",
+      "evidence": [
+        "tests/v20_slot_resonance.cjs",
+        "tests/browser_v20_slot_resonance.mjs",
+        "artifacts/qa/v20-slot-resonance-chromium.json (22 checks)",
+        "artifacts/qa/v20-slot-resonance-webkit.json (22 checks)",
+        "tests/browser_v20_tide_loans.mjs (60 Chromium old assertions)",
+        "npm test"
+      ],
+      "remaining": "完成隔离试场的实际相邻回充；真人策略、实体设备、是否扩展到实地及全版正式评审尚未签核。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "可选真正相邻与隔开布局，保留相同装具总量；实际花瓣破损后才可回充，源槽耗尽，只有目标缩短，换排不重新给次数。"
+    },
+    {
+      "id": "M044",
+      "category": "构筑",
+      "name": "负载压舱",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "新",
+      "dependency": "航行负载",
+      "action": "按路况在携带容量和闪避距离之间调换临时模块",
+      "feedback": "前置显示具体代价与适用场景",
+      "acceptance": "退出远征恢复原规则",
+      "status": "partial",
+      "candidateCommit": "12ccd89f8b0c9d96f3bcbd32237f937a4e21394d",
+      "evidence": [
+        "tests/v20_ballast.cjs",
+        "tests/browser_v20_ballast.mjs",
+        "artifacts/qa/v20-ballast-chromium.json (13 checks)",
+        "artifacts/qa/v20-ballast-webkit.json (13 checks)",
+        "tests/browser_v20_sand_ridge.mjs (17 old assertions)",
+        "npm test"
+      ],
+      "remaining": "重舱/轻架实战已机械验证；真人对风窗的选择、实体设备和全版签核仍未完成。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "同段选择真实闪避距离与载物上限，地理边界不绕开，额外样本唯一领取且须真实返营；退出清除模块。"
+    },
+    {
+      "id": "M045",
+      "category": "构筑",
+      "name": "对招备选",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "A/B 试装与回放种子",
+      "action": "看到预告后押注只换一瓣，再面对打乱顺序的第二轮，决定是否维持原装",
+      "feedback": "对比压力不同处的预判成功与合法换位，而非普通双装备跑分",
+      "acceptance": "两轮招式集合一致、顺序不同；未预选的临场换装无押注资格",
+      "status": "partial",
+      "candidateCommit": "6cc75d35e17ab21116ff222300dab9d0f2be49ed",
+      "evidence": [
+        "tests/v20_counterpick.cjs",
+        "tests/browser_v20_counterpick.mjs",
+        "artifacts/qa/v20-counterpick-chromium.json (14 checks)",
+        "artifacts/qa/v20-counterpick-webkit.json (14 checks)",
+        "Chromium Hot Slot 17, tether 22, previous drills 117",
+        "npm test"
+      ],
+      "remaining": "两引擎实际顺序、单槽保留与换入、原函数伤害、重复输入等已过；真人、真机、独占长测和发布待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "固定种子左/中/右变为右/左/中，同组三招各一次。试装唯一改变第1槽莲镜、临场R拒绝；现场右线法术真实72.4451变49.262668，保留原装两轮都72.4451，同左/中不改。"
+    },
+    {
+      "id": "M046",
+      "category": "构筑",
+      "name": "修补配材",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "工坊事务",
+      "action": "用修补纤维救临时工具或拆成材料保留",
+      "feedback": "预览明确二选一结果",
+      "acceptance": "并发点击只确认一笔",
+      "status": "partial",
+      "candidateCommit": "18d78f6398459838bba1665fe9d2b16e69907b23",
+      "evidence": [
+        "tests/v20_workshop_repair.cjs",
+        "tests/browser_v20_workshop_repair.mjs",
+        "artifacts/qa/v20-workshop-repair-chromium.json (12 checks)",
+        "artifacts/qa/v20-workshop-repair-webkit.json (12 checks)",
+        "tests/browser_v20_workshop_split.mjs (22 previous WebKit checks)",
+        "npm test"
+      ],
+      "remaining": "两分支、两类工具的真实规则和隔离已运行；浮筏实走、人类选择、真机和全版审查未签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "实际走到彼岸后工具磨损，单次修补加宽返程或拆成两种材料保留窄路。快按不重复，主线不写入。"
+    },
+    {
+      "id": "M047",
+      "category": "构筑",
+      "name": "稀有料借质",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "配方材料规则",
+      "action": "决定以稀有料替代多个低阶料避免额外行程",
+      "feedback": "显示真实替代成本与差额",
+      "acceptance": "不偷偷改变同类合成概率",
+      "status": "partial",
+      "candidateCommit": "601d81ac23ba9fb0d34d8c8f7b6302ec48cc3eac",
+      "evidence": [
+        "tests/v20_workshop_substitute.cjs",
+        "tests/browser_v20_workshop_substitute.mjs",
+        "artifacts/qa/v20-workshop-substitute-chromium.json (13 checks)",
+        "artifacts/qa/v20-workshop-substitute-webkit.json (13 checks)",
+        "12 repair / 22 assembly browser regressions",
+        "npm test"
+      ],
+      "remaining": "本轮隔离内可实际选择两条获取路径，真人路线价值、体感及正式设备仍未签核。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "同一局内可以消耗一份稀有水苇或去西北苇丛找到普通材料，一次且互斥；真实组装分别消费1/3芦苇，无合成随机流和主线写入。"
+    },
+    {
+      "id": "M048",
+      "category": "构筑",
+      "name": "侦察铭片",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "装备勘察动作",
+      "action": "在长段走前选探危险还是探掉落",
+      "feedback": "只能看对应局部证据，不全知",
+      "acceptance": "切区信息按规则过期",
+      "status": "partial",
+      "candidateCommit": "86f0d5d75b976c1d62c72dd4238bc95193648f17",
+      "evidence": [
+        "tests/v20_scout_inscription.cjs",
+        "tests/browser_v20_scout_inscription.mjs",
+        "artifacts/qa/v20-scout-inscription-chromium.json (12 checks)",
+        "artifacts/qa/v20-scout-inscription-webkit.json (12 checks)",
+        "tests/browser_field_journal.mjs (20 previous WebKit checks)",
+        "npm test"
+      ],
+      "remaining": "候选在真实花园与跨图验证；其他地图细看、真机、真人是否理解“旧位置而非实时追踪”、全版独立签核尚未完成。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "实际可从中心出发点按路线向前侦察真实局部危险或地掉，不全知，每次到访选一种；超过24模拟秒或传送即失效。"
+    },
+    {
+      "id": "M049",
+      "category": "构筑",
+      "name": "定装誓约",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "复",
+      "dependency": "远征条款",
+      "action": "开局锁一个槽减少装备自由换明确额外目标",
+      "feedback": "锁槽与条款同步回执",
+      "acceptance": "退出即时解锁，不写永久槽",
+      "status": "partial",
+      "candidateCommit": "a6501e61e3defb42ba37f50044222208cdeb21c9",
+      "evidence": [
+        "tests/v20_slot_oath.cjs",
+        "tests/browser_v20_slot_oath.mjs",
+        "artifacts/qa/v20-slot-oath-chromium.json (12 checks)",
+        "artifacts/qa/v20-slot-oath-webkit.json (12 checks)",
+        "22 old adjacent-slot / 46 old input continuity checks",
+        "npm test"
+      ],
+      "remaining": "首次真人任务理解、锁槽不同构筑的长期价值、物理设备及版本独立审查待补。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "实际选择槽和品质限制换排；只有锁定花瓣第一波真实有效命中计入三次附加目标，退出立即回到原存档。"
+    },
+    {
+      "id": "M050",
+      "category": "构筑",
+      "name": "逆顺序专修",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "技能前置事件",
+      "action": "选不同顺序的两个主动技能打组合",
+      "feedback": "图标显示已满足哪个段落",
+      "acceptance": "同帧互斥按既有输入顺序",
+      "status": "partial",
+      "candidateCommit": "be84e483c5857858e12ebfa663632a63f7316aa4",
+      "evidence": [
+        "tests/v20_skill_cadence.cjs",
+        "tests/browser_v20_skill_cadence.mjs",
+        "artifacts/qa/v20-skill-cadence-chromium.json (14 checks)",
+        "artifacts/qa/v20-skill-cadence-webkit.json (14 checks)",
+        "tests/browser_v20_skill_settings.mjs (33 WebKit regressions)",
+        "npm test"
+      ],
+      "remaining": "真人两个顺序的战术选择、实体移动端与整版评审未签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "真实按序施放时改变风暴作用半径或护盾持续时间；同帧按已接受队列首个相关输入认资格，不篡改技能预算、单次冷却和原主线。"
+    },
+    {
+      "id": "M051",
+      "category": "构筑",
+      "name": "减耗路线配装",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "复",
+      "dependency": "移动实测信息",
+      "action": "带轻装走短路或带守装走高耗道路",
+      "feedback": "回执对比补给、承伤与撤退",
+      "acceptance": "两装同预算且都可回程",
+      "status": "partial",
+      "candidateCommit": "b8bafe637e01c3f2ad5821deeb9f41f8735171f9",
+      "evidence": [
+        "tests/v20_return_gears.cjs",
+        "tests/browser_v20_return_gears.mjs",
+        "artifacts/qa/v20-return-gears-chromium.json (2 full routes)",
+        "artifacts/qa/v20-return-gears-webkit.json (2 full routes)",
+        "tests/browser_return_trial.mjs (24 prior routes)",
+        "npm test"
+      ],
+      "remaining": "两种实际步速、局部补给与真返营已复验。当前成对主证据是训练熟悉路线加固定承伤，不等同野外真人遭遇。全版独立审查与真机待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "同装备表内可选轻装直线或守装绕行，提供实际步速、守势减伤、有位置且真正恢复才花掉的一次补给；报告跟踪实值、归还及中断并保持主线。"
+    },
+    {
+      "id": "M052",
+      "category": "构筑",
+      "name": "标本来源组套",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "记录来源键",
+      "action": "凑来自不同生态行为的三个标本来启用侦察工具",
+      "feedback": "显示每类证据欠缺",
+      "acceptance": "同一个本体变色不算两来源",
+      "status": "partial",
+      "candidateCommit": "a299f06bcab5257296b2765dab2da075906744a3",
+      "evidence": [
+        "tests/v20_ecology_specimen.cjs",
+        "tests/browser_v20_ecology_specimen.mjs",
+        "artifacts/qa/v20-ecology-specimen-chromium.json (16 checks)",
+        "artifacts/qa/v20-ecology-specimen-webkit.json (16 checks)",
+        "old scout 12 and old shoal 18",
+        "npm test"
+      ],
+      "remaining": "两端机械复验已通过；新仪器在其他地图的主观效用、物理设备及完整独立审核尚待。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "真实浅滩、固定泡沫与拾取入库来自独立种类；死体/满仓不能伪计，局部仪器范围提升仍有界。"
+    },
+    {
+      "id": "M053",
+      "category": "首领",
+      "name": "蝎王回马步",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "赤砂冲锋",
+      "action": "闪出冲锋带后只在真实收招跨过外环打点",
+      "feedback": "战报区分侧撤、受碰和有效回击",
+      "acceptance": "读招对照各六固定种子",
+      "status": "partial",
+      "candidateCommit": "f100370b3b31cb30316e234a05352852bf55057a",
+      "evidence": [
+        "tests/v20_desert_riposte.cjs",
+        "tests/browser_v20_desert_riposte.mjs",
+        "artifacts/qa/v20-desert-riposte-chromium.json (30 checks)",
+        "artifacts/qa/v20-desert-riposte-webkit.json (30 checks)",
+        "tests/browser_v520_trials.mjs (117 unchanged fitness tests)",
+        "npm test"
+      ],
+      "remaining": "当前是六固定种子及同脚本正负对照、隔离开阔场；没有据此声称覆盖真人实地巷道、实体机、标准配置难度或完整审核。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "真侧撤无冲锋体碰 + 真实收招时段 + 从外进入安全环 + 环绕花瓣实扣才记。技能及仅侧撤不授予；原收招时长和敌人数不被修改。"
+    },
+    {
+      "id": "M054",
+      "category": "首领",
+      "name": "双相黑潮",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "黑潮阶段",
+      "action": "先打节点还是先取守势位，按换相保安全点",
+      "feedback": "回执记两相和实际伤害",
+      "acceptance": "越 70/35% 阈值不穿相",
+      "status": "partial",
+      "candidateCommit": "24af63164f26f2d57d99d5f414374b9c8c340660",
+      "evidence": [
+        "tests/v20_tide_phase_choice.cjs",
+        "tests/browser_v20_tide_phase_choice.mjs",
+        "artifacts/qa/v20-tide-phase-choice-chromium.json (20 checks)",
+        "artifacts/qa/v20-tide-phase-choice-webkit.json (20 checks)",
+        "14 legacy order and 117 legacy trials, Chromium",
+        "npm test"
+      ],
+      "remaining": "候选限定为隔离黑潮、固定实际相位/节点/潮汐夹具，不外推首次真人路线、设备或最终版本放行。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "守位和节点两个真实优先选择改变本相实际潮汐防护；70/35% 规则不穿越，换相清除旧站，防护仅被接受的单次潮汐消耗。"
+    },
+    {
+      "id": "M055",
+      "category": "首领",
+      "name": "护巢夺卵",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "首领与繁殖物",
+      "action": "选择护送无伤卵或先压制守巢者",
+      "feedback": "退出按带回状态结算",
+      "acceptance": "击杀和护送不是同一完成条件",
+      "status": "partial",
+      "candidateCommit": "969a697b87bf5fd784ae4660c1c6262ae9628afa",
+      "evidence": [
+        "tests/v20_nest_relay.cjs",
+        "tests/browser_v20_nest_relay.mjs",
+        "artifacts/qa/v20-nest-relay-chromium.json (24 checks)",
+        "artifacts/qa/v20-nest-relay-webkit.json (24 checks)",
+        "tests/browser_v520_trials.mjs (117 legacy checks)",
+        "npm test"
+      ],
+      "remaining": "固定种子、共用借用构筑和两类浏览器均已验；守势和破壳分支单次对照伤害由夹具输入到真实承伤入口。仍需人手体验、物理触屏和正式版综合审核。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "五只实际兵蚁、固定同装。护送受守势保护壳层，清巢须实扣守巢敌至击倒，只有真实步行返巢确认才出结果。损壳后护送归还仍败。候选不改账号。"
+    },
+    {
+      "id": "M056",
+      "category": "首领",
+      "name": "潮镜倒影",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "新",
+      "dependency": "镜柱对象",
+      "action": "用真实攻击拆倒影，再调整站位辨认本体",
+      "feedback": "倒影有无伤提示，不显示假掉落",
+      "acceptance": "同帧双目标归因准确",
+      "status": "partial",
+      "candidateCommit": "beaf7058a6c97639958f95348d4e27396f88b418",
+      "evidence": [
+        "tests/v20_tide_mirror.cjs",
+        "tests/browser_v20_tide_mirror.mjs",
+        "artifacts/qa/v20-tide-mirror-chromium.json (18 checks)",
+        "artifacts/qa/v20-tide-mirror-webkit.json (18 checks)",
+        "24 live nest relay and 117 legacy trial Chromium checks",
+        "npm test"
+      ],
+      "remaining": "固定训练与双内核通过；双目标同帧正反测试对真实伤害入口施加夹具输入，观测完成用真走位及主动风暴。非真人实战/物理设备整体审核。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "倒影与本体有各自敌人 ID、实扣账与可读造型，倍速/显示不改归因。真实拆影后从观测位打中本体。倒影不掉落，持续伤害结账但不充当新的观察攻击。"
+    },
+    {
+      "id": "M057",
+      "category": "首领",
+      "name": "裂冰巨像",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "场地裂痕",
+      "action": "引巨像击碎两块台面开侧击位",
+      "feedback": "碎后路线改变且留下可撤位",
+      "acceptance": "不能封死所有合法退路",
+      "status": "partial",
+      "candidateCommit": "06f8a61bf9f90c4fdb0a19dfa2db26e067b1d007",
+      "evidence": [
+        "tests/v20_ice_shelf.cjs",
+        "tests/browser_v20_ice_shelf.mjs",
+        "artifacts/qa/v20-ice-shelf-chromium.json (32 checks)",
+        "artifacts/qa/v20-ice-shelf-webkit.json (32 checks)",
+        "18 mirror, 117 legacy trials and 46 input continuity Chromium",
+        "npm test"
+      ],
+      "remaining": "此候选是固定场景、触控仿真和低画质一帧实绘，不外推原生手机长时帧率、真人首次路线和最终审核。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "引东西两次锁向冲锋真实移除两片冰障的碰撞，守甲禁止跳过前置；开放侧位直接实扣后仍须实际南撤。撤离轨迹先检再破，真伤不被旧指针接管。"
+    },
+    {
+      "id": "M058",
+      "category": "首领",
+      "name": "蜘蛛吊索",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "高度状态",
+      "action": "选择割吊索降敌或从旁边上层绕行",
+      "feedback": "路线与敌落点同步标注",
+      "acceptance": "提前割错有可恢复路径",
+      "status": "partial",
+      "candidateCommit": "cdaec127cfaeb1b5d6b18bd72fa14fca0a71643a",
+      "evidence": [
+        "tests/v20_spider_lines.cjs",
+        "tests/browser_v20_spider_lines.mjs",
+        "artifacts/qa/v20-spider-lines-chromium.json (37 checks)",
+        "artifacts/qa/v20-spider-lines-webkit.json (37 checks)",
+        "Chromium HUD 10, ice shelf 32 and original trials 117",
+        "npm test"
+      ],
+      "remaining": "隔离三路线两内核实测和低画质一帧；尚未原生设备、真人与完整发布验收。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "地面先引诱再从真实攻击割索，实际落点不同；早剪下坠使实体蛛网堵地标，仍能西侧上架、经过真实夹限的板面、东侧下降取标并归来。上层上下行跨层伤害拒绝。"
+    },
+    {
+      "id": "M059",
+      "category": "首领",
+      "name": "沙柱转阵",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "场地机关",
+      "action": "交替旋柱把危险射线引到可破沙墙",
+      "feedback": "墙开后暴露一条路线",
+      "acceptance": "玩家不能在面板里白过危险 tick",
+      "status": "partial",
+      "candidateCommit": "251746741dbacfc59b1e1c6ca86e11443fbde4c6",
+      "evidence": [
+        "tests/v20_sand_rotor.cjs",
+        "tests/browser_v20_sand_rotor.mjs",
+        "artifacts/qa/v20-sand-rotor-chromium.json (27 checks)",
+        "artifacts/qa/v20-sand-rotor-webkit.json (27 checks)",
+        "Chromium 37 Spider Lines and 117 original trials",
+        "npm test"
+      ],
+      "remaining": "两种旋柱顺序、错误对照、真实沙墙碰撞、回退与窄屏测试已完成；尚未真实设备、真人可读性和全量发布验收。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "东西沙柱三档，充能后用真实束线判定受伤。只有实际对准并熔蚀、复核撤路才移除岩壁；从背后绕到刻印点不算，须真实自西穿开口后还可返营。"
+    },
+    {
+      "id": "M060",
+      "category": "首领",
+      "name": "月影对拍",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "节拍相位",
+      "action": "按可见节拍错开两只守卫再选分别处理",
+      "feedback": "节拍不依赖听觉，失误有重整",
+      "acceptance": "静音/减少动效等价",
+      "status": "partial",
+      "candidateCommit": "cb1ed88d96890d34a1fa2cda6f06a80531c35b5d",
+      "evidence": [
+        "tests/v20_moon_beat.cjs",
+        "tests/browser_v20_moon_beat.mjs",
+        "artifacts/qa/v20-moon-beat-chromium.json (34 checks)",
+        "artifacts/qa/v20-moon-beat-webkit.json (34 checks)",
+        "Chromium input 46, action bounds 9, shelf 30, original trials 117",
+        "npm test"
+      ],
+      "remaining": "实战是隔离夹具、两浏览器和有限输入回归，未经真实iOS/Android、真人及最终门禁。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "同拍两守卫格挡实际伤害；在可见四格拍尺拨开72步，错过可等下一轮，分别在门限内由主动风暴实扣139与139。静音/减少动效回执逐字段一致。对证实的WebKit触屏兼容鼠标漂移作全局来源区分，桌面精细鼠标仍实时跟随。"
+    },
+    {
+      "id": "M061",
+      "category": "首领",
+      "name": "露核保全",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "无伤目标",
+      "action": "只清外侧附着敌，不伤中间的露核",
+      "feedback": "给保全或误伤的不同终态",
+      "acceptance": "范围攻击真实误伤有提示",
+      "status": "partial",
+      "candidateCommit": "d3643bb1363c14df5e8f41425113fe4891793f3f",
+      "evidence": [
+        "tests/v20_dew_core.cjs",
+        "tests/browser_v20_dew_core.mjs",
+        "artifacts/qa/v20-dew-core-chromium.json (27 checks)",
+        "artifacts/qa/v20-dew-core-webkit.json (27 checks)",
+        "Chromium Moon Beat 34, Training Shelf 30, original trials 117",
+        "npm test"
+      ],
+      "remaining": "同帧全清及误伤是对真实伤害入口的正反夹具，单次范围风暴为真实主动施放；隔离固定种子、双浏览器，不是最终真人真机验收。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "三处外附可移动到外围分别由真实施法清除，露核保持660生命；中央实际范围风暴会伤核。同帧核心伤害优先于最后外附，伤害入口正反顺序均判失败，不赋奖。"
+    },
+    {
+      "id": "M062",
+      "category": "首领",
+      "name": "首领快速撤档",
+      "stage": "一",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "训练终局",
+      "action": "预警到来前放弃进攻，分别走近护栏或更远但有遮挡的撤出点",
+      "feedback": "判定实体实际穿过撤离线，并记录路线代价和可复练动作，不等同于暂停退出",
+      "acceptance": "单纯打开菜单不触发；死亡与实际撤出互斥且终态唯一",
+      "status": "partial",
+      "candidateCommit": "ace31f92ad51bd859599e7c01f48bba1f38c71cb",
+      "evidence": [
+        "tests/v20_boss_retreat.cjs",
+        "tests/browser_v20_boss_retreat.mjs",
+        "artifacts/qa/v20-boss-retreat-chromium.json (22 checks)",
+        "artifacts/qa/v20-boss-retreat-webkit.json (22 checks)",
+        "Chromium Dew Core 27, Shelf 30, original trials 117",
+        "npm test"
+      ],
+      "remaining": "双内核三条固定实验真实验过；覆原流程和暂停。待真人首次、原生设备、生产发布及完整性能门禁。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "实际预警前放弃进攻并分西护栏短线/东遮挡长线。位移后用同一几何计算穿越和真实脉冲，致死先于撤退确认；无胜利、无奖励。短路实走281.19，东侧实走640.25，在遮挡停留实挡五次。202 tick真实跨线同时实扣最后6HP，未记撤出。"
+    },
+    {
+      "id": "M063",
+      "category": "首领",
+      "name": "换手断势",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "可见虚实招",
+      "action": "走过假蓄力后用一次侧闪接真实攻击",
+      "feedback": "显示真假区别和所用时点",
+      "acceptance": "假招不做实际伤害",
+      "status": "partial",
+      "candidateCommit": "f1b4964248004b72dc1b25582eab80d39aff13b2",
+      "evidence": [
+        "tests/v20_feint_reversal.cjs",
+        "tests/browser_v20_feint_reversal.mjs",
+        "artifacts/qa/v20-feint-reversal-chromium.json (24 checks)",
+        "artifacts/qa/v20-feint-reversal-webkit.json (24 checks)",
+        "Chromium original trials 117, Moon 34, Retreat 22",
+        "npm test"
+      ],
+      "remaining": "双内核隔离入口、真假命中、对位闪避、原档隔离通过；待真人、真机、长时性能及发布。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "假线59 tick 实际穿入零伤；真线方向89 tick 锁定，139 tick 正面实扣102.9483。合法侧闪实位移199.25，170 tick 反击原技能实扣183.25。纵向闪出实际无伤但不算侧闪，不发奖励。"
+    },
+    {
+      "id": "M064",
+      "category": "首领",
+      "name": "联合信标制敌",
+      "stage": "五",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "双点协同",
+      "action": "独自按机关顺序或双人同时开窗",
+      "feedback": "采用所选模式单独计时",
+      "acceptance": "掉线回退单人模式不复制奖励",
+      "status": "partial",
+      "candidateCommit": "17b2318d2c0011d09be75f505e5ee8b0aec8908f",
+      "evidence": [
+        "tests/browser_v20_local_beacons.mjs",
+        "tests/browser_v20_relay_beacons.mjs",
+        "scripts/peer-preview/peer_service.py"
+      ],
+      "remaining": "同浏览器或明确启动的本机/私网中继，两个独立客户端在两内核验证真实网络信标、实扣才能退出与关闭掉线回退；默认不连接远端，正式网站多人服务未接，物理跨设备/真网待验。",
+      "developmentStatus": "partial",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M065",
+      "category": "首领",
+      "name": "返身封浪",
+      "stage": "五",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "区域状态机",
+      "action": "在救出对象和封住反潮位之间排顺序",
+      "feedback": "后一动作决定后半程路线",
+      "acceptance": "两分支均可完整出场",
+      "status": "partial",
+      "candidateCommit": "1cbb0e84c6fe79991d3a4b76149ac606acc86d95",
+      "evidence": [
+        "tests/v20_counter_tide.cjs",
+        "tests/browser_v20_counter_tide.mjs",
+        "artifacts/qa/v20-counter-tide-chromium.json (28 checks)",
+        "artifacts/qa/v20-counter-tide-webkit.json (28 checks)",
+        "Chromium Feint 24, dual-engine shelf 30 each, original trials 117",
+        "npm test"
+      ],
+      "remaining": "双内核隔离双路线、两实体实际跨线、反潮与存档回归通过；待真人、真机、长时性能和发布。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "先救人真浪分别伤及玩家177.30和调查员54，西侧通路；先封闸双方零浪伤，东侧通路。错路真被石碰撞阻挡，玩家和调查员分别亲自越界后可确认。未封闸滞留调查员六次真浪、生命为零，不给返回。"
+    },
+    {
+      "id": "M066",
+      "category": "航程",
+      "name": "潮痕试场清潮",
+      "stage": "一",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "短兵站",
+      "action": "观察后选清掉定点守卫再带标本回漂灯埠",
+      "feedback": "到达和实际入库分别确认",
+      "acceptance": "死亡不能领完成",
+      "status": "partial",
+      "candidateCommit": "70ebe8c0a282da1817987e5780ff75660e5c5f91",
+      "evidence": [
+        "tests/v20_tide_samples.cjs",
+        "tests/browser_v20_tide_samples.mjs",
+        "artifacts/qa/v20-tide-samples-chromium.json (28 checks)",
+        "artifacts/qa/v20-tide-samples-webkit.json (28 checks)",
+        "Chromium previous Tide Lab 53, shelf 33, ordinary drills 117",
+        "npm test"
+      ],
+      "remaining": "隔离候选双路径、真实走位与失败反例通过；清潮伤害由确定性夹具送入正式结算、未测真人难度；真机、独占长测与发布待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "涌潮三波 8/12/16 敌由同一真实伤害与击杀入口逐波结算；现场取壳纹并真实走回漂灯埠，标本匣由0到1。 取而未交、途中死亡或主动撤退不发正式物品；主线档字节不变。"
+    },
+    {
+      "id": "M067",
+      "category": "航程",
+      "name": "潮痕试场护标",
+      "stage": "一",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "短兵站",
+      "action": "不追杀目标，守住会熄的信标后取记录撤回",
+      "feedback": "守势和信标可靠事件入账",
+      "acceptance": "杀怪不能代替保持有效守势",
+      "status": "partial",
+      "candidateCommit": "70ebe8c0a282da1817987e5780ff75660e5c5f91",
+      "evidence": [
+        "tests/v20_tide_samples.cjs",
+        "tests/browser_v20_tide_samples.mjs",
+        "artifacts/qa/v20-tide-samples-chromium.json (28 checks)",
+        "artifacts/qa/v20-tide-samples-webkit.json (28 checks)",
+        "Chromium previous Tide Lab 53, shelf 33, ordinary drills 117",
+        "npm test"
+      ],
+      "remaining": "隔离候选双路径、真实走位与失败反例通过；清潮伤害由确定性夹具送入正式结算、未测真人难度；真机、独占长测与发布待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "浅潮三波每次实际连续120步守势，119步不足；击杀整波不能替代守势；第三波不击杀也能取样并交账，样品匣由0到1。 取而未交、途中死亡或主动撤退不发正式物品；主线档字节不变。"
+    },
+    {
+      "id": "M068",
+      "category": "航程",
+      "name": "一次性撤离预算",
+      "stage": "一",
+      "priority": "P1",
+      "implementation": "新",
+      "dependency": "安全节点",
+      "action": "用单局撤离票换即时回撤或保票进入下站",
+      "feedback": "花票记录撤退，路线无强制惩罚",
+      "acceptance": "断线复进不再次发票",
+      "status": "partial",
+      "candidateCommit": "eccbb60d3842c91bf038c45d72eecf2b25043443",
+      "evidence": [
+        "tests/browser_v20_evac_stage.mjs",
+        "tests/browser_v20_ticket_receipt.mjs",
+        "tests/browser_v20_retreat_ticket.mjs"
+      ],
+      "remaining": "清潮/护标完成一波后原票进入下一站；同一角色续回真实波次、血量、消耗、冷却和票据，异角色/切套/重复拒绝，只在经过安全续点的跨刷新进程恢复，不承诺任意战斗帧自动保存。待整版/真人签署。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M069",
+      "category": "航程",
+      "name": "灵感路线重播",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "匿名回放",
+      "action": "同样路线追昨日自己的影子，选择超时抄近或遵循安全线",
+      "feedback": "重播不参与碰撞与排行榜",
+      "acceptance": "暂停、切图不污染真实计时",
+      "status": "partial",
+      "candidateCommit": "8ce119eb632e0582061120a06d77d8241c728d43",
+      "evidence": [
+        "site/route-echo.js",
+        "tests/browser_v20_route_echo.mjs",
+        "tests/v20_route_echo.cjs"
+      ],
+      "remaining": "影线只从演练前原角色身份读取；旧共享前缀不读不删。同角色真实重载与另一角色真实重载拒绝已有双浏览器回归。真机、真人与长期正式验收待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M070",
+      "category": "航程",
+      "name": "三段补给营",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "路线里程",
+      "action": "前两站择地修复或存着补给到第三站",
+      "feedback": "营地用量随局可核",
+      "acceptance": "重进营不重发资源",
+      "status": "partial",
+      "candidateCommit": "118fe0cc115bd1e2e7ca44b76db20ce4806a9a06",
+      "evidence": [
+        "tests/v20_supply_stops.cjs",
+        "tests/browser_v20_supply_stops.mjs",
+        "artifacts/qa/v20-supply-stops-chromium.json (18 checks)",
+        "artifacts/qa/v20-supply-stops-webkit.json (18 checks)",
+        "Chromium previous Tide Samples 28, Custom Range 20, shelf 33",
+        "npm test"
+      ],
+      "remaining": "同输入流程双引擎和旧场景自动回归通过；真人、真机、独占长测和正式发布待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "一张补片可早修或留到第三站；两段锐屑分别实磨第1槽19%和28%，同一路线早修最终35%、晚修70%。旧营地重入不发片，亲自离营结算。"
+    },
+    {
+      "id": "M071",
+      "category": "航程",
+      "name": "气象台联测",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "任务里程牌",
+      "action": "用一个远端读数校准两个近端站点",
+      "feedback": "校准改变下一站预报时机",
+      "acceptance": "不校准仍能安全返回",
+      "status": "partial",
+      "candidateCommit": "521fcfe045ac6fd386fc3a9a56efee251d30c4a1",
+      "evidence": [
+        "tests/v20_weather_link.cjs",
+        "tests/browser_v20_weather_link.mjs",
+        "artifacts/qa/v20-weather-link-chromium.json (12 checks)",
+        "artifacts/qa/v20-weather-link-webkit.json (12 checks)",
+        "Chromium previous camps 18, shelf 33, courier 18",
+        "npm test"
+      ],
+      "remaining": "双引擎固定输入与旧路线回归已过，真机、真人、正式发布和独占长测待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "亲到远端165步记录-1.13/+0.98两条纠差，北针实录6.49→5.36、南针4.30→5.28；都带回后486步结项，原读数路径未取基准，292步安全返营但无校准凭据。两路正式角色不变。"
+    },
+    {
+      "id": "M072",
+      "category": "航程",
+      "name": "残潮接力",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "路线时间",
+      "action": "在多个时限明确的点分担一件物件的搬运",
+      "feedback": "物件交接计接力而非拾取",
+      "acceptance": "掉落与入库不会同时结算",
+      "status": "partial",
+      "candidateCommit": "e5891a5bba1224fd1079f88c4e692dd9aca8daf3",
+      "evidence": [
+        "site/tide-relay.js",
+        "tests/browser_v20_tide_relay.mjs",
+        "npm test"
+      ],
+      "remaining": "真实移动三站，期限116/175/136模拟帧，掉落/接力/交付互斥，同一实物能返回拾回，双核心各42。真机真人及整版待签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M073",
+      "category": "航程",
+      "name": "旧地回声",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "复",
+      "dependency": "纪事与路线",
+      "action": "按旧截图锚点找回现场，决定验证或纠正手帖",
+      "feedback": "两种结果保持证据版本",
+      "acceptance": "相同坐标错图不结算",
+      "status": "partial",
+      "candidateCommit": "277f55ad8d9348a230d62b1a49d8efeb98c66511",
+      "evidence": [
+        "tests/v20_landmark_echo.cjs",
+        "tests/browser_v20_landmark_echo.mjs",
+        "artifacts/qa/v20-landmark-echo-chromium.json (18 checks)",
+        "artifacts/qa/v20-landmark-echo-webkit.json (18 checks)",
+        "field journey 42 both engines, Chromium waymark 39 and courier 18",
+        "npm test"
+      ],
+      "remaining": "控制路线及权限在两引擎通过；真实设备、玩家路线、独占长测与发布未验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "原地拍得250×142实际游戏画布，快照最多四份，不挤掉旧照。花园营地真核对、北侧改记分开；本人走真实门到海洋相同坐标时不产生第三条回执。原图与两份结果留在本会话且不写永久档。"
+    },
+    {
+      "id": "M074",
+      "category": "航程",
+      "name": "可逆路标定制",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "本机导航收藏",
+      "action": "剪裁已有标记排序，发布为本机自练路线",
+      "feedback": "显示折返与路线建成状态",
+      "acceptance": "重排不篡改官方线路",
+      "status": "partial",
+      "candidateCommit": "f2ce927d65e64c06e9c0ad450e3263341deb2d1c",
+      "evidence": [
+        "tests/v20_local_waymarks.cjs",
+        "tests/browser_v20_local_waymarks.mjs",
+        "artifacts/qa/v20-local-waymarks-chromium.json (39 checks)",
+        "artifacts/qa/v20-local-waymarks-webkit.json (39 checks)",
+        "Chromium map atlas 56, guide 48, orbit 18",
+        "npm test"
+      ],
+      "remaining": "两内核真实本机路线编辑、撤销、原路线保护与实走验站；未做真人、真实设备、独占长测及整体发布。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "可逆添加、重排、撤销和剪裁本区已有标记，显示相对直线与折返。本机发布复读保留而不写角色存档；同一局真实进入第一站2729tick、折返安全区3138tick，官方海洋目标与原角色存档内容未改。"
+    },
+    {
+      "id": "M075",
+      "category": "航程",
+      "name": "同行分工",
+      "stage": "五",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "多人可选",
+      "action": "选前探或守补给并在两个集合点换班",
+      "feedback": "会话记录实际参与",
+      "acceptance": "离线队友不影响单人结项",
+      "status": "partial",
+      "candidateCommit": "17b2318d2c0011d09be75f505e5ee8b0aec8908f",
+      "evidence": [
+        "tests/browser_v20_role_shifts.mjs",
+        "tests/browser_v20_role_link.mjs"
+      ],
+      "remaining": "同浏览器两个真实客户端选择异岗位，制衡错误角色，实体两站互证换班；离线/模拟同伴与单人另有实测。不同网络及人类设备的综合审查未验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M076",
+      "category": "航程",
+      "name": "补救条件",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "委托规则",
+      "action": "主目标失误后选补偿行为或止损归营",
+      "feedback": "如实给部分完成，不当作满奖",
+      "acceptance": "部分与满奖互斥",
+      "status": "partial",
+      "candidateCommit": "423841f3c5e85367d0555a94238fc72b729d7685",
+      "evidence": [
+        "tests/v20_fallback_contract.cjs",
+        "tests/browser_v20_fallback_contract.mjs",
+        "v20-fallback-contract-chromium.json",
+        "v20-fallback-contract-webkit.json"
+      ],
+      "remaining": "双引擎各18项核到真实交签全5分、真实灯+旧签+验签补救2分、止损0分；主线存档不变。真人、物理设备与长期发布门禁待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M077",
+      "category": "航程",
+      "name": "无装备探索局",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "训练隔离",
+      "action": "不用主线装备，靠现场工具作定向探索",
+      "feedback": "提示工具限制、实际观察",
+      "acceptance": "未发现目标最多止损返营",
+      "status": "partial",
+      "candidateCommit": "e5afde74a6cbf61e72277c113fd09069b5ca894e",
+      "evidence": [
+        "tests/v20_gearless_scout.cjs",
+        "tests/browser_v20_gearless_scout.mjs",
+        "artifacts/qa/v20-gearless-scout-chromium.json (19 checks)",
+        "artifacts/qa/v20-gearless-scout-webkit.json (19 checks)",
+        "Chromium relation study 17, camp warning 27, old trials 117",
+        "npm test"
+      ],
+      "remaining": "真实清装备、两工具、阻挡和无发现撤回，双内核3视口验证。真人、真机长测、整版审批及上线待。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "原槽/备用/技能在训练中确实均为0，R/Z不能补装；观测筒遮挡先实耗后188.52单位成功，测向旗151.46实见；三次过远实际耗完只给未发现撤回。返回原角色装备、存档逐字节不动。"
+    },
+    {
+      "id": "M078",
+      "category": "航程",
+      "name": "险段接续存点",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "会话检查点",
+      "action": "选门口休整点或保留已做路线继续",
+      "feedback": "状态清单显示能恢复与不能恢复",
+      "acceptance": "休整不回滚已消费主线事务",
+      "status": "partial",
+      "candidateCommit": "8ce119eb632e0582061120a06d77d8241c728d43",
+      "evidence": [
+        "site/route-rest.js",
+        "tests/browser_v20_route_rest.mjs"
+      ],
+      "remaining": "仅本机试场；两个实地休整点/真实重载/单次续走/不能冒领/角色隔离，旧共享项不读不删。正式网络断线、真机、真人及整版签核待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M079",
+      "category": "营地",
+      "name": "救援绳工坊",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "新",
+      "dependency": "工具蓝图",
+      "action": "在营地选做牵引绳还是短命浮筏",
+      "feedback": "两个消耗和携带格可见",
+      "acceptance": "工具各有不同合法使用点",
+      "status": "partial",
+      "candidateCommit": "9a0819fa96ee7babbc3141be6bc47128a3547462",
+      "evidence": [
+        "tests/tide_workshop.cjs",
+        "tests/browser_v20_tide_workshop.mjs",
+        "artifacts/qa/v20-tide-workshop.json (26 checks)",
+        "site/native-waterline.js",
+        "tests/browser_v20_native_waterline.mjs",
+        "tests/browser_field_journal.mjs",
+        "npm test",
+        "tests/browser_v20_native_waterline.mjs",
+        "tests/browser_v20_tide_workshop.mjs",
+        "npm test"
+      ],
+      "remaining": "主图牵引绳/短命浮筏的实际消耗、不同沉定、不同西/东合法岸点，不对位不装配；两种实际往返/回收。双核心各57，旧试场26，真人、真机、整版审查待签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M080",
+      "category": "营地",
+      "name": "共同粮花",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "区域供给",
+      "action": "把临时营地资源投给照明或补给",
+      "feedback": "下一段环境得到对应服务",
+      "acceptance": "重复交付不会增加预算",
+      "status": "partial",
+      "candidateCommit": "8d1b75d30eb4a95b046dbbf83ee224b93618ae61",
+      "evidence": [
+        "site/common-provisions.js",
+        "tests/browser_v20_common_provisions.mjs"
+      ],
+      "remaining": "独立营地的互斥预算、实际暗区碰撞、原生治疗与合法退出；真机、真人和主地图接入/整版签核未验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M081",
+      "category": "营地",
+      "name": "护送巡种",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "中立角色",
+      "action": "选步随巡种员或先巡危险再回来护送",
+      "feedback": "说明谁触发了停步",
+      "acceptance": "失散可追踪并可取消",
+      "status": "partial",
+      "candidateCommit": "a8497260febcac29ea10a01a9fa7016943b71d7a",
+      "evidence": [
+        "site/seed-escort.js",
+        "tests/browser_v20_seed_escort.mjs",
+        "npm test"
+      ],
+      "remaining": "独立候选的中立巡种员按真距离与路标行动；随行和先探均可，分别验证失散、重会，按实查动因停或走、四路标、无库存/主档写。双核心三视口各25；真机、真人、整版审核待做。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M082",
+      "category": "营地",
+      "name": "双向委托交换",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "交易隔离",
+      "action": "用明确材料清单换一项任务便利，不交换玩家货币",
+      "feedback": "显示净变化与退回条件",
+      "acceptance": "双方提交冲突保持一份账",
+      "status": "partial",
+      "candidateCommit": "0dab6b01f62d033b9977ab26a7e99996cab388ff",
+      "evidence": [
+        "tests/browser_v20_commission_swap.mjs"
+      ],
+      "remaining": "隔离营位双报价选择，旧报价无二次扣料；实地两侧受开通委托限制，真实验收点才结束。待真人和全版复核，不接线上经济。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M083",
+      "category": "营地",
+      "name": "纪事证词核对",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "复",
+      "dependency": "纪事证据图",
+      "action": "从两位角色的不同叙述选现场验证项",
+      "feedback": "指出已核事实而不是给对错特效",
+      "acceptance": "错证时保留修正入口",
+      "status": "partial",
+      "candidateCommit": "f686107066abea0b595bf6a3520f632b60301b37",
+      "evidence": [
+        "tests/v20_witness_crosscheck.cjs",
+        "tests/browser_v20_witness_crosscheck.mjs",
+        "v20-witness-crosscheck-chromium.json",
+        "v20-witness-crosscheck-webkit.json"
+      ],
+      "remaining": "双浏览器各16条，身体到场听两则独立证词，错地区或涨潮均可修正，退潮南阶实际取证后归档；真人、物理设备和版级门禁待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M084",
+      "category": "营地",
+      "name": "营灯遮蔽",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "新",
+      "dependency": "光区行为",
+      "action": "决定点亮照门或遮住灯引走趋光生物",
+      "feedback": "安全与隐蔽利益不同",
+      "acceptance": "隐藏灯不能隐藏正式警示",
+      "status": "partial",
+      "candidateCommit": "88d2725d795b490c0b635de4f1c49f4da19817e7",
+      "evidence": [
+        "site/lamp-screen.js",
+        "tests/browser_v20_lamp_screen.mjs"
+      ],
+      "remaining": "独立试场主灯与遮灯经双浏览器确认，两个真实原生角色的最终位置、门碰撞、撤出和存档隔离实测；真实设备、真人和主线接入仍未验证。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M085",
+      "category": "营地",
+      "name": "样品借阅",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "图鉴临时资格",
+      "action": "借实验样品验证行为，归还后登记见闻",
+      "feedback": "允许体验但无永久入库",
+      "acceptance": "借阅不能交易或合成",
+      "status": "partial",
+      "candidateCommit": "2bf3fcc52ffd8b0c8785943f04cd605a97b2de6d",
+      "evidence": [
+        "tests/browser_v20_sample_loan.mjs"
+      ],
+      "remaining": "物理原件借还，第二槽实际绿叶治疗或贝壳守势冲击，非本试验点拒绝。不推进正式库存或云档，待真人和整体验收。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M086",
+      "category": "营地",
+      "name": "花粉划分",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "共用资源",
+      "action": "在两份可收获作物间分配有限花粉",
+      "feedback": "收获类型由分配而非抽奖决定",
+      "acceptance": "分配总量守恒",
+      "status": "partial",
+      "candidateCommit": "f33f56ad84978ddc8f478be6c2e28ce35287d015",
+      "evidence": [
+        "tests/v20_pollen_shares.cjs",
+        "tests/browser_v20_pollen_shares.mjs",
+        "v20-pollen-shares-chromium.json",
+        "v20-pollen-shares-webkit.json"
+      ],
+      "remaining": "Chromium/WebKit 各17条验证总额8份、退回一份、95/147步原生花期及实际试场入袋；真人、物理设备与长期放行证据未签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M087",
+      "category": "营地",
+      "name": "处置营地警报",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "区域事件",
+      "action": "让侦察者撤退或继续观察以确认动静",
+      "feedback": "状态给主因、可信度",
+      "acceptance": "未确认为未知，不能伪报敌",
+      "status": "partial",
+      "candidateCommit": "4671d9601177c93360dbcd9661f5d4d9ca863a9f",
+      "evidence": [
+        "tests/v20_camp_warning.cjs",
+        "tests/browser_v20_camp_warning.mjs",
+        "artifacts/qa/v20-camp-warning-chromium.json (27 checks)",
+        "artifacts/qa/v20-camp-warning-webkit.json (27 checks)",
+        "Chromium Counter Tide 28, Shelf 30, legacy drills 117",
+        "npm test"
+      ],
+      "remaining": "双内核实走、目视/遮挡、风/生物、召回未知；真人真机性能、长期运营和整体发布待。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "真实侦察员出站，需看到实际来源84tick才确认：风击标铃与生物在198tick分别鉴明；提前召回70tick仍未知，真实体被墙挡视线则零进度，召回到526tick仍未知并安全退回，不冒充胜利。"
+    },
+    {
+      "id": "M088",
+      "category": "营地",
+      "name": "藏品对展",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "复",
+      "dependency": "图鉴陈列",
+      "action": "把两个行为不同但同品质的标本放一起验证条件",
+      "feedback": "解锁对照简报而不是换皮奖",
+      "acceptance": "相同实例不能占两位",
+      "status": "partial",
+      "candidateCommit": "36d03cdff406b9db0bf47e67e2c131d33f4b4d54",
+      "evidence": [
+        "tests/browser_v20_pair_exhibit.mjs"
+      ],
+      "remaining": "两种带时间窗口的本地展项动作，唯一实例、同阶异性、实地台及回营；待全版和真人。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M089",
+      "category": "营地",
+      "name": "区域信件递送",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "既有跨区纪事与可交接信件",
+      "action": "出发前选择亲递或把密封信交给安全驿站并在下个节点验证转运",
+      "feedback": "两路拥有独立收条和责任链，不是照旧走带信过门",
+      "acceptance": "旧跨区纪事照常；驿站未确认末端签收不能归档",
+      "status": "partial",
+      "candidateCommit": "17714161abc3a506cfb54f4c60fcba8420c77cdc",
+      "evidence": [
+        "tests/v20_courier_route.cjs",
+        "tests/browser_v20_courier_route.mjs",
+        "artifacts/qa/v20-courier-route-chromium.json (18 checks)",
+        "artifacts/qa/v20-courier-route-webkit.json (18 checks)",
+        "both engines old field journal 42 checks total; Chromium local waymarks 39, custom range 20",
+        "npm test"
+      ],
+      "remaining": "真实入口与正常跨图在控制敌人数量的双引擎夹具验证；未做真人完整地图战斗通途、真机、独占长测、发布。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "现行花园→海洋门亲自到圈并触发转图，两路回执分别为签出→实签、签出→交站→验封→实签，验封或走错地图不能先归档。两个实际路径末端3196和3425 tick；不会新增正式库存、奖励或旧任务条件。"
+    },
+    {
+      "id": "M090",
+      "category": "营地",
+      "name": "避难安置",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "场景人口槽",
+      "action": "在容量有限的两个营位安置来者，再整备下一轮",
+      "feedback": "新路线因空位和补给改变",
+      "acceptance": "客满时明确可选其他点",
+      "status": "partial",
+      "candidateCommit": "a1998409cb1db6733be4848341d27e32f6f8e4a2",
+      "evidence": [
+        "site/refuge-shelters.js",
+        "tests/browser_v20_refuge_shelters.mjs",
+        "npm test"
+      ],
+      "remaining": "两营真实容量1/2，三来者唯一安置，错配用真实试场调剂包，北/南取补给实走且拒绝错点；双核各37。真机、真人、完整游戏审核待签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M091",
+      "category": "营地",
+      "name": "工坊公开试次",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "隔离合成",
+      "action": "用本地试用材料检验默认单次、批合和退出",
+      "feedback": "给真实试次回执，不写正式库存",
+      "acceptance": "演练失败不可领取正式产物",
+      "status": "partial",
+      "candidateCommit": "dcf2eaacc283215ff17737400789c1bc1c3219b7",
+      "evidence": [
+        "tests/v20_public_craft.cjs",
+        "tests/browser_v20_public_craft.mjs",
+        "artifacts/qa/v20-public-craft-chromium.json (16 checks)",
+        "artifacts/qa/v20-public-craft-webkit.json (16 checks)",
+        "Chromium encounter receipts 55, old drills 117",
+        "npm test"
+      ],
+      "remaining": "自动对账、失败、撤出隔离均通过；真人、真机、独占长测和发布仍待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "真实单合/批合/全合共六抽四成两败；第一次普通叶片失败实扣两张；取消不扣料、不消耗随机数；样品和产物不带回，退出前后正式角色与本地存档相同。"
+    },
+    {
+      "id": "M092",
+      "category": "回玩",
+      "name": "调速读招",
+      "stage": "一",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "训练隔离",
+      "action": "用半速练节奏再切正常速度过同一招",
+      "feedback": "分开记录练习与正式完成",
+      "acceptance": "慢速不进入正式奖励和计时",
+      "status": "partial",
+      "candidateCommit": "3b18f58e51a832407c1a8d0df2344166a7162d57",
+      "evidence": [
+        "tests/browser_v20_training_tempo.mjs",
+        "artifacts/qa/v20-training-tempo.json (26 checks)"
+      ],
+      "remaining": "1×/0.5×独立步进及同场原速重开已验；仍需真机和实际玩家读招及后续发布检查。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "双训练同配置重开、1×/0.5×时间独立分组、无永久奖励的卡片约束已实现。"
+    },
+    {
+      "id": "M093",
+      "category": "回玩",
+      "name": "目标行动回放",
+      "stage": "一",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "战报事件窗",
+      "action": "从受击前五秒重放只读轨迹，标一个改法并再试",
+      "feedback": "复练证明是否纠正该错误",
+      "acceptance": "日志不足明确未知",
+      "status": "partial",
+      "candidateCommit": "a4c99272057bf361c20614203285ed20ee0427c8",
+      "evidence": [
+        "tests/trial_trajectory.cjs",
+        "tests/browser_v20_trial_trajectory.mjs",
+        "artifacts/qa/v20-trial-trajectory-chromium.json",
+        "artifacts/qa/v20-trial-trajectory-webkit.json"
+      ],
+      "remaining": "相关玩家操作与正反例已齐，实际Linux Chromium/WebKit 验证；仍需物理设备、真人可理解性及完整版本长稳签核。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M094",
+      "category": "回玩",
+      "name": "每周约束擂台",
+      "stage": "五",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "共享种子",
+      "action": "选择护盾上限或活动空间约束继续同擂台",
+      "feedback": "条款改变行动而非奖励倍率",
+      "acceptance": "发布固定输入验两条款",
+      "status": "partial",
+      "candidateCommit": "8e3360bc4da162bb9742bcd1546d31852d105815",
+      "evidence": [
+        "tests/v20_weekly_limits.cjs",
+        "tests/browser_v20_weekly_limits.mjs",
+        "v20-weekly-limits-chromium.json",
+        "v20-weekly-limits-webkit.json"
+      ],
+      "remaining": "双引擎各21项；同周同档借瓣同种子实测两约束，原生刷新8/12/16、原生受击路径在夹具注入输出后可完成，非真人胜局；窄圈真实触边、同周单盾冷却后仍拒、两分支可走到撤离灯。物理设备、真人与发布待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M095",
+      "category": "回玩",
+      "name": "观察无战通关",
+      "stage": "二",
+      "priority": "P1",
+      "implementation": "复",
+      "dependency": "中立评价",
+      "action": "全程不造成实伤，用观察并撤离完成",
+      "feedback": "战术判定读真实伤害事件",
+      "acceptance": "无效空挥不算违规",
+      "status": "partial",
+      "candidateCommit": "3e63f995ebc06a667b144430f9e7f8ae76a9288c",
+      "evidence": [
+        "tests/v20_neutral_survey.cjs",
+        "tests/browser_v20_neutral_survey.mjs",
+        "artifacts/qa/v20-neutral-survey-chromium.json (15 checks)",
+        "artifacts/qa/v20-neutral-survey-webkit.json (15 checks)",
+        "Chromium public craft 16, gearless scout 19, old drills 117",
+        "npm test"
+      ],
+      "remaining": "三条实际浏览器行动路径与主线无改已过，真人、真机、独占长测与发布待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "两处通视观察各累积45 tick，真正走到西北出口。实测空风暴无实伤仍过关；另一次正式法术击中瓢虫、真实扣185.75，退出只记止损；无样本撤出不算完成。"
+    },
+    {
+      "id": "M096",
+      "category": "回玩",
+      "name": "双路线签证",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "复",
+      "dependency": "路签集合",
+      "action": "同一会话分别走观察和守势，亲自完成两张",
+      "feedback": "两回执各自可查看",
+      "acceptance": "重复一支不能替代另一支",
+      "status": "partial",
+      "candidateCommit": "5fafbeb8e6651cd8c7a42c05a2be4d1a5df4dae6",
+      "evidence": [
+        "site/field-journal.js",
+        "tests/v20_dual_visa.cjs",
+        "tests/browser_v20_dual_visa.mjs",
+        "v20-dual-visa-chromium.json",
+        "v20-dual-visa-webkit.json"
+      ],
+      "remaining": "双引擎各39项，试点夹具定位后是真守势/跨图/新移动，正反顺序与重复同支、取消、无拓印、单纯到达区别；正常进图20 XP保持，签发时无额外经验。真人、真机和发布门禁待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M097",
+      "category": "回玩",
+      "name": "自订靶场",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "场景参数",
+      "action": "手动定位三个靶、选顺序与冷却限制并练习",
+      "feedback": "能导出自订局规则不带存档",
+      "acceptance": "非法位置拒绝而非崩溃",
+      "status": "partial",
+      "candidateCommit": "f0aedeb4a5103d61ee8b68150b1c129f8c417c4b",
+      "evidence": [
+        "tests/v20_custom_range.cjs",
+        "tests/browser_v20_custom_range.mjs",
+        "artifacts/qa/v20-custom-range-chromium.json (20 checks)",
+        "artifacts/qa/v20-custom-range-webkit.json (20 checks)",
+        "Chromium training shelf 33, salvage 16, old drills 117",
+        "npm test"
+      ],
+      "remaining": "自订靶场已通过双引擎和旧训练；真人、真机、独占长测和发布仍待。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "真实布靶超界与重叠拒绝，撤销后可重摆，顺序/间隔锁定保留；双引擎反序实扣40.3363、64.4290、40.7448，落在1427/1579/1729步，拒绝错误顺序且不扣目标血；精确间隔门限另有单测。"
+    },
+    {
+      "id": "M098",
+      "category": "回玩",
+      "name": "限时资源救援",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "临时物资任务",
+      "action": "在将过期的多个袋中选回收优先序",
+      "feedback": "保住的资源和漏失同时记录",
+      "acceptance": "暂停不推进游戏内失效",
+      "status": "partial",
+      "candidateCommit": "d11502fab5ed81c6cd50ec6f605f3272fcf3e6e0",
+      "evidence": [
+        "tests/v20_timed_salvage.cjs",
+        "tests/browser_v20_timed_salvage.mjs",
+        "artifacts/qa/v20-timed-salvage-chromium.json (16 checks)",
+        "artifacts/qa/v20-timed-salvage-webkit.json (16 checks)",
+        "training shelf 33 checks on each engine; Chromium neutral survey 15 and old drills 117",
+        "npm test"
+      ],
+      "remaining": "双引擎期限、暂停、搬运与回退通过；物理设备、真人和独占长测、发布仍待。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "分别在第85和198模拟步归还两袋，共7分；未取的信号灯在475步准确到期。对照拿着的急救露在174步准确过期，零分撤回。打开暂停并尝试推进450步，局内时间及账本完全不变；无主线奖励。"
+    },
+    {
+      "id": "M099",
+      "category": "回玩",
+      "name": "尾路逆巡",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "复",
+      "dependency": "现有门连接",
+      "action": "先到对岸再绕未知安全路径返起点",
+      "feedback": "按真实回程方向入章",
+      "acceptance": "不能开正门作弊补签",
+      "status": "partial",
+      "candidateCommit": "add0ec2fa900861f5469f0cbd6a8bdad4e62630a",
+      "evidence": [
+        "site/tail-patrol.js",
+        "tests/browser_v20_tail_patrol.mjs",
+        "npm test"
+      ],
+      "remaining": "双核心三视口各40：两种侧门夹具真实走向，正门回程不准、错误侧标不解锁、两实穿门与返营回执。真机真人全审待做。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M100",
+      "category": "回玩",
+      "name": "最少动作解法",
+      "stage": "四",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "动作预算",
+      "action": "有限次闪避和拉绳下寻找机关的最短动作序列",
+      "feedback": "动作使用情况和步数分别显示",
+      "acceptance": "拒绝动作不扣预算",
+      "status": "partial",
+      "candidateCommit": "f8bff78087253c47d954059a111bd15a874edf0d",
+      "evidence": [
+        "tests/v20_action_budget.cjs",
+        "tests/browser_v20_action_budget.mjs",
+        "v20-action-budget-chromium.json",
+        "v20-action-budget-webkit.json"
+      ],
+      "remaining": "双内核各18项核到键盘与触摸原生闪避、走过去无效、被拒不扣和实际2步/3步/0步止损；真人、物理设备与长期发布门禁待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M101",
+      "category": "回玩",
+      "name": "图鉴寻踪挑战",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "复",
+      "dependency": "行为过滤",
+      "action": "给定两条行为线索，去不同场景观察并确认对象",
+      "feedback": "错误观察提供可重试证据",
+      "acceptance": "靠名称搜索不能直接领奖",
+      "status": "partial",
+      "candidateCommit": "6c7b63f445c83ca46ce3695e1050a5879bbd874e",
+      "evidence": [
+        "tests/browser_v20_atlas_hunt.mjs",
+        "tests/browser_field_journal.mjs"
+      ],
+      "remaining": "两张原生图与旧门；按照真实小怪位置、视线和多帧行为核对，静止同名不入账，不发资源。待真人和整体验收。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M102",
+      "category": "回玩",
+      "name": "残局选项训练",
+      "stage": "三",
+      "priority": "P2",
+      "implementation": "复",
+      "dependency": "可控训练开局",
+      "action": "从固定濒死或被围情境选守势、换装、撤离",
+      "feedback": "危险结果用实况事件解释",
+      "acceptance": "不得还原到同一原地挨旧输入",
+      "status": "partial",
+      "candidateCommit": "bc2102dda7c313e86c61d3c21bdc0133d38a30ad",
+      "evidence": [
+        "site/endgame-choice.js",
+        "tests/browser_v20_endgame_choice.mjs"
+      ],
+      "remaining": "低生命、真实脉冲和连续守势、原生换装/装填、直撤均已有独立浏览器回执；真机、真人、正式环境未验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M103",
+      "category": "回玩",
+      "name": "守卫行动编辑",
+      "stage": "五",
+      "priority": "P2",
+      "implementation": "新",
+      "dependency": "隔离脚本白名单",
+      "action": "选三种现有合法招式排成练习卡，反复试打法",
+      "feedback": "分享仅是规则参数，不执行任意代码",
+      "acceptance": "非法组合回退到安全默认",
+      "status": "partial",
+      "candidateCommit": "8eb3bca5638d90961a61bf166b3a6062d7b73f88",
+      "evidence": [
+        "tests/browser_v20_guard_deck.mjs"
+      ],
+      "remaining": "三种既有合法招式使用真实发弹与冲刺状态，非法组合用固定安全序列，两次实战复跑并冻结；待真机/真人及整版签核。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "M104",
+      "category": "回玩",
+      "name": "远征记事编册",
+      "stage": "五",
+      "priority": "P2",
+      "implementation": "复",
+      "dependency": "已有履历",
+      "action": "用实到、实领、实观察的回执拼形成个人编册主题",
+      "feedback": "同素材替代关系可见",
+      "acceptance": "跨旧档读回不凭空生成",
+      "status": "partial",
+      "candidateCommit": "26e1f884ff2c079d57ab471a7e05be2ca21961e9",
+      "evidence": [
+        "site/field-booklet.js",
+        "site/field-booklet-ui.js",
+        "tests/browser_field_journal.mjs",
+        "tests/v20_field_booklet.cjs"
+      ],
+      "remaining": "正经主线走门并真实观察，两浏览器下载及内容校验；缺真实领取禁止伪造，正向领取来源在纯模型已核对，真人、真机、整版门禁待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    }
+  ],
+  "ui": [
+    {
+      "id": "bag",
+      "status": "partial",
+      "candidateCommit": "99b04408b3afaa8cf60ff07569ac5fe1ff9c98af",
+      "evidence": [
+        "site/bag-window.js",
+        "site/bag-window.css",
+        "tests/browser_v20_bag_window.mjs",
+        "tests/browser_v517.mjs"
+      ],
+      "remaining": "真实六十组的分页 24/24/12、键盘搜索、数量守恒、五视口旧拖拽138断言。真机、真人与整版性能未验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "workshop",
+      "status": "partial",
+      "candidateCommit": "9ada67487b898cc9b3cca53284ef01ff0d12fe6c",
+      "evidence": [
+        "site/build-desk.css",
+        "tests/browser_v20_build_desk.mjs",
+        "npm test"
+      ],
+      "remaining": "Chrome/WebKit 模拟三视口各24项，实际库存、槽位、备用构筑、拒绝陈旧方案、确认与取消，本机存档及技能入口；物理机、真玩家和完整UI独立审查未签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "craft",
+      "status": "partial",
+      "candidateCommit": "93dd1d2c14487c9c502b5dd4e83c28a9783152c8",
+      "evidence": [
+        "tests/browser_v20_map_craft.mjs",
+        "tests/browser_journey.mjs",
+        "tests/browser_save_craft.mjs",
+        "tests/browser_v20_panel_atlas.mjs"
+      ],
+      "remaining": "真实设备、真人、独立整版审核和发布未签，不把浏览器模拟视作物理验收。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "已有功能重构；以冻结 C134 重跑对应专项 48/48 每内核和全图面板 56/56 每内核；C139 整套 npm test。"
+    },
+    {
+      "id": "skills",
+      "status": "partial",
+      "candidateCommit": "cf77cab13fac9a9ae1ce4a91fe0f81855f63e0ef",
+      "evidence": [
+        "site/skill-ui.css",
+        "tests/browser_v20_skills_atlas.mjs",
+        "tests/browser_v20_skill_settings.mjs",
+        "npm test"
+      ],
+      "remaining": "改为真实就绪筛选、拒绝权限优先、可回看当前/备用套装，不改变人物时间、装备或正式保存；双核心三设备视口各24，旧技能/设置各33；真机、真人、独立全版审查待签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "talents",
+      "status": "partial",
+      "candidateCommit": "2d2c5306ca97abb781e1c8ac6eeec484f8d65cca",
+      "evidence": [
+        "site/growth-panel.js",
+        "site/growth-panel.css",
+        "tests/browser_v20_growth_panel.mjs",
+        "artifacts/qa/v20-growth-panel-chromium.json (36 checks)",
+        "artifacts/qa/v20-growth-panel-webkit.json (36 checks)",
+        "Tests: v20_panel_atlas + v20_skill_settings",
+        "desktop + phone actual screenshots",
+        "npm test",
+        "tests/browser_v20_frontier_growth.mjs"
+      ],
+      "remaining": "正式账号真实条件、物理设备、真人与独立整版本未签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "专精与传统天赋的入口共享、显示实际下一档，真实事务独立；双内核27，旧天赋36。"
+    },
+    {
+      "id": "stats",
+      "status": "partial",
+      "candidateCommit": "a394ccf9b9cdb4148db99593c5c76de04ea24742",
+      "evidence": [
+        "site/stats-desk.js",
+        "site/stats-desk.css",
+        "tests/browser_v20_stats_desk.mjs",
+        "v20-stats-desk-chromium.json",
+        "v20-stats-desk-webkit.json"
+      ],
+      "remaining": "双内核各21项：当前持续移速、护甲、实时耐久伤害、剩余装填和打开对应装备槽，按当前实际运行取数。真机、真人和整版审核待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "fieldJournal",
+      "status": "partial",
+      "candidateCommit": "2d2c5306ca97abb781e1c8ac6eeec484f8d65cca",
+      "evidence": [
+        "site/panel-atlas.js",
+        "tests/browser_v20_panel_atlas.mjs",
+        "site/courier-route.js",
+        "tests/browser_v20_courier_route.mjs",
+        "tests/browser_field_journal.mjs (mobile first-screen receipt protected)",
+        "site/landmark-echo.js",
+        "tests/browser_v20_landmark_echo.mjs",
+        "tests/browser_v20_field_index.mjs"
+      ],
+      "remaining": "正式账号真实条件、物理设备、真人与独立整版本未签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "实际回执、调查、行动入口键盘直达及原生首屏；双内核18，旧手帖42。"
+    },
+    {
+      "id": "quests",
+      "status": "partial",
+      "candidateCommit": "16eae8bcd40efdfe68119ea5fc993584e5b4c220",
+      "evidence": [
+        "tests/browser_v20_quest_atlas.mjs",
+        "artifacts/qa/v20-quest-atlas-chromium.json (15 checks)",
+        "artifacts/qa/v20-quest-atlas-webkit.json (15 checks)",
+        "tests/browser_journey.mjs (16 regression assertions)",
+        "npm test",
+        "tests/browser_v20_panel_atlas.mjs"
+      ],
+      "remaining": "真实设备、真人、独立整版审核和发布未签，不把浏览器模拟视作物理验收。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "已有功能重构；以冻结 C134 重跑对应专项 15/15 每内核和全图面板 56/56 每内核；C139 整套 npm test。"
+    },
+    {
+      "id": "chronicle",
+      "status": "partial",
+      "candidateCommit": "2a32f508cb5df943bd26c61c2b2bea18b4525225",
+      "evidence": [
+        "tests/browser_v20_chronicle_atlas.mjs",
+        "artifacts/qa/v20-chronicle-atlas-chromium.json (21 checks)",
+        "artifacts/qa/v20-chronicle-atlas-webkit.json (21 checks)",
+        "tests/browser_chronicle.mjs (8 incumbent flows)",
+        "npm test",
+        "tests/browser_v20_panel_atlas.mjs"
+      ],
+      "remaining": "真实设备、真人、独立整版审核和发布未签，不把浏览器模拟视作物理验收。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "已有功能重构；以冻结 C134 重跑对应专项 21/21 每内核和全图面板 56/56 每内核；C139 整套 npm test。"
+    },
+    {
+      "id": "map",
+      "status": "partial",
+      "candidateCommit": "93dd1d2c14487c9c502b5dd4e83c28a9783152c8",
+      "evidence": [
+        "tests/browser_v20_map_craft.mjs",
+        "tests/browser_journey.mjs",
+        "tests/browser_save_craft.mjs",
+        "tests/browser_v20_panel_atlas.mjs"
+      ],
+      "remaining": "真实设备、真人、独立整版审核和发布未签，不把浏览器模拟视作物理验收。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "已有功能重构；以冻结 C134 重跑对应专项 48/48 每内核和全图面板 56/56 每内核；C139 整套 npm test。"
+    },
+    {
+      "id": "expedition",
+      "status": "partial",
+      "candidateCommit": "4e501bee7a7a43f778f12cd464c81c58fdb7d076",
+      "evidence": [
+        "site/expedition-desk.js",
+        "site/expedition-desk.css",
+        "tests/browser_v20_expedition_desk.mjs",
+        "tests/browser_frontier.mjs"
+      ],
+      "remaining": "双浏览器各24条，实际守卫门槛、首跳只导航、保存零增量、最少46 CSS像素、原边境规则均回归；真人真机、长帧与正式发布前综合验收未签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "codex",
+      "status": "partial",
+      "candidateCommit": "7f4467a1ce84fb33839342583807702cec86ea44",
+      "evidence": [
+        "site/codex-desk.js",
+        "site/codex-desk.css",
+        "tests/browser_v20_codex_desk.mjs",
+        "tests/browser_v512.py",
+        "v20-codex-desk-chromium.json",
+        "v20-codex-desk-webkit.json"
+      ],
+      "remaining": "双引擎三视口各33条，含真实靠近42级、筛掉未发现、44像素触控、保存失败零变化；历史实验云夹具179/179，非真人、物理设备与全量发布审核。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "probability",
+      "status": "partial",
+      "candidateCommit": "85be3cef0e417581f097e5b668284e22c4009bec",
+      "evidence": [
+        "site/probability-desk.js",
+        "site/probability-desk.css",
+        "tests/browser_v20_probability_desk.mjs"
+      ],
+      "remaining": "双浏览器每端20及原数值专项每端21已过；真人初见理解、真机、长时性能与整版上线前验收仍未签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "settings",
+      "status": "partial",
+      "candidateCommit": "2fcc82d1ca3f6134fa40c5bdf868331ffaa4d599",
+      "evidence": [
+        "tests/browser_v20_skill_settings.mjs",
+        "tests/browser_v20_panel_atlas.mjs",
+        "tests/browser_field_journal.mjs",
+        "tests/browser_input_continuity.mjs"
+      ],
+      "remaining": "真实设备、真人、独立整版审核和发布未签，不把浏览器模拟视作物理验收。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "已有功能重构；以冻结 C134 重跑对应专项 33/33 每内核和全图面板 56/56 每内核；C139 整套 npm test。"
+    },
+    {
+      "id": "help",
+      "status": "partial",
+      "candidateCommit": "a2d4ebe6185396cb539439edde46c7b2bd59e4ba",
+      "evidence": [
+        "site/field-guide.js",
+        "site/field-guide.css",
+        "tests/browser_v20_field_guide.mjs",
+        "artifacts/qa/v20-field-guide-chromium.json (48 checks)",
+        "artifacts/qa/v20-field-guide-webkit.json (48 checks)",
+        "portrait and landscape browser screenshots",
+        "old panel atlas 56 and training shelf 30",
+        "manual compatibility and npm test"
+      ],
+      "remaining": "22面板之一：帮助内页和真直达通过4个视口2内核；真实手机设备、独立真人和发布待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "桌面更多/手机暂停真实进入；六类别与多词查询及空状态、现行槽位规则、版本化双手册、真实合成/设置/带关键词训练目录。仅查看不替开局、不消耗和不写档。解决老控件只有41.97px，四宽统一不低于44px。"
+    },
+    {
+      "id": "legacyMigration",
+      "status": "partial",
+      "candidateCommit": "b50fb77fbc2e938c247dc096cf7404c7cf8f60aa",
+      "evidence": [
+        "site/legacy-desk.css",
+        "tests/browser_v20_legacy_desk.mjs",
+        "npm test（退役 API 410 等测试）"
+      ],
+      "remaining": "桌面、竖屏、窄横屏验证真实旧本机备份下载、拒绝、取消、恢复、回退及零云写；旧云角色界面只读路径需正式验收端核对，真机、整版审核未签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "pause",
+      "status": "partial",
+      "candidateCommit": "2fcc82d1ca3f6134fa40c5bdf868331ffaa4d599",
+      "evidence": [
+        "tests/browser_v20_skill_settings.mjs",
+        "tests/browser_v20_panel_atlas.mjs",
+        "tests/browser_field_journal.mjs",
+        "tests/browser_input_continuity.mjs"
+      ],
+      "remaining": "真实设备、真人、独立整版审核和发布未签，不把浏览器模拟视作物理验收。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "已有功能重构；以冻结 C134 重跑对应专项 33/33 每内核和全图面板 56/56 每内核；C139 整套 npm test。"
+    },
+    {
+      "id": "trialResult",
+      "status": "partial",
+      "candidateCommit": "5bd5fb9cb3c752e1f31cce42e3c31bd209feefd3",
+      "evidence": [
+        "site/training-desk.js",
+        "site/training-desk.css",
+        "tests/browser_v20_training_desk.mjs",
+        "v20-training-desk-chromium.json",
+        "v20-training-desk-webkit.json"
+      ],
+      "remaining": "双浏览器三种视口各24条已通过；真人首次阅读、物理设备与长期发布门禁待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "trials",
+      "status": "partial",
+      "candidateCommit": "895b50a1abcf86bfc0609994bb2acafc0fbc4e03",
+      "evidence": [
+        "site/training-shelf.js",
+        "site/training-shelf.css",
+        "tests/browser_v20_shelf_paging.mjs",
+        "tests/browser_v20_training_loader.mjs",
+        "v20-shelf-paging-chromium.json",
+        "v20-shelf-paging-webkit.json"
+      ],
+      "remaining": "双浏览器各24项对原生启练、八组分页、同角色保持筛选和共用参数、新角色归零；老筛选33、延迟加载12、结果桌24、周规则21与旧演练117均通过。真人、真机和版级门禁待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "17项真实训练入口分类/关键词即时查找，保留同一DOM参数与实际开局；检索时可折共用参数。修复独立验证的WebKit 568×320 归途表单 28px 横溢。"
+    },
+    {
+      "id": "trialHistory",
+      "status": "partial",
+      "candidateCommit": "5bd5fb9cb3c752e1f31cce42e3c31bd209feefd3",
+      "evidence": [
+        "site/training-desk.js",
+        "site/training-desk.css",
+        "tests/browser_v20_training_desk.mjs",
+        "v20-training-desk-chromium.json",
+        "v20-training-desk-webkit.json"
+      ],
+      "remaining": "双浏览器三种视口各24条已通过；真人首次阅读、物理设备与长期发布门禁待验。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "pollenRoute",
+      "status": "partial",
+      "candidateCommit": "430f95601e6034b070efac0b40fe7392ff3ee7c5",
+      "evidence": [
+        "site/route-desk.css",
+        "tests/browser_v20_main_sand_flags.mjs",
+        "tests/browser_route_challenges.mjs"
+      ],
+      "remaining": "原生花园/沙漠路线保留；当前位置、真实风带与关键动作在双内核三视口各21检查。真机、真人与整版验收未签。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "party",
+      "status": "partial",
+      "candidateCommit": "17b2318d2c0011d09be75f505e5ee8b0aec8908f",
+      "evidence": [
+        "tests/browser_v20_party_panel.mjs",
+        "tests/realtime_v57.cjs",
+        "tests/browser_v20_relay_beacons.mjs"
+      ],
+      "remaining": "面板真实重构并开放游客查看、明确当前认证限制、连接确认/断线状态、同伴列表、无外网的独立训练；正式新账号不共享联机战斗，非真主播房间验收。",
+      "developmentStatus": "complete",
+      "reviewStatus": "partial"
+    },
+    {
+      "id": "gate",
+      "status": "partial",
+      "candidateCommit": "081b46f7d1e6f0bc641e2747e0f03adff20fd233",
+      "evidence": [
+        "site/entry-atlas.css",
+        "tests/browser_v20_entry_atlas.mjs (27 each Chromium/WebKit)",
+        "tests/browser_cloud_conflict.mjs (9 each Chromium/WebKit)"
+      ],
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "remaining": "真实桌面、窄竖、窄横模拟尺寸完成；非模拟真机、读屏真人和实际正式账号不在当前候选复核。"
+    },
+    {
+      "id": "cfCloudChoice",
+      "status": "partial",
+      "candidateCommit": "2d2c5306ca97abb781e1c8ac6eeec484f8d65cca",
+      "evidence": [
+        "site/entry-atlas.css",
+        "tests/browser_v20_entry_atlas.mjs (27 each Chromium/WebKit)",
+        "tests/browser_cloud_conflict.mjs (9 each Chromium/WebKit)",
+        "tests/browser_v20_cloud_compare.mjs"
+      ],
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "remaining": "正式账号真实条件、物理设备、真人与独立整版本未签。",
+      "developmentBasis": "59/106 比较可暂缓再开，原子读写与持久备份不变；9/9每内核。"
+    },
+    {
+      "id": "cfPendingControls",
+      "status": "partial",
+      "candidateCommit": "2d2c5306ca97abb781e1c8ac6eeec484f8d65cca",
+      "evidence": [
+        "site/entry-atlas.css",
+        "tests/browser_v20_entry_atlas.mjs (27 each Chromium/WebKit)",
+        "tests/browser_cloud_conflict.mjs (9 each Chromium/WebKit)",
+        "tests/browser_v20_cloud_compare.mjs"
+      ],
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "remaining": "正式账号真实条件、物理设备、真人与独立整版本未签。",
+      "developmentBasis": "入口单列待同步与导出反馈，原修订/失败/跨角色拒绝；9/9每内核。"
+    },
+    {
+      "id": "resetForm",
+      "status": "partial",
+      "candidateCommit": "2d2c5306ca97abb781e1c8ac6eeec484f8d65cca",
+      "evidence": [
+        "site/entry-atlas.css",
+        "tests/browser_v20_entry_atlas.mjs (27 each Chromium/WebKit)",
+        "tests/browser_cloud_conflict.mjs (9 each Chromium/WebKit)",
+        "tests/browser_v20_entry_recovery.mjs"
+      ],
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "remaining": "正式账号真实条件、物理设备、真人与独立整版本未签。",
+      "developmentBasis": "恢复输入、错误、等待、重复提交闸门、返回焦点与旧邮箱入口分清；48/48每内核，拒绝路径用隔离端点。"
+    },
+    {
+      "id": "welcomeDialog",
+      "status": "partial",
+      "candidateCommit": "081b46f7d1e6f0bc641e2747e0f03adff20fd233",
+      "evidence": [
+        "site/entry-atlas.css",
+        "tests/browser_v20_entry_atlas.mjs (27 each Chromium/WebKit)",
+        "tests/browser_cloud_conflict.mjs (9 each Chromium/WebKit)"
+      ],
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "remaining": "真实桌面、窄竖、窄横模拟尺寸完成；非模拟真机、读屏真人和实际正式账号不在当前候选复核。"
+    },
+    {
+      "id": "confirmDialog",
+      "status": "partial",
+      "candidateCommit": "081b46f7d1e6f0bc641e2747e0f03adff20fd233",
+      "evidence": [
+        "site/entry-atlas.css",
+        "tests/browser_v20_entry_atlas.mjs (27 each Chromium/WebKit)",
+        "tests/browser_cloud_conflict.mjs (9 each Chromium/WebKit)"
+      ],
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "remaining": "真实桌面、窄竖、窄横模拟尺寸完成；非模拟真机、读屏真人和实际正式账号不在当前候选复核。"
+    },
+    {
+      "id": "death",
+      "status": "partial",
+      "candidateCommit": "6740cea84e69ee3612c6838c50dbadd56df4fac4",
+      "evidence": [
+        "site/fallen-panel.js",
+        "site/fallen-panel.css",
+        "tests/browser_v20_fallen_panel.mjs",
+        "artifacts/qa/v20-fallen-chromium.json (48 checks)",
+        "artifacts/qa/v20-fallen-webkit.json (48 checks)",
+        "short/portrait overview screenshots per engine",
+        "old action bounds 9, V5.19 93, journey 16, encounter receipts 55",
+        "npm test"
+      ],
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "remaining": "真实全屏主线凋零内页重构，在两内核4视口已过。真机触控、读屏设备、玩家研究、独占长测和发布未验。训练结果单走 trialResult。",
+      "developmentBasis": "主线实际致命实扣，显示安全落点、前8秒和无出处 fallback；冻结、截旧 Escape/重复输入、遮住旧HUD，短横屏滚动并固定44px回场；恢复原区全血、原物品装备、焦点回画布，二次 click 不能复生。"
+    },
+    {
+      "id": "HUD",
+      "status": "partial",
+      "candidateCommit": "17b2318d2c0011d09be75f505e5ee8b0aec8908f",
+      "evidence": [
+        "tests/browser_v20_vitality_hud.mjs",
+        "tests/browser_v20_hud_diff.mjs"
+      ],
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "developmentBasis": "HUD值不变时不重复写文字/槽可读标签、替换最近目标与任务DOM；实际变化仍在第一次同步更新。固定80次重复时指定区域MutationObserver各720→0。",
+      "remaining": "五视口低生命、真实守势、ARIA 更新及连续60次无重复写；长时软件性能和实机真人仍未签。"
+    },
+    {
+      "id": "loading-offline-empty",
+      "status": "partial",
+      "candidateCommit": "2d2c5306ca97abb781e1c8ac6eeec484f8d65cca",
+      "evidence": [
+        "site/entry-atlas.css",
+        "tests/browser_v20_entry_atlas.mjs (27 each Chromium/WebKit)",
+        "tests/browser_cloud_conflict.mjs (9 each Chromium/WebKit)",
+        "tests/browser_v20_entry_recovery.mjs"
+      ],
+      "developmentStatus": "complete",
+      "reviewStatus": "partial",
+      "remaining": "正式账号真实条件、物理设备、真人与独立整版本未签。",
+      "developmentBasis": "原生入口加载、离线回退、游客和恢复重新尝试被分别测到；48/48每内核。"
+    }
+  ],
+  "tracks": [
+    [
+      "原创重建角色／生态",
+      "partial"
+    ],
+    [
+      "13 区材质、地标及回退",
+      "partial"
+    ],
+    [
+      "命中和场面反馈",
+      "partial"
+    ],
+    [
+      "网页手机性能",
+      "partial"
+    ],
+    [
+      "旧档/经济不变",
+      "partial"
+    ],
+    [
+      "真机与真人",
+      "planned"
+    ],
+    [
+      "发布候选与演练回退",
+      "planned"
+    ]
+  ],
+  "planSHA256": "4cb04e7c337e30ce6472eeb67adb41b97025874f96e8f4358c2277128822d63c",
+  "visualMilestone": {
+    "commit": "4e64675db8f61edf705d0447813af999960e571c",
+    "validated": "2 original tide-lab creature silhouettes, warning/landing marker, responsive label, saved early exit, local browser narrow screens",
+    "attribution": "Original inline vector modelling in site/trials.js. No third-party art. Not global remodelling.",
+    "screens": [
+      "v16-tide-crab-568x320.png",
+      "v16-tide-jelly-568x320.png",
+      "v16-tide-retreat-568x320.png"
+    ]
+  },
+  "workshopMilestone": {
+    "commit": "3f2c73184855fe79d07cbe32a8f354aeeb3ab3e9",
+    "candidateOnly": true,
+    "test": "26 browser checks, isolated Chromium and real movement",
+    "cases": {
+      "rope": "纤维3／芦苇1、宽渡、干岸潮痕",
+      "raft": "纤维1／芦苇3、沉定1.25秒、窄渡、原湿水样"
+    },
+    "closure": "引水相反、东岸实锁、实查、实返再结账"
+  },
+  "sandRidgeMilestone": {
+    "commit": "8d81badede84059787ad1cc3b71a10cd56fb6890",
+    "candidateOnly": true,
+    "test": "17 automated software browser checks; real local movement",
+    "functionality": "two actual wind flags, visible direction, prewarning/gust/rest, timed gorge vs always-passable ridge cut, actual return receipt",
+    "officialSandveilUnchanged": true
+  },
+  "interfaceArtMilestone": {
+    "candidateCommit": "f9cd1f2501729f7c42b25bee2311542134b9eb90",
+    "checks": {
+      "panelBrowser": 53,
+      "fieldBrowser": 20,
+      "legacyTrialBrowser": 117,
+      "npm": "pass"
+    },
+    "materials": [
+      "garden",
+      "ocean",
+      "desert"
+    ],
+    "actualPanelsRedesigned": [
+      "pause",
+      "trialResult"
+    ],
+    "sharedPanelShells": 22,
+    "projections": [
+      "classic",
+      "depth"
+    ],
+    "oldReplay": {
+      "base": "4ee28c38e06ff19f42018876d2bfac51b18e4a9d",
+      "candidate": "4db6c7c133734a0bd7192979e984834a4d056e75",
+      "runs": 684,
+      "events": 105465,
+      "sha256": "2d7aef6bf3ea09e83d545c23d816f6c6b810fe5b43de7a6991ac319e3f72df75",
+      "seats": [
+        101,
+        202,
+        303,
+        404,
+        505,
+        606
+      ],
+      "results_equal": true,
+      "panels_equal": true
+    },
+    "remaining": "独立候选；其余场景、面板内部与设备长测未验收。旧回放冻结于检查点04，不声称在05上重新运行。"
+  },
+  "loanMilestone": {
+    "candidateCommit": "e4feda17c926a456b0a95fa5a4bb52c0e473a970",
+    "checks": {
+      "borrowBrowser": 60,
+      "tideBrowser": 53,
+      "legacyTrialBrowser": 117,
+      "npm": "pass"
+    },
+    "levels": [
+      1,
+      30
+    ],
+    "seed": 520,
+    "remaining": "隔离候选、未上线；非真机、非真实账号、非构筑胜率样本。"
+  },
+  "shoalMilestone": {
+    "candidateCommit": "93f61425486b0831444e17e4d48d19b75f57ff25",
+    "checks": {
+      "shoalBrowser": 22,
+      "sandBrowser": 17,
+      "workshopBrowser": 26,
+      "borrowBrowser": 60,
+      "npm": "pass"
+    },
+    "seed": 620,
+    "remaining": "隔离候选、未上线；桌面实际 Web Audio 参数、手机静音可过都是浏览器证据，不是物理设备采样。"
+  },
+  "tempoRetreatMilestone": {
+    "candidateCommit": "3b18f58e51a832407c1a8d0df2344166a7162d57",
+    "checks": {
+      "tempoBrowser": 26,
+      "ticketBrowser": 16,
+      "tideBrowser": 53,
+      "panelBrowser": 53,
+      "legacyTrialBrowser": 117,
+      "npm": "pass"
+    },
+    "remaining": "隔离早期候选，不代表实际真机、真人或正式远征已验。"
+  },
+  "stageGates": {
+    "development": "104 项逐项达到完整玩法卡验收语义，22 个路由加 9 个壳层逐项达到功能规格；候选产品资产、模型、贴图、音效和玩法留档。",
+    "independentReview": "准确候选提交上的跨浏览器、真机/真人、独占长时性能与旧档/经济审计，全部过门才可标 accepted；没有证据视为未完成。"
+  },
+  "orderMilestone": {
+    "candidateCommit": "53cdacaec6038d7d5847278fbba2be38839286bf",
+    "checks": {
+      "orderBrowser": 14,
+      "frontierBrowser": 21,
+      "legacyTrialBrowser": 117,
+      "npm": "pass"
+    },
+    "remaining": "本轮定序终局用浏览器 fixture 控制伤害和接近位置；实际规则、首领状态真实，不是无干预玩家通关。"
+  },
+  "mapCraftMilestone": {
+    "candidateCommit": "93dd1d2c14487c9c502b5dd4e83c28a9783152c8",
+    "checks": {
+      "newBrowser": 48,
+      "journeyBrowser": 16,
+      "craftBrowser": 140,
+      "npm": "pass"
+    },
+    "actualPanelsRedesigned": [
+      "map",
+      "craft"
+    ],
+    "remaining": "隔离候选，现布局和反馈不改变已有概率/存档；真机独立审查后才可标 accepted。"
+  },
+  "terrainMilestone": {
+    "candidateCommit": "d9341bfabbb2611a2f2f12f09d0c69e4a1e421ec",
+    "checks": {
+      "terrainBrowser": 70,
+      "npm": "pass",
+      "canvasShortDiagnostic": {
+        "jungle": {
+          "base": {
+            "p95": 3.3,
+            "p99": 3.7
+          },
+          "candidate": {
+            "p95": 3.4,
+            "p99": 8.3
+          }
+        },
+        "reef": {
+          "base": {
+            "p95": 5.9,
+            "p99": 6.8
+          },
+          "candidate": {
+            "p95": 5.4,
+            "p99": 6.6
+          }
+        }
+      }
+    },
+    "areas": 13,
+    "retainedCanvasTextureLimit": 12,
+    "maxNominalDecodedCanvasBytes": 786432,
+    "regions": [
+      "garden",
+      "ocean",
+      "desert",
+      "jungle",
+      "hel",
+      "ant",
+      "sewer",
+      "factory",
+      "canopy",
+      "blacktide",
+      "eclipse",
+      "aurora",
+      "reef"
+    ],
+    "remaining": "覆盖地形障碍层，不含全地图贴图/生物资源。Canvas诊断不是帧时放行，丛林 P99 波动需后续独占定位；物理设备与真人未签。"
+  },
+  "skillsSettingsMilestone": {
+    "candidateCommit": "2fcc82d1ca3f6134fa40c5bdf868331ffaa4d599",
+    "checks": {
+      "skillSettingsChromium": 33,
+      "skillSettingsWebKit": 33,
+      "pauseAtlasChromium": 56,
+      "inputChromium": 46,
+      "oldFieldChromium": 22,
+      "oldFieldWebKit": 20,
+      "npm": "pass"
+    },
+    "actualPanelsRedesigned": [
+      "skills",
+      "settings"
+    ],
+    "touchFix": "矮屏暂停主操作将实际 42px 回归修到至少 44 CSS px。",
+    "remaining": "Linux WebKit 不是 iPhone 或 iOS 真机。"
+  },
+  "trajectoryMilestone": {
+    "candidateCommit": "0fcfd5d9204118c9fb25b4a2e207040f66b9ac12",
+    "checks": {
+      "trajectoryChromium": 20,
+      "trajectoryWebKit": 20,
+      "tempoBrowser": 26,
+      "ticketBrowser": 16,
+      "orderBrowser": 14,
+      "legacyTrialBrowser": 117,
+      "npm": "pass"
+    },
+    "remaining": "测试中承伤由夹具触发，真正模拟轨迹正常运动、定长防抖；独立候选，非真人或真设备。"
+  },
+  "facingMilestone": {
+    "candidateCommit": "b2b6679713342b6bba5d9b3a063394424eeff7c9",
+    "checks": {
+      "facingChromium": 16,
+      "facingWebKit": 16,
+      "legacyTideBrowser": 53,
+      "legacyTrialBrowser": 117,
+      "inputBrowser": 46,
+      "npm": "pass"
+    },
+    "remaining": "已有清潮和护标未改，定向格挡仅新选项，不调整主线。固定来弹 fixture，不代表整局真人样本。"
+  },
+  "outdoorShoalMilestone": {
+    "candidateCommit": "b25a87e856450202994a8b107364b579b6931e5e",
+    "checks": {
+      "openShoalChromium": 18,
+      "openShoalWebKit": 18,
+      "legacyFieldBoth": 42,
+      "oldShoalChromium": 22,
+      "npm": "pass"
+    },
+    "independentReview": "partial",
+    "remaining": "以固定敌情夹具覆盖实际海洋地图，未声称打赢真人情景，也未发布。"
+  },
+  "foamMilestone": {
+    "candidateCommit": "0277bbd3107b6a550bc14530b698204ac2d222b3",
+    "checks": {
+      "foamChromium": 30,
+      "foamWebKit": 30,
+      "neighboringShoalWebKit": 18,
+      "legacyFieldBoth": 42,
+      "npm": "pass"
+    },
+    "remaining": "真实地图、固定敌情和浏览器视口；无物理设备、真人或整个 V2 放行。"
+  },
+  "followThroughMilestone": {
+    "candidateCommit": "a4c99272057bf361c20614203285ed20ee0427c8",
+    "checks": {
+      "trajectoryChromium": 22,
+      "trajectoryWebKit": 22,
+      "facingChromium": 16,
+      "facingWebKit": 16,
+      "oldLab": 53,
+      "oldTrials": 117,
+      "npm": "pass"
+    },
+    "classification": [
+      "repeated",
+      "not-seen-by-reference",
+      "unknown-short",
+      "unknown-pace"
+    ],
+    "remaining": "同源同窗口是提示而非因果证明。夹具未验证真人率。"
+  },
+  "modelsMilestone": {
+    "candidateCommit": "ab6c0af2ae1c631ca106d0ab56092a981ad97ff2",
+    "checks": {
+      "newModelsChromium": 26,
+      "newModelsWebKit": 26,
+      "legacyTideChromium": 53,
+      "npm": "pass"
+    },
+    "newModels": 16,
+    "avatarStances": 3,
+    "modes": [
+      "classic fallback",
+      "low",
+      "high"
+    ],
+    "profiledSharedShortComparison": {
+      "112": {
+        "p95": [
+          33.4,
+          33.4
+        ],
+        "p99": [
+          50,
+          50
+        ],
+        "qualified": false,
+        "longProtocol": false,
+        "sourceSHA": [
+          "ab87a3bc455925934c87457d2667c09fa48a9dfcac6d53279b392208af6bab4c",
+          "e97946f3ed1aabd10eddfc8b59e55c9f10bfdd1528c9613d4b6ca296fe694710"
+        ]
+      },
+      "168": {
+        "p95": [
+          50.1,
+          50.1
+        ],
+        "p99": [
+          83.3,
+          83.3
+        ],
+        "qualified": false,
+        "longProtocol": false,
+        "sourceSHA": [
+          "ab87a3bc455925934c87457d2667c09fa48a9dfcac6d53279b392208af6bab4c",
+          "e97946f3ed1aabd10eddfc8b59e55c9f10bfdd1528c9613d4b6ca296fe694710"
+        ]
+      }
+    },
+    "remaining": "角色及16敌外观已实装；全世界模型与实机仍未完。性能对照仅共享短测，168体P95/P99 超范围，均未通过独占长测；不宣称提升。"
+  },
+  "recipeSplitMilestone": {
+    "candidateCommit": "f0f8fbfab3d3f9b37d8ffb511dda0374bf719a5e",
+    "checks": {
+      "Chromium": 22,
+      "linuxWebKit": 22,
+      "oldTideWorkshopWebKit": 26,
+      "fullNpmTest": "PASS"
+    },
+    "preservesLegacyStock": [
+      3,
+      3
+    ],
+    "splitStock": [
+      7,
+      3
+    ],
+    "splitRate": 0.64,
+    "remaining": "候选三路操作与保存隔离已复验；物理设备和真人选择、经济价值及整个版本正式审核仍未验证。"
+  },
+  "collisionCacheMilestone": {
+    "candidateCommit": "322cbf51ea312ae08b54b4ef33ad6f6d38bfe1e6",
+    "isolatedUndo": "git revert 322cbf51ea312ae08b54b4ef33ad6f6d38bfe1e6",
+    "matchedChecks": {
+      "signedGeometry": 14336,
+      "legacySharedDistance": 24000,
+      "ellipseBoundary": 295,
+      "broadphaseAndProtection": 1562,
+      "legacyReplays": 684,
+      "legacyEvents": 105465,
+      "fullNpmTest": "PASS"
+    },
+    "shortProtocol": {
+      "112": {
+        "pairs": 1,
+        "p95": [
+          33.4,
+          33.4
+        ],
+        "p99": [
+          50,
+          50
+        ],
+        "qualified": false
+      },
+      "168": {
+        "pairs": 2,
+        "p95": [
+          50,
+          50
+        ],
+        "p99": [
+          74.95,
+          66.65
+        ],
+        "p99PairsImproved": 1,
+        "qualified": false
+      },
+      "warmupSeconds": 8,
+      "sampleSeconds": 18
+    },
+    "remaining": "不减少实体、不动顺序和规则；168 p95 门禁仍失败，p99 优势只一对重复且未通过协议。真实多体边界、全候选三对独占长测、实体设备与真人仍未获签。"
+  },
+  "slotResonanceMilestone": {
+    "candidateCommit": "85c7684be41069470d3ce77edef4b0742587baa9",
+    "checks": {
+      "Chromium": 22,
+      "linuxWebKit": 22,
+      "legacyTideLoansChromium": 60,
+      "fullNpmTest": "PASS"
+    },
+    "actualExample": {
+      "slots": [
+        2,
+        3
+      ],
+      "secondsBefore": 4.3,
+      "secondsAfter": 2.8,
+      "sourceSpent": true
+    },
+    "remaining": "完成隔离试场的实际相邻回充；真人策略、实体设备、是否扩展到实地及全版正式评审尚未签核。"
+  },
+  "sandBallastMilestone": {
+    "candidateCommit": "12ccd89f8b0c9d96f3bcbd32237f937a4e21394d",
+    "checks": {
+      "Chromium": 13,
+      "linuxWebKit": 13,
+      "oldRidgeChromium": 17,
+      "fullNpmTest": "PASS"
+    },
+    "profiles": {
+      "heavy": {
+        "cargo": 3,
+        "dashScale": 0.8,
+        "measuredUnobstructedDash": 159.47
+      },
+      "light": {
+        "cargo": 1,
+        "dashScale": 1.2,
+        "measuredUnobstructedDash": 239.2
+      }
+    },
+    "remaining": "重舱/轻架实战已机械验证；真人对风窗的选择、实体设备和全版签核仍未完成。"
+  },
+  "denseGeometryMilestone": {
+    "candidateCommit": "360b40ca72be93b14264b39f239a49bbeb5c19af",
+    "oldBaseline": "5e6d036c49a70dcf96685393ab8ff7457d0a25d5",
+    "scope": "128体以上两轮次级分离，仅省略不能接触的配对，顺序、位置、规则和原实体数不变",
+    "contracts": {
+      "referencePasses": 1080,
+      "actualOrderedContacts": 498645,
+      "browserPairCount": {
+        "Chromium": 12,
+        "WebKitLinux": 12
+      },
+      "fixedTicksPerPair": 180,
+      "testedActorCounts": [
+        112,
+        168,
+        220
+      ],
+      "fullNpmTest": "PASS"
+    },
+    "short168": {
+      "pairs": 2,
+      "updateP95": [
+        [
+          4.6,
+          4.3
+        ],
+        [
+          4.9,
+          4.2
+        ]
+      ],
+      "frameP95": [
+        50,
+        50
+      ],
+      "frameP99": [
+        75,
+        75
+      ],
+      "qualified": false,
+      "lossInCandidate": [
+        0.015746203658831726,
+        0.008306476899763826
+      ]
+    },
+    "remaining": "两组短诊断更新耗时下降，端到端帧尾不变且未过40/67ms，其中一对时间进度损失超过1%；共享 Linux、无物理手机，不通过性能放行。"
+  },
+  "toolRepairMilestone": {
+    "candidateCommit": "18d78f6398459838bba1665fe9d2b16e69907b23",
+    "checks": {
+      "Chromium": 12,
+      "linuxWebKit": 12,
+      "oldSplitWebKit": 22,
+      "fullNpmTest": "PASS"
+    },
+    "normalAndWorn": {
+      "rope": [
+        58,
+        42
+      ],
+      "raft": [
+        40,
+        24
+      ]
+    },
+    "remaining": "两分支、两类工具的真实规则和隔离已运行；浮筏实走、人类选择、真机和全版审查未签。"
+  },
+  "regionQuestAtlasMilestone": {
+    "candidateCommit": "16eae8bcd40efdfe68119ea5fc993584e5b4c220",
+    "checks": {
+      "Chromium": 15,
+      "linuxWebKit": 15,
+      "oldJourney": 16,
+      "fullNpmTest": "PASS"
+    },
+    "layouts": [
+      "1280x800",
+      "320x568",
+      "568x320"
+    ],
+    "minimumAppearingActionHeight": 44,
+    "actualExample": {
+      "zone": "garden",
+      "XP": 60,
+      "leafPetals": 2,
+      "levelAfter": 5
+    },
+    "remaining": "内页已重构；三视口使用真实奖励事务、满仓与保存拒绝，物理设备、真人、全版独立审查尚未验。"
+  },
+  "rareSubstitutionMilestone": {
+    "candidateCommit": "601d81ac23ba9fb0d34d8c8f7b6302ec48cc3eac",
+    "checks": {
+      "Chromium": 13,
+      "linuxWebKit": 13,
+      "oldRepairWebKit": 12,
+      "oldSplitWebKit": 22,
+      "fullNpmTest": "PASS"
+    },
+    "exactReeds": {
+      "rope": 1,
+      "raft": 3
+    },
+    "remaining": "本轮隔离内可实际选择两条获取路径，真人路线价值、体感及正式设备仍未签核。"
+  },
+  "scoutInscriptionMilestone": {
+    "candidateCommit": "86f0d5d75b976c1d62c72dd4238bc95193648f17",
+    "checks": {
+      "Chromium": 12,
+      "linuxWebKit": 12,
+      "oldFieldJournalWebKit": 20,
+      "fullNpmTest": "PASS"
+    },
+    "radius": 420,
+    "maximum": 3,
+    "expirySimulationSeconds": 24,
+    "remaining": "候选在真实花园与跨图验证；其他地图细看、真机、真人是否理解“旧位置而非实时追踪”、全版独立签核尚未完成。"
+  },
+  "slotOathMilestone": {
+    "candidateCommit": "a6501e61e3defb42ba37f50044222208cdeb21c9",
+    "checks": {
+      "Chromium": 12,
+      "linuxWebKit": 12,
+      "oldSlotResonanceWebKit": 22,
+      "oldInputContinuityChromium": 46,
+      "fullNpmTest": "PASS"
+    },
+    "touchFix": "恢复390宽紧凑抽屉的真实换排键，旧 important 不再压住已展开身份",
+    "remaining": "首次真人任务理解、锁槽不同构筑的长期价值、物理设备及版本独立审查待补。"
+  },
+  "skillCadenceMilestone": {
+    "candidateCommit": "be84e483c5857858e12ebfa663632a63f7316aa4",
+    "checks": {
+      "Chromium": 14,
+      "linuxWebKit": 14,
+      "oldSkillWebKit": 33,
+      "fullNpmTest": "PASS"
+    },
+    "actualEffects": {
+      "shieldFirstRangeBonus": 27,
+      "stormFirstBarrierDurationBonus": 1,
+      "sameTickNoCombo": true
+    },
+    "remaining": "真人两个顺序的战术选择、实体移动端与整版评审未签。"
+  },
+  "returnGearMilestone": {
+    "candidateCommit": "b8bafe637e01c3f2ad5821deeb9f41f8735171f9",
+    "checks": {
+      "ChromiumRoutes": 2,
+      "linuxWebKitRoutes": 2,
+      "oldReturnTrialChromiumRoutes": 24,
+      "fullNpmTest": "PASS"
+    },
+    "evidenceCondition": "same seed 1100, same fixed A loadout, calm dossier + one fixed unexpected-contact damage event, real player locomotion",
+    "sameBudget": 2,
+    "walkSpeed": [
+      301.4,
+      258.4
+    ],
+    "damage": [
+      39.560736,
+      30.85737408
+    ],
+    "remaining": "两种实际步速、局部补给与真返营已复验。当前成对主证据是训练熟悉路线加固定承伤，不等同野外真人遭遇。全版独立审查与真机待验。"
+  },
+  "ecologySpecimenMilestone": {
+    "candidateCommit": "a299f06bcab5257296b2765dab2da075906744a3",
+    "checks": {
+      "Chromium": 16,
+      "linuxWebKit": 16,
+      "oldScout": 12,
+      "oldShoal": 18,
+      "fullNpmTest": "PASS"
+    },
+    "launches": [
+      420,
+      530
+    ],
+    "maxRecords": [
+      3,
+      4
+    ],
+    "remaining": "两端机械复验已通过；新仪器在其他地图的主观效用、物理设备及完整独立审核尚待。"
+  },
+  "chronicleBoardMilestone": {
+    "candidateCommit": "2a32f508cb5df943bd26c61c2b2bea18b4525225",
+    "checks": {
+      "Chromium": 21,
+      "linuxWebKit": 21,
+      "oldChronicle": 8,
+      "fullNpmTest": "PASS"
+    },
+    "viewports": [
+      "1280x800",
+      "320x568",
+      "568x320"
+    ],
+    "actualActuation": "Garden arrival accepted, pinned, real local step completed, stored claim granted +6XP per fixture",
+    "remaining": "内页、真实归档、可操作待办与追踪首屏已重构。实体手机、真人独立评审和版级签核未验。"
+  },
+  "desertRiposteMilestone": {
+    "candidateCommit": "f100370b3b31cb30316e234a05352852bf55057a",
+    "checks": {
+      "Chromium": 30,
+      "linuxWebKit": 30,
+      "oldTrialsChromium": 117,
+      "fullNpmTest": "PASS"
+    },
+    "sixSeeds": [
+      520061,
+      520062,
+      520063,
+      520064,
+      520065,
+      520066
+    ],
+    "eachEngineMatchedPatterns": {
+      "liveOrbitalReentry": 6,
+      "withheldReentryWithActualActiveCast": 6
+    },
+    "unmodifiedRecoverySeconds": 0.55,
+    "remaining": "当前是六固定种子及同脚本正负对照、隔离开阔场；没有据此声称覆盖真人实地巷道、实体机、标准配置难度或完整审核。"
+  },
+  "blacktidePhaseMilestone": {
+    "candidateCommit": "24af63164f26f2d57d99d5f414374b9c8c340660",
+    "checks": {
+      "Chromium": 20,
+      "linuxWebKit": 20,
+      "oldOrderChromium": 14,
+      "oldTrialsChromium": 117,
+      "fullNpmTest": "PASS"
+    },
+    "retainsHPLatches": [
+      0.7,
+      0.35
+    ],
+    "realTidalInputMultiplier": 0.64,
+    "remaining": "候选限定为隔离黑潮、固定实际相位/节点/潮汐夹具，不外推首次真人路线、设备或最终版本放行。"
+  },
+  "coldBootMilestone": {
+    "candidateCommit": "c3bd41073339dd7fc38a75c6cbaa38a56017a975",
+    "evidence": [
+      "tests/browser_v20_deferred_trials.mjs",
+      "tests/browser_v20_entry_atlas.mjs",
+      "scripts/benchmark-v20-exact-cold.mjs"
+    ],
+    "state": "窄屏按同源 gzip 实收，延迟19个独立试场资源；桌面原画和有声资产保留。非设备加载时延、非整版帧时签核。"
+  },
+  "fallbackSceneMilestone": {
+    "candidateCommit": "a7476d9f2cf72e19926b8a866bcd5b55b7e5df61",
+    "evidence": [
+      "tests/browser_v20_fallback_decor.mjs",
+      "v20-fallback-decor-chromium.json",
+      "v20-fallback-decor-webkit.json",
+      "v20-static-cull-timing-chromium.json"
+    ],
+    "scope": "4 full maps x 3 viewports x 2 engines; same old algorithm output, draw order, legacy decoration and deterministic RNG/save. Scene-on skips 950 or 317 old indexed reads each frame. Grid candidate rejected after slower real ordered-path microbench. No overall FPS, hardware or long qualified proof."
+  },
+  "exactReplayThroughC85": {
+    "productionSHA": "4ee28c38e06ff19f42018876d2bfac51b18e4a9d",
+    "candidateSHA": "f97232d84a5c6d966c7bf5747e82d65d00fe2bec",
+    "runs": 684,
+    "events": 105465,
+    "wins": 514,
+    "losses": 170,
+    "timeout": 0,
+    "sampleSha256": "9b3f2fd28a89e6cd4d75e3d674eea0994c9fd2b2b2c429f53689ad09db105548",
+    "eventsSha256": "2d7aef6bf3ea09e83d545c23d816f6c6b810fe5b43de7a6991ac319e3f72df75",
+    "panelIdentical": true
+  },
+  "frontierModelMilestone": {
+    "candidateCommit": "0a1f25560836ab20b902c6aacf13853609c34291",
+    "silhouettes": [
+      "windMantis",
+      "rootBloom",
+      "canopyWarden",
+      "trenchRay"
+    ],
+    "keptGiant": "tideWarden",
+    "fallback": "previous giant glyph; all behavior and telegraphs unchanged",
+    "actual": "6 scenarios/engine at desktop, phone and narrow landscape using real frontier actor data; geometry, RNG and save identical; low-detail path and cap 34 verified",
+    "visualAssets": "original inline paths and color groups; no stock assets",
+    "remaining": "top-level art scope remains partial: only 20 creatures and 3 player styles explicitly redrawn; true devices and human preference review pending"
+  }
+}

@@ -1,0 +1,9 @@
+#panelBody .relation-study{margin:0 0 14px;border-radius:15px;border:1px solid #9cc2a97a;background:#1a3834;padding:13px;color:#f4ead0}
+.relation-study h3{margin:.2em 0}
+.relation-study p{margin:.45em 0;color:#d6e2d0}
+.relation-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:.6em 0}
+.relation-actions label{display:grid;gap:4px;min-width:0}
+.relation-actions select,#panelBody .relation-study button{min-height:46px;border:1px solid #a3c4af92;border-radius:9px;background:#254b44;color:#faf0d0;padding:.42em .72em}
+#panelBody .relation-study button{margin:4px 6px 4px 0}
+#panelBody .relation-study button:not(:disabled):focus-visible{outline:2px solid #fafaad;outline-offset:2px}
+#relationStudyHUD{position:absolute;z-index:8;left:12px;bottom:max(126px,15dvh);pointer-events:none;border-radius:8px;border:1px solid #cde1a282;background:#203b34ef;color:#fbefc4;padding:7px 9px;font-size:.8rem;max-width:48vw}

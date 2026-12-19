@@ -8,6 +8,21 @@
  });
  const modes=Object.freeze(['standard','calm']);
  const routes=Object.freeze(['short','long']);
+ const supplyProfiles=Object.freeze({
+  light:Object.freeze({label:'轻装',route:'short',budget:2,speed:1.12,guard:1,kit:1}),
+  guard:Object.freeze({label:'守装',route:'long',budget:2,speed:.96,guard:.78,kit:1})
+ });
+ function supplyReady(run,actor){
+  const gear=run.gear;if(!gear||gear.stock<1||run.done!==null||run.arrived!==null)return false;
+  return at(actor,run.points.paths[run.route][1]);
+ }
+ function supply(run,actor,time,restore){
+  if(!supplyReady(run,actor))return false;
+  const gained=restore();
+  if(!(gained>0))return false;
+  run.gear.stock--;run.gear.used=Object.freeze({tick:ticks(time),route:run.route,healed:gained});
+  return true;
+ }
  const ticks=time=>Math.round(time*60);
  const gap=(actor,point)=>Math.hypot(actor.x-point.x,actor.y-point.y);
  const at=(actor,point)=>!!point&&gap(actor,point)<=point.r;
@@ -18,12 +33,15 @@
    mode:modes.includes(input.mode)?input.mode:'standard',
    route:routes.includes(input.route)?input.route:'long',
    segment:input.segment==='gate'?'gate':'full',
+   gear:Object.hasOwn(supplyProfiles,input.gear)?input.gear:null,
   });
  }
  function create(type,input,points,time=0){
   if(!Object.hasOwn(names,type)||!points?.start||!points?.paths)return null;
   const cfg=options(input);
-  return {type,...cfg,initialRoute:cfg.route,points,start:ticks(time),phase:'outbound',
+  const profile=type==='returnGarden'?supplyProfiles[cfg.gear]:null;
+  const route=profile?.route??cfg.route;
+  return {type,...cfg,route,initialRoute:route,gear:profile?{key:cfg.gear,stock:profile.kit,used:null}:null,points,start:ticks(time),phase:'outbound',
    cursor:1,collected:null,returning:null,arrived:null,recovered:null,done:null,
    held:0,holds:0,left:0,carrying:false,outboundDamage:0,returnDamage:0,landingDamage:0,routeChanges:0};
  }
@@ -100,12 +118,12 @@
   const turn=run.type==='returnGarden'?run.collected:run.arrived;
   const outboundEnd=turn??run.done;
   return Object.freeze({type:run.type,seed:run.seed,mode:run.mode,segment:run.segment,initialRoute:run.initialRoute,
-   route:run.route,routeChanges:run.routeChanges,carrying:run.carrying,phase:run.endedPhase??run.phase,outcome:run.outcome??null,
+   route:run.route,...(run.gear?{gear:Object.freeze({...run.gear})}:{}),routeChanges:run.routeChanges,carrying:run.carrying,phase:run.endedPhase??run.phase,outcome:run.outcome??null,
    outboundTicks:outboundEnd===null?null:outboundEnd-run.start,
    returnTicks:run.collected!==null&&run.done!==null?run.done-run.collected:null,
    landingTicks:run.arrived!==null&&run.done!==null?run.done-run.arrived:null,
    collectedTick:run.collected,arrivalTick:run.arrived,controlTick:run.recovered,
    holds:run.holds,left:run.left,outboundDamage:run.outboundDamage,returnDamage:run.returnDamage,landingDamage:run.landingDamage});
  }
- globalThis.PetalReturnTrial=Object.freeze({names,limit,seeds,options,create,trail,target,choose,interactable,step,damage,finish,report});
+ globalThis.PetalReturnTrial=Object.freeze({supplyProfiles,supplyReady,supply,names,limit,seeds,options,create,trail,target,choose,interactable,step,damage,finish,report});
 })();

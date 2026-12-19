@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../site/public-craft.js');
+const {create,capture,close,report}=globalThis.PetalPublicCraft;
+const q=create(), r={mode:'batch',key:'leaf@0',attempts:2,success:1,failed:1,spent:7};
+assert.equal(capture(q,r,10,2,4,3),false);
+assert.equal(capture(q,r,10,2,3,2),false);
+assert.equal(capture(q,{...r,attempts:3},10,2,3,3),false);
+assert.equal(capture(q,r,10,2,3,3),true);
+assert.equal(report(q).attempts,2);assert.equal(report(q).failed,1);assert.equal(report(q).success,1);
+assert.equal(Object.isFrozen(report(q).ledger[0]),true);
+close(q);assert.equal(capture(q,r,10,2,3,3),false);assert.equal(report(q).discarded,true);
+console.log('public craft unit 10 checks passed');
