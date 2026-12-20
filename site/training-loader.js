@@ -37,7 +37,7 @@ function ensure(mode,options){
  const key=modeKey(mode,options);if(!key)return Promise.resolve(true);
  const pair=registry[key];if(g[pair[1]])return Promise.resolve(true);
  if(pending.has(key))return pending.get(key);
- const node=document.createElement('script'),version=g.PetalUI?.buildIdentity()?.version||'2.0.1';
+ const node=document.createElement('script'),version=g.PetalUI?.buildIdentity()?.version||'2.0.2';
  node.async=true;node.src=pair[0]+'?v='+encodeURIComponent(version);node.dataset.trainingOnDemand=key;
  let settle;
  const result=new Promise(resolve=>{settle=resolve;});

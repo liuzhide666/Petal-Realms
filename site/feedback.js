@@ -18,6 +18,16 @@ function renderCraft(host,receipt,{color,motion='auto'}={}){
  const output=document.createElement('p');output.textContent=receipt.success?'获得 '+receipt.success+' 片 '+receipt.rarity+' '+receipt.name:'未生成新花瓣；保留未消耗的材料。';
  const persistence=document.createElement('small');persistence.textContent=receipt.localSaved===true?'结算已保存到本机；云端同步以存档状态为准。':receipt.localSaved===null?'游客进度不会保存。':'本机保存失败：本次结果仅在当前页面，请立即导出角色进度。';
  const skip=document.createElement('button');skip.id='craftSkip';skip.type='button';skip.className='small-primary';skip.textContent='跳过动画 · 查看结果';skip.hidden=true;
+ if(receipt.mode==='sweep'){
+  label.textContent='全背包 · '+receipt.rows.length+' 组';
+  summary.textContent='成功 '+receipt.success+' 次 · 失败 '+receipt.failed+' 次 · 消耗 '+receipt.spent+' 片';
+  output.textContent='';
+  for(const r of receipt.rows){
+   const line=document.createElement('span');
+   line.style.display='block';line.textContent=r.label+'　−'+r.spent+' → '+r.product+' +'+r.success+'　失败 '+r.failed+' 次';
+   output.append(line);
+  }
+ }
  root.append(label,stage,title,summary,output,persistence,skip);host.replaceChildren(root);
 }
 function animateCraft(root,{reduced=false}={}){

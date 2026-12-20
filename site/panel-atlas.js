@@ -33,7 +33,7 @@ function pause(body,{zone,level,guest,route,reportCount}){
  const status=el('p','atlas-save-state');status.id='atlasPauseSave';status.setAttribute('role','status');
  context.append(status);section.append(context);
  const next=el('div','atlas-pause-next');
- next.append(el('small','atlas-kicker',guest?'游客 · 练习不会写入角色':'冒险暂停 · 需要明确继续'));
+ next.append(el('small','atlas-kicker',guest?'游客 · 练习不会写入角色':'准备好后继续冒险'));
  for(const id of ['resumeBtn','fieldJournalFromPause','trainingFromPause']){const node=body.querySelector('#'+id);if(node)next.append(node);}
  section.append(next);
  const original=body.querySelector('.pause-primary'),guide=body.querySelector('p.notice');
@@ -49,15 +49,19 @@ function settings(body,guest){
  const badge=el('div');badge.append(el('small','',guest?'本局玩家选项':'随角色保存'),el('strong','','输入、可读性与画质'));
  summary.append(badge,el('p','','防御、危险和技能状态与画质无关。美术和混音开关另存于此设备。'));
  body.prepend(summary);
+ const links=el('div','pref-links');
+ summary.after(links);
  const groups=[
-  ['controls','操作与战斗提示','先选输入和可读性，再考虑画面。',['movementSelect','hudSelect','orbitGuideToggle','telegraphToggle','numberToggle','soundToggle','modalSwap']],
+  ['controls','操作与战斗提示','调整移动方式和战斗信息。',['movementSelect','hudSelect','orbitGuideToggle','telegraphToggle','numberToggle','soundToggle','modalSwap']],
   ['quality','画质与视觉','低档保留玩法边界；减少装饰动画不会修改规则。',['qualitySelect','projectionSelect','visualStyleSelect','motionSelect','particleToggle','gridToggle','hitboxToggle']],
   ['device','本机美术与混音','不会随账号迁到另一台设备。',[]]
  ];
  let device;
  for(const [id,title,copy,ids] of groups){
   const section=el('section','atlas-preference-group');section.dataset.preferenceScope=id;
-  const h=el('h3','',title);h.id='atlasPref-'+id;section.setAttribute('aria-labelledby',h.id);
+  const jump=el('button','',({controls:'操作',quality:'画面',device:'音乐与美术'})[id]);
+  jump.type='button';jump.onclick=()=>{section.scrollIntoView({block:'start'});h.focus({preventScroll:true})};links.append(jump);
+  const h=el('h3','',title);h.tabIndex=-1;h.id='atlasPref-'+id;section.setAttribute('aria-labelledby',h.id);
   section.append(h,el('p','',copy));
   for(const key of ids){
    const input=body.querySelector('#'+key),row=input?.closest('.setting-row');

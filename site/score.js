@@ -162,7 +162,7 @@ function enable(){
   }
   if(ctx.state!=='running')void ctx.resume().catch(()=>{});
   if(!loading&&!bank){
-   loading=fetch('tide-bank.mp3?v=2.0.1').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()})
+   loading=fetch('tide-bank.mp3?v=2.0.2').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()})
     .then(b=>ctx.decodeAudioData(b)).then(b=>{
      if(b.duration<52.95)throw Error();
      bank=b;next=ctx.currentTime+.06;mix()
