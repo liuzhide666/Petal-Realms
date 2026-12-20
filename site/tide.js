@@ -160,7 +160,7 @@ const region=(zone,x,from)=>x>=from&&zone==='garden'?'aurora':x>=from&&zone==='o
 const images={},cache=new Map(),planes=new Map();
 function asset(name){
  if(!images[name]&&typeof Image!=='undefined'){
-  const im=new Image();im.decoding='async';im.src='tide-'+name+'.webp?v=2.0.1';images[name]=im;
+  const im=new Image();im.decoding='async';im.src='tide-'+name+'.webp?v=2.0.2';images[name]=im;
  }
  return images[name];
 }
@@ -322,6 +322,41 @@ function tile(c,z,grain){
    else path(c,'M-74 35Q-35 -23 56 -44Q11 -8 -74 35Z',d+'1f',l+'2b');
   }));
  }
+ // Watercolour details baked into the wrapped terrain, never collision geometry.
+ scatter(11,92,(x,y,b,r,i)=>at(c,x,y,(b-.5)*2,.6+r*.47,()=>{
+  c.globalAlpha=.59;
+  if(z==='garden'||z==='canopy'||z==='jungle'){
+   const lobes=z==='canopy'?5:z==='garden'?3:7;
+   for(let j=0;j<lobes;j++){
+    c.rotate(T/lobes);
+    path(c,'M0 0 Q-18 -28 0 -23 Q17 -30 0 0Z',j%2?m:s,d+'80',.9);
+    path(c,'M0 0 L0 -18 M0 -8 L-6 -14',null,l+'cb',1.1);
+   }
+   if(z==='garden'&&i%3===0){
+    path(c,'M-28 3 L-16 -21 Q-5 -19 7 -6 L-7 12Z','#f6ebcd',d);
+    path(c,'M-19 -16 Q-10 -14 2 -3 M-22 -11 Q-12 -10 -4 0',null,'#325c82',2)
+   }
+  }else if(z==='ocean'||z==='blacktide'||z==='reef'){
+   for(let j=0;j<4;j++)path(c,'M-52 '+(j*6)+' q22 -13 43 -6 t52 -5',null,l+'70',1.4);
+   if(z==='reef'||i%3===0){
+    path(c,'M-17 -13 Q5 -21 25 -2 L2 17 L-21 5Z','#eee2c9',d);
+    path(c,'M-14 -10 Q4 -16 20 -2 M-13 -5 Q4 -10 14 0',null,'#325c82',2);
+    for(let j=0;j<4;j++)oval(c,2+j*4,7-j*2,3,3,d,'#ffedc9',1.7)
+   }
+  }else if(z==='factory'||z==='sewer'){
+   path(c,'M-57 0H-12L0 12H52 M-57 5H-15L-3 17H52',null,d+'aa',2);
+   for(let k=-1;k<=1;k++)oval(c,k*32,k<0?2:14,4,4,s,l,1)
+  }else if(z==='hel'||z==='aurora'||z==='eclipse'){
+   for(let j=0;j<3;j++){
+    c.rotate(.71);
+    path(c,'M-4 4 L-10 -17 L0 -36 L7 -13 L5 3Z',m,d);
+    path(c,'M0 -36 L0 -9 L7 -13Z',z==='hel'?a:l);
+   }
+  }else{
+   for(let j=0;j<5;j++)oval(c,j*10-18,j%2?5:-4,z==='ant'?2:3,1.6,s+'a1',l+'88',.8,j%2?.5:-.5);
+   path(c,'M-45 14 Q-12 20 40 9',null,l+'85',1.3);
+  }
+ }));
  scatter(2200,10,(x,y,b,r,i)=>oval(c,x,y,b*5+.35,.35+.7*r,(i%3?d:a)+(i%2?'1c':'35'),null,1,-.45+.34*b));
  if(['garden','jungle','canopy','aurora'].includes(z))scatter(145,22,(x,y,b,r,i)=>{
   at(c,x,y,.07+b*.82,.35+.65*r,()=>{

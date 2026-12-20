@@ -153,6 +153,34 @@ function sprite(key,low,draw){
  }
  return a;
 }
+// Keep limb motion independent of gameplay and the cached body.
+function gait(c,m,shape,time){
+ const kind=poses[m.t]?.[0],w=shape.rx,h=shape.ry;
+ const step=Math.sin(time*8+(m.id||0)),wind=m.windup>0||m.cast;
+ c.save();c.scale(w,h);c.lineCap='round';
+ for(const dir of [-1,1]){
+  c.save();c.scale(1,dir);
+  if(kind==='crab'||kind==='leafblade'||m.t==='mantis'){
+   const reach=wind?1.35:1+.14*dir*step;
+   line(c,[.18,.46,.52,.96,reach,.78],'#373d38',.16);
+   line(c,[.18,.46,.52,.96,reach,.78],kind==='crab'?'#e9997d':'#baca70',.09);
+   path(c,[reach-.14,.66,reach+.35,.52,reach,.81,reach+.3,.95,reach-.12,.94],wind?'#ffe0a4':kind==='crab'?'#f2b7a0':'#dfeb9d','#443f34',.045);
+  }else if(kind==='bell'||kind==='ray'){
+   c.beginPath();c.moveTo(-.28,.6);c.bezierCurveTo(-.76,.9,-1.13,.3+step*.3,-1.48,.74+.15*step);
+   c.lineWidth=.076;c.strokeStyle='#d6f6e6';c.stroke();
+  }else if(kind==='flyer'||['bee','wasp','dragonfly','mechaWasp','helWasp'].includes(m.t)){
+   oval(c,-.17,.87+.15*step,.77,.3,'#e3f9fa99','#f6ffea',-.64-.25*step,.04);
+  }else if(kind==='ant'||kind==='machine'||['spider','ant','beetle','helSpider','helBeetle'].includes(m.t)){
+   for(let j=0;j<3;j++){
+    const x=j*.44-.5,dx=(j%2?1:-1)*step*.16*dir;
+    line(c,[x,.42,x+.11,.86,x+dx,1.09],'#433931',.1);
+    oval(c,x+.11,.86,.065,.065,'#efd294',null);
+   }
+  }
+  c.restore()
+ }
+ c.restore()
+}
 function creature(c,m,shape,{low=false}={}){
  const data=poses[m.t];if(!data||m.colossus)return false;
  const canvas=sprite(m.t,low,c=>ink(c,data,low,m.t));if(!canvas)return false;
@@ -171,5 +199,5 @@ function avatar(c,s){
  c.fillStyle='#163a3a';c.fillRect(-7,r+4,14,14);c.fillStyle='#fff3ca';c.font='700 11px system-ui';c.textAlign='center';c.fillText(s.deck?'B':'A',0,r+15);
  c.restore();return true;
 }
-globalThis.PetalNewModels=Object.freeze({creature,avatar,types:Object.freeze(Object.keys(poses)),cacheCount:()=>cache.size,cap,maxDecodedBytes:cap*HIGH*HIGH*4});
+globalThis.PetalNewModels=Object.freeze({gait,creature,avatar,types:Object.freeze(Object.keys(poses)),cacheCount:()=>cache.size,cap,maxDecodedBytes:cap*HIGH*HIGH*4});
 })();

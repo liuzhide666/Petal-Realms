@@ -47,3 +47,19 @@ test('all crafting exhausts only the selected source and never chains new produc
 });
 test('all stops on destination capacity without a final wasted attempt',()=>{const t=setup();t.c.game.bags['basic@8']=99998;const r=t.c.craftBatch('basic@7','all');assert.equal(r.attempts,1);assert.equal(t.c.game.bags['basic@7'],15)});
 test('all with only failed attempts has finite material-bound work',()=>{const t=setup();t.c.game.bags={'basic@0':14};t.c.game.random.craft=()=>.99;const r=t.c.craftBatch('basic@0','all');assert.equal(r.attempts,3);assert.equal(r.spent,12);assert.equal(t.c.game.bags['basic@0'],2)});
+test('sweep uses original materials only, respects inclusive ceiling and lock, settles once',async()=>{
+ const t=setup(),c=t.c;c.game.bags={'basic@6':25,'basic@7':5,'basic@8':10,'basic@1':20};
+ c.isPetalProtected=k=>k==='basic@1';c.game.random.craft=()=>0;
+ const run=c.sweepCraft(7);await c.sweepCraft(7);t.accept();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(c.game.bags['basic@7'],5);assert.equal(c.game.bags['basic@1'],20);assert.equal(c.game.bags['basic@8'],11);
+ assert.equal(c.craftState().receipt.success,6);t.release();await run;
+});
+test('sweep skips capacity, rejects stale preview, cancels and rolls back',async()=>{
+ const t=setup(),c=t.c;c.game.bags['basic@8']=99999;
+ assert.equal(c.sweepPlan(7).length,0);delete c.game.bags['basic@8'];
+ let run=c.sweepCraft(7);c.game.bags['basic@7']=10;t.accept();await run;
+ assert.equal(t.stored(),null);
+ c.askGame=async()=>false;await c.sweepCraft(7);assert.equal(t.stored(),null);
+ c.askGame=async()=>true;c.saveGame=()=>false;await c.sweepCraft(7);
+ assert.deepEqual(c.game.bags,{'basic@7':10});assert.equal(c.craftState().receipt,null);
+});
