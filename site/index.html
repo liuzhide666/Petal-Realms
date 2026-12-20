@@ -4583,7 +4583,7 @@ function performMobSpecial(m,map){const t=m.specialType;if(!t||m.dead||m.stunUnt
  if(t==='shield'){m.shieldUntil=game.time+4;floating(m.x,m.y-44,'护甲强化','#e0eeff')}
 }
 function updateMobSpecial(m,dt,d,map){if(m.stunUntil>game.time){m.windup=0;return}if(m.specialAt===undefined)m.specialAt=game.time+5+(game.random?.world||Math.random)()*3;
- if(!m.specialType&&!game.trial&&!m.classicField&&game.p.level>=12){
+ if(!m.specialType&&!game.trial&&!(game.pollenRoute&&activePollenRoute())&&!game.localRoute?.route?.portalTo&&!m.classicField&&game.p.level>=12){
   m.specialType=({spider:'venom',urchin:'nova',soldier:'charger',crab:'shield',slime:'venom',fireAnt:'nova',rat:'charger',mechaWasp:'sniper'})[m.t];
  }
  if(!m.specialType)m.specialType=(game.settings?.expeditions&&frontierEnabled()?CLASSIC_ECOLOGY[game.zone]?.traits?.[m.t]:null)||traitOf(m.t);if(!m.specialType)return;
@@ -4798,7 +4798,7 @@ const HUNTS={
 };
 function addHunter(map){
  const id=game.zone,rule=HUNTS[id],p=game.p;
- if(!rule||game.trial||p.level<5||isExtension(id,p.x,p.y))return;
+ if(!rule||game.trial||activePollenRoute()||game.localRoute?.route?.portalTo||p.level<5||isExtension(id,p.x,p.y))return;
  const quota=p.level>=25?12:p.level>=12?8:4;
  const n=map.living.length+classicSlots(map,true);
  if(n>=Math.min(145,E.CLASSIC_FIELD_SPAWN.population+quota))return;
