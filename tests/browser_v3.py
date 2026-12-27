@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Playwright Chromium visual & interactive E2E QA for Petal Realms V3.0.0."""
+"""Playwright Chromium visual & interactive E2E QA for Petal Realms V3.0.1."""
 import http.server
 import os
 import socketserver
@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
-OUT = Path("/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/85e27c77-ae7c-4e73-a7d1-5c906bb733dd/scratch/v3_qa")
+OUT = ROOT / 'artifacts/qa/v3'
 OUT.mkdir(parents=True, exist_ok=True)
 
 
@@ -29,7 +29,7 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            self.wfile.write(b'{"ok":true,"version":"3.0.0","provider":"local"}')
+            self.wfile.write(b'{"ok":true,"version":"3.0.1","provider":"local"}')
             return
         if self.path.startswith("/api/leaderboards"):
             self.send_response(200)
@@ -53,7 +53,7 @@ def main():
 
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch()
+            browser = p.chromium.launch(executable_path=os.getenv('PETAL_CHROMIUM'), args=['--disable-gpu'])
             ctx = browser.new_context(viewport={"width": 1280, "height": 760})
             page = ctx.new_page()
             page.on("pageerror", lambda e: errors.append(f"PAGEERROR: {e}"))
@@ -67,20 +67,9 @@ def main():
 
             # Close welcome/release dialog if open & capture entry screenshot
             page.screenshot(path=str(OUT / "01_desktop_entry.png"))
-            page.evaluate("""() => {
-              const closeBtn = document.querySelector('#welcomeDialog button.primary, #welcomeDialog button.close, dialog[open] button');
-              if (closeBtn) closeBtn.click();
-              const guestBtn = document.querySelector('#guestBtn, #playGuest, button[data-guest]');
-              if (guestBtn) guestBtn.click();
-            }""")
-            page.wait_for_timeout(900)
-            # Also try clicking text "游客" if still on gate
-            if page.locator("#gate").is_visible():
-                btn = page.get_by_role("button", name="游客").first
-                if btn.count() > 0:
-                    btn.click()
-                    page.wait_for_timeout(800)
-
+            page.locator('#welcomeContinue').click()
+            page.locator('#guestBtn').click()
+            page.locator('#v3QuickBar').wait_for(state="visible")
             assert page.locator("#v3QuickBar").is_visible(), "V3 quick bar must be visible"
             assert page.locator("#v3Chat").is_visible(), "V3 chat widget must be visible"
             page.screenshot(path=str(OUT / "02_desktop_hud.png"))

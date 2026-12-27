@@ -158,7 +158,7 @@
           if (t) t.hidden = !this.telemetryOn;
           return;
         }
-        if (typing) return;
+        if (typing || e.isComposing || g.PetalV3Arena?.active || document.querySelector('#welcomeDialog[open],#panelLayer:not(.hidden)') || document.getElementById('gate')?.offsetParent) return;
         const k = e.key.toLowerCase();
         if (k === 'escape' && !document.getElementById('v3ModalBackdrop')?.hidden) {
           this.close();
@@ -221,9 +221,9 @@
       const row = el('div', 'v3-row');
       const roomInput = el('input', 'v3-input');
       roomInput.placeholder = '联机房间码（如 raid01）';
-      roomInput.value = 'public1';
+      roomInput.value = ''; roomInput.placeholder='留空自动加入公开讨伐';
       roomInput.style.width = '180px';
-      const note = el('p', '', '8 大百万至千万血量世界巨兽：支持弹性人数血量缩放、可破坏部位、白条破韧（×1.65 易伤）、1%/小队均伤掉落门槛及 90 秒断线重连保护。游客可直接启动本地演练团本。');
+      const note = el('p', '', '8 大百万至千万血量世界巨兽：支持弹性人数血量缩放、可破坏部位、白条破韧（×1.65 易伤）、个人贡献满 1% 登记战果，断线保留 90 秒。登录后默认加入公开讨伐，触屏按住战场向该方向移动，松手停步。游客可本地演练。');
       row.append(el('span', 'v3-chip danger', '1M–10M HP'), el('span', 'v3-chip ok', '20Hz 权威校验'), roomInput);
       intro.append(note, row);
       body.appendChild(intro);
@@ -243,6 +243,7 @@
         const coopBtn = el('button', 'v3-btn ghost', '联机集结');
         coopBtn.type = 'button';
         coopBtn.addEventListener('click', () => {
+          if(roomInput.value.trim()&&!/^[a-zA-Z0-9_-]{3,40}$/.test(roomInput.value.trim()))return this.toast('房间码需 3–40 位英文、数字、横线或下划线');
           this.close();
           g.PetalV3Arena.startRaid(boss.id, { online: true, roomCode: roomInput.value.trim() || 'public1' });
         });
@@ -317,7 +318,7 @@
         const c = el('div', 'v3-card');
         const h = el('h3', '', m.name);
         h.appendChild(el('span', 'v3-chip mana', m.tag));
-        const b = el('button', 'v3-btn', '立即进入竞技');
+        const b = el('button', 'v3-btn', '本地陪练 · 进入竞技');
         b.type = 'button';
         b.addEventListener('click', () => { this.close(); g.PetalV3Arena.startPvP(m.id); });
         c.append(h, el('p', '', m.desc), b);

@@ -60,10 +60,11 @@
       document.body.appendChild(overlay);
 
       window.addEventListener('keydown', (e) => {
-        if (!this.active) return;
+        if (!this.active || e.isComposing) return;
         const tag = (document.activeElement?.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || document.activeElement?.isContentEditable) return;
         const k = e.key.toLowerCase();
+        if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
         this.keys.add(k);
         if (k === 'escape') this.stop();
         if (k === 'q') this.castSpell(0);
@@ -73,6 +74,19 @@
         if (k === 'u') this.castSpell(4);
       });
       window.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));
+      canvas.style.touchAction='none';
+      const touch = e => {
+        if(e.pointerType!=='touch'||!this.state?.online)return;
+        const dx=e.clientX-innerWidth/2,dy=e.clientY-innerHeight/2;
+        const len=Math.max(36,Math.hypot(dx,dy));
+        this.touchMove={x:dx/len,y:dy/len};
+      };
+      canvas.addEventListener('pointerdown',touch);
+      canvas.addEventListener('pointermove',touch);
+      for(const event of ['pointercancel','pointerup','blur'])window.addEventListener(event,()=>{
+        this.touchMove=null; this.pointer.down=false;this.pointer.right=false;
+        if(event==='blur')this.keys.clear();
+      });
       canvas.addEventListener('pointermove', (e) => {
         this.pointer.x = e.clientX;
         this.pointer.y = e.clientY;
@@ -162,38 +176,66 @@
     }
 
     connectRaidWs(bossId, roomCode) {
-      try {
-        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const ws = new WebSocket(`${proto}//${location.host}/api/raid/${encodeURIComponent(bossId)}/${encodeURIComponent(roomCode)}`, 'petal-raid-v1');
-        ws.addEventListener('message', (ev) => {
-          if (!this.state || this.mode !== 'raid') return;
-          let m; try { m = JSON.parse(ev.data); } catch { return; }
-          if (m.event === 'raid-state' || m.event === 'raid-victory') {
-            const b = this.state.boss;
-            b.hp = m.hp; b.maxHp = m.maxHp; b.stagger = m.stagger; b.staggerMax = m.staggerMax;
-            b.staggeredUntil = m.staggered ? performance.now() + 2500 : 0;
-            b.phaseIndex = m.phaseIndex;
-            b.parts = m.parts || b.parts;
-            if (m.event === 'raid-victory') {
-              this.state.ended = true;
-              this.state.victory = true;
-              this.state.receipt = (m.receipts || []).find(r => r.playerId === g.PetalV3Social?.profile?.playerId) || null;
-              g.PetalV3Fx?.playCue?.('victory');
-            }
+      const st = this.state;
+      st.network = '正在连接';
+      const ws = this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/api/raid/${bossId}/${roomCode}`, 'petal-raid-v1');
+      const current = () => this.active && this.ws === ws && st === this.state && !st.ended;
+      let seq = 0;
+      st.send = (spell) => {
+        if (!current() || ws.readyState !== 1) return;
+        const held = (a,b) => Number(this.keys.has(a) || this.keys.has(b));
+        let x = held('d','arrowright') - held('a','arrowleft');
+        let y = held('s','arrowdown') - held('w','arrowup');
+        if (this.touchMove) ({x,y}=this.touchMove);
+        const stance = this.pointer.down || this.keys.has(' ') ? 1 : this.pointer.right || this.keys.has('shift') ? 2 : 0;
+        ws.send(JSON.stringify({seq: ++seq,x,y,stance,spell}));
+      };
+      ws.addEventListener('open', () => {
+        if (!current()) return ws.close();
+        st.send();
+        this.inputTimer = setInterval(() => st.send(), 75);
+      });
+      ws.addEventListener('message', ev => {
+        if (!current()) return;
+        let m; try { m = JSON.parse(ev.data); } catch { return; }
+        if (!m.me || !['raid-state','raid-victory'].includes(m.event)) return;
+        st.connected = true;
+        st.network = '联机 · ' + m.peers.length + ' 人';
+        const b = st.boss, p = st.player;
+        Object.assign(b, {x:innerWidth/2,y:innerHeight/2,hp:m.hp,maxHp:m.maxHp,stagger:m.stagger,
+          staggerMax:m.staggerMax,staggeredUntil:performance.now()+(m.brokenUntil-m.tick)*50,phaseIndex:m.phaseIndex,parts:m.parts});
+        const project = q => ({...q,x:q.x+b.x,y:q.y+b.y});
+        const delta=m.me.damage-p.damageDealt;
+        Object.assign(p,project(m.me),{damageDealt:m.me.damage});
+        if(delta>0) g.PetalV3Fx?.floater?.(b.x,b.y-60,delta,'#fde68a');
+        st.cooldowns=[...this.selectedSpells,this.selectedUlt].map(id=>Math.max(0,((p.cd[id]||0)-m.tick)/20));
+        st.allies=m.peers.filter(q=>q.slot!==p.slot).map(project);
+        st.hazards=m.hazards.map(q=>({...project(q),t:27+m.tick-q.at,dur:27,color:b.color}));
+        if(m.event==='raid-victory'){
+          st.ended=st.victory=true;
+          clearInterval(this.inputTimer);
+          g.PetalV3Fx?.playCue?.('victory');
+          st.claim='个人贡献不足 1%';
+          if(m.receipt){
+            st.claim='正在登记战果…';
+            g.PetalV3Social.api('raids/claim',{method:'POST',body:{...m.receipt,roomCode}}).then(({rewards})=>{
+              st.claim='已登记 · 精华 '+rewards.essence+' · 神谕碎片 '+rewards.oracleShards+'（独立账本）';
+            }).catch(()=>{st.claim='战果登记未确认'});
           }
-        });
-        ws.addEventListener('close', () => {
-          if (this.active && this.state?.online && !this.state.ended) {
-            g.PetalV3UI?.toast?.('团本连接已断开，90 秒内重连可保留累计输出');
-          }
-        });
-        ws.addEventListener('error', () => {
-          g.PetalV3UI?.toast?.('联机通道异常，可退出切换演练模式');
-        });
-        this.ws = ws;
-      } catch {
-        g.PetalV3UI?.toast?.('未登录或网络受限，已切为本地团本演练模式');
-      }
+        }
+      });
+      ws.addEventListener('close', () => {
+        if (!current()) return;
+        clearInterval(this.inputTimer);
+        st.network = '连接中断';
+        if (!st.connected) {
+          this.stop();
+          g.PetalV3UI?.toast?.('连接失败，请确认已登录、席位可用，或选择演练');
+          return;
+        }
+        st.connected=false;
+        this.retry=setTimeout(()=>{if(current())this.connectRaidWs(bossId,roomCode)},1200);
+      });
     }
 
     startSpire(floor = 1, crisisIds = []) {
@@ -268,6 +310,7 @@
     }
 
     stop() {
+      clearInterval(this.inputTimer); clearTimeout(this.retry); this.touchMove=null;
       this.active = false;
       cancelAnimationFrame(this.raf);
       if (this.ws) { try { this.ws.close(); } catch {} this.ws = null; }
@@ -289,6 +332,10 @@
       if (!sp || this.state.cooldowns[idx] > 0) return;
       const p = this.state.player;
       if (p.mana < sp.mana) { Fx?.floater?.(p.x, p.y - 34, '魔力不足', '#93c5fd'); return; }
+      if (this.state.online) {
+        this.state.send?.(sp.id);
+        return;
+      }
       p.mana -= sp.mana;
       this.state.cooldowns[idx] = sp.cd;
       Fx?.playCue?.('spell');
@@ -342,9 +389,7 @@
       const b = this.state.boss;
       const p = this.state.player;
       const Fx = g.PetalV3Fx;
-      if (this.ws && this.ws.readyState === 1) {
-        this.ws.send(JSON.stringify({ action: 'hit', dmg: Math.min(30000, Math.round(rawDmg)), stagger: Math.min(600, Math.round(stagger)), part: partIdx }));
-      }
+      if (this.state.online) return;
       const isStag = performance.now() < b.staggeredUntil;
       const dmg = Math.round(rawDmg * (isStag ? 1.65 : 1));
       b.hp = Math.max(0, b.hp - dmg);
@@ -405,6 +450,7 @@
       Fx?.update?.(dt);
       const p = st.player;
 
+      if (st.online) return;
       // Movement (WASD / Arrows)
       let mx = 0, my = 0;
       if (this.keys.has('w') || this.keys.has('arrowup')) my -= 1;
@@ -592,6 +638,12 @@
       ctx.fillStyle = bg;
       ctx.fillRect(-10, -10, w + 20, h + 20);
 
+      if(st.online){
+        const scale=Math.min(1,w/680,Math.max(0.25,(h-124)/680));
+        ctx.translate(w/2,h/2);ctx.scale(scale,scale);ctx.translate(-w/2,-h/2);
+        ctx.beginPath();ctx.arc(w/2,h/2,300,0,TAU);
+        ctx.strokeStyle='#c6bd89';ctx.stroke();
+      }
       // Subtle botanical floor grid
       ctx.strokeStyle = 'rgba(207,183,129,0.08)';
       ctx.lineWidth = 1;
@@ -614,7 +666,7 @@
         for (const al of st.allies) {
           M?.drawFlowerAvatar?.(ctx, al.x, al.y, 17, { skinId: al.skinId, time: this.time, posture: 1, hpRatio: 1 });
           ctx.fillStyle = '#e5f5e0'; ctx.font = '600 11px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(al.name, al.x, al.y - 26);
+          ctx.fillText(st.online ? al.name + " · " + al.hp + "HP" : al.name, al.x, al.y - 26);
         }
         // Boss rig
         if (b.hp > 0) {
@@ -662,6 +714,7 @@
 
       Fx?.render?.(ctx);
 
+      if (st.online) ctx.setTransform(1,0,0,1,0,0);
       if (st.ended) {
         ctx.fillStyle = 'rgba(8,22,20,0.68)';
         ctx.fillRect(0, 0, w, h);
@@ -672,6 +725,7 @@
         ctx.fillStyle = '#fff2d7';
         ctx.font = '600 16px sans-serif';
         if (this.mode === 'raid') {
+          if(st.claim)ctx.fillText(st.claim,w/2,h/2+56,w-16);
           ctx.fillText(`你的总输出：${p.damageDealt.toLocaleString()}（占比 ${(p.damageDealt / st.boss.maxHp * 100).toFixed(1)}%）`, w / 2, h / 2 + 24);
         } else if (this.mode === 'spire') {
           ctx.fillText(`抵达第 ${st.floor} 层 · 挑战积分 ${st.score}`, w / 2, h / 2 + 24);
@@ -687,6 +741,8 @@
       if (!hud || !this.state) return;
       const st = this.state;
       const p = st.player;
+      if (this.lastHud===st && performance.now()-this.hudStamp<100)return;
+      this.lastHud=st;this.hudStamp=performance.now();
       hud.textContent = '';
 
       const title = document.createElement('div');
@@ -697,7 +753,7 @@
 
       if (this.mode === 'raid') {
         const b = st.boss;
-        left.textContent = `${b.name} · 阶段 ${b.phaseIndex + 1}/${b.phases.length}`;
+        left.textContent = (st.online ? st.network+' · ' : '演练 · ')+`${b.name} · 阶段 ${b.phaseIndex + 1}/${b.phases.length}`;
         right.textContent = `${b.hp.toLocaleString()} / ${b.maxHp.toLocaleString()} HP`;
         title.append(left, right);
         const bar = document.createElement('div'); bar.className = 'v3-boss-bar';
