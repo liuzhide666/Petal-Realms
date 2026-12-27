@@ -50,7 +50,7 @@
   display: flex;
   gap: 5px;
   padding: 4px 6px;
-  z-index: 38;
+  z-index: 9;
   background: rgba(16, 39, 38, 0.88);
   border: 1px solid var(--v3-gold-dim);
   border-radius: 6px 14px 6px 14px;
@@ -305,7 +305,7 @@
   left: calc(12px + env(safe-area-inset-left));
   bottom: calc(92px + env(safe-area-inset-bottom));
   width: min(330px, 86vw);
-  z-index: 36;
+  z-index: 9;
   background: rgba(15, 36, 35, 0.86);
   border: 1px solid rgba(196, 170, 115, 0.36);
   border-radius: 6px 13px 6px 12px;
@@ -328,7 +328,9 @@
 }
 .v3-chat-chips::-webkit-scrollbar { display: none; }
 body.v3-hud-hidden #v3QuickBar,
-body.v3-hud-hidden #v3Chat { opacity: 0; pointer-events: none; }
+body.v3-hud-hidden #v3Chat,
+body:has(#panelLayer:not(.hidden)) #v3QuickBar,
+body:has(#panelLayer:not(.hidden)) #v3Chat { display: none !important; }
 body[data-tide=on] #top .player-card { overflow: visible; padding-bottom: 10px; }
 body[data-tide=on] #manaMeter { height: 7px; margin-top: 5px; border-radius: 99px; background: rgba(8, 22, 28, 0.72); }
 body[data-tide=on] #manaFill { border-radius: 99px; }
