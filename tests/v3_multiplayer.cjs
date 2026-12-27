@@ -72,7 +72,7 @@ function waitMsg(ws, cond = () => true, timeoutMs = 4000, label = 'msg') {
     compatibilityDate: '2026-10-18',
     compatibilityFlags: ['nodejs_compat'],
     durableObjects: { BEACONS: 'ProtectedRoom' },
-    bindings: { TEST_TTL_MS: '15000', RECEIPT_SECRET: 'test-receipt-secret-32-bytes-long!!' },
+    bindings: { TEST_TTL_MS: '15000', RECEIPT_SECRET: 'test-receipt-secret-32-bytes-long!!', ALLOW_FAST_TEST_TICKS: '1', ALLOW_OPEN_SOCIAL_TEST: '1' },
   }));
 
   try {
@@ -102,11 +102,14 @@ function waitMsg(ws, cond = () => true, timeoutMs = 4000, label = 'msg') {
       return ws;
     };
 
-    // 1. World binary frame relay + rich chat/ping
+    // 1. World binary frame relay (opt-in) + rich chat/ping
     const w1 = await openWs('/world', { room: 'w1', actor: 'a'.repeat(32), playerId: 'p1', name: '花一', tag: 'One#2345' });
     const w2 = await openWs('/world', { room: 'w1', actor: 'b'.repeat(32), playerId: 'p2', name: '花二', tag: 'Two#6789' });
     await waitMsg(w1, m => m.event === 'ready');
     await waitMsg(w2, m => m.event === 'ready');
+    // w2 opts into binary movement relay
+    w2.send(V3.encodeWorldFrame({ slot: 99, x: 500, y: 500, angle: 0, posture: 0, skin: 0, flags: 0 }));
+    await new Promise(r => setTimeout(r, 100));
 
     const binHeard = waitMsg(w2, m => typeof m !== 'string' && (m instanceof ArrayBuffer || ArrayBuffer.isView(m)));
     const binFrame = V3.encodeWorldFrame({ slot: 1, x: 1000, y: 1000, angle: 1.2, posture: 1, skin: 2, flags: 3 });

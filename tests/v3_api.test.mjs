@@ -145,25 +145,39 @@ test('guilds lifecycle and idempotent raid receipt claim', async () => {
   const gState = await (await f.call('guilds', { cookie: b.cookie })).json();
   assert.equal(gState.guild.members.length, 2);
 
-  // Raid receipt claim — HMAC valid succeeds once, double claim returns 409, tampered returns 403
+  // Raid receipt claim — HMAC valid (with totalHp) succeeds once, double claim returns 409, tampered returns 403, share>1 rejected
   const receiptId = 'rcpt_test1234567890abcd';
   const roomInstanceId = 'room_abc';
   const bossId = 'raid.sunlitBeetle';
   const damage = 150000;
+  const totalHp = 1200000;
   const share = 0.125;
-  const base = `${receiptId}|${roomInstanceId}|${bossId}|${a.account.id}|${damage}|${share}|1`;
+  const base = `${receiptId}|${roomInstanceId}|${bossId}|${a.account.id}|${damage}|${totalHp}|${share}|1`;
   const sig = createHmac('sha256', f.secret).update(base).digest('hex');
 
-  const bad = await f.call('raids/claim', { method: 'POST', cookie: a.cookie, body: { receiptId, roomInstanceId, bossId, damage, totalHp: 1200000, share, qualified: true, signature: '0'.repeat(64) } });
+  const inflated = await f.call('raids/claim', { method: 'POST', cookie: a.cookie, body: { receiptId, roomInstanceId, bossId, damage, totalHp, share: 99, qualified: true, signature: sig } });
+  assert.equal(inflated.status, 400);
+
+  const bad = await f.call('raids/claim', { method: 'POST', cookie: a.cookie, body: { receiptId, roomInstanceId, bossId, damage, totalHp, share, qualified: true, signature: '0'.repeat(64) } });
   assert.equal(bad.status, 403);
 
-  const ok = await f.call('raids/claim', { method: 'POST', cookie: a.cookie, body: { receiptId, roomInstanceId, bossId, damage, totalHp: 1200000, share, qualified: true, signature: sig } });
+  const ok = await f.call('raids/claim', { method: 'POST', cookie: a.cookie, body: { receiptId, roomInstanceId, bossId, damage, totalHp, share, qualified: true, signature: sig } });
   assert.equal(ok.status, 200);
   const okData = await ok.json();
   assert.ok(okData.rewards && okData.rewards.essence > 0);
 
-  const dup = await f.call('raids/claim', { method: 'POST', cookie: a.cookie, body: { receiptId, roomInstanceId, bossId, damage, totalHp: 1200000, share, qualified: true, signature: sig } });
+  const dup = await f.call('raids/claim', { method: 'POST', cookie: a.cookie, body: { receiptId, roomInstanceId, bossId, damage, totalHp, share, qualified: true, signature: sig } });
   assert.equal(dup.status, 409, 'Double-claim of raid receipt must return 409');
+
+  // Security guards: system channel blocked, guild/whisper IDOR blocked, unverified PvP win rejected
+  const sysChat = await f.call('chat', { method: 'POST', cookie: a.cookie, body: { channel: 'system', scope: 'global', body: 'fake sys' } });
+  assert.equal(sysChat.status, 403, 'Client must not write to system channel');
+  const dmIdor = await f.call('chat?channel=whisper&scope=dm:user1:user2', { cookie: a.cookie });
+  assert.equal(dmIdor.status, 403, 'Third party must not read others whisper channel');
+  const fakePvp = await f.call('pvp/record', { method: 'POST', cookie: a.cookie, body: { won: true } });
+  assert.equal(fakePvp.status, 403, 'Unverified client-claimed PvP win must be rejected');
+  const noAuthChat = await f.call('chat', { method: 'POST', body: { channel: 'local', scope: 'garden:1', body: 'hi' } });
+  assert.equal(noAuthChat.status, 401, 'Unauthenticated chat POST must return 401');
 });
 
 test('challenge leaderboards and friend-scoped filter without leaking emails', async () => {

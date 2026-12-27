@@ -61,6 +61,8 @@
 
       window.addEventListener('keydown', (e) => {
         if (!this.active) return;
+        const tag = (document.activeElement?.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || document.activeElement?.isContentEditable) return;
         const k = e.key.toLowerCase();
         this.keys.add(k);
         if (k === 'escape') this.stop();
@@ -175,10 +177,18 @@
             if (m.event === 'raid-victory') {
               this.state.ended = true;
               this.state.victory = true;
-              this.state.receipt = (m.receipts || []).find(r => r.playerId === g.PetalV3Social?.profile?.playerId) || (m.receipts || [])[0] || null;
+              this.state.receipt = (m.receipts || []).find(r => r.playerId === g.PetalV3Social?.profile?.playerId) || null;
               g.PetalV3Fx?.playCue?.('victory');
             }
           }
+        });
+        ws.addEventListener('close', () => {
+          if (this.active && this.state?.online && !this.state.ended) {
+            g.PetalV3UI?.toast?.('团本连接已断开，90 秒内重连可保留累计输出');
+          }
+        });
+        ws.addEventListener('error', () => {
+          g.PetalV3UI?.toast?.('联机通道异常，可退出切换演练模式');
         });
         this.ws = ws;
       } catch {

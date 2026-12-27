@@ -164,12 +164,13 @@ export async function onRequest({request,env}) {
       const scope=url.hostname+':'+path+':'+shard;
       const id=env.BEACONS.idFromName(hash(scope));
       const prof=await ensureProfile(db,account,V3).catch(()=>null);
+      const safeName=prof?.nickname||(!String(account.display_name||'').includes('@')?account.display_name:'花灵')||'花灵';
       return env.BEACONS.get(id).fetch(new Request(url.origin+'/world',{headers:{
         Upgrade:'websocket','Sec-WebSocket-Protocol':'petal-world-v1',
         'x-room-actor':hash(scope+':'+account.id).slice(0,32),
         'x-player-id':account.id,
         'x-public-tag':encodeURIComponent(prof?.public_tag||'花灵#0000'),
-        'x-display-name':encodeURIComponent(prof?.nickname||account.display_name||'花灵')
+        'x-display-name':encodeURIComponent(safeName)
       }}));
     }
     if(path==='beacon'&&method==='GET'){
@@ -202,7 +203,7 @@ export async function onRequest({request,env}) {
     }
     if(method==='GET'&&(path==='guilds'||path==='chat')) {
       if(path==='chat'&&!account)fail(401,'请先登录邮箱云账号。');
-      const v3Get=await handleV3GetOnly({path,url,db,account,reply,ensureProfileFn:ensureProfile,V3});
+      const v3Get=await handleV3GetOnly({path,url,db,account,reply,fail});
       if(v3Get)return v3Get;
     }
     const v3Early=await handleV3Route({path,method,url,request,env,db,account,bodyOf,limit,reply,fail,V3});
@@ -216,8 +217,9 @@ export async function onRequest({request,env}) {
       return reply({...saved,serverTime:Date.now()});
     }
     if(method!=='POST')fail(405,'请求方法不支持。');
-    if(account&&(path==='chat'||path==='raids/claim'||path==='challenges/submit'||path==='pvp/record')) {
-      const v3Post=await handleV3PostExtra({path,env,db,account,body,limit,reply,fail,V3});
+    if(path==='chat'||path==='raids/claim'||path==='challenges/submit'||path==='pvp/record') {
+      if(!account)fail(401,'请先登录邮箱云账号。');
+      const v3Post=await handleV3PostExtra({path,url,env,db,account,body,limit,reply,fail,V3});
       if(v3Post)return v3Post;
     }
     if(path==='auth/logout') {

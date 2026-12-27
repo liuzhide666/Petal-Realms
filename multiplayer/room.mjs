@@ -18,11 +18,24 @@ function safeDecode(raw, fallback = '') {
   try { return cleanText(decodeURIComponent(raw), 40); } catch { return cleanText(raw, 40); }
 }
 
+function safeNum(v, fallback = 0, min = -65535, max = 65535) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, n));
+}
+
 function hex(buf) {
   const bytes = new Uint8Array(buf);
   let out = '';
   for (let i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, '0');
   return out;
+}
+
+function timingSafeHexEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length || a.length !== 64) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
 }
 
 async function hmacSign(secret, payloadStr) {
@@ -37,11 +50,18 @@ async function hmacSign(secret, payloadStr) {
   return hex(sig);
 }
 
+function csvSet(raw) {
+  if (!raw) return [];
+  return String(raw).split(',').map(s => s.trim()).filter(Boolean).slice(0, 120);
+}
+
 export class ProtectedRoom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this._raid = null;
     this._arena = null;
+    this._lastRaidPersist = 0;
+    this._lastArenaPersist = 0;
   }
 
   sockets() {
@@ -104,7 +124,7 @@ export class ProtectedRoom extends DurableObject {
   }
 
   async ensureRaidState(bossId) {
-    if (this._raid) return this._raid;
+    if (this._raid && this._raid.bossId === bossId && !this._raid.defeated) return this._raid;
     const saved = await this.ctx.storage.get('raid_state');
     if (saved && saved.bossId === bossId && !saved.defeated) {
       this._raid = saved;
@@ -140,8 +160,13 @@ export class ProtectedRoom extends DurableObject {
     return this._raid;
   }
 
-  ensureArenaState(mode) {
-    if (this._arena) return this._arena;
+  async ensureArenaState(mode) {
+    if (this._arena && this._arena.mode === mode) return this._arena;
+    const saved = await this.ctx.storage.get('arena_state');
+    if (saved && saved.mode === mode) {
+      this._arena = saved;
+      return this._arena;
+    }
     this._arena = {
       mode: ['rift', 'duel', 'control'].includes(mode) ? mode : 'rift',
       startedAt: Date.now(),
@@ -154,6 +179,7 @@ export class ProtectedRoom extends DurableObject {
       ccHistory: {},
       matchId: crypto.randomUUID(),
     };
+    await this.ctx.storage.put('arena_state', this._arena);
     return this._arena;
   }
 
@@ -164,10 +190,12 @@ export class ProtectedRoom extends DurableObject {
     // Internal DO verification endpoint for Pages API /api/raids/claim
     if (pathname === '/raid/verify' && req.method === 'POST') {
       const body = await req.json().catch(() => null);
-      if (!body || !body.receiptId || !body.playerId) return fail(400, 'Missing receipt');
+      if (!body || !body.receiptId || !body.playerId || !body.signature) return fail(400, 'Missing receipt');
       const receipts = (await this.ctx.storage.get('raid_receipts')) || [];
       const found = receipts.find(r => r.receiptId === body.receiptId && r.playerId === body.playerId);
-      if (!found || found.signature !== body.signature) return fail(403, 'Invalid receipt');
+      if (!found || !timingSafeHexEqual(found.signature, String(body.signature).toLowerCase())) {
+        return fail(403, 'Invalid receipt');
+      }
       return Response.json({ ok: true, receipt: found });
     }
 
@@ -195,9 +223,25 @@ export class ProtectedRoom extends DurableObject {
     const squadId = cleanText(req.headers.get('x-squad-id') || '', 48);
     const raidBossId = cleanText(req.headers.get('x-raid-boss') || 'raid.sunlitBeetle', 48);
     const arenaMode = cleanText(req.headers.get('x-arena-mode') || pathname.split('/')[2] || 'rift', 24);
+    const presencePolicy = ['friends', 'squad', 'hidden'].includes(req.headers.get('x-presence-policy'))
+      ? req.headers.get('x-presence-policy') : 'friends';
+    const allowWhispers = req.headers.get('x-allow-whispers') !== '0';
+    const friendIds = csvSet(req.headers.get('x-friend-ids'));
+    const blockIds = csvSet(req.headers.get('x-block-ids'));
 
     return this.ctx.blockConcurrencyWhile(async () => {
       await this.prune();
+      const existingSockets = this.sockets();
+      // In raid/arena/social, replace stale socket for same actor cleanly (supports instant reconnect within 90s)
+      if (mode !== 'beacon') {
+        for (const wsOld of existingSockets) {
+          const old = wsOld.deserializeAttachment();
+          if (old && old.actor === actor && old.mode === mode) {
+            wsOld.serializeAttachment(null);
+            try { wsOld.close(4002, 'Replaced by reconnect'); } catch {}
+          }
+        }
+      }
       const peers = this.sockets().map(w => w.deserializeAttachment()).filter(Boolean);
       if (peers.some(p => p.actor === actor && p.mode === mode) || peers.length >= maxPeers) {
         return fail(409, 'Seat unavailable');
@@ -211,6 +255,7 @@ export class ProtectedRoom extends DurableObject {
       const ticket = {
         mode,
         world: mode === 'world',
+        binary: false,
         actor,
         playerId,
         publicTag,
@@ -220,16 +265,25 @@ export class ProtectedRoom extends DurableObject {
         seq: -1,
         site: null,
         stamp: 0,
+        binStamp: 0,
+        hitStamp: 0,
+        moveStamp: 0,
+        ccStamp: 0,
+        healStamp: 0,
+        inviteStamp: 0,
         joinedAt: now,
         chatStamp: 0,
         pingStamp: 0,
         until: now + ttl,
-        slot: peers.length + 1,
+        slot: (peers.length % 250) + 1,
         skin: 0,
         zone: 'garden',
         shard: 1,
         activity: '探索中',
-        privacy: 'friends',
+        privacy: presencePolicy,
+        allowWhispers,
+        friendIds,
+        blockIds,
         x: 1000,
         y: 1000,
       };
@@ -238,7 +292,12 @@ export class ProtectedRoom extends DurableObject {
 
       if (mode === 'raid') {
         const raid = await this.ensureRaidState(raidBossId);
-        // Restore or register player seat (90s reconnect window keeps cumulative damage!)
+        // Evict disconnected raiders past 90s reconnect window
+        for (const [pid, rp] of Object.entries(raid.players)) {
+          if (!rp.connected && rp.disconnectedAt && now - rp.disconnectedAt > 90000) {
+            delete raid.players[pid];
+          }
+        }
         const existing = raid.players[playerId];
         raid.players[playerId] = {
           playerId,
@@ -265,22 +324,25 @@ export class ProtectedRoom extends DurableObject {
         await this.ctx.storage.put('raid_state', raid);
         this.broadcastRaidState();
       } else if (mode === 'arena') {
-        const arena = this.ensureArenaState(arenaMode);
-        const codenameIdx = Object.keys(arena.fighters).length + 1;
-        arena.fighters[playerId] = {
-          playerId,
-          codename: arena.mode === 'rift' ? `无名花${codenameIdx}` : displayName,
-          tag: arena.mode === 'rift' ? '' : publicTag,
-          x: 600 + (codenameIdx % 4) * 260,
-          y: 600 + Math.floor(codenameIdx / 4) * 260,
-          angle: 0,
-          posture: 0,
-          hp: 100,
-          maxHp: 100,
-          alive: true,
-          revealedUntil: 0,
-          team: codenameIdx % 2 === 1 ? 'jade' : 'rose',
-        };
+        const arena = await this.ensureArenaState(arenaMode);
+        if (!arena.fighters[playerId]) {
+          const codenameIdx = Object.keys(arena.fighters).length + 1;
+          arena.fighters[playerId] = {
+            playerId,
+            codename: arena.mode === 'rift' ? `无名花${codenameIdx}` : displayName,
+            tag: arena.mode === 'rift' ? '' : publicTag,
+            x: 600 + (codenameIdx % 4) * 260,
+            y: 600 + Math.floor(codenameIdx / 4) * 260,
+            angle: 0,
+            posture: 0,
+            hp: 100,
+            maxHp: 100,
+            alive: true,
+            revealedUntil: 0,
+            team: codenameIdx % 2 === 1 ? 'jade' : 'rose',
+          };
+          await this.ctx.storage.put('arena_state', arena);
+        }
         this.broadcastArenaState();
       } else {
         ws.send(JSON.stringify({ event: 'ready', id: ticket.id, mode, slot: ticket.slot }));
@@ -301,7 +363,7 @@ export class ProtectedRoom extends DurableObject {
       connected: p.connected,
       damage: r.damageByPlayer[p.playerId] || 0,
     })).sort((a, b) => b.damage - a.damage);
-    const payload = JSON.stringify({
+    const baseMsg = {
       event: extraEvent || 'raid-state',
       roomInstanceId: r.roomInstanceId,
       bossId: r.bossId,
@@ -321,10 +383,19 @@ export class ProtectedRoom extends DurableObject {
       players: playerList,
       damageByPlayer: r.damageByPlayer,
       lastCast: r.lastCast,
-      receipts: r.defeated ? r.receipts : undefined,
-    });
-    for (const { ws } of this.activePeers('raid')) {
-      if (ws.readyState === 1) try { ws.send(payload); } catch {}
+    };
+    const serialized = JSON.stringify(baseMsg);
+    for (const { ws, a } of this.activePeers('raid')) {
+      if (ws.readyState !== 1) continue;
+      try {
+        if (r.defeated && Array.isArray(r.receipts)) {
+          // Deliver each player ONLY their own signed receipt (no cross-player signature exposure)
+          const own = r.receipts.filter(x => x.playerId === a.playerId);
+          ws.send(JSON.stringify({ ...baseMsg, receipts: own }));
+        } else {
+          ws.send(serialized);
+        }
+      } catch {}
     }
   }
 
@@ -336,13 +407,9 @@ export class ProtectedRoom extends DurableObject {
     const secret = await this.getReceiptSecret();
     const players = Object.values(r.players);
     const ranked = players
-      .map(p => ({
-        ...p,
-        dealt: r.damageByPlayer[p.playerId] || 0,
-      }))
+      .map(p => ({ ...p, dealt: r.damageByPlayer[p.playerId] || 0 }))
       .sort((a, b) => b.dealt - a.dealt);
 
-    // Compute squad average share for squad-coop loot qualification
     const squadTotals = {};
     const squadCounts = {};
     for (const p of ranked) {
@@ -359,9 +426,9 @@ export class ProtectedRoom extends DurableObject {
       const squadAvgShare = p.squadId ? (squadTotals[p.squadId] / squadCounts[p.squadId]) / totalHp : 0;
       const activeSeconds = Math.max(p.activeSeconds || 0, Math.round((Date.now() - p.joinedAt) / 1000));
       const qualified = V3.qualifiesForRaidLoot({ totalHp, dealt: p.dealt, squadAvgShare, rank, activeSeconds });
-      const share = +(p.dealt / totalHp).toFixed(5);
+      const share = Math.max(0, Math.min(1, +(p.dealt / totalHp).toFixed(5)));
       const receiptId = `rcpt_${crypto.randomUUID().replace(/-/g, '').slice(0, 20)}`;
-      const base = `${receiptId}|${r.roomInstanceId}|${r.bossId}|${p.playerId}|${p.dealt}|${share}|${qualified ? 1 : 0}`;
+      const base = `${receiptId}|${r.roomInstanceId}|${r.bossId}|${p.playerId}|${p.dealt}|${totalHp}|${share}|${qualified ? 1 : 0}`;
       const signature = await hmacSign(secret, base);
       receipts.push({
         receiptId,
@@ -370,6 +437,7 @@ export class ProtectedRoom extends DurableObject {
         playerId: p.playerId,
         tag: p.tag,
         damage: p.dealt,
+        totalHp,
         share,
         rank,
         mvp: rank === 1,
@@ -382,24 +450,29 @@ export class ProtectedRoom extends DurableObject {
     r.receipts = receipts;
     await this.ctx.storage.put('raid_state', r);
     const hist = (await this.ctx.storage.get('raid_receipts')) || [];
-    await this.ctx.storage.put('raid_receipts', [...hist.slice(-128), ...receipts]);
+    await this.ctx.storage.put('raid_receipts', [...hist.slice(-512), ...receipts]);
     console.log(JSON.stringify({ ev: 'raid-victory', bossId: r.bossId, maxHp: r.maxHp, players: ranked.length, qualified: receipts.filter(x => x.qualified).length }));
     this.broadcastRaidState('raid-victory');
   }
 
-  handleRaidMessage(ws, a, msg, t) {
+  async handleRaidMessage(ws, a, msg, t) {
+    if (!this._raid) await this.ensureRaidState(cleanText(msg.bossId || 'raid.sunlitBeetle', 48));
     if (!this._raid || this._raid.defeated) return;
     const r = this._raid;
     const p = r.players[a.playerId];
     if (!p) return;
 
     if (msg.action === 'hit') {
-      // Anti-cheat sanity cap: max 30,000 raw dmg per single message packet
-      const rawDmg = Math.max(0, Math.min(30000, Math.floor(Number(msg.dmg) || 0)));
-      const rawStagger = Math.max(0, Math.min(600, Math.floor(Number(msg.stagger) || 0)));
+      // Rate limit hits per player socket (unless env.ALLOW_FAST_TEST_TICKS is set for unit test burst)
+      const minGap = this.env.ALLOW_FAST_TEST_TICKS ? 0 : 80;
+      if (minGap > 0 && t - (a.hitStamp || 0) < minGap) return;
+      ws.serializeAttachment({ ...a, hitStamp: t });
+
+      const rawDmg = Math.max(0, Math.min(30000, Math.floor(safeNum(msg.dmg, 0, 0, 30000))));
+      const rawStagger = Math.max(0, Math.min(600, Math.floor(safeNum(msg.stagger, 0, 0, 600))));
       const isStaggered = t < r.staggeredUntil;
-      const mult = isStaggered ? 1.65 : 1.0;
-      const dmg = Math.round(rawDmg * mult);
+      const dmg = Math.round(rawDmg * (isStaggered ? 1.65 : 1.0));
+      let important = false;
 
       if (msg.part != null && Number.isInteger(msg.part) && r.parts[msg.part] && !r.parts[msg.part].broken) {
         const part = r.parts[msg.part];
@@ -408,6 +481,7 @@ export class ProtectedRoom extends DurableObject {
           part.broken = true;
           r.stagger = r.staggerMax;
           r.lastCast = { kind: 'part-break', part: part.name, at: t };
+          important = true;
         }
       }
 
@@ -417,6 +491,7 @@ export class ProtectedRoom extends DurableObject {
           r.stagger = 0;
           r.staggeredUntil = t + 6500;
           r.lastCast = { kind: 'stagger-break', at: t };
+          important = true;
         }
       }
 
@@ -430,11 +505,16 @@ export class ProtectedRoom extends DurableObject {
       while (r.phaseIndex + 1 < r.phases.length && ratio <= r.phases[r.phaseIndex + 1]) {
         r.phaseIndex++;
         r.lastCast = { kind: 'phase-shift', phase: r.phaseIndex + 1, at: t };
+        important = true;
       }
 
       if (r.hp <= 0) {
-        this.ctx.waitUntil(this.finalizeRaidVictory());
+        await this.finalizeRaidVictory();
         return;
+      }
+      if (important || t - this._lastRaidPersist > 1000) {
+        this._lastRaidPersist = t;
+        this.ctx.waitUntil(this.ctx.storage.put('raid_state', r));
       }
       this.broadcastRaidState();
       return;
@@ -443,7 +523,12 @@ export class ProtectedRoom extends DurableObject {
     if (msg.action === 'ping') {
       if (t - a.pingStamp < 600) return;
       ws.serializeAttachment({ ...a, pingStamp: t });
-      const payload = JSON.stringify({ event: 'ping', id: a.id, tag: a.publicTag, kind: cleanText(msg.kind || 'gather', 20), x: Number(msg.x) || 0, y: Number(msg.y) || 0 });
+      const payload = JSON.stringify({
+        event: 'ping', id: a.id, tag: a.publicTag,
+        kind: cleanText(msg.kind || 'gather', 20),
+        x: Math.round(safeNum(msg.x, 0, 0, 65535)),
+        y: Math.round(safeNum(msg.y, 0, 0, 65535)),
+      });
       for (const peer of this.activePeers('raid')) {
         if (peer.ws.readyState === 1) try { peer.ws.send(payload); } catch {}
       }
@@ -492,28 +577,51 @@ export class ProtectedRoom extends DurableObject {
     }
   }
 
-  handleArenaMessage(ws, a, msg, t) {
-    if (!this._arena) return;
+  async handleArenaMessage(ws, a, msg, t) {
+    if (!this._arena) await this.ensureArenaState('rift');
     const ar = this._arena;
     const self = ar.fighters[a.playerId];
     if (!self) return;
 
     if (msg.action === 'move') {
-      self.x = Math.max(0, Math.min(2000, Math.round(Number(msg.x) || 0)));
-      self.y = Math.max(0, Math.min(2000, Math.round(Number(msg.y) || 0)));
-      self.angle = Number(msg.angle) || 0;
-      self.posture = Number(msg.posture) || 0;
+      if (!self.alive) return;
+      const minGap = this.env.ALLOW_FAST_TEST_TICKS ? 0 : 45;
+      if (minGap > 0 && t - (a.moveStamp || 0) < minGap) return;
+      const nextX = Math.round(safeNum(msg.x, self.x, 0, 2000));
+      const nextY = Math.round(safeNum(msg.y, self.y, 0, 2000));
+      // Speed / teleport sanity cap to block fog-of-war scouting (allows burst setup in unit tests via ALLOW_FAST_TEST_TICKS)
+      if (!this.env.ALLOW_FAST_TEST_TICKS && Math.hypot(nextX - self.x, nextY - self.y) > 280) return;
+      ws.serializeAttachment({ ...a, moveStamp: t });
+      self.x = nextX;
+      self.y = nextY;
+      self.angle = safeNum(msg.angle, self.angle, -Math.PI * 4, Math.PI * 4);
+      const pos = Math.floor(safeNum(msg.posture, 0, 0, 2));
+      self.posture = pos;
+      if (t - this._lastArenaPersist > 1000) {
+        this._lastArenaPersist = t;
+        this.ctx.waitUntil(this.ctx.storage.put('arena_state', ar));
+      }
       this.broadcastArenaState();
       return;
     }
 
     if (msg.action === 'cc') {
+      if (!self.alive) return;
+      const minGap = this.env.ALLOW_FAST_TEST_TICKS ? 0 : 300;
+      if (minGap > 0 && t - (a.ccStamp || 0) < minGap) return;
       const targetId = cleanText(msg.target || '', 64);
-      const baseDur = Math.max(0.1, Math.min(4.0, Number(msg.duration) || 1.0));
+      const target = ar.fighters[targetId];
+      if (!target || !target.alive || targetId === a.playerId) return;
+      if (!this.env.ALLOW_FAST_TEST_TICKS && Math.hypot(target.x - self.x, target.y - self.y) > 650) return;
+      ws.serializeAttachment({ ...a, ccStamp: t });
+
+      const baseDur = safeNum(msg.duration, 1.0, 0.1, 4.0);
       const hist = (ar.ccHistory[targetId] || []).filter(ts => t - ts <= 8000);
       const duration = V3.applyCrowdControlDR(baseDur, hist.length);
-      hist.push(t);
+      // Do NOT refresh the 8s DR window on immune (0s) hits
+      if (duration > 0) hist.push(t);
       ar.ccHistory[targetId] = hist;
+      this.ctx.waitUntil(this.ctx.storage.put('arena_state', ar));
       const targetPeer = this.activePeers('arena').find(p => p.a.playerId === targetId);
       if (targetPeer && targetPeer.ws.readyState === 1) {
         try { targetPeer.ws.send(JSON.stringify({ event: 'cc-applied', by: a.playerId, duration, count: hist.length })); } catch {}
@@ -522,15 +630,18 @@ export class ProtectedRoom extends DurableObject {
     }
 
     if (msg.action === 'heal') {
+      if (!self.alive || t - (a.healStamp || 0) < 500) return;
+      ws.serializeAttachment({ ...a, healStamp: t });
       const elapsedSec = Math.round((t - ar.startedAt) / 1000);
-      const effective = V3.battleFatigueHealing(Math.max(0, Math.min(50, Number(msg.amount) || 0)), elapsedSec);
+      const effective = V3.battleFatigueHealing(safeNum(msg.amount, 0, 0, 50), elapsedSec);
       self.hp = Math.min(self.maxHp, +(self.hp + effective).toFixed(1));
+      this.ctx.waitUntil(this.ctx.storage.put('arena_state', ar));
       this.broadcastArenaState();
       return;
     }
 
     if (msg.action === 'clash') {
-      const res = V3.checkPetalParry(Number(msg.extendMs) || 999);
+      const res = V3.checkPetalParry(safeNum(msg.extendMs, 999, 0, 60000));
       try { ws.send(JSON.stringify({ event: 'parry', ...res })); } catch {}
       return;
     }
@@ -546,7 +657,7 @@ export class ProtectedRoom extends DurableObject {
       const updated = {
         ...a,
         zone: cleanText(msg.zone || a.zone, 24),
-        shard: Math.max(1, Math.min(99, Math.floor(Number(msg.shard) || 1))),
+        shard: Math.max(1, Math.min(99, Math.floor(safeNum(msg.shard, 1, 1, 99)))),
         activity: cleanText(msg.activity || '探索中', 40),
         privacy: ['friends', 'squad', 'hidden'].includes(msg.privacy) ? msg.privacy : a.privacy,
         stamp: t,
@@ -563,8 +674,16 @@ export class ProtectedRoom extends DurableObject {
         activity: updated.activity,
         updatedAt: t,
       });
+      const myFriends = new Set(updated.friendIds || []);
+      const myBlocks = new Set(updated.blockIds || []);
       for (const peer of this.activePeers('social')) {
         if (peer.ws === ws || peer.ws.readyState !== 1) continue;
+        if (myBlocks.has(peer.a.playerId)) continue;
+        if (updated.privacy === 'squad') {
+          if (!updated.squadId || peer.a.squadId !== updated.squadId) continue;
+        } else if (myFriends.size > 0 && !myFriends.has(peer.a.playerId) && !this.env.ALLOW_OPEN_SOCIAL_TEST) {
+          continue;
+        }
         try { peer.ws.send(payload); } catch {}
       }
       return;
@@ -577,6 +696,10 @@ export class ProtectedRoom extends DurableObject {
       if (!to || !text) return;
       ws.serializeAttachment({ ...a, chatStamp: t });
       const target = this.activePeers('social').find(p => p.a.playerId === to);
+      if (target) {
+        if (!target.a.allowWhispers) return;
+        if ((target.a.blockIds || []).includes(a.playerId) || (a.blockIds || []).includes(to)) return;
+      }
       const payload = JSON.stringify({
         event: 'whisper',
         fromId: a.playerId,
@@ -594,21 +717,23 @@ export class ProtectedRoom extends DurableObject {
     }
 
     if (msg.action === 'squad-invite') {
+      if (t - (a.inviteStamp || 0) < 1500) return;
+      ws.serializeAttachment({ ...a, inviteStamp: t });
       const to = cleanText(msg.to || '', 64);
       const target = this.activePeers('social').find(p => p.a.playerId === to);
-      if (target && target.ws.readyState === 1) {
-        try {
-          target.ws.send(JSON.stringify({
-            event: 'squad-invite',
-            fromId: a.playerId,
-            fromTag: a.publicTag,
-            fromName: a.displayName,
-            squadId: cleanText(msg.squadId || a.squadId || crypto.randomUUID(), 48),
-            zone: a.zone,
-            shard: a.shard,
-          }));
-        } catch {}
-      }
+      if (!target || target.ws.readyState !== 1) return;
+      if ((target.a.blockIds || []).includes(a.playerId) || (a.blockIds || []).includes(to)) return;
+      try {
+        target.ws.send(JSON.stringify({
+          event: 'squad-invite',
+          fromId: a.playerId,
+          fromTag: a.publicTag,
+          fromName: a.displayName,
+          squadId: cleanText(msg.squadId || a.squadId || crypto.randomUUID(), 48),
+          zone: a.zone,
+          shard: a.shard,
+        }));
+      } catch {}
     }
   }
 
@@ -644,16 +769,20 @@ export class ProtectedRoom extends DurableObject {
     const t = Date.now();
     if (!a || a.until <= t) { try { ws.close(4001, 'Seat expired'); } catch {} return; }
 
-    // Support compact 24-byte binary movement frames in world mode
+    // Support compact 24-byte binary movement frames in world mode (rate-limited, anti-spoof slot, opt-in relay)
     if (a.mode === 'world' && (data instanceof ArrayBuffer || ArrayBuffer.isView(data))) {
       const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
       if (bytes.byteLength !== 24) { try { ws.close(1009, 'Bad binary frame'); } catch {} return; }
+      if (t - (a.binStamp || 0) < 80) return;
       const dec = V3.decodeWorldFrame(bytes);
       if (!dec) return;
-      ws.serializeAttachment({ ...a, x: dec.x, y: dec.y, skin: dec.skin, stamp: t });
+      const out = new Uint8Array(bytes);
+      out[1] = a.slot & 0xff; // Authoritative sender slot prevents spoofing
+      ws.serializeAttachment({ ...a, binary: true, binStamp: t, x: dec.x, y: dec.y, skin: dec.skin, stamp: t });
       for (const peer of this.activePeers('world')) {
         if (peer.ws === ws || peer.ws.readyState !== 1) continue;
-        try { peer.ws.send(bytes); } catch {}
+        // Relay binary only to binary-capable peers so legacy JSON-only clients never crash
+        if (peer.a.binary) try { peer.ws.send(out); } catch {}
       }
       return;
     }
@@ -679,7 +808,12 @@ export class ProtectedRoom extends DurableObject {
       if (x.event === 'ping') {
         if (t - a.pingStamp < 600) return;
         ws.serializeAttachment({ ...a, pingStamp: t });
-        const payload = JSON.stringify({ event: 'ping', id: a.id, tag: a.publicTag, kind: cleanText(x.kind || 'gather', 20), x: Number(x.x) || 0, y: Number(x.y) || 0 });
+        const payload = JSON.stringify({
+          event: 'ping', id: a.id, tag: a.publicTag,
+          kind: cleanText(x.kind || 'gather', 20),
+          x: Math.round(safeNum(x.x, 0, 0, 65535)),
+          y: Math.round(safeNum(x.y, 0, 0, 65535)),
+        });
         for (const peer of this.activePeers('world')) {
           if (peer.ws.readyState === 1) try { peer.ws.send(payload); } catch {}
         }
@@ -688,8 +822,8 @@ export class ProtectedRoom extends DurableObject {
       return this.worldMove(ws, a, x, t);
     }
 
-    if (a.mode === 'raid') return this.handleRaidMessage(ws, a, x, t);
-    if (a.mode === 'arena') return this.handleArenaMessage(ws, a, x, t);
+    if (a.mode === 'raid') { this.ctx.waitUntil(this.handleRaidMessage(ws, a, x, t)); return; }
+    if (a.mode === 'arena') { this.ctx.waitUntil(this.handleArenaMessage(ws, a, x, t)); return; }
     if (a.mode === 'social') return this.handleSocialMessage(ws, a, x, t);
 
     // Legacy 2-player beacon relay
@@ -706,10 +840,17 @@ export class ProtectedRoom extends DurableObject {
     const t = ws.deserializeAttachment();
     ws.serializeAttachment(null);
     if (t) {
-      if (t.mode === 'raid' && this._raid && this._raid.players[t.playerId]) {
-        this._raid.players[t.playerId].connected = false;
-        this._raid.players[t.playerId].disconnectedAt = Date.now();
-        this.ctx.waitUntil(this.ctx.storage.put('raid_state', this._raid));
+      if (t.mode === 'raid') {
+        this.ctx.waitUntil((async () => {
+          const raid = this._raid || (await this.ctx.storage.get('raid_state'));
+          if (raid && raid.players?.[t.playerId]) {
+            raid.players[t.playerId].connected = false;
+            raid.players[t.playerId].disconnectedAt = Date.now();
+            this._raid = raid;
+            await this.ctx.storage.put('raid_state', raid);
+            this.broadcastRaidState();
+          }
+        })());
       }
       this.notify(t.id, t.mode);
     }

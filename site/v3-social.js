@@ -27,11 +27,12 @@
     }
 
     async api(path, opts = {}) {
+      const { headers: extraHeaders, body, ...rest } = opts;
       const res = await fetch('/api/' + path, {
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
-        ...opts,
-        body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+        ...rest,
+        headers: { 'Content-Type': 'application/json', ...(extraHeaders || {}) },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
@@ -74,10 +75,11 @@
             const f = this.friends.find(x => x.playerId === m.playerId);
             if (f) { f.lastZone = m.zone; f.lastShard = m.shard; f.lastActivity = m.activity; f.online = true; }
           } else if (m.event === 'whisper') {
-            this.pushMessage({ id: 'w_' + Date.now(), channel: 'whisper', sender_name: m.fromName, sender_tag: m.fromTag, body: m.text });
-            this.toastFn?.(`私聊 · ${m.fromTag}: ${m.text.slice(0, 28)}`);
+            const wText = String(m.text ?? '');
+            this.pushMessage({ id: 'w_' + Date.now(), channel: 'whisper', sender_name: String(m.fromName ?? '花灵'), sender_tag: String(m.fromTag ?? ''), body: wText });
+            this.toastFn?.(`私聊 · ${String(m.fromTag ?? '')}: ${wText.slice(0, 28)}`);
           } else if (m.event === 'squad-invite') {
-            this.toastFn?.(`${m.fromTag} 邀请你前往 ${m.zone} ${m.shard}线`);
+            this.toastFn?.(`${String(m.fromTag ?? '')} 邀请你前往 ${String(m.zone ?? '')} ${Number(m.shard) || 1}线`);
           }
         });
         ws.addEventListener('close', () => { this.socialWs = null; });

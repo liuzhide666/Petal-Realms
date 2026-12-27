@@ -31,13 +31,13 @@
     },
     {
       "path": "functions/api/[[path]].js",
-      "bytes": 19906,
-      "sha256": "ca0611da022602b209747e18500c611d63b36d84812814fc16c55a560045082d"
+      "bytes": 20023,
+      "sha256": "2707abac65aa0bbd78366c928d038a41b2c71a8e4855b5b71174093f67baca1f"
     },
     {
       "path": "functions/api/_v3.js",
-      "bytes": 29732,
-      "sha256": "7b7be3ebb5bcbc15af9c31ff0ea41be1be50535eac4034053e83f2b88763c331"
+      "bytes": 35493,
+      "sha256": "f5e32d9ef73246ffad8ac1ef1040e238730f6fcb35ef528c08a03fe19fe5c9e6"
     },
     {
       "path": "package-lock.json",
@@ -51,8 +51,8 @@
     },
     {
       "path": "site/_headers",
-      "bytes": 1934,
-      "sha256": "503eb228a078a77b0e4ec93fb5fa81b2de56c5d7de5fcdb1b9cf8eb0a10a642f"
+      "bytes": 1999,
+      "sha256": "a1c6a4405ce9e7c6fe9a749573fee9c0534c73118b89bcef091787751ae7b357"
     },
     {
       "path": "site/action-budget.js",
@@ -871,13 +871,13 @@
     },
     {
       "path": "site/v3-modes.js",
-      "bytes": 31522,
-      "sha256": "de5f30ff8b43b4c8a4adacd15f6d414f2d8631f6b3b20a84d1de8fa232ee1344"
+      "bytes": 32056,
+      "sha256": "caa295f45704d63a15e49a5cbcc6ff21bcc1abb9929845c0bf511efc185bdbd9"
     },
     {
       "path": "site/v3-social.js",
-      "bytes": 11746,
-      "sha256": "cd5dca454df886ad494d13b1f45c3b034caa0e8c27351f61c4cf23b5a808f00d"
+      "bytes": 11932,
+      "sha256": "401d716e4a4f884d16d6bff9f94ab18b219925fcf40a4b0e93a431f29cb12f38"
     },
     {
       "path": "site/v3-ui.css",
@@ -1003,38 +1003,48 @@
     },
     {
       "path": "functions/api/_v3.js",
+      "name": "sanitizeNickname",
+      "line": 14
+    },
+    {
+      "path": "functions/api/_v3.js",
       "name": "defaultNickname",
-      "line": 12
+      "line": 20
     },
     {
       "path": "functions/api/_v3.js",
       "name": "ensureProfile",
-      "line": 19
+      "line": 27
     },
     {
       "path": "functions/api/_v3.js",
       "name": "formatProfile",
-      "line": 40
+      "line": 50
     },
     {
       "path": "functions/api/_v3.js",
       "name": "sameHexSig",
-      "line": 64
+      "line": 76
+    },
+    {
+      "path": "functions/api/_v3.js",
+      "name": "authorizeChatScope",
+      "line": 82
     },
     {
       "path": "functions/api/_v3.js",
       "name": "handleV3Route",
-      "line": 70
+      "line": 109
     },
     {
       "path": "functions/api/_v3.js",
       "name": "handleV3GetOnly",
-      "line": 400
+      "line": 475
     },
     {
       "path": "functions/api/_v3.js",
       "name": "handleV3PostExtra",
-      "line": 449
+      "line": 524
     },
     {
       "path": "site/action-budget.js",

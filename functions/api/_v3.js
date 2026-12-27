@@ -1,4 +1,4 @@
-import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 
 const clean = (raw, maxLen = 40) => String(raw ?? '')
   .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
@@ -7,13 +7,21 @@ const clean = (raw, maxLen = 40) => String(raw ?? '')
 
 const V3_ZONES = new Set(['garden', 'desert', 'ant', 'ocean', 'sewer', 'jungle', 'hel', 'factory', 'canopy', 'blacktide', 'eclipse', 'arctic']);
 const POLICIES = new Set(['friends', 'squad', 'hidden']);
-const CHANNELS = new Set(['local', 'squad', 'guild', 'whisper', 'system']);
+const CLIENT_CHANNELS = new Set(['local', 'squad', 'guild', 'whisper']);
+const RESERVED_NAMES = new Set(['sys', 'system', 'admin', '花历向导', '战术信号', '官方', '系统']);
+const sha256 = (v) => createHash('sha256').update(String(v)).digest('hex');
+
+function sanitizeNickname(raw, fallback = '花灵') {
+  const s = clean(raw, 20);
+  if (!s || s.includes('@') || RESERVED_NAMES.has(s.toLowerCase())) return fallback;
+  return s;
+}
 
 function defaultNickname(account) {
   const dn = clean(account.display_name || '', 24);
-  if (dn && !dn.includes('@')) return dn;
-  const local = dn.split('@')[0] || '花灵';
-  return clean(local, 16) || '花灵';
+  // Never expose email or email local-part as a public nickname
+  if (!dn || dn.includes('@') || RESERVED_NAMES.has(dn.toLowerCase())) return '花灵';
+  return dn;
 }
 
 export async function ensureProfile(db, account, V3) {
@@ -22,7 +30,7 @@ export async function ensureProfile(db, account, V3) {
   const nickname = defaultNickname(account);
   const nowSec = Math.floor(Date.now() / 1000);
   let suffix = V3.makePublicTagSuffix(account.id.replace(/-/g, ''));
-  for (let attempt = 0; attempt < 5; attempt++) {
+  for (let attempt = 0; attempt < 8; attempt++) {
     const publicTag = `花灵#${suffix}`;
     const res = await db.prepare(
       `INSERT INTO player_profiles(player_id,public_tag,nickname,avatar_skin,title_badge,status_flair,presence_policy,allow_whispers,last_zone,last_shard,last_x,last_y,last_activity,last_seen_at,updated_at)
@@ -34,14 +42,18 @@ export async function ensureProfile(db, account, V3) {
     if (check) return check;
     suffix = V3.makePublicTagSuffix(randomUUID().replace(/-/g, ''));
   }
-  return db.prepare('SELECT * FROM player_profiles WHERE player_id=?').bind(account.id).first();
+  const finalRow = await db.prepare('SELECT * FROM player_profiles WHERE player_id=?').bind(account.id).first();
+  if (!finalRow) throw new Error('Profile allocation conflict');
+  return finalRow;
 }
 
-export function formatProfile(row, { includeLocation = true, isSelf = false } = {}) {
+export function formatProfile(row, { includeLocation = true, isSelf = false, sameSquad = false } = {}) {
   const nowSec = Math.floor(Date.now() / 1000);
   const online = (nowSec - (Number(row.last_seen_at) || 0)) <= 300;
-  const hidden = row.presence_policy === 'hidden';
-  const showLoc = isSelf || (includeLocation && !hidden);
+  const policy = row.presence_policy || 'friends';
+  const hidden = policy === 'hidden';
+  const squadRestricted = policy === 'squad' && !sameSquad;
+  const showLoc = isSelf || (includeLocation && !hidden && !squadRestricted);
   return {
     playerId: row.player_id,
     publicTag: row.public_tag,
@@ -49,14 +61,14 @@ export function formatProfile(row, { includeLocation = true, isSelf = false } = 
     avatarSkin: row.avatar_skin,
     titleBadge: row.title_badge,
     statusFlair: row.status_flair,
-    presencePolicy: row.presence_policy,
+    presencePolicy: policy,
     allowWhispers: !!row.allow_whispers,
     online: isSelf ? true : (includeLocation && hidden ? false : online),
     lastZone: showLoc ? row.last_zone : null,
     lastShard: showLoc ? row.last_shard : null,
     lastX: showLoc ? row.last_x : null,
     lastY: showLoc ? row.last_y : null,
-    lastActivity: showLoc ? row.last_activity : 'hidden',
+    lastActivity: showLoc ? row.last_activity : (hidden ? 'hidden' : 'squad-only'),
     lastSeenAt: showLoc ? row.last_seen_at : 0,
   };
 }
@@ -67,24 +79,61 @@ function sameHexSig(expectedHex, actualHex) {
   return timingSafeEqual(Buffer.from(expectedHex.toLowerCase(), 'hex'), Buffer.from(actualHex.toLowerCase(), 'hex'));
 }
 
+async function authorizeChatScope(db, account, channel, scope, fail) {
+  if (!CLIENT_CHANNELS.has(channel)) fail(403, '不支持的聊天频道。');
+  if (channel === 'local') {
+    if (!/^[a-z]+:[0-9]{1,2}$/.test(scope)) fail(400, '本地频道范围无效。');
+    return;
+  }
+  if (channel === 'guild') {
+    const mem = await db.prepare('SELECT guild_id FROM guild_members WHERE player_id=? AND guild_id=?').bind(account.id, scope).first();
+    if (!mem) fail(403, '你不是该花社成员。');
+    return;
+  }
+  if (channel === 'whisper') {
+    const m = /^dm:([a-zA-Z0-9-]+):([a-zA-Z0-9-]+)$/.exec(scope);
+    if (!m || m[1] >= m[2] || (account.id !== m[1] && account.id !== m[2])) fail(403, '无权访问他人私聊。');
+    const peerId = account.id === m[1] ? m[2] : m[1];
+    const blocked = await db.prepare('SELECT 1 FROM player_blocks WHERE (owner_id=? AND blocked_id=?) OR (owner_id=? AND blocked_id=?)')
+      .bind(account.id, peerId, peerId, account.id).first();
+    if (blocked) fail(403, '无法与该玩家私聊。');
+    const peer = await db.prepare('SELECT allow_whispers FROM player_profiles WHERE player_id=?').bind(peerId).first();
+    if (peer && !peer.allow_whispers) fail(403, '对方已关闭私聊接收。');
+    return;
+  }
+  if (channel === 'squad') {
+    if (!/^squad:[a-zA-Z0-9_-]{3,40}$/.test(scope)) fail(400, '小队频道范围无效。');
+  }
+}
+
 export async function handleV3Route({ path, method, url, request, env, db, account, bodyOf, limit, reply, fail, V3 }) {
   const tSec = Math.floor(Date.now() / 1000);
 
-  // Public WebSocket upgrades (social, raid, arena) handled before auth-only JSON gate
+  // WebSocket upgrades (social, raid, arena)
   if (method === 'GET' && path === 'social') {
     if (!env.BEACONS || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') fail(426, '需要实时连接');
     if (request.headers.get('Origin') !== url.origin || request.headers.get('Sec-WebSocket-Protocol') !== 'petal-social-v1') fail(403, '来源不匹配');
     if (!account) fail(401, '请登录后开启好友在线推送');
     const profile = await ensureProfile(db, account, V3);
     const id = env.BEACONS.idFromName(`social:${url.hostname}`);
+    const friends = (await db.prepare(
+      'SELECT CASE WHEN user_a=? THEN user_b ELSE user_a END AS fid FROM friendships WHERE user_a=? OR user_b=?'
+    ).bind(account.id, account.id, account.id).all()).results || [];
+    const friendIds = friends.map(f => f.fid).slice(0, 100).join(',');
+    const blocks = (await db.prepare('SELECT blocked_id FROM player_blocks WHERE owner_id=?').bind(account.id).all()).results || [];
+    const blockIds = blocks.map(b => b.blocked_id).slice(0, 100).join(',');
     return env.BEACONS.get(id).fetch(new Request(url.origin + '/social', {
       headers: {
         Upgrade: 'websocket',
         'Sec-WebSocket-Protocol': 'petal-social-v1',
-        'x-room-actor': createHmac('sha256', 'social-actor').update(account.id).digest('hex').slice(0, 32),
+        'x-room-actor': sha256(`social:${url.hostname}:${account.id}`).slice(0, 32),
         'x-player-id': account.id,
         'x-public-tag': encodeURIComponent(profile.public_tag),
         'x-display-name': encodeURIComponent(profile.nickname),
+        'x-presence-policy': profile.presence_policy,
+        'x-allow-whispers': profile.allow_whispers ? '1' : '0',
+        'x-friend-ids': friendIds,
+        'x-block-ids': blockIds,
       },
     }));
   }
@@ -104,7 +153,7 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
       headers: {
         Upgrade: 'websocket',
         'Sec-WebSocket-Protocol': 'petal-raid-v1',
-        'x-room-actor': createHmac('sha256', 'raid-actor').update(scope + ':' + account.id).digest('hex').slice(0, 32),
+        'x-room-actor': sha256(`raid:${scope}:${account.id}`).slice(0, 32),
         'x-player-id': account.id,
         'x-public-tag': encodeURIComponent(profile.public_tag),
         'x-display-name': encodeURIComponent(profile.nickname),
@@ -127,7 +176,7 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
       headers: {
         Upgrade: 'websocket',
         'Sec-WebSocket-Protocol': 'petal-arena-v1',
-        'x-room-actor': createHmac('sha256', 'arena-actor').update(scope + ':' + account.id).digest('hex').slice(0, 32),
+        'x-room-actor': sha256(`arena:${scope}:${account.id}`).slice(0, 32),
         'x-player-id': account.id,
         'x-public-tag': encodeURIComponent(profile.public_tag),
         'x-display-name': encodeURIComponent(profile.nickname),
@@ -136,7 +185,6 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
     }));
   }
 
-  // Only match V3 REST endpoints handled directly inside handleV3Route below
   const isV3 =
     path === 'profile' ||
     path === 'friends' ||
@@ -147,7 +195,6 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
     path === 'pvp/ratings';
   if (!isV3) return null;
 
-  // Read-only public endpoints (global leaderboard & PvP ladder)
   if (method === 'GET' && path === 'leaderboards') {
     const modeId = clean(url.searchParams.get('modeId') || 'spire', 32);
     const seasonId = clean(url.searchParams.get('seasonId') || 's3', 24);
@@ -179,7 +226,7 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
       rows: rows.map((r, i) => ({
         rank: i + 1,
         playerId: r.player_id,
-        nickname: r.nickname || '花灵',
+        nickname: sanitizeNickname(r.nickname),
         publicTag: r.public_tag || '花灵#0000',
         avatarSkin: r.avatar_skin || 'daisy',
         score: r.score,
@@ -198,13 +245,13 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
        FROM pvp_ratings r LEFT JOIN player_profiles p ON p.player_id = r.player_id
        WHERE r.season_id = ? ORDER BY r.rating DESC LIMIT 50`
     ).bind(seasonId).all()).results || [];
-    const self = account ? (await db.prepare('SELECT * FROM pvp_ratings WHERE player_id=?').bind(account.id).first()) : null;
+    const self = account ? (await db.prepare('SELECT * FROM pvp_ratings WHERE player_id=? AND season_id=?').bind(account.id, seasonId).first()) : null;
     return reply({
       seasonId,
       self: self ? { rating: Math.round(self.rating), rd: Math.round(self.rd), wins: self.wins, losses: self.losses, streak: self.streak } : null,
       rows: rows.map((r, i) => ({
         rank: i + 1,
-        nickname: r.nickname || '花灵',
+        nickname: sanitizeNickname(r.nickname),
         publicTag: r.public_tag || '花灵#0000',
         avatarSkin: r.avatar_skin || 'daisy',
         rating: Math.round(r.rating),
@@ -215,18 +262,19 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
     });
   }
 
-  // All remaining V3 routes require login
   if (!account) fail(401, '请先登录邮箱云账号。');
-  const myProfile = await ensureProfile(db, account, V3);
 
   // PROFILE
   if (path === 'profile' && method === 'GET') {
+    await limit(db, 'profget:' + account.id, 60, 60);
+    const myProfile = await ensureProfile(db, account, V3);
     return reply({ profile: formatProfile(myProfile, { isSelf: true }) });
   }
   if (path === 'profile' && method === 'PUT') {
     await limit(db, 'prof:' + account.id, 60, 60);
+    const myProfile = await ensureProfile(db, account, V3);
     const body = await bodyOf(request);
-    const nickname = body.nickname !== undefined ? (clean(body.nickname, 20) || myProfile.nickname) : myProfile.nickname;
+    const nickname = body.nickname !== undefined ? sanitizeNickname(body.nickname, myProfile.nickname) : myProfile.nickname;
     const avatarSkin = body.avatarSkin !== undefined && V3.skins.some(s => s.id === body.avatarSkin) ? body.avatarSkin : myProfile.avatar_skin;
     const titleBadge = body.titleBadge !== undefined ? clean(body.titleBadge, 16) : myProfile.title_badge;
     const statusFlair = body.statusFlair !== undefined ? clean(body.statusFlair, 40) : myProfile.status_flair;
@@ -247,6 +295,8 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
 
   // FRIENDS
   if (path === 'friends' && method === 'GET') {
+    await limit(db, 'fget:' + account.id, 60, 60);
+    const myProfile = await ensureProfile(db, account, V3);
     const fRows = (await db.prepare(
       `SELECT f.user_a, f.user_b, f.alias_a, f.alias_b, f.starred_a, f.starred_b, f.affinity_xp, f.created_at, p.*
        FROM friendships f JOIN player_profiles p ON p.player_id = CASE WHEN f.user_a = ? THEN f.user_b ELSE f.user_a END
@@ -268,7 +318,7 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
 
     const friends = fRows.map(r => {
       const amA = r.user_a === account.id;
-      const prof = formatProfile(r, { includeLocation: true });
+      const prof = formatProfile(r, { includeLocation: true, sameSquad: false });
       return {
         ...prof,
         alias: amA ? r.alias_a : r.alias_b,
@@ -277,7 +327,7 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
       };
     }).sort((a, b) => (b.starred ? 1 : 0) - (a.starred ? 1 : 0) || (b.online ? 1 : 0) - (a.online ? 1 : 0));
 
-    return reply({ self: formatProfile(myProfile, { includeLocation: false }), friends, incoming, outgoing, blocks });
+    return reply({ self: formatProfile(myProfile, { isSelf: true }), friends, incoming, outgoing, blocks });
   }
 
   if (method !== 'POST') fail(405, '请求方法不支持。');
@@ -285,6 +335,7 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
 
   if (path === 'friends/request') {
     await limit(db, 'freq:' + account.id, 20, 60);
+    await ensureProfile(db, account, V3);
     const tag = clean(body.publicTag || '', 32);
     const note = clean(body.note || '', 48);
     if (!tag) fail(400, '请输入好友标签（如 花灵#A2B3）。');
@@ -297,15 +348,18 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
     const [ua, ub] = [account.id, target.player_id].sort();
     const already = await db.prepare('SELECT 1 FROM friendships WHERE user_a=? AND user_b=?').bind(ua, ub).first();
     if (already) fail(409, '你们已经是好友了。');
+    const existingReq = await db.prepare('SELECT status FROM friend_requests WHERE from_player_id=? AND to_player_id=?').bind(account.id, target.player_id).first();
+    if (existingReq?.status === 'declined') fail(403, '对方已拒绝此请求，请勿重复发送。');
     const id = 'fr_' + randomUUID().slice(0, 16);
     await db.prepare(
       `INSERT INTO friend_requests(id,from_player_id,to_player_id,note,status,created_at) VALUES(?,?,?,?,'pending',?)
-       ON CONFLICT(from_player_id,to_player_id) DO UPDATE SET note=excluded.note, status='pending', created_at=excluded.created_at`
+       ON CONFLICT(from_player_id,to_player_id) DO UPDATE SET note=excluded.note, created_at=excluded.created_at WHERE status='pending'`
     ).bind(id, account.id, target.player_id, note, tSec).run();
     return reply({ ok: true, id }, 201);
   }
 
   if (path === 'friends/respond') {
+    await limit(db, 'fresp:' + account.id, 30, 60);
     const reqId = clean(body.requestId || '', 40);
     const accept = body.accept === true;
     const row = await db.prepare('SELECT * FROM friend_requests WHERE id=? AND to_player_id=? AND status=\'pending\'').bind(reqId, account.id).first();
@@ -323,6 +377,7 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
   }
 
   if (path === 'friends/remove') {
+    await limit(db, 'frm:' + account.id, 30, 60);
     const friendId = clean(body.friendId || '', 64);
     const [ua, ub] = [account.id, friendId].sort();
     await db.prepare('DELETE FROM friendships WHERE user_a=? AND user_b=?').bind(ua, ub).run();
@@ -330,6 +385,7 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
   }
 
   if (path === 'friends/note') {
+    await limit(db, 'fnote:' + account.id, 40, 60);
     const friendId = clean(body.friendId || '', 64);
     const alias = clean(body.alias || '', 16);
     const starred = body.starred ? 1 : 0;
@@ -341,6 +397,7 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
   }
 
   if (path === 'blocks') {
+    await limit(db, 'blk:' + account.id, 30, 60);
     const targetId = clean(body.targetId || '', 64);
     if (!targetId || targetId === account.id) fail(400, '目标无效。');
     if (body.block === false) {
@@ -353,6 +410,8 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
 
   // GUILDS
   if (path === 'guilds' && method === 'POST') {
+    await limit(db, 'gact:' + account.id, 15, 60);
+    const myProfile = await ensureProfile(db, account, V3);
     const action = clean(body.action || '', 16);
     if (action === 'create') {
       await limit(db, 'gcreate:' + account.id, 5, 3600);
@@ -373,10 +432,14 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
       return reply({ guild: { id, tag, name, members: [{ playerId: account.id, nickname: myProfile.nickname, publicTag: myProfile.public_tag, role: 'leader' }] } }, 201);
     }
     if (action === 'join') {
+      const existingMem = await db.prepare('SELECT guild_id, role FROM guild_members WHERE player_id=?').bind(account.id).first();
+      if (existingMem) fail(409, '请先退出当前花社后再加入新花社。');
       const guildId = clean(body.guildId || '', 40);
       const g = await db.prepare('SELECT * FROM guilds WHERE id=?').bind(guildId).first();
       if (!g) fail(404, '花社不存在。');
-      await db.prepare('INSERT INTO guild_members(guild_id,player_id,role,joined_at) VALUES(?,?,\'member\',?) ON CONFLICT(player_id) DO UPDATE SET guild_id=excluded.guild_id, role=\'member\', joined_at=excluded.joined_at')
+      const cnt = await db.prepare('SELECT COUNT(*) AS n FROM guild_members WHERE guild_id=?').bind(guildId).first();
+      if ((cnt?.n || 0) >= 80) fail(409, '该花社人数已满（上限 80 人）。');
+      await db.prepare('INSERT INTO guild_members(guild_id,player_id,role,joined_at) VALUES(?,?,\'member\',?) ON CONFLICT DO NOTHING')
         .bind(guildId, account.id, tSec).run();
       return reply({ ok: true, guildId });
     }
@@ -387,17 +450,29 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
       return reply({ ok: true });
     }
     if (action === 'leave') {
-      await db.prepare('DELETE FROM guild_members WHERE player_id=?').bind(account.id).run();
+      const mem = await db.prepare('SELECT guild_id, role FROM guild_members WHERE player_id=?').bind(account.id).first();
+      if (!mem) return reply({ ok: true });
+      const cnt = await db.prepare('SELECT COUNT(*) AS n FROM guild_members WHERE guild_id=?').bind(mem.guild_id).first();
+      if (mem.role === 'leader' && (cnt?.n || 0) > 1) {
+        fail(409, '社长退出前需先解散或仅剩社长本人。');
+      }
+      if ((cnt?.n || 0) <= 1) {
+        await db.batch([
+          db.prepare('DELETE FROM guild_members WHERE player_id=?').bind(account.id),
+          db.prepare('DELETE FROM guilds WHERE id=?').bind(mem.guild_id),
+        ]);
+      } else {
+        await db.prepare('DELETE FROM guild_members WHERE player_id=?').bind(account.id).run();
+      }
       return reply({ ok: true });
     }
     fail(400, '未知花社操作。');
   }
 
-  // Note: GET guilds is below the method!==POST gate? Let's handle GET guilds cleanly before POST guard!
   return null;
 }
 
-export async function handleV3GetOnly({ path, url, db, account, reply, ensureProfileFn, V3 }) {
+export async function handleV3GetOnly({ path, url, db, account, reply, fail }) {
   if (path === 'guilds') {
     const myMem = account ? await db.prepare('SELECT guild_id, role FROM guild_members WHERE player_id=?').bind(account.id).first() : null;
     let guild = null;
@@ -413,11 +488,11 @@ export async function handleV3GetOnly({ path, url, db, account, reply, ensurePro
           members: members.map(m => ({
             playerId: m.player_id,
             role: m.role,
-            nickname: m.nickname || '花灵',
+            nickname: sanitizeNickname(m.nickname),
             publicTag: m.public_tag || '花灵#0000',
             avatarSkin: m.avatar_skin || 'daisy',
-            lastZone: m.presence_policy === 'hidden' ? null : m.last_zone,
-            lastShard: m.presence_policy === 'hidden' ? null : m.last_shard,
+            lastZone: m.presence_policy === 'friends' ? m.last_zone : null,
+            lastShard: m.presence_policy === 'friends' ? m.last_shard : null,
           })),
         };
       }
@@ -430,8 +505,9 @@ export async function handleV3GetOnly({ path, url, db, account, reply, ensurePro
   }
 
   if (path === 'chat') {
-    const channel = CHANNELS.has(url.searchParams.get('channel')) ? url.searchParams.get('channel') : 'local';
+    const channel = clean(url.searchParams.get('channel') || 'local', 16);
     const scope = clean(url.searchParams.get('scope') || 'garden:1', 64);
+    await authorizeChatScope(db, account, channel, scope, fail);
     const lim = Math.max(1, Math.min(60, Math.floor(Number(url.searchParams.get('limit')) || 40)));
     const rows = (await db.prepare(
       `SELECT id, channel, scope, sender_id, sender_name, sender_tag, body, created_at
@@ -442,18 +518,18 @@ export async function handleV3GetOnly({ path, url, db, account, reply, ensurePro
     ).bind(channel, scope, account.id, lim).all()).results || [];
     return reply({ channel, scope, messages: rows.reverse() });
   }
-  void ensureProfileFn; void V3;
   return null;
 }
 
-export async function handleV3PostExtra({ path, env, db, account, body, limit, reply, fail, V3 }) {
+export async function handleV3PostExtra({ path, url, env, db, account, body, limit, reply, fail, V3 }) {
   const tSec = Math.floor(Date.now() / 1000);
-  const myProfile = await ensureProfile(db, account, V3);
 
   if (path === 'chat') {
     await limit(db, 'chat:' + account.id, 12, 10);
-    const channel = CHANNELS.has(body.channel) ? body.channel : 'local';
+    const channel = clean(body.channel || 'local', 16);
     const scope = clean(body.scope || 'garden:1', 64);
+    await authorizeChatScope(db, account, channel, scope, fail);
+    const myProfile = await ensureProfile(db, account, V3);
     const text = clean(body.body || '', 200);
     if (!text) fail(400, '消息不能为空。');
     const id = 'cm_' + randomUUID().slice(0, 16);
@@ -470,68 +546,91 @@ export async function handleV3PostExtra({ path, env, db, account, body, limit, r
     const bossId = clean(body.bossId || '', 48);
     const damage = Math.max(0, Math.floor(Number(body.damage) || 0));
     const totalHp = Math.max(1, Math.floor(Number(body.totalHp) || 1));
-    const share = Math.max(0, Number(body.share) || 0);
+    const share = Number(body.share);
     const qualified = body.qualified === true;
     const signature = clean(body.signature || '', 80);
 
     if (!receiptId || !bossId || !signature) fail(400, '缺少讨伐凭据。');
+    if (!Number.isFinite(share) || share < 0 || share > 1 || damage > totalHp) fail(400, '讨伐贡献数值无效。');
     if (!qualified) fail(403, '输出或协同贡献未达到战利品门槛。');
 
     const already = await db.prepare('SELECT claimed_at FROM raid_receipts WHERE receipt_id=?').bind(receiptId).first();
     if (already && already.claimed_at != null) fail(409, '该讨伐战利品已领取。');
 
     let verified = false;
+    let authDamage = damage, authTotalHp = totalHp, authShare = share, authBossId = bossId, authRoomId = roomInstanceId;
     if (env.RECEIPT_SECRET && env.RECEIPT_SECRET.length >= 16) {
-      const base = `${receiptId}|${roomInstanceId}|${bossId}|${account.id}|${damage}|${share}|${qualified ? 1 : 0}`;
+      const base = `${receiptId}|${roomInstanceId}|${bossId}|${account.id}|${damage}|${totalHp}|${share}|${qualified ? 1 : 0}`;
       const expected = createHmac('sha256', env.RECEIPT_SECRET).update(base).digest('hex');
       verified = sameHexSig(expected, signature);
     } else if (env.BEACONS && body.roomCode) {
-      const scope = `${body.host || 'petal-realms.pages.dev'}:raid:${bossId}:${clean(body.roomCode, 40)}`;
+      const roomCode = clean(body.roomCode, 40);
+      if (!/^[a-zA-Z0-9_-]{3,40}$/.test(roomCode)) fail(400, '房间码无效。');
+      const scope = `${url.hostname}:raid:${bossId}:${roomCode}`;
       const res = await env.BEACONS.get(env.BEACONS.idFromName(scope)).fetch(new Request('https://internal/raid/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ receiptId, playerId: account.id, signature }),
       }));
-      verified = res.ok;
+      if (res.ok) {
+        const data = await res.json().catch(() => null);
+        const r = data?.receipt;
+        if (r && r.qualified && r.bossId === bossId && r.playerId === account.id) {
+          verified = true;
+          authDamage = Math.max(0, Math.floor(Number(r.damage) || 0));
+          authTotalHp = Math.max(1, Math.floor(Number(r.totalHp) || 1));
+          authShare = Math.max(0, Math.min(1, Number(r.share) || 0));
+          authBossId = r.bossId;
+          authRoomId = r.roomInstanceId;
+        }
+      }
     }
     if (!verified) fail(403, '讨伐凭据签名校验失败。');
 
     const rewards = {
-      essence: Math.max(120, Math.round(share * 1200 + 240)),
-      oracleShards: share >= 0.08 ? 3 : (share >= 0.03 ? 2 : 1),
-      bossTrophy: bossId,
-      rareRoll: share >= 0.12 ? 'mythic+' : 'legendary+',
+      essence: Math.max(120, Math.round(authShare * 1200 + 240)),
+      oracleShards: authShare >= 0.08 ? 3 : (authShare >= 0.03 ? 2 : 1),
+      bossTrophy: authBossId,
+      rareRoll: authShare >= 0.12 ? 'mythic+' : 'legendary+',
     };
     const ins = await db.prepare(
       `INSERT INTO raid_receipts(receipt_id,boss_id,room_id,player_id,damage_dealt,total_hp,team_share,rewards_json,signature,issued_at,claimed_at)
        VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(receipt_id) DO NOTHING`
-    ).bind(receiptId, bossId, roomInstanceId, account.id, damage, totalHp, share, JSON.stringify(rewards), signature, tSec, tSec).run();
+    ).bind(receiptId, authBossId, authRoomId, account.id, authDamage, authTotalHp, authShare, JSON.stringify(rewards), signature, tSec, tSec).run();
     if (ins.meta?.changes !== 1) fail(409, '该讨伐战利品已领取。');
     return reply({ ok: true, receiptId, rewards });
   }
 
   if (path === 'challenges/submit') {
-    await limit(db, 'csub:' + account.id, 30, 60);
+    await limit(db, 'csub:' + account.id, 10, 60);
+    await ensureProfile(db, account, V3);
     const modeId = clean(body.modeId || 'spire', 32);
     const seasonId = clean(body.seasonId || 's3', 24);
     const seed = Math.floor(Number(body.seed) || 0);
-    const score = Math.max(0, Math.min(10000000, Math.floor(Number(body.score) || 0)));
-    const durationMs = Math.max(1000, Math.min(86400000, Math.floor(Number(body.durationMs) || 1000)));
+    const score = Math.max(0, Math.min(500000, Math.floor(Number(body.score) || 0)));
+    const durationMs = Math.max(10000, Math.min(86400000, Math.floor(Number(body.durationMs) || 10000)));
     const crisisLevel = Math.max(0, Math.min(40, Math.floor(Number(body.crisisLevel) || 0)));
     const buildDigest = clean(body.buildDigest || '', 64);
-    const replayHash = clean(body.replayHash || '', 64);
+    const replayHash = clean(body.replayHash || 'client-preview', 64);
     const id = 'ch_' + randomUUID().slice(0, 16);
     await db.prepare(
       'INSERT INTO challenge_leaderboards(id,season_id,mode_id,seed,player_id,score,duration_ms,crisis_level,build_digest,replay_hash,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)'
     ).bind(id, seasonId, modeId, seed, account.id, score, durationMs, crisisLevel, buildDigest, replayHash, tSec).run();
-    return reply({ ok: true, id }, 201);
+    return reply({ ok: true, id, verified: false }, 201);
   }
 
   if (path === 'pvp/record') {
-    await limit(db, 'pvprec:' + account.id, 30, 60);
-    const won = body.won === true;
+    // Reject unverified client-claimed ranked wins when RECEIPT_SECRET is set
+    await limit(db, 'pvprec:' + account.id, 15, 60);
     const seasonId = clean(body.seasonId || 's3', 24);
-    const cur = await db.prepare('SELECT * FROM pvp_ratings WHERE player_id=?').bind(account.id).first();
+    if (!env.RECEIPT_SECRET || !body.matchReceipt || !body.signature) {
+      fail(403, '排位分仅接受服务端签发的对局回执。');
+    }
+    const base = `${clean(body.matchReceipt, 64)}|${account.id}|${body.won === true ? 1 : 0}|${seasonId}`;
+    const expected = createHmac('sha256', env.RECEIPT_SECRET).update(base).digest('hex');
+    if (!sameHexSig(expected, clean(body.signature, 80))) fail(403, '对局回执签名无效。');
+    const won = body.won === true;
+    const cur = await db.prepare('SELECT * FROM pvp_ratings WHERE player_id=? AND season_id=?').bind(account.id, seasonId).first();
     const rating = cur ? cur.rating : 1500;
     const rd = cur ? Math.max(60, cur.rd * 0.96) : 320;
     const delta = won ? 24 : -18;
