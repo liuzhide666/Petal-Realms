@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Playwright Chromium visual & interactive E2E QA for Petal Realms V3.0.0."""
+import http.server
+import os
+import socketserver
+import threading
+import time
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "site"
+OUT = Path("/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/85e27c77-ae7c-4e73-a7d1-5c906bb733dd/scratch/v3_qa")
+OUT.mkdir(parents=True, exist_ok=True)
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(SITE), **kwargs)
+
+    def do_GET(self):
+        if self.path.startswith("/api/session"):
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b'{"account":null}')
+            return
+        if self.path.startswith("/api/health"):
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b'{"ok":true,"version":"3.0.0","provider":"local"}')
+            return
+        if self.path.startswith("/api/leaderboards"):
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b'{"modeId":"spire","seasonId":"s3","scope":"global","rows":[]}')
+            return
+        super().do_GET()
+
+    def log_message(self, format, *args):
+        pass
+
+
+def main():
+    httpd = socketserver.TCPServer(("127.0.0.1", 0), QuietHandler)
+    port = httpd.server_address[1]
+    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t.start()
+    url = f"http://127.0.0.1:{port}/"
+    errors = []
+
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            ctx = browser.new_context(viewport={"width": 1280, "height": 760})
+            page = ctx.new_page()
+            page.on("pageerror", lambda e: errors.append(f"PAGEERROR: {e}"))
+            page.on("console", lambda m: errors.append(f"CONSOLE_ERROR: {m.text}") if m.type == "error" else None)
+
+            page.goto(url, wait_until="domcontentloaded", timeout=30000)
+            page.wait_for_timeout(1400)
+            # Check V3 scripts loaded cleanly
+            v3_ok = page.evaluate("() => !!(window.PetalV3 && window.PetalV3Models && window.PetalV3Fx && window.PetalV3Social && window.PetalV3Arena && window.PetalV3UI)")
+            assert v3_ok, "All 6 V3 modules must be attached on window"
+
+            # Close welcome/release dialog if open & capture entry screenshot
+            page.screenshot(path=str(OUT / "01_desktop_entry.png"))
+            page.evaluate("""() => {
+              const closeBtn = document.querySelector('#welcomeDialog button.primary, #welcomeDialog button.close, dialog[open] button');
+              if (closeBtn) closeBtn.click();
+              const guestBtn = document.querySelector('#guestBtn, #playGuest, button[data-guest]');
+              if (guestBtn) guestBtn.click();
+            }""")
+            page.wait_for_timeout(900)
+            # Also try clicking text "游客" if still on gate
+            if page.locator("#gate").is_visible():
+                btn = page.get_by_role("button", name="游客").first
+                if btn.count() > 0:
+                    btn.click()
+                    page.wait_for_timeout(800)
+
+            assert page.locator("#v3QuickBar").is_visible(), "V3 quick bar must be visible"
+            assert page.locator("#v3Chat").is_visible(), "V3 chat widget must be visible"
+            page.screenshot(path=str(OUT / "02_desktop_hud.png"))
+
+            # Test opening Style & 6-Axis Radar hub
+            page.locator('#v3QuickBar button[data-v3-hub="style"]').click()
+            page.wait_for_timeout(400)
+            page.screenshot(path=str(OUT / "03_style_radar.png"))
+
+            # Test Spellbook hub
+            page.locator('#v3ModalTabs button[data-hub="spells"]').click()
+            page.wait_for_timeout(300)
+            assert page.locator('#v3ModalBody .v3-card').count() >= 18, "Spellbook must show 18 spells + reaction matrix"
+
+            # Test Forge / Oracle hub
+            page.locator('#v3ModalTabs button[data-hub="forge"]').click()
+            page.wait_for_timeout(300)
+            assert page.locator('#v3ModalBody .v3-card').count() >= 10, "Forge must show 10 Assemble recipes + Oracle"
+
+            # Test Million-HP Raid hub & LIVE interactive fight!
+            page.locator('#v3ModalTabs button[data-hub="raid"]').click()
+            page.wait_for_timeout(300)
+            page.screenshot(path=str(OUT / "04_raid_hub.png"))
+            page.get_by_role("button", name="演练讨伐").first.click()
+            page.wait_for_timeout(1200)
+            assert page.locator("#v3ArenaOverlay").is_visible(), "Raid arena overlay must open"
+            assert page.locator("#v3RaidHud").is_visible(), "Raid boss HUD must be visible"
+            # Cast a spell via [Q] and check damage dealt / animation
+            page.keyboard.press("q")
+            page.keyboard.down(" ")
+            page.wait_for_timeout(700)
+            page.keyboard.up(" ")
+            page.screenshot(path=str(OUT / "05_raid_live_boss.png"))
+            hud_text = page.locator("#v3RaidHud").inner_text()
+            assert "日冕古树甲皇" in hud_text and "HP" in hud_text, f"Unexpected raid HUD: {hud_text}"
+            page.get_by_role("button", name="退出返回").click()
+            page.wait_for_timeout(300)
+
+            # Test Chat smart tag XSS safety!
+            page.locator("#v3Chat .v3-chat-head button").first.click()
+            page.fill("#v3ChatInput", "测试 [[p:prism@7]] <img src=x onerror=window.__xss=1>")
+            page.locator('#v3Chat button[type="submit"]').click()
+            page.wait_for_timeout(300)
+            xss_hit = page.evaluate("() => window.__xss === 1")
+            assert not xss_hit, "Chat MUST be XSS-safe!"
+            assert page.locator("#v3ChatBody .tok-petal").count() >= 1, "Smart petal tag must render"
+
+            # Mobile viewport check (390x844)
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.wait_for_timeout(400)
+            page.screenshot(path=str(OUT / "06_mobile_hud.png"))
+
+            browser.close()
+    finally:
+        httpd.shutdown()
+
+    # Ignore favicon 404 or offline ws errors during isolated static server QA
+    fatal = [e for e in errors if "favicon" not in e.lower() and "websocket" not in e.lower() and "ws://" not in e.lower()]
+    if fatal:
+        print("ERRORS FOUND:")
+        for e in fatal:
+            print("  ", e)
+        raise SystemExit(1)
+    print(f"PASS tests/browser_v3.py — screenshots saved to {OUT}")
+
+
+if __name__ == "__main__":
+    main()

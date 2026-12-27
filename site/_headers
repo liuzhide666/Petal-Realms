@@ -3,6 +3,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
 
 /
   Cache-Control: no-cache, must-revalidate
@@ -71,4 +72,25 @@
   Cache-Control: no-cache, must-revalidate
 
 /field-journal-art.json
+  Cache-Control: no-cache, must-revalidate
+
+/v3-ui.css
+  Cache-Control: no-cache, must-revalidate
+
+/v3-core.js
+  Cache-Control: no-cache, must-revalidate
+
+/v3-models.js
+  Cache-Control: no-cache, must-revalidate
+
+/v3-fx.js
+  Cache-Control: no-cache, must-revalidate
+
+/v3-social.js
+  Cache-Control: no-cache, must-revalidate
+
+/v3-modes.js
+  Cache-Control: no-cache, must-revalidate
+
+/v3-ui.js
   Cache-Control: no-cache, must-revalidate

@@ -426,29 +426,30 @@ body[data-visual="field"] .item-card small[style]{background:#183a2b;padding:2px
  .atlas-trial-trajectory button{margin-top:6px;min-height:44px}
 .vitality-cue{color:#f0e3c6;background:#633629;border:1px solid #e0ad91;border-radius:9px;padding:2px 5px;font-size:10px;white-space:nowrap}.vitality-cue[hidden]{display:none}.health-meter[data-health-state="watch"] i{background:linear-gradient(90deg,#ad8550,#f3d59f)}.health-meter[data-health-state="urgent"] i{background:linear-gradient(90deg,#a9434b,#ef927f)}.health-meter[data-guard="defend"]{outline:1px solid #a9d9d0;outline-offset:1px}@media(max-width:380px){.vitality-cue{font-size:9px;padding-inline:3px}}
 </style>
-<link rel="stylesheet" href="feedback.css?v=2.0.2">
-<link rel="stylesheet" href="chronicle.css?v=2.0.2">
-<link rel="stylesheet" href="route-challenges.css?v=2.0.2">
-<link rel="stylesheet" href="tide.css?v=2.0.2">
-<link rel="stylesheet" href="field-journal.css?v=2.0.2">
-<link rel="stylesheet" href="growth-panel.css?v=2.0.2">
-<link rel="stylesheet" href="training-shelf.css?v=2.0.2">
-<link rel="stylesheet" href="fallen-panel.css?v=2.0.2">
-<link rel="stylesheet" href="field-guide.css?v=2.0.2">
-<link rel="stylesheet" href="entry-atlas.css?v=2.0.2">
-<link rel="stylesheet" href="training-desk.css?v=2.0.2">
-<link rel="stylesheet" href="codex-desk.css?v=2.0.2">
-<link rel="stylesheet" href="stats-desk.css?v=2.0.2">
-<link rel="stylesheet" href="skill-ui.css?v=2.0.2">
-<link rel="stylesheet" href="build-desk.css?v=2.0.2">
-<link rel="stylesheet" href="legacy-desk.css?v=2.0.2">
-<link rel="stylesheet" href="route-desk.css?v=2.0.2">
-<link rel="stylesheet" href="field-booklet.css?v=2.0.2">
-<link rel="stylesheet" href="bag-window.css?v=2.0.2">
-<link rel="stylesheet" href="expedition-desk.css?v=2.0.2">
-<link rel="stylesheet" href="probability-desk.css?v=2.0.2">
-<link rel="stylesheet" href="local-waymarks.css?v=2.0.2">
-<link rel="stylesheet" href="relation-study.css?v=2.0.2">
+<link rel="stylesheet" href="feedback.css?v=3.0.0">
+<link rel="stylesheet" href="chronicle.css?v=3.0.0">
+<link rel="stylesheet" href="route-challenges.css?v=3.0.0">
+<link rel="stylesheet" href="tide.css?v=3.0.0">
+<link rel="stylesheet" href="field-journal.css?v=3.0.0">
+<link rel="stylesheet" href="v3-ui.css?v=3.0.0">
+<link rel="stylesheet" href="growth-panel.css?v=3.0.0">
+<link rel="stylesheet" href="training-shelf.css?v=3.0.0">
+<link rel="stylesheet" href="fallen-panel.css?v=3.0.0">
+<link rel="stylesheet" href="field-guide.css?v=3.0.0">
+<link rel="stylesheet" href="entry-atlas.css?v=3.0.0">
+<link rel="stylesheet" href="training-desk.css?v=3.0.0">
+<link rel="stylesheet" href="codex-desk.css?v=3.0.0">
+<link rel="stylesheet" href="stats-desk.css?v=3.0.0">
+<link rel="stylesheet" href="skill-ui.css?v=3.0.0">
+<link rel="stylesheet" href="build-desk.css?v=3.0.0">
+<link rel="stylesheet" href="legacy-desk.css?v=3.0.0">
+<link rel="stylesheet" href="route-desk.css?v=3.0.0">
+<link rel="stylesheet" href="field-booklet.css?v=3.0.0">
+<link rel="stylesheet" href="bag-window.css?v=3.0.0">
+<link rel="stylesheet" href="expedition-desk.css?v=3.0.0">
+<link rel="stylesheet" href="probability-desk.css?v=3.0.0">
+<link rel="stylesheet" href="local-waymarks.css?v=3.0.0">
+<link rel="stylesheet" href="relation-study.css?v=3.0.0">
 <style>
 /* Pine ink and stitched paper */
 #panelLayer[data-panel]{background:#081714aa;--pine:#142f2c;--line:#466055;--paper:#fff4dc;--brass:#edca8a}
@@ -534,70 +535,76 @@ body[data-visual="field"] .item-card small[style]{background:#183a2b;padding:2px
 <div id="death" class="hidden fallen-overlay" role="dialog" aria-modal="true" aria-labelledby="fallenTitle" aria-describedby="deathDesc"><div class="deathbox fallen-panel"><div id="fallenScroll" class="fallen-scroll"><header class="fallen-hero"><svg viewBox="0 0 76 82" aria-hidden="true"><path d="M19 66C32 65 35 55 39 37M39 41C25 31 20 23 27 17C32 12 35 19 39 25C41 16 48 11 52 17C58 25 49 35 39 41Z" fill="#b87a78" stroke="#edc1a8" stroke-width="2"/><path d="M24 66c6-17-12-19-16-23 1 13 6 20 16 23Zm16-15c15-9 22-4 25 0-8 5-17 7-25 0Z" fill="#789786" stroke="#bbcba9"/><path d="M11 71h54" stroke="#ba9976" stroke-width="2" stroke-linecap="round"/></svg><div><small class="fallen-kicker">本次生命 · 已结束</small><h2 id="fallenTitle" tabindex="-1">花朵凋零</h2><p class="fallen-rule">战斗已暂停。查看回执，或从安全点再出发。</p></div></header><div class="fallen-grid"><section class="fallen-card"><b>发生了什么</b><p id="deathCause" class="death-cause"></p></section><section class="fallen-card"><b>下一次起点</b><p id="deathSafety"></p></section></div><p id="deathDesc"></p><div id="deathReview"></div></div><footer class="fallen-foot"><small>已经入库的花瓣和装备仍保留</small><button id="respawnBtn" class="primary" type="button">回安全点</button></footer></div></div>
 <dialog id="welcomeDialog" class="botanical-dialog" aria-labelledby="welcomeTitle" data-entry-loading="false"><div class="dialog-scroll"><div class="welcome-masthead"><div class="welcome-emblem" aria-hidden="true">✿</div><div><span class="welcome-kicker">A LETTER FROM THE GARDEN</span><h2 id="welcomeTitle">欢迎来到花瓣之境</h2></div><button id="welcomeClose" type="button" class="close" aria-label="关闭开发者公告" style="margin-left:auto">×</button></div><section class="welcome-developer"><h3 id="developerName"></h3><p id="developerIntro"></p></section><div class="release-heading"><h3 id="releaseTitle"></h3><span id="releaseVersion" class="release-version"></span></div><ol id="releaseHighlights" aria-busy="false"></ol><p id="releaseBuild" hidden></p><p id="releaseDate"></p><p id="releaseState" role="status" aria-live="polite"></p></div><footer class="dialog-footer"><button id="refreshRelease" class="ghost" type="button">刷新公告</button><button id="welcomeContinue" class="primary" type="button">进入花瓣之境</button></footer></dialog>
 <dialog id="confirmDialog" class="botanical-dialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage"><div class="dialog-scroll"><div class="panel-eyebrow">先核对，再决定</div><h2 id="confirmTitle">请确认本次操作</h2><p id="confirmMessage"></p></div><footer class="dialog-footer"><button id="confirmCancel" class="ghost" type="button">取消</button><button id="confirmAccept" class="primary" type="button">确认操作</button></footer></dialog>
-<script src="workshop.js?v=2.0.2"></script>
-<script src="interface.js?v=2.0.2"></script>
-<script src="feedback.js?v=2.0.2"></script>
-<script src="encounter-record.js?v=2.0.2"></script>
-<script src="save-store.js?v=2.0.2"></script>
-<script src="rules.js?v=2.0.2"></script>
-<script src="art.js?v=2.0.2"></script>
-<script src="effects.js?v=2.0.2"></script>
-<script src="trials.js?v=2.0.2"></script>
-<script src="tide-workshop.js?v=2.0.2"></script>
-<script src="trial-trajectory.js?v=2.0.2"></script>
-<script src="tide-facing.js?v=2.0.2"></script>
-<script src="open-shoal.js?v=2.0.2"></script>
-<script src="foam-survey.js?v=2.0.2"></script>
-<script src="new-models.js?v=2.0.2"></script>
-<script src="slot-resonance.js?v=2.0.2"></script>
-<script src="crowd-separation.js?v=2.0.2"></script>
-<script src="scout-inscription.js?v=2.0.2"></script>
-<script src="slot-oath.js?v=2.0.2"></script>
-<script src="skill-cadence.js?v=2.0.2"></script>
-<script src="ecology-specimen.js?v=2.0.2"></script>
-<script src="desert-riposte.js?v=2.0.2"></script>
-<script src="tide-phase-choice.js?v=2.0.2"></script>
-<template id="fieldGuideManuals"><a href="Petal_Realms_Player_Guide.pdf?v=2.0.2" target="_blank" rel="noopener">玩家手册 PDF</a><a href="Petal_Realms_Handbook.pdf?v=2.0.2" target="_blank" rel="noopener">完整规则与工程手册 PDF</a></template>
-<script src="courier-route.js?v=2.0.2"></script>
-<script src="relation-study.js?v=2.0.2"></script>
-<script src="camp-warning.js?v=2.0.2"></script>
+<script src="workshop.js?v=3.0.0"></script>
+<script src="interface.js?v=3.0.0"></script>
+<script src="feedback.js?v=3.0.0"></script>
+<script src="encounter-record.js?v=3.0.0"></script>
+<script src="save-store.js?v=3.0.0"></script>
+<script src="rules.js?v=3.0.0"></script>
+<script src="art.js?v=3.0.0"></script>
+<script src="effects.js?v=3.0.0"></script>
+<script src="trials.js?v=3.0.0"></script>
+<script src="tide-workshop.js?v=3.0.0"></script>
+<script src="trial-trajectory.js?v=3.0.0"></script>
+<script src="tide-facing.js?v=3.0.0"></script>
+<script src="open-shoal.js?v=3.0.0"></script>
+<script src="foam-survey.js?v=3.0.0"></script>
+<script src="new-models.js?v=3.0.0"></script>
+<script src="slot-resonance.js?v=3.0.0"></script>
+<script src="crowd-separation.js?v=3.0.0"></script>
+<script src="scout-inscription.js?v=3.0.0"></script>
+<script src="slot-oath.js?v=3.0.0"></script>
+<script src="skill-cadence.js?v=3.0.0"></script>
+<script src="ecology-specimen.js?v=3.0.0"></script>
+<script src="desert-riposte.js?v=3.0.0"></script>
+<script src="tide-phase-choice.js?v=3.0.0"></script>
+<template id="fieldGuideManuals"><a href="Petal_Realms_Player_Guide.pdf?v=3.0.0" target="_blank" rel="noopener">玩家手册 PDF</a><a href="Petal_Realms_Handbook.pdf?v=3.0.0" target="_blank" rel="noopener">完整规则与工程手册 PDF</a></template>
+<script src="courier-route.js?v=3.0.0"></script>
+<script src="relation-study.js?v=3.0.0"></script>
+<script src="camp-warning.js?v=3.0.0"></script>
 <script src="role-link.js"></script>
-<script src="public-world.js?v=2.0.2"></script>
-<script src="peer-client.js?v=2.0.2"></script>
+<script src="public-world.js?v=3.0.0"></script>
+<script src="peer-client.js?v=3.0.0"></script>
 <script src="ticket-receipt.js"></script>
 <script src="evac-stage.js"></script>
 <script src="atlas-hunt.js"></script>
-<script src="local-waymarks.js?v=2.0.2"></script>
-<script src="field-guide.js?v=2.0.2"></script>
-<script src="fallen-panel.js?v=2.0.2"></script>
-<script src="panel-atlas.js?v=2.0.2"></script>
-<script src="growth-panel.js?v=2.0.2"></script>
-<script src="training-shelf.js?v=2.0.2"></script>
-<script src="training-loader.js?v=2.0.2"></script>
-<script src="training-desk.js?v=2.0.2"></script>
-<script defer src="codex-desk.js?v=2.0.2"></script>
-<script defer src="stats-desk.js?v=2.0.2"></script>
-<script defer src="main-sand-flags.js?v=2.0.2"></script>
-<script defer src="field-booklet.js?v=2.0.2"></script>
-<script defer src="field-booklet-ui.js?v=2.0.2"></script>
-<script defer src="bag-window.js?v=2.0.2"></script>
-<script defer src="expedition-desk.js?v=2.0.2"></script>
-<script defer src="probability-desk.js?v=2.0.2"></script>
-<script src="landmark-echo.js?v=2.0.2"></script>
-<script src="field-restyle.js?v=2.0.2"></script>
-<script src="journey.js?v=2.0.2"></script>
-<script src="frontier.js?v=2.0.2"></script>
-<script src="frontier-world.js?v=2.0.2"></script>
-<script src="chronicle-content.js?v=2.0.2"></script>
-<script src="chronicle.js?v=2.0.2"></script>
-<script src="chronicle-ui.js?v=2.0.2"></script>
-<script src="combat-visuals.js?v=2.0.2"></script>
-<script src="expansion.js?v=2.0.2"></script>
-<script src="route-challenges.js?v=2.0.2"></script>
-<script src="return-trial.js?v=2.0.2"></script>
-<script src="tide.js?v=2.0.2"></script>
-<script src="field-journal.js?v=2.0.2"></script>
-<script src="score.js?v=2.0.2"></script>
+<script src="local-waymarks.js?v=3.0.0"></script>
+<script src="field-guide.js?v=3.0.0"></script>
+<script src="fallen-panel.js?v=3.0.0"></script>
+<script src="panel-atlas.js?v=3.0.0"></script>
+<script src="growth-panel.js?v=3.0.0"></script>
+<script src="training-shelf.js?v=3.0.0"></script>
+<script src="training-loader.js?v=3.0.0"></script>
+<script src="training-desk.js?v=3.0.0"></script>
+<script defer src="codex-desk.js?v=3.0.0"></script>
+<script defer src="stats-desk.js?v=3.0.0"></script>
+<script defer src="main-sand-flags.js?v=3.0.0"></script>
+<script defer src="field-booklet.js?v=3.0.0"></script>
+<script defer src="field-booklet-ui.js?v=3.0.0"></script>
+<script defer src="bag-window.js?v=3.0.0"></script>
+<script defer src="expedition-desk.js?v=3.0.0"></script>
+<script defer src="probability-desk.js?v=3.0.0"></script>
+<script src="landmark-echo.js?v=3.0.0"></script>
+<script src="field-restyle.js?v=3.0.0"></script>
+<script src="journey.js?v=3.0.0"></script>
+<script src="frontier.js?v=3.0.0"></script>
+<script src="frontier-world.js?v=3.0.0"></script>
+<script src="chronicle-content.js?v=3.0.0"></script>
+<script src="chronicle.js?v=3.0.0"></script>
+<script src="chronicle-ui.js?v=3.0.0"></script>
+<script src="combat-visuals.js?v=3.0.0"></script>
+<script src="expansion.js?v=3.0.0"></script>
+<script src="route-challenges.js?v=3.0.0"></script>
+<script src="return-trial.js?v=3.0.0"></script>
+<script src="tide.js?v=3.0.0"></script>
+<script src="field-journal.js?v=3.0.0"></script>
+<script src="score.js?v=3.0.0"></script>
+<script defer src="v3-core.js?v=3.0.0"></script>
+<script defer src="v3-models.js?v=3.0.0"></script>
+<script defer src="v3-fx.js?v=3.0.0"></script>
+<script defer src="v3-social.js?v=3.0.0"></script>
+<script defer src="v3-modes.js?v=3.0.0"></script>
+<script defer src="v3-ui.js?v=3.0.0"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), canvas=$('game'),ctx=canvas.getContext('2d',{alpha:false}),mini=$('minimap'),mctx=mini.getContext('2d');
@@ -9585,7 +9592,7 @@ function renderPartyPanel(){
  const localBtn=makeFieldEl('button','','打开独立训练');localBtn.type='button';localBtn.id='partyLocalPractice';localBtn.onclick=()=>showModal('trials');local.append(localBtn);b.append(local);
  i.addEventListener('input',refreshPartyPanel);refreshPartyPanel();
 }
-window.PetalRealmsInfo=Object.freeze({version:globalThis.PetalRules.version,edition:'chronicle',ruleset:globalThis.PetalRules.version,randomState:()=>game.random?.snapshot()||null,snapshot:()=>game.active?{zone:game.zone,position:{x:game.p.x,y:game.p.y},mode:game.mode,movement:game.settings.movement,goal:game.goal?{...game.goal,owned:collectionOwned()}:null,level:game.p.level,hp:game.p.hp,slots:game.slots.length,deck:game.deck,backup:game.backupSlots.length,mobs:game.mapData[game.zone].living.length,rarities:rarity.length,bands:ZONE_BANDS.length,shots:game.friendlyShots.length,guardians:Object.keys(GUARDIANS).length,petals:Object.keys(pets).length,armor:game.p.armorLayers,orbitDirection:game.p.orbitDirection,petalState:game.equipped.map(e=>({hp:e.hp,cd:e.cd})),magnetRadius:magnetRadius(),bodyRadius:game.p.r,seen:Object.values(game.codex).filter(x=>x.seen).length,dashCooldown:game.p.dashCooldown,quality:game.settings.quality,talents:{...game.talents},talentPoints:talentPoints(),boon:game.boon?{type:game.boon.type,remaining:Math.max(0,game.boon.until-game.time)}:null,shrines:game.mapData[game.zone].shrines.length,skills:Object.fromEntries(Object.keys(SKILL_CONFIG).map(k=>[k,Math.round(skillRemaining(k)*10)/10])),synergies:{...game.synergies},event:game.worldEvent?.type||null,partyPeers:Object.keys(party.peers).length,partyState:party.state,quest:{...game.journal[game.zone]},combo:{count:game.combo.count,bonus:Math.min(.5,Math.max(0,game.combo.count-1)*.05)},bossVisible:!$('bossHud').classList.contains('hidden'),paused:game.paused}:null});window.addEventListener('pagehide',()=>{if(game.active&&!game.guest)saveGame();resetInputs()});window.addEventListener('online',()=>{if(cloudPending!==null&&!cloudConflict)cloudSchedule(300)});clearRetiredAccountCallback();cfConfigure();setInterval(refreshMailControls,1000);resize();requestAnimationFrame(loop);cloudRestoring=true;refreshEntryPanelStatus();$('authSubmit').disabled=true;$('cfModeBtn').disabled=true;void globalThis.PetalUI.install({"schema":1,"version":"2.0.2","buildId":"petal-realms-2.0.2-field","title":"巡花手记","developer":"Petal Realms 开发者","introduction":"从花园启程，沿着蓝釉碎瓷留下的潮痕，找回失落的信标。","updatedAt":"2026-12-20T03:10:39Z","highlights":["背包全合可指定材料品质上限，确认后从高到低处理，新产物不会再次投入。","八张经典地图加入巡猎变种。留意地面预警，跨出危险区或用风暴打断。","打开技能面板查看五种天赋与花瓣专精。暂停和设置更新，保留减少动态效果选项。","云账号登录后自动加入花潮一服。同地图能看到匿名花伴，按 P 可问好或隐身。跨设备联合信标仍可在训练中单独开启。","沿用 v5 存档。训练前保存主线，训练内的战斗结果不写入主线。"]})().then(async()=>{if(game.active)return;await cfResume()}).finally(()=>{cloudRestoring=false;$('authSubmit').disabled=false;$('cfModeBtn').disabled=false;refreshEntryPanelStatus()});window.addEventListener('offline',refreshEntryPanelStatus);window.addEventListener('online',refreshEntryPanelStatus);window.addEventListener('online',()=>{if(cfPending&&!cfConflict){cfRetry=0;cfSchedule(300)}});
+window.PetalRealmsInfo=Object.freeze({version:globalThis.PetalRules.version,edition:'chronicle',ruleset:globalThis.PetalRules.version,randomState:()=>game.random?.snapshot()||null,snapshot:()=>game.active?{zone:game.zone,position:{x:game.p.x,y:game.p.y},mode:game.mode,movement:game.settings.movement,goal:game.goal?{...game.goal,owned:collectionOwned()}:null,level:game.p.level,hp:game.p.hp,slots:game.slots.length,deck:game.deck,backup:game.backupSlots.length,mobs:game.mapData[game.zone].living.length,rarities:rarity.length,bands:ZONE_BANDS.length,shots:game.friendlyShots.length,guardians:Object.keys(GUARDIANS).length,petals:Object.keys(pets).length,armor:game.p.armorLayers,orbitDirection:game.p.orbitDirection,petalState:game.equipped.map(e=>({hp:e.hp,cd:e.cd})),magnetRadius:magnetRadius(),bodyRadius:game.p.r,seen:Object.values(game.codex).filter(x=>x.seen).length,dashCooldown:game.p.dashCooldown,quality:game.settings.quality,talents:{...game.talents},talentPoints:talentPoints(),boon:game.boon?{type:game.boon.type,remaining:Math.max(0,game.boon.until-game.time)}:null,shrines:game.mapData[game.zone].shrines.length,skills:Object.fromEntries(Object.keys(SKILL_CONFIG).map(k=>[k,Math.round(skillRemaining(k)*10)/10])),synergies:{...game.synergies},event:game.worldEvent?.type||null,partyPeers:Object.keys(party.peers).length,partyState:party.state,quest:{...game.journal[game.zone]},combo:{count:game.combo.count,bonus:Math.min(.5,Math.max(0,game.combo.count-1)*.05)},bossVisible:!$('bossHud').classList.contains('hidden'),paused:game.paused}:null});window.addEventListener('pagehide',()=>{if(game.active&&!game.guest)saveGame();resetInputs()});window.addEventListener('online',()=>{if(cloudPending!==null&&!cloudConflict)cloudSchedule(300)});clearRetiredAccountCallback();cfConfigure();setInterval(refreshMailControls,1000);resize();requestAnimationFrame(loop);cloudRestoring=true;refreshEntryPanelStatus();$('authSubmit').disabled=true;$('cfModeBtn').disabled=true;void globalThis.PetalUI.install({"schema":1,"version":"3.0.0","buildId":"petal-realms-3.0.0-expedition","title":"万花同辉 · 裂境远征","developer":"Petal Realms 开发者","introduction":"迈入百万血世界团本、百层试炼塔、公平花瓣竞技场、奥术魔典与实时社交生态的新纪元。","updatedAt":"2026-12-27T02:28:00Z","highlights":["百万至千万血量 8 大世界团本首领：弹性人数缩放、可破坏部位、白条破韧（×1.65 易伤）、1% 与小队均伤掉落门槛及 90 秒断线重连保护。","百层万花试炼塔（10 层检查点）、波次能量预算与 12 项可叠加危机词缀，支持全服 / 好友 / 花社三榜排行。","公平花瓣竞技场（裂境迷雾逃杀、公平决斗 1v1/2v2、花坛争夺 3v3）：战争迷雾裁剪、控制递减、90 秒疲劳衰减与 150ms 弹反拼刀。","奥术魔典 18 技能（含 3 终极奥义与 54 符文）、5 种元素连锁反应、灵砧 10 款异构锻造及神谕确定性兑换。","唯一公开标签（隐藏邮箱）、好友实时位置与三档隐私、花社、XSS 安全多频道聊天、8 向信号轮盘、8 套植物外观与 6 维雷达。"]})().then(async()=>{if(game.active)return;await cfResume()}).finally(()=>{cloudRestoring=false;$('authSubmit').disabled=false;$('cfModeBtn').disabled=false;refreshEntryPanelStatus()});window.addEventListener('offline',refreshEntryPanelStatus);window.addEventListener('online',refreshEntryPanelStatus);window.addEventListener('online',()=>{if(cfPending&&!cfConflict){cfRetry=0;cfSchedule(300)}});
 window.PetalAccountStatus=Object.freeze({accountId:()=>cfAccount?.id||null});window.addEventListener('pageshow',e=>{if(e.persisted&&cfAccount)location.reload()});
 })();</script>
 </body>

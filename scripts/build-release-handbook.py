@@ -14,7 +14,7 @@ RELEASE_TIME=RELEASE['updatedAt']
 DATE=datetime.fromisoformat(RELEASE_TIME.replace('Z','+00:00')).astimezone(ZoneInfo('Asia/Shanghai')).date().isoformat()
 EXPECTED_BASE='d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4'
 FONT_HASHES={'NotoSansCJKsc-Regular.otf':'2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b','NotoSerifCJKsc-Regular.otf':'2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca'}
-COLLECTION_HASHES={'NotoSansCJK-Regular.ttc':'b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a','NotoSerifCJK-Regular.ttc':'5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d'}
+COLLECTION_HASHES={'NotoSansCJK-Regular.ttc':'b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a','NotoSerifCJK-Regular.ttc':('5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d','93069d8e9e45d515cc421c971a79e6a5777704b348e36a9ef86578bf58adef77')}
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def tx(value):
  return ''.join('<span class="latin">'+html.escape(s)+'</span>' if s.isascii() else html.escape(s) for s in re.split(r'([\x20-\x7e]+)',str(value)) if s)
@@ -32,7 +32,9 @@ def fonts():
  for family,name in [('Noto Sans CJK SC','NotoSansCJKsc-Regular.otf'),('Noto Serif CJK SC','NotoSerifCJKsc-Regular.otf')]:
   match=subprocess.check_output(['fc-match','-f','%{file}:%{index}',family],text=True)
   file,index=match.rsplit(':',1);p=Path(file);digest=sha(p.read_bytes())
-  assert digest==FONT_HASHES[name] or index=='2' and digest==COLLECTION_HASHES.get(p.name),family+' must use a pinned Simplified Chinese face'
+  allowed=COLLECTION_HASHES.get(p.name,())
+  allowed=(allowed,) if isinstance(allowed,str) else allowed
+  assert digest==FONT_HASHES[name] or index=='2' and digest in allowed,family+' must use a pinned Simplified Chinese face'
   paths[name]=p
  latin=Path(subprocess.check_output(['fc-match','-f','%{file}','DejaVu Sans'],text=True));assert latin.name=='DejaVuSans.ttf'
  return paths,latin

@@ -3,7 +3,10 @@ import '../../site/frontier.js';
 import '../../site/frontier-world.js';
 import '../../site/chronicle-content.js';
 import '../../site/chronicle.js';
+import '../../site/v3-core.js';
+import { ensureProfile, handleV3Route, handleV3GetOnly, handleV3PostExtra } from './_v3.js';
 const CH=globalThis.PetalChronicle;
+const V3=globalThis.PetalV3;
 
 // Secrets are never accepted as player IDs or put into a save/export.
 const COOKIE = '__Host-petal_session';
@@ -14,6 +17,8 @@ const PETALS = new Set(['basic','rose','leaf','stinger','cactus','bubble','sand'
 const ZONES = new Set(['garden','desert','ant','ocean','sewer','jungle','hel','factory']);
 const FRONTIER_PETALS=new Set(Object.keys(globalThis.PetalFrontierWorld.petals));
 for(const key of FRONTIER_PETALS)PETALS.add(key);
+for(const key of Object.keys(V3.petals))PETALS.add(key);
+for(const rec of V3.assembleRecipes)PETALS.add(rec.output);
 const hash = value => createHash('sha256').update(value).digest('hex');
 const now = () => Math.floor(Date.now()/1000);
 class APIError extends Error {
@@ -150,15 +155,22 @@ export async function onRequest({request,env}) {
     const db=env.PETAL_DB, url=new URL(request.url), path=url.pathname.slice(5), method=request.method;
     if(!['GET','POST','PUT'].includes(method)) return reply({error:'请求方法不支持。'},405,{Allow:'GET, POST, PUT'});
     if(method!=='GET'&&request.headers.get('Origin')!==url.origin) fail(403,'请求来源不匹配。请从游戏主站重新操作。');
-    if(method==='GET'&&/^world\/(garden|ocean|desert|jungle|hel|ant|sewer|factory|canopy|blacktide|eclipse)$/.test(path)){
+    if(method==='GET'&&/^world\/(garden|ocean|desert|jungle|hel|ant|sewer|factory|canopy|blacktide|eclipse|arctic)$/.test(path)){
       if(!env.BEACONS||request.headers.get('Upgrade')?.toLowerCase()!=='websocket')fail(426,'需要实时连接');
       if(request.headers.get('Origin')!==url.origin||request.headers.get('Sec-WebSocket-Protocol')!=='petal-world-v1')fail(403,'来源不匹配');
       const account=await accountFor(db,request);
       if(!account)fail(401,'请登录');
-      const scope=url.hostname+':'+path;
+      const shard=Math.max(1,Math.min(99,Math.floor(Number(url.searchParams.get('shard'))||1)));
+      const scope=url.hostname+':'+path+':'+shard;
       const id=env.BEACONS.idFromName(hash(scope));
+      const prof=await ensureProfile(db,account,V3).catch(()=>null);
+      const safeName=prof?.nickname||(!String(account.display_name||'').includes('@')?account.display_name:'花灵')||'花灵';
       return env.BEACONS.get(id).fetch(new Request(url.origin+'/world',{headers:{
-        Upgrade:'websocket','Sec-WebSocket-Protocol':'petal-world-v1','x-room-actor':hash(scope+':'+account.id).slice(0,32)
+        Upgrade:'websocket','Sec-WebSocket-Protocol':'petal-world-v1',
+        'x-room-actor':hash(scope+':'+account.id).slice(0,32),
+        'x-player-id':account.id,
+        'x-public-tag':encodeURIComponent(prof?.public_tag||'花灵#0000'),
+        'x-display-name':encodeURIComponent(safeName)
       }}));
     }
     if(path==='beacon'&&method==='GET'){
@@ -179,7 +191,7 @@ export async function onRequest({request,env}) {
     }
     if(path==='migrate')fail(410,'旧角色迁移已关闭，请注册新的邮箱云账号。');
     if(method==='GET'&&path==='session') {const a=await accountFor(db,request);return reply({account:a?publicAccount(a):null});}
-    if(method==='GET'&&path==='health') {await db.prepare('SELECT id FROM players LIMIT 1').first();await verifyPasswordRuntime();return reply({ok:true,version:'2.0.2',provider:'cloudflare',passwordHash:'scrypt'});}
+    if(method==='GET'&&path==='health') {await db.prepare('SELECT id FROM players LIMIT 1').first();await verifyPasswordRuntime();return reply({ok:true,version:'3.0.0',provider:'cloudflare',passwordHash:'scrypt'});}
     const account=await accountFor(db,request);
     if(account&&['save','auth/password','auth/logout'].includes(path)&&request.headers.get('X-Petal-Account')!==account.id)
       fail(409,'此浏览器已切换到其他账号。已停止操作，请在当前标签页重新登录。');
@@ -189,6 +201,13 @@ export async function onRequest({request,env}) {
       const saved=row?{revision:row.revision,payload:JSON.parse(row.payload),updatedAt:row.updated_at}:{revision:null,payload:null};
       return reply({accountId:account.id,...saved,serverTime:Date.now()});
     }
+    if(method==='GET'&&(path==='guilds'||path==='chat')) {
+      if(path==='chat'&&!account)fail(401,'请先登录邮箱云账号。');
+      const v3Get=await handleV3GetOnly({path,url,db,account,reply,fail});
+      if(v3Get)return v3Get;
+    }
+    const v3Early=await handleV3Route({path,method,url,request,env,db,account,bodyOf,limit,reply,fail,V3});
+    if(v3Early)return v3Early;
     if(method==='GET')fail(404,'接口不存在。');
     const body=await bodyOf(request),ip=request.headers.get('CF-Connecting-IP')||'unknown';
     if(path==='save'&&method==='PUT') {
@@ -198,6 +217,11 @@ export async function onRequest({request,env}) {
       return reply({...saved,serverTime:Date.now()});
     }
     if(method!=='POST')fail(405,'请求方法不支持。');
+    if(path==='chat'||path==='raids/claim'||path==='challenges/submit'||path==='pvp/record') {
+      if(!account)fail(401,'请先登录邮箱云账号。');
+      const v3Post=await handleV3PostExtra({path,url,env,db,account,body,limit,reply,fail,V3});
+      if(v3Post)return v3Post;
+    }
     if(path==='auth/logout') {
       const token=cookieToken(request);if(token)await statement(db,'DELETE FROM sessions WHERE token_hash=?',hash(token)).run();
       return reply({ok:true},200,{'Set-Cookie':`${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`});
