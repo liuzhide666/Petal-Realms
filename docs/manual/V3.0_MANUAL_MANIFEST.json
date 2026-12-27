@@ -1,5 +1,5 @@
 {
-  "version": "3.0.0",
+  "version": "3.0.1",
   "date": "2026-12-27",
   "historicalPages": 354,
   "guidePages": 26,
@@ -7,18 +7,18 @@
   "completePages": 393,
   "retainedHistoricalTextAndDrawingStreams": true,
   "baselineSha256": "d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4",
-  "catalogSha256": "9f2ab8f0b283ab5b74e55af1e14b8929fc792246bbc5bd964c9a6a0c05c5a955",
-  "runtimeBundleSha256": "ae7bd0b976e3eef2917652314a66019a3ff7494a5459279f13cf97fb9f1a1517",
+  "catalogSha256": "d9741cd4594444e0be4699b7d52fd0afb6e82fbfa6627915d1473b484f1b0b7e",
+  "runtimeBundleSha256": "5aa93a8eb95159b13d6422cbfea35fd3635c04d8fde66fc8770b1e21e13f1455",
   "runtimeFiles": {
     "docs/standard/V5.22_JOURNEY.md": "8b9c769e60cf703af8c7bcfd434fd4679ba3bacbcce41970153c1c2f4d0338d8",
     "docs/standard/V5.23_FRONTIER.md": "c27d6b0ad449522fbabf61874952bfb19b66568498b2db65e6aaeddcd12c0c41",
     "docs/standard/V5.24_CHRONICLE.md": "0c744760b9d527c0123529d5c7a3e9b9fe932ab702c5e4de7da7f0147880a24b",
-    "docs/standard/mechanisms.json": "c46c066e45e6cb50686a0a1764951bff1792dc8a8160d0204fac8408b55669ea",
-    "docs/standard/ruleset.json": "e8e31a30410c1aaeb04eb3e8283c08fc5ec44bfcea3f76434aacf10b95ca06d6",
-    "functions/api/[[path]].js": "2707abac65aa0bbd78366c928d038a41b2c71a8e4855b5b71174093f67baca1f",
-    "functions/api/_v3.js": "a346ba7efa107411b2c561eb50617b28655cf58f087e62b176fd2fdd32050dfa",
-    "package-lock.json": "d161aff9af73200f81ff3fe072549683e1038a78121f3410584fe1a48eca9ca3",
-    "package.json": "fe1626ca95a7e0578d9d66920c649037572ee3e4c08b5b4271496c10bf2c0976",
+    "docs/standard/mechanisms.json": "3c1d3154e46739be2883fcfa764b6ee5e01471cadc482ed7ab339b44b6204f89",
+    "docs/standard/ruleset.json": "43fa8775463fea3af306838a37e213ee50aceaead11ae39c30541179d8f2e1a5",
+    "functions/api/[[path]].js": "e6dc92fa05aa0559e46825373ca64b215f4e4472f151135a7fd0f8c622f97024",
+    "functions/api/_v3.js": "c747e11bd4c6212f1be72fb9f1afca508ab2130c6dcb7c7f0703370435fbb292",
+    "package-lock.json": "be5671fa9471c318d0b2483061ba56d5f95cb4b9c54a90ff6c221f109c6a44ef",
+    "package.json": "0996f8a1e3710bbc1f1bfa011f911e20209042e582ca981172f77e233361420f",
     "site/_headers": "a1c6a4405ce9e7c6fe9a749573fee9c0534c73118b89bcef091787751ae7b357",
     "site/action-budget.js": "e4a71569a0c9e10d205efa7f6e40b4d6772897e9dc5584f2c9034e4815beeabd",
     "site/air-pockets.js": "797b5de085919a4586ed50638b77c5778c575f622531c11283387c01b18c9581",
@@ -86,7 +86,7 @@
     "site/hot-slot.js": "ebb09fd841f75981b78f6f35ebd433df5afc5f3398e3f7cd9926123710ce307a",
     "site/ice-probe.js": "54f0477b7a00011aa456bd3f7c0e03e1b5e830b4154bbc3c2a494f5d51afad3b",
     "site/ice-shelf.js": "51c02065e3eec575f22e2c259777b620536df2f3482b635ec55e250a0c7da095",
-    "site/index.html": "51d3972c14b2364be9430d898fcfb9fcb73d359ace478338f5b0801a6dd83773",
+    "site/index.html": "a5abaafee2d0ed3006fa4507fdc4d0d312e1e2434d50d43bc6eed656c6fc3eb8",
     "site/interface.js": "def988efa45fd3d1594ab9e3dc31feca1b8d09f9555fa864c40bad1c39d6f48b",
     "site/journey.js": "8d2bd0c69e025c970a9f76cba2d785b0109fb66a197b28f606d61493a003dd4b",
     "site/lamp-screen.js": "68d7e1208ea8197816c8622e7d81b082ded25df25b5af804f84069a2c1416619",
@@ -124,7 +124,7 @@
     "site/refuge-shelters.js": "21d64e070a2b16539597c4947ead70d94cd74ab258a09b4f147c70ad239d3ca6",
     "site/relation-study.css": "36a448dd265201a9c9649a3dab8579dcb9c712dce06b8a78da9b7b67c4b4c775",
     "site/relation-study.js": "e0de68c6fd75c3ed427032f7c5c53fb3262d6e3b8a75e4a49765ec0f319a4a11",
-    "site/release.json": "c607a7582f5792a7898c11a605f8f02024f779b0ec770e8cfda09028fc16f38b",
+    "site/release.json": "e398118ce57417b532ad2b73be7ca27bd22acf400f77e4c53854179892b5565e",
     "site/replant-slope.js": "606547d5ce4e2c979d1df5e086db6e719501cce1bd7d66db85407e990c37c26e",
     "site/return-beacon.js": "6c5e7e131083a1dce793376a7e22112a2322088d959d3163f69113f92eb4cbde",
     "site/return-trial.js": "1e3d954f92af7c6381aca94a6a8d06076fadd4d12fe4a2b90a2638ffc2ae1568",
@@ -135,7 +135,7 @@
     "site/route-desk.css": "593a221caf31be619e7afdefb2756e650b0651eb75be8b8e1359f984e015b66d",
     "site/route-echo.js": "e9d19fb96eafc77d2b942402861f8e97ff49447c892f41161c40b004bc3db0ec",
     "site/route-rest.js": "0847bf4d59f952ae1a0a3613e6cd7526214ae1b07d79c084ebb71f4ff70c2949",
-    "site/rules.js": "c0cc73554e5d946b2445d328106c74af4623133e52b315205861caee15eb8bd6",
+    "site/rules.js": "a8ada74a8b712c803a9deb224e58360699fce3cdb35f3ce0744aeb08d9413230",
     "site/sample-loan.js": "c7dc2de375b54d9bd13f30da496f17c3a7caae33746adc3857bc0bdf7cb1a0fc",
     "site/sand-ridge.js": "b6f5f9b5c5c7bd7225c01fe1caf983cad3b78848873f5274d6ce74a7e9453d54",
     "site/sand-rotor.js": "4ed35fe5279f9dec94dd5ea7e95c30317e3e72c1a9d075978350df7874057657",
@@ -180,19 +180,19 @@
     "site/training-shelf.js": "ab4b1d039afc7384a8d62ccd75d1f30d51404fb086767bf2bd40f18afe1c23e6",
     "site/trial-trajectory.js": "2e0cdc52c5a34a1eb6b99f5e710174a66e9560ef364175d2ac55696cc7a50680",
     "site/trials.js": "e2a4ad48350272568aefc40bba55b81a7172449e8f374049cd32461f51495aed",
-    "site/v3-core.js": "0eaa6695182800246ce3c0b1dd9ce785f98920c7c4a4e6d5dfb99f19eab48c9a",
+    "site/v3-core.js": "7584578be4b68484cf69ce0b4d2c817f7f2b40cfa70100dad19fb02b2217502f",
     "site/v3-fx.js": "e49648028ee2b4542b5cad34c7ad2a3673ace2bb7b783ecb3db2833f39109cd7",
     "site/v3-models.js": "5514fe0b8c5e323d8553a8decdba62fc6de04fd9795857dbe7cc2075dfa9b5a7",
-    "site/v3-modes.js": "caa295f45704d63a15e49a5cbcc6ff21bcc1abb9929845c0bf511efc185bdbd9",
+    "site/v3-modes.js": "2e0bdf532dcb6eb51c91a42975c282a085f10b94af981826ce46a3ef296e48c8",
     "site/v3-social.js": "401d716e4a4f884d16d6bff9f94ab18b219925fcf40a4b0e93a431f29cb12f38",
-    "site/v3-ui.css": "1a0f6f2dd0e9404799a9694c79ac5c2c32dcc86f8416861ff0213b76ab9af34c",
-    "site/v3-ui.js": "cb48a2c3f7c4a20a305a48dcf288d687c319c731fa36797dd6cc7794957378be",
+    "site/v3-ui.css": "0a15889f4bbec4f6b557fb204969e3ebe1931f35f3f99eb97954e68827738c35",
+    "site/v3-ui.js": "096eb3ec64a8a303c9cc49a8b1dc8e699f7b3b189c504c2de759d72b263bb449",
     "site/weather-link.js": "36e1c2534570d9cc50f8ba47179634fd6937d6582b33c40d8faad82eaa8b10cf",
     "site/weekly-limits.js": "31e43db66229050c55196067fde18b926873a01c087a19b15fb1f00432c4e1d2",
     "site/wind-vane.js": "5a24e040a2437b526f6680b1bf0ef43b20e60c715b98218e85e06e155be62cef",
     "site/witness-crosscheck.js": "a616745be29eb452b6db6c17ece3eb18e91409d45b08b2fd9aebaef5f6e2e5b2",
     "site/workshop.js": "7d6083bdf915809c1961ccfca5d22dcf43fde10657828b867f630ab1126fec2f",
-    "wrangler.jsonc": "83d201f6f036535b3ea2d417efa29720473eff03360e5d4ac7e9c93d63327246"
+    "wrangler.jsonc": "2cf1d7c04f91d0d607eefdb65ec6ac71f2aa53e1b7d5f57154f296c598a8f9d5"
   },
   "fonts": {
     "NotoSansCJKsc-Regular.otf": {
@@ -202,19 +202,19 @@
     },
     "NotoSerifCJKsc-Regular.otf": {
       "file": "NotoSerifCJK-Regular.ttc",
-      "sha256": "93069d8e9e45d515cc421c971a79e6a5777704b348e36a9ef86578bf58adef77",
+      "sha256": "5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d",
       "index": 2
     }
   },
-  "latinFontSha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",
+  "latinFontSha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
   "pdfs": {
     "Petal_Realms_Handbook.pdf": {
-      "bytes": 3713854,
-      "sha256": "d0fda9c7a68c26170cce684f80acb9ea621a868b015dd0cccf4a73a681d977e3"
+      "bytes": 3720775,
+      "sha256": "8b603fbc91e9d531f91fd8d511c35deff72dc9b60be1b9d62ff5b4ff4f03e204"
     },
     "Petal_Realms_Player_Guide.pdf": {
-      "bytes": 1619841,
-      "sha256": "b8a58074dc6d15a3d8c69580c2f5e334388fde6a0ac62fba1ff851ea5a593996"
+      "bytes": 1613636,
+      "sha256": "1bad20e998c70e3dff5ef150b810b79be5776ac25d6c18074ebd515ea1df4db7"
     }
   }
 }

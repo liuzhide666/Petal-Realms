@@ -140,16 +140,16 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
 
   const raidMatch = method === 'GET' && /^raid\/([a-zA-Z0-9._-]+)\/([a-zA-Z0-9_-]{3,40})$/.exec(path);
   if (raidMatch) {
-    if (!env.BEACONS || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') fail(426, '需要实时连接');
+    if (!env.RAIDS || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') fail(426, '需要实时连接');
     if (request.headers.get('Origin') !== url.origin || request.headers.get('Sec-WebSocket-Protocol') !== 'petal-raid-v1') fail(403, '来源不匹配');
     if (!account) fail(401, '请登录后加入多人团本');
     const [, bossId, roomCode] = raidMatch;
     if (!V3.raidBosses.some(b => b.id === bossId)) fail(400, '未知首领');
     const profile = await ensureProfile(db, account, V3);
     const scope = `${url.hostname}:raid:${bossId}:${roomCode}`;
-    const id = env.BEACONS.idFromName(scope);
+    const id = env.RAIDS.idFromName(scope);
     const squadId = clean(url.searchParams.get('squad') || '', 40);
-    return env.BEACONS.get(id).fetch(new Request(`${url.origin}/raid/${roomCode}`, {
+    return env.RAIDS.get(id).fetch(new Request(`${url.origin}/raid/${roomCode}`, {
       headers: {
         Upgrade: 'websocket',
         'Sec-WebSocket-Protocol': 'petal-raid-v1',
@@ -563,11 +563,11 @@ export async function handleV3PostExtra({ path, url, env, db, account, body, lim
       const base = `${receiptId}|${roomInstanceId}|${bossId}|${account.id}|${damage}|${totalHp}|${share}|${qualified ? 1 : 0}`;
       const expected = createHmac('sha256', env.RECEIPT_SECRET).update(base).digest('hex');
       verified = sameHexSig(expected, signature);
-    } else if (env.BEACONS && body.roomCode) {
+    } else if (env.RAIDS && body.roomCode) {
       const roomCode = clean(body.roomCode, 40);
       if (!/^[a-zA-Z0-9_-]{3,40}$/.test(roomCode)) fail(400, '房间码无效。');
       const scope = `${url.hostname}:raid:${bossId}:${roomCode}`;
-      const res = await env.BEACONS.get(env.BEACONS.idFromName(scope)).fetch(new Request('https://internal/raid/verify', {
+      const res = await env.RAIDS.get(env.RAIDS.idFromName(scope)).fetch(new Request('https://internal/raid/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ receiptId, playerId: account.id, signature }),
