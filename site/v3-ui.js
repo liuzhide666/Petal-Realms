@@ -46,7 +46,7 @@
       fill.id = 'manaFill';
       fill.style.width = '100%';
       m.appendChild(fill);
-      const sub = el('div', 'player-sub');
+      const sub = el('div', 'player-sub v3-mana-sub');
       const mpText = el('span', '', '100 / 100 MP');
       mpText.id = 'manaText';
       const buildChip = el('span', '', 'V3.0 万花同辉');
@@ -542,6 +542,11 @@
         this.fps = Math.round(this.frames * 1000 / (now - this.lastFpsAt));
         this.frames = 0;
         this.lastFpsAt = now;
+        const gate = document.getElementById('gate');
+        const welcome = document.getElementById('welcomeDialog');
+        const gateVisible = !!(gate && gate.offsetParent !== null);
+        const welcomeOpen = !!(welcome && welcome.hasAttribute('open'));
+        document.body.classList.toggle('v3-hud-hidden', gateVisible || welcomeOpen);
         const t = document.getElementById('v3Telemetry');
         if (t && this.telemetryOn) {
           t.textContent = `FPS ${this.fps} | FX ${g.PetalV3Fx?.active || 0}/2048 | MODE ${g.PetalV3Arena?.active ? g.PetalV3Arena.mode : 'world'} | V3.0.0`;

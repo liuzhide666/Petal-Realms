@@ -254,6 +254,31 @@
       ctx.stroke();
     }
 
+    // Dorsal crown horn & curved mandibles for imposing raid silhouette
+    ctx.strokeStyle = staggered ? '#67e8f9' : '#fef08a';
+    ctx.lineWidth = Math.max(3, radius * 0.08);
+    ctx.lineCap = 'round';
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(side * radius * 0.28, -radius * 0.72);
+      ctx.quadraticCurveTo(side * radius * 0.56, -radius * 1.18, side * radius * 0.18, -radius * 1.24);
+      ctx.stroke();
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath();
+      ctx.moveTo(side * radius * 0.26, radius * 0.68);
+      ctx.quadraticCurveTo(side * radius * 0.48, radius * 1.04, side * radius * 0.08, radius * 1.08);
+      ctx.quadraticCurveTo(side * radius * 0.16, radius * 0.84, side * radius * 0.1, radius * 0.72);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Pulsing core rune emblem
+    ctx.save();
+    ctx.globalAlpha = 0.5 + Math.sin(time * 4.5) * 0.28;
+    ctx.strokeStyle = '#fff8dc';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, radius * 0.22, radius * 0.22, 0, TAU); ctx.stroke();
+    ctx.restore();
+
     // Boss eyes
     for (const side of [-1, 1]) {
       ctx.fillStyle = staggered ? '#bae6fd' : '#fef08a';

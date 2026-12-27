@@ -146,13 +146,18 @@
           sp.textContent = `⌖ ${tok.zone} (${tok.x},${tok.y})`;
           sp.addEventListener('click', () => this.toastFn?.(`已标记坐标：${tok.zone} (${tok.x}, ${tok.y})`));
           row.appendChild(sp);
+        } else if (tok.type === 'mob') {
+          const sp = document.createElement('span');
+          sp.className = 'tok-pos';
+          sp.textContent = `⚔ ${tok.id}`;
+          row.appendChild(sp);
         } else if (tok.type === 'build') {
           const sp = document.createElement('span');
           sp.className = 'tok-petal';
           sp.textContent = `❖ 流派:${tok.code}`;
           row.appendChild(sp);
         } else {
-          row.appendChild(document.createTextNode(tok.text));
+          row.appendChild(document.createTextNode(tok.value ?? tok.text ?? ''));
         }
       }
       return row;
@@ -226,7 +231,7 @@
 
       // Quick chips strip
       const chips = document.createElement('div');
-      chips.style.cssText = 'display:flex;gap:3px;padding:0 5px 5px;overflow-x:auto;scrollbar-width:none;';
+      chips.className = 'v3-chat-chips';
       for (const chipText of QUICK_CHIPS) {
         const cb = document.createElement('button');
         cb.type = 'button';

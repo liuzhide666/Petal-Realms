@@ -315,9 +315,24 @@
   overflow: hidden;
   transition: width 160ms ease, opacity 160ms ease;
 }
-#v3Chat.collapsed { width: auto; background: rgba(15, 36, 35, 0.78); }
+#v3Chat.collapsed { width: auto; background: rgba(15, 36, 35, 0.82); }
 #v3Chat.collapsed .v3-chat-body,
-#v3Chat.collapsed .v3-chat-form { display: none; }
+#v3Chat.collapsed .v3-chat-form,
+#v3Chat.collapsed .v3-chat-chips { display: none; }
+.v3-chat-chips {
+  display: flex;
+  gap: 3px;
+  padding: 0 5px 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.v3-chat-chips::-webkit-scrollbar { display: none; }
+body.v3-hud-hidden #v3QuickBar,
+body.v3-hud-hidden #v3Chat { opacity: 0; pointer-events: none; }
+body[data-tide=on] #top .player-card { overflow: visible; padding-bottom: 10px; }
+body[data-tide=on] #manaMeter { height: 7px; margin-top: 5px; border-radius: 99px; background: rgba(8, 22, 28, 0.72); }
+body[data-tide=on] #manaFill { border-radius: 99px; }
+body[data-hud="compact"] .player-sub.v3-mana-sub { display: flex !important; }
 .v3-chat-head {
   display: flex;
   align-items: center;
@@ -547,15 +562,15 @@
 @media (max-width: 820px) {
   #v3QuickBar {
     top: auto;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    left: 10px;
-    right: 10px;
+    bottom: calc(122px + env(safe-area-inset-bottom));
+    left: 8px;
+    right: 8px;
     transform: none;
     max-width: none;
     justify-content: flex-start;
   }
-  #v3QuickBar button { padding: 5px 8px; font-size: 11px; }
-  #v3Chat { bottom: calc(122px + env(safe-area-inset-bottom)); width: min(290px, 88vw); }
+  #v3QuickBar button { padding: 4px 8px; font-size: 11px; min-height: 28px; }
+  #v3Chat { bottom: calc(168px + env(safe-area-inset-bottom)); width: min(296px, 88vw); }
   .v3-chat-body { height: 92px; }
 }
 @media (prefers-reduced-motion: reduce) {

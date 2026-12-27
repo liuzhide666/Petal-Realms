@@ -72,3 +72,24 @@
 
 /field-journal-art.json
   Cache-Control: no-cache, must-revalidate
+
+/v3-ui.css
+  Cache-Control: no-cache, must-revalidate
+
+/v3-core.js
+  Cache-Control: no-cache, must-revalidate
+
+/v3-models.js
+  Cache-Control: no-cache, must-revalidate
+
+/v3-fx.js
+  Cache-Control: no-cache, must-revalidate
+
+/v3-social.js
+  Cache-Control: no-cache, must-revalidate
+
+/v3-modes.js
+  Cache-Control: no-cache, must-revalidate
+
+/v3-ui.js
+  Cache-Control: no-cache, must-revalidate
