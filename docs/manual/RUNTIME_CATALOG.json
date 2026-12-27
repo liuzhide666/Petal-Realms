@@ -36,8 +36,8 @@
     },
     {
       "path": "functions/api/_v3.js",
-      "bytes": 35493,
-      "sha256": "f5e32d9ef73246ffad8ac1ef1040e238730f6fcb35ef528c08a03fe19fe5c9e6"
+      "bytes": 36043,
+      "sha256": "a346ba7efa107411b2c561eb50617b28655cf58f087e62b176fd2fdd32050dfa"
     },
     {
       "path": "package-lock.json",

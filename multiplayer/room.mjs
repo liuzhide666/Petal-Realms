@@ -60,6 +60,7 @@ export class ProtectedRoom extends DurableObject {
     super(ctx, env);
     this._raid = null;
     this._arena = null;
+    this._socialRels = new Map();
     this._lastRaidPersist = 0;
     this._lastArenaPersist = 0;
   }
@@ -187,13 +188,12 @@ export class ProtectedRoom extends DurableObject {
     const url = new URL(req.url);
     const pathname = url.pathname;
 
-    // Internal DO verification endpoint for Pages API /api/raids/claim
+    // Internal DO verification endpoint for Pages API /api/raids/claim (O(1) per-receipt key, no 128 KiB cap)
     if (pathname === '/raid/verify' && req.method === 'POST') {
       const body = await req.json().catch(() => null);
       if (!body || !body.receiptId || !body.playerId || !body.signature) return fail(400, 'Missing receipt');
-      const receipts = (await this.ctx.storage.get('raid_receipts')) || [];
-      const found = receipts.find(r => r.receiptId === body.receiptId && r.playerId === body.playerId);
-      if (!found || !timingSafeHexEqual(found.signature, String(body.signature).toLowerCase())) {
+      const found = await this.ctx.storage.get(`receipt:${cleanText(body.receiptId, 48)}`);
+      if (!found || found.playerId !== body.playerId || !timingSafeHexEqual(found.signature, String(body.signature).toLowerCase())) {
         return fail(403, 'Invalid receipt');
       }
       return Response.json({ ok: true, receipt: found });
@@ -247,11 +247,18 @@ export class ProtectedRoom extends DurableObject {
         return fail(409, 'Seat unavailable');
       }
 
+      if (mode === 'social') {
+        const rels = { friendIds, blockIds };
+        this._socialRels.set(playerId, rels);
+        await this.ctx.storage.put(`social_rels:${playerId}`, rels);
+      }
+
       const sockets = new WebSocketPair();
       const ws = sockets[1];
       this.ctx.acceptWebSocket(ws);
       const ttl = this.env.TEST_TTL_MS ? Number(this.env.TEST_TTL_MS) : 900000;
       const now = Date.now();
+      // Compact ticket strictly well under Cloudflare DO's 2 KiB attachment limit
       const ticket = {
         mode,
         world: mode === 'world',
@@ -261,6 +268,8 @@ export class ProtectedRoom extends DurableObject {
         publicTag,
         displayName,
         squadId,
+        raidBossId: mode === 'raid' ? raidBossId : undefined,
+        arenaMode: mode === 'arena' ? arenaMode : undefined,
         id: crypto.randomUUID(),
         seq: -1,
         site: null,
@@ -282,8 +291,6 @@ export class ProtectedRoom extends DurableObject {
         activity: '探索中',
         privacy: presencePolicy,
         allowWhispers,
-        friendIds,
-        blockIds,
         x: 1000,
         y: 1000,
       };
@@ -449,14 +456,16 @@ export class ProtectedRoom extends DurableObject {
     }
     r.receipts = receipts;
     await this.ctx.storage.put('raid_state', r);
-    const hist = (await this.ctx.storage.get('raid_receipts')) || [];
-    await this.ctx.storage.put('raid_receipts', [...hist.slice(-512), ...receipts]);
+    // Store each receipt under its own KV key to avoid the 128 KiB single-value DO limit
+    const puts = {};
+    for (const rc of receipts) puts[`receipt:${rc.receiptId}`] = rc;
+    await this.ctx.storage.put(puts);
     console.log(JSON.stringify({ ev: 'raid-victory', bossId: r.bossId, maxHp: r.maxHp, players: ranked.length, qualified: receipts.filter(x => x.qualified).length }));
     this.broadcastRaidState('raid-victory');
   }
 
   async handleRaidMessage(ws, a, msg, t) {
-    if (!this._raid) await this.ensureRaidState(cleanText(msg.bossId || 'raid.sunlitBeetle', 48));
+    if (!this._raid) await this.ensureRaidState(a.raidBossId || cleanText(msg.bossId || 'raid.sunlitBeetle', 48));
     if (!this._raid || this._raid.defeated) return;
     const r = this._raid;
     const p = r.players[a.playerId];
@@ -578,7 +587,7 @@ export class ProtectedRoom extends DurableObject {
   }
 
   async handleArenaMessage(ws, a, msg, t) {
-    if (!this._arena) await this.ensureArenaState('rift');
+    if (!this._arena) await this.ensureArenaState(a.arenaMode || 'rift');
     const ar = this._arena;
     const self = ar.fighters[a.playerId];
     if (!self) return;
@@ -652,7 +661,15 @@ export class ProtectedRoom extends DurableObject {
     }
   }
 
-  handleSocialMessage(ws, a, msg, t) {
+  async getSocialRels(playerId) {
+    if (this._socialRels.has(playerId)) return this._socialRels.get(playerId);
+    const stored = (await this.ctx.storage.get(`social_rels:${playerId}`)) || { friendIds: [], blockIds: [] };
+    this._socialRels.set(playerId, stored);
+    return stored;
+  }
+
+  async handleSocialMessage(ws, a, msg, t) {
+    const myRels = await this.getSocialRels(a.playerId);
     if (msg.action === 'presence') {
       const updated = {
         ...a,
@@ -674,14 +691,15 @@ export class ProtectedRoom extends DurableObject {
         activity: updated.activity,
         updatedAt: t,
       });
-      const myFriends = new Set(updated.friendIds || []);
-      const myBlocks = new Set(updated.blockIds || []);
+      const myFriends = new Set(myRels.friendIds || []);
+      const myBlocks = new Set(myRels.blockIds || []);
       for (const peer of this.activePeers('social')) {
         if (peer.ws === ws || peer.ws.readyState !== 1) continue;
         if (myBlocks.has(peer.a.playerId)) continue;
         if (updated.privacy === 'squad') {
           if (!updated.squadId || peer.a.squadId !== updated.squadId) continue;
-        } else if (myFriends.size > 0 && !myFriends.has(peer.a.playerId) && !this.env.ALLOW_OPEN_SOCIAL_TEST) {
+        } else if (!myFriends.has(peer.a.playerId) && !this.env.ALLOW_OPEN_SOCIAL_TEST) {
+          // Fail closed: users with 0 friends never broadcast presence to strangers
           continue;
         }
         try { peer.ws.send(payload); } catch {}
@@ -698,7 +716,8 @@ export class ProtectedRoom extends DurableObject {
       const target = this.activePeers('social').find(p => p.a.playerId === to);
       if (target) {
         if (!target.a.allowWhispers) return;
-        if ((target.a.blockIds || []).includes(a.playerId) || (a.blockIds || []).includes(to)) return;
+        const targetRels = await this.getSocialRels(target.a.playerId);
+        if ((targetRels.blockIds || []).includes(a.playerId) || (myRels.blockIds || []).includes(to)) return;
       }
       const payload = JSON.stringify({
         event: 'whisper',
@@ -722,7 +741,8 @@ export class ProtectedRoom extends DurableObject {
       const to = cleanText(msg.to || '', 64);
       const target = this.activePeers('social').find(p => p.a.playerId === to);
       if (!target || target.ws.readyState !== 1) return;
-      if ((target.a.blockIds || []).includes(a.playerId) || (a.blockIds || []).includes(to)) return;
+      const targetRels = await this.getSocialRels(target.a.playerId);
+      if ((targetRels.blockIds || []).includes(a.playerId) || (myRels.blockIds || []).includes(to)) return;
       try {
         target.ws.send(JSON.stringify({
           event: 'squad-invite',
@@ -824,7 +844,7 @@ export class ProtectedRoom extends DurableObject {
 
     if (a.mode === 'raid') { this.ctx.waitUntil(this.handleRaidMessage(ws, a, x, t)); return; }
     if (a.mode === 'arena') { this.ctx.waitUntil(this.handleArenaMessage(ws, a, x, t)); return; }
-    if (a.mode === 'social') return this.handleSocialMessage(ws, a, x, t);
+    if (a.mode === 'social') { this.ctx.waitUntil(this.handleSocialMessage(ws, a, x, t)); return; }
 
     // Legacy 2-player beacon relay
     if (!x || x.v !== 1 || !Number.isSafeInteger(x.seq) || x.seq < 0 || x.seq <= a.seq || ![null, 'left', 'right'].includes(x.site) || t - a.stamp < 100) return;

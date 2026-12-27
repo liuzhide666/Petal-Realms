@@ -628,8 +628,15 @@ export async function handleV3PostExtra({ path, url, env, db, account, body, lim
     }
     const base = `${clean(body.matchReceipt, 64)}|${account.id}|${body.won === true ? 1 : 0}|${seasonId}`;
     const expected = createHmac('sha256', env.RECEIPT_SECRET).update(base).digest('hex');
-    if (!sameHexSig(expected, clean(body.signature, 80))) fail(403, '对局回执签名无效。');
+    const sig = clean(body.signature, 80);
+    if (!sameHexSig(expected, sig)) fail(403, '对局回执签名无效。');
     const won = body.won === true;
+    const replayKey = `pvp_${clean(body.matchReceipt, 44)}_${account.id.slice(0, 8)}`;
+    const lock = await db.prepare(
+      `INSERT INTO raid_receipts(receipt_id,boss_id,room_id,player_id,damage_dealt,total_hp,team_share,rewards_json,signature,issued_at,claimed_at)
+       VALUES(?,?,?,?,0,1,0,?,?,?,?) ON CONFLICT(receipt_id) DO NOTHING`
+    ).bind(replayKey, 'pvp', seasonId, account.id, JSON.stringify({ won, seasonId }), sig, tSec, tSec).run();
+    if (lock.meta?.changes !== 1) fail(409, '该对局回执已结算。');
     const cur = await db.prepare('SELECT * FROM pvp_ratings WHERE player_id=? AND season_id=?').bind(account.id, seasonId).first();
     const rating = cur ? cur.rating : 1500;
     const rd = cur ? Math.max(60, cur.rd * 0.96) : 320;
