@@ -881,8 +881,8 @@
     },
     {
       "path": "site/v3-ui.css",
-      "bytes": 14789,
-      "sha256": "03c94b84b1a8f43ea596986e631fc4cf9a90c5b2769873f1bf0dd84f6bd80ba6"
+      "bytes": 15326,
+      "sha256": "80f9ed20aafb0e5792897d89560d492e2869d0fb8a1a3a93451c1b0fc0d15765"
     },
     {
       "path": "site/v3-ui.js",
