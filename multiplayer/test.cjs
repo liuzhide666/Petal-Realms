@@ -15,7 +15,7 @@ function event(ws,type,cond=()=>true){return new Promise((pass,fail)=>{
  const browser=process.argv.includes('--browser');
  const roomBrowser='verifiedroom123456789abcde';
  const files={'.js':'application/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp'};
- const mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,modules:['multiplayer/harness.mjs','multiplayer/room.mjs','functions/api/[[path]].js','site/frontier.js','site/frontier-world.js','site/chronicle-content.js','site/chronicle.js'].map(x=>({type:'ESModule',path:path.resolve(x),contents:fs.readFileSync(x,'utf8')})),
+ const mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,modules:['multiplayer/harness.mjs','multiplayer/room.mjs','functions/api/[[path]].js','site/frontier.js','site/frontier-world.js','site/chronicle-content.js','site/chronicle.js','site/v3-core.js'].map(x=>({type:'ESModule',path:path.resolve(x),contents:fs.readFileSync(x,'utf8')})),
  compatibilityDate:'2026-10-18',compatibilityFlags:['nodejs_compat'],d1Databases:['PETAL_DB'],
  durableObjects:{BEACONS:'ProtectedRoom'},serviceBindings:{ASSETS:async request=>{
    const name=new URL(request.url).pathname.slice(1);

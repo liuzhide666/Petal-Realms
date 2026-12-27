@@ -353,7 +353,11 @@
     return buf;
   }
   function decodeWorldFrame(buf) {
-    const dv = buf instanceof DataView ? buf : new DataView(buf);
+    let dv;
+    if (buf instanceof DataView) dv = buf;
+    else if (ArrayBuffer.isView(buf)) dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    else if (buf && typeof buf.byteLength === 'number') dv = new DataView(buf);
+    else return null;
     if (dv.byteLength !== 24 || dv.getUint8(0) !== 0x30) return null;
     return {
       slot: dv.getUint8(1),
