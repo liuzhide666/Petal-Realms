@@ -18,3 +18,7 @@ Pages 从 wrangler.jsonc 读取 RAIDS。保持 BEACONS 与两套 PETAL_DB 原 ID
 ## 重跑
 
 Node 24，npm ci 后运行 npm test、node --test tests/v3_api.test.mjs。设置 PETAL_CHROMIUM 后运行 python3 tests/browser_v3.py。模拟测试 tests/raid-authority.cjs 只证明逻辑断言，不等于 16 路公网并发。
+
+## 试炼塔与失败处理补充
+
+#156、#161、#198 部分落地。每三层提供三选一，六种局内效果。登录玩家每五层通过后记录本浏览器该角色的最高下一层，不含原积分、临时赐福或背包。第十层练习、游客和登顶不创建新检查点。新增脆弱锋芒、疾驰、枯竭、血债的战斗修正。团队无人存活且无保留中的存活席位时结束并重置，不签发战果。

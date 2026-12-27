@@ -65,6 +65,14 @@ export class RaidBossDO extends DurableObject {
     for(const ws of this.clients.values())ws.idle();
     if(!this.clients.size||this.settling)return;
     step(r);
+    if(r.hp&&Object.values(r.players).every(p=>!p.hp||(!p.live&&Date.now()-p.left>90000))){
+      clearInterval(this.timer);this.timer=null;
+      for(const ws of this.clients.values()){
+        try{ws.send(JSON.stringify({event:'raid-wipe'}));ws.close(1000,'Wipe')}catch{}
+      }
+      this.clients.clear();this.r=null;this.ctx.waitUntil(this.ctx.storage.delete('battle'));
+      return;
+    }
     if(!r.hp){
       clearInterval(this.timer);this.timer=null;this.settling=true;
       this.ctx.waitUntil(this.finish().finally(()=>{

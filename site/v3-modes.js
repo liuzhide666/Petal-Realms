@@ -76,8 +76,8 @@
       window.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));
       canvas.style.touchAction='none';
       const touch = e => {
-        if(e.pointerType!=='touch'||!this.state?.online)return;
-        const dx=e.clientX-innerWidth/2,dy=e.clientY-innerHeight/2;
+        if(e.pointerType!=='touch'||!this.active)return;
+        const dx=e.clientX-(this.state.online?innerWidth/2:this.state.player.x),dy=e.clientY-(this.state.online?innerHeight/2:this.state.player.y);
         const len=Math.max(36,Math.hypot(dx,dy));
         this.touchMove={x:dx/len,y:dy/len};
       };
@@ -198,6 +198,7 @@
       ws.addEventListener('message', ev => {
         if (!current()) return;
         let m; try { m = JSON.parse(ev.data); } catch { return; }
+        if(m.event==='raid-wipe'){st.ended=true;st.victory=false;st.player.hp=0;clearInterval(this.inputTimer);return}
         if (!m.me || !['raid-state','raid-victory'].includes(m.event)) return;
         st.connected = true;
         st.network = '联机 · ' + m.peers.length + ' 人';
@@ -238,7 +239,53 @@
       });
     }
 
-    startSpire(floor = 1, crisisIds = []) {
+    checkpoint() {
+      const key=g.PetalRealmsInfo?.spireKey?.();
+      if(!key)return 1;
+      try {
+        const n=Number(localStorage.getItem(key));
+        return Number.isInteger(n)&&n<=96&&n>1&&n%5===1?n:1;
+      } catch {return 1}
+    }
+
+    rest(floor) {
+      const st=this.state;
+      const key=g.PetalRealmsInfo?.spireKey?.();
+      if(key&&!st.practice&&floor%5===0&&st.floor>this.checkpoint()){
+        try {localStorage.setItem(key,String(st.floor))}
+        catch {g.PetalV3UI.toast('本机无法保存检查点，请勿关闭游戏')}
+      }
+      if(floor%3!==0)return;
+      const choices=[
+        ['晨曦初盾','每层补充生命上限 25% 的护盾','shield'],
+        ['星轨外扩','轨道半径 +14%，转速 +15%','orbit'],
+        ['伐巨誓约','对守层首领伤害 +28%','slayer'],
+        ['灵脉节流','耗蓝减少 30%，生命上限降低 12%','thrift'],
+        ['瞬华蓄能','奥义冷却缩短 25%','ultimate'],
+        ['露华汲生','每次元素反应回复 4% 生命','vamp']
+      ];
+      const d=document.createElement('div');
+      d.id='spireChoice';d.className='v3-card';d.setAttribute('role','group');
+      d.textContent='第 '+floor+' 层已过 · 选一份本局赐福';
+      for(let i=0;i<3;i++){
+        const [title,desc,id]=choices[(st.seed+floor/3+i*2)%choices.length];
+        const button=document.createElement('button');
+        button.type='button';button.className='v3-btn ghost';button.textContent=title+' · '+desc;
+        button.onclick=()=>{
+          if(st.choice!==d)return;
+          st.blessings.push(id);
+          const p=st.player;
+          if(id==='thrift'){p.maxHp=Math.max(60,Math.round(p.maxHp*.88));p.hp=Math.min(p.hp,p.maxHp)}
+          if(id==='shield')p.shield=Math.min(p.maxHp,p.shield+p.maxHp*.25);
+          st.choice=null;d.remove();this.keys.clear();
+        };
+        d.appendChild(button);
+      }
+      st.choice=d;document.getElementById('v3ArenaOverlay').appendChild(d);
+      d.querySelector('button').focus();
+    }
+
+    startSpire(floor = 1, crisisIds = [], practice = false) {
       this.ensureDOM();
       const V3 = g.PetalV3;
       const w = innerWidth, h = innerHeight;
@@ -247,7 +294,7 @@
       const crisisLv = V3.crisisScore(crisisIds);
       this.mode = 'spire';
       this.state = {
-        floor,
+        floor, practice,
         seed,
         crisisIds,
         crisisLv,
@@ -311,6 +358,7 @@
 
     stop() {
       clearInterval(this.inputTimer); clearTimeout(this.retry); this.touchMove=null;
+      this.state?.choice?.remove();
       this.active = false;
       cancelAnimationFrame(this.raf);
       if (this.ws) { try { this.ws.close(); } catch {} this.ws = null; }
@@ -324,25 +372,27 @@
     }
 
     castSpell(idx) {
-      if (!this.state || this.state.ended) return;
+      if (!this.state || this.state.ended || this.state.choice) return;
       const V3 = g.PetalV3;
       const Fx = g.PetalV3Fx;
       const list = [...this.selectedSpells, this.selectedUlt];
       const sp = V3.spells.find(s => s.id === list[idx]);
       if (!sp || this.state.cooldowns[idx] > 0) return;
       const p = this.state.player;
-      if (p.mana < sp.mana) { Fx?.floater?.(p.x, p.y - 34, '魔力不足', '#93c5fd'); return; }
+      const boon=id=>this.state.blessings?.filter(x=>x===id).length||0;
+      const cost=Math.ceil(sp.mana*Math.max(.3,.7**boon('thrift')));
+      if (p.mana < cost) { Fx?.floater?.(p.x, p.y - 34, '魔力不足', '#93c5fd'); return; }
       if (this.state.online) {
         this.state.send?.(sp.id);
         return;
       }
-      p.mana -= sp.mana;
-      this.state.cooldowns[idx] = sp.cd;
+      p.mana -= cost;
+      this.state.cooldowns[idx] = sp.cd*(sp.ultimate?Math.max(.35,.75**boon('ultimate')):1);
       Fx?.playCue?.('spell');
       Fx?.ripple?.(p.x, p.y, sp.ultimate ? 260 : 150, sp.ultimate ? '#e879f9' : '#67e8f9', 0.55);
 
       if (sp.element === 'bloom' || sp.id === 'heal') {
-        const rawHeal = sp.ultimate ? 90 : 58;
+        const rawHeal = (sp.ultimate ? 90 : 58)*(this.state.crisisIds?.includes('noHeal')?.5:1);
         const heal = this.mode === 'pvp' ? V3.battleFatigueHealing(rawHeal, this.state.elapsed || 0) : rawHeal;
         p.hp = Math.min(p.maxHp, p.hp + heal);
         Fx?.floater?.(p.x, p.y - 30, `+${Math.round(heal)} HP`, '#86efac', true);
@@ -369,7 +419,8 @@
             const rx = V3.resolveElementalReaction(e.element, sp.element);
             e.element = sp.element;
             const d = (sp.ultimate ? 780 : 340) * (rx ? rx.mult : 1);
-            e.hp -= d;
+            if(rx&&boon('vamp'))p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.04*boon('vamp')*(this.state.crisisIds.includes('noHeal')?.5:1));
+            e.hp -= d*this.spireMultiplier(e);
             Fx?.floater?.(e.x, e.y - 24, rx ? `${rx.name}!` : Math.round(d), rx ? rx.color : '#fde68a');
           }
         }
@@ -438,6 +489,11 @@
       this.raf = requestAnimationFrame(this.loop);
     };
 
+    spireMultiplier(enemy) {
+      const st=this.state;
+      return (st.crisisIds.includes('glassCannon')?1.8:1)*(enemy.boss?1+.28*st.blessings.filter(x=>x==='slayer').length:1);
+    }
+
     update(dt, now) {
       const st = this.state;
       if (!st) return;
@@ -450,13 +506,14 @@
       Fx?.update?.(dt);
       const p = st.player;
 
-      if (st.online) return;
+      if (st.online || st.choice || st.ended) return;
       // Movement (WASD / Arrows)
       let mx = 0, my = 0;
       if (this.keys.has('w') || this.keys.has('arrowup')) my -= 1;
       if (this.keys.has('s') || this.keys.has('arrowdown')) my += 1;
       if (this.keys.has('a') || this.keys.has('arrowleft')) mx -= 1;
       if (this.keys.has('d') || this.keys.has('arrowright')) mx += 1;
+      if(this.touchMove){mx=this.touchMove.x;my=this.touchMove.y}
       if (mx || my) {
         const len = Math.hypot(mx, my);
         p.x = clamp(p.x + (mx / len) * 290 * dt, 36, w - 36);
@@ -466,9 +523,10 @@
       const attacking = this.pointer.down || this.keys.has(' ');
       const defending = this.pointer.right || this.keys.has('shift');
       p.posture = attacking ? 1 : (defending ? 2 : 0);
-      const targetOrbit = attacking ? 116 : (defending ? 36 : 64);
+      const orbit=Math.min(3,st.blessings?.filter(id=>id==='orbit').length||0);
+      const targetOrbit = (attacking ? 116 : (defending ? 36 : 64))*(1+.14*orbit);
       p.orbitR += (targetOrbit - p.orbitR) * Math.min(1, dt * 10);
-      p.angle += dt * (attacking ? 4.4 : 2.8);
+      p.angle += dt * (attacking ? 4.4 : 2.8)*(1+.15*orbit);
       p.mana = Math.min(p.maxMana, p.mana + dt * 12);
       st.cooldowns = st.cooldowns.map(c => Math.max(0, c - dt));
       if (p.invuln > 0) p.invuln -= dt;
@@ -538,7 +596,7 @@
         for (let i = st.enemies.length - 1; i >= 0; i--) {
           const e = st.enemies[i];
           const ang = Math.atan2(p.y - e.y, p.x - e.x);
-          const spd = e.boss ? 58 : 88;
+          const spd = (e.boss ? 58 : 88)*(st.crisisIds.includes('speedSurge')?1.22:1)*(e.rage||1);
           e.x += Math.cos(ang) * spd * dt;
           e.y += Math.sin(ang) * spd * dt;
           for (let j = 0; j < petalCount; j++) {
@@ -546,28 +604,38 @@
             const px = p.x + Math.cos(a) * p.orbitR;
             const py = p.y + Math.sin(a) * p.orbitR;
             if (Math.hypot(px - e.x, py - e.y) < e.r + 14) {
-              e.hp -= 460 * dt * 6;
+              e.hp -= 460 * dt * 6 * this.spireMultiplier(e);
               Fx?.burst?.(px, py, 1, e.color, 80, 2.5, 0.2);
             }
           }
           if (Math.hypot(p.x - e.x, p.y - e.y) < e.r + p.r && p.invuln <= 0) {
-            p.hp -= defending ? 8 : 18;
+            const hit=(defending?8:18)*(st.crisisIds.includes('glassCannon')?1.8:1);
+            const absorbed=Math.min(p.shield,hit);
+            p.shield-=absorbed;p.hp-=hit-absorbed;
             p.invuln = 0.4;
-            Fx?.floater?.(p.x, p.y - 24, defending ? '-8' : '-18', '#ff8a80');
+            Fx?.floater?.(p.x, p.y - 24, '-'+Math.round(hit-absorbed), '#ff8a80');
           }
           if (e.hp <= 0) {
             Fx?.burst?.(e.x, e.y, 16, e.color, 150, 4, 0.45);
             st.score += e.boss ? 500 : 100;
             st.enemies.splice(i, 1);
+            if(st.crisisIds.includes('vengeance')){
+              const distance=q=>Math.hypot(q.x-e.x,q.y-e.y);
+              const ally=st.enemies.filter(q=>q.hp>0).sort((a,b)=>distance(a)-distance(b))[0];
+              if(ally){ally.rage=Math.min(1.6,(ally.rage||1)+.12);ally.r=(ally.boss?42:20)*ally.rage}
+            }
           }
         }
+        if(p.hp<=0){st.ended=true;st.victory=false;return}
         if (st.enemies.length === 0) {
           if (st.floor >= 100) { st.ended = true; st.victory = true; Fx?.playCue?.('victory'); }
           else {
             const nextFloor = st.floor + 1;
             const wave = g.PetalV3.generateWaveBudget(nextFloor, st.seed);
             st.floor = nextFloor;
-            p.hp = Math.min(p.maxHp, p.hp + 25);
+            p.hp = Math.min(p.maxHp, p.hp + (st.crisisIds.includes('noHeal')?12.5:25));
+            p.shield=Math.max(p.shield,Math.min(1,st.blessings.filter(x=>x==='shield').length*.25)*p.maxHp);
+            this.rest(nextFloor-1);
             st.enemies = wave.spawns.map((sp, i) => ({
               id: i, type: sp.t, boss: !!sp.boss,
               x: w * (0.18 + ((i * 41) % 64) / 100), y: h * (0.18 + ((i * 23) % 36) / 100),

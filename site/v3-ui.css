@@ -604,3 +604,16 @@ body[data-hud="compact"] .player-sub.v3-mana-sub { display: flex !important; }
 @media (prefers-reduced-motion: reduce) {
   #v3Modal, #manaFill.full { animation: none !important; transition: none !important; }
 }
+#spireChoice {
+  position: fixed; z-index: 115; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: min(400px,88vw); max-height: 74dvh; overflow:auto;
+  background:#153934; color:#ffedc8; padding:18px; display:grid; gap:10px;
+}
+@media (max-width:760px), (max-height:520px) {
+  .v3-arena-bottom {width:94vw; padding:4px; gap:4px}
+  #v3ArenaTip {display:none}
+  .v3-arena-bottom button {padding:5px; font-size:12px}
+  #v3RaidHud {width:calc(100vw - 124px);left:6px;transform:none;padding:5px}
+  #v3RaidHud .v3-chip {font-size:10px}
+  .v3-arena-actions {right:5px}
+}

@@ -386,8 +386,8 @@
     },
     {
       "path": "site/index.html",
-      "bytes": 927651,
-      "sha256": "85c4ebd6285134b3c9c732e9edb562e287b38922bf41c9f0b474a20f7ca367b1"
+      "bytes": 927740,
+      "sha256": "a5abaafee2d0ed3006fa4507fdc4d0d312e1e2434d50d43bc6eed656c6fc3eb8"
     },
     {
       "path": "site/interface.js",
@@ -871,8 +871,8 @@
     },
     {
       "path": "site/v3-modes.js",
-      "bytes": 35027,
-      "sha256": "0ecc32641e49f417065141ecdd66e2c9be172f6236f2636679fa85d672a58731"
+      "bytes": 38918,
+      "sha256": "2e0bdf532dcb6eb51c91a42975c282a085f10b94af981826ce46a3ef296e48c8"
     },
     {
       "path": "site/v3-social.js",
@@ -881,13 +881,13 @@
     },
     {
       "path": "site/v3-ui.css",
-      "bytes": 15917,
-      "sha256": "6e07343820a237f39f68c3093042cfd5c6fdb81efd438cea7c99d2c0974a95bc"
+      "bytes": 16492,
+      "sha256": "0a15889f4bbec4f6b557fb204969e3ebe1931f35f3f99eb97954e68827738c35"
     },
     {
       "path": "site/v3-ui.js",
-      "bytes": 25874,
-      "sha256": "29af1dc54b48082c4faf4c9a04b98800769e202b520a57ddc701f8305e42340a"
+      "bytes": 26177,
+      "sha256": "096eb3ec64a8a303c9cc49a8b1dc8e699f7b3b189c504c2de759d72b263bb449"
     },
     {
       "path": "site/weather-link.js",

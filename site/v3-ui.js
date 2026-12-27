@@ -259,16 +259,22 @@
       const spireCard = el('div', 'v3-card');
       spireCard.append(
         el('h3', '', '万花试炼塔（1–100 层）'),
-        el('p', '', '每 10 层解锁永久检查点，每 5 层守层精英首领，动态波次能量预算（Wave Energy Budget）。'),
+        el('p', '', '每 3 层选一次赐福，每 5 层击败守卫后，登录角色可在本机续爬。续爬重置积分和赐福，游客与跳层练习不保存。'),
       );
       const sBtns = el('div', 'v3-row');
       const startBtn = el('button', 'v3-btn', '从第 1 层启程');
       startBtn.type = 'button';
       startBtn.addEventListener('click', () => { this.close(); g.PetalV3Arena.startSpire(1, [...this.selectedCrisis]); });
-      const skipBtn = el('button', 'v3-btn ghost', '跳至第 10 层');
+      const skipBtn = el('button', 'v3-btn ghost', '练习第 10 层');
       skipBtn.type = 'button';
-      skipBtn.addEventListener('click', () => { this.close(); g.PetalV3Arena.startSpire(10, [...this.selectedCrisis]); });
+      skipBtn.addEventListener('click', () => { this.close(); g.PetalV3Arena.startSpire(10, [...this.selectedCrisis], true); });
       sBtns.append(startBtn, skipBtn);
+      const n=g.PetalV3Arena.checkpoint();
+      if(n>1){
+        const resume=el('button','v3-btn','本机续爬 · 第 '+n+' 层');
+        resume.onclick=()=>{this.close();g.PetalV3Arena.startSpire(n,[...this.selectedCrisis])};
+        sBtns.appendChild(resume);
+      }
       spireCard.appendChild(sBtns);
 
       const scoreCard = el('div', 'v3-card');
@@ -277,7 +283,7 @@
       const sh = el('h3', '', '每日种子与危机词缀');
       sh.appendChild(scoreChip);
       scoreCard.append(sh, el('p', '', `今日种子：${V3.dailySeed()}（全服同步词缀与地图）。勾选下方词缀叠加挑战积分。`));
-      const lbBtn = el('button', 'v3-btn ghost', '查看全服 / 好友排行榜');
+      const lbBtn = el('button', 'v3-btn ghost', '查看全服榜首（未校验回放）');
       lbBtn.type = 'button';
       lbBtn.addEventListener('click', async () => {
         try {
@@ -370,7 +376,7 @@
       const out = el('span', 'v3-chip ok', `神谕定额：${V3.oracleCost(0)} 枚（零方差必成）`);
       sel.addEventListener('change', () => { out.textContent = `神谕定额：${V3.oracleCost(Number(sel.value))} 枚（零方差必成）`; });
       row.append(sel, out);
-      oracle.append(el('h3', '', '神谕确定性兑换 & 合成保底公示'), el('p', '', '拒绝纯看脸连败！玩家可随时选择按期望均值定额兑换，或走标准随机路线叠加线性保底。'), row);
+      oracle.append(el('h3', '', '神谕确定性兑换 & 合成保底公示'), el('p', '', '此处仅供查阅配方和估算成本，尚未开放兑换与锻造，不会消耗背包材料。'), row);
       body.appendChild(oracle);
 
       const grid = el('div', 'v3-grid');

@@ -117,6 +117,22 @@ def main():
             assert not xss_hit, "Chat MUST be XSS-safe!"
             assert page.locator("#v3ChatBody .tok-petal").count() >= 1, "Smart petal tag must render"
 
+            # Exercise transition logic on controlled floor clears, not a difficulty playthrough.
+            page.evaluate('''() => {
+              const a=PetalV3Arena;
+              a.startSpire(3, ['glassCannon']);
+              a.state.enemies=[]; a.update(.016, performance.now());
+              if(a.state.floor!==4||a.spireMultiplier({})!==1.8)throw Error('floor/affix');
+            }''')
+            assert page.locator('#spireChoice button').count() == 3
+            page.locator('#spireChoice button').first.click()
+            page.evaluate('''() => {
+              const a=PetalV3Arena;
+              if(a.state.blessings.length!==1||a.state.choice)throw Error('blessing');
+              a.stop();a.startSpire(5);a.state.enemies=[];a.update(.016,performance.now());
+              if(a.checkpoint()!==1)throw Error('guest checkpoint');
+              a.stop();
+            }''')
             # Mobile viewport check (390x844)
             page.set_viewport_size({"width": 390, "height": 844})
             page.wait_for_timeout(400)

@@ -1,0 +1,15 @@
+{
+  "name": "petal-raids-v3",
+  "main": "raid-room.mjs",
+  "compatibility_date": "2026-10-18",
+  "workers_dev": false,
+  "preview_urls": false,
+  "durable_objects": {"bindings":[{"name":"RAIDS","class_name":"RaidBossDO"}]},
+  "migrations": [{"tag":"v1","new_sqlite_classes":["RaidBossDO"]}],
+  "env": {
+    "preview": {
+      "name": "petal-raids-preview",
+      "durable_objects": {"bindings":[{"name":"RAIDS","class_name":"RaidBossDO"}]}
+    }
+  }
+}
