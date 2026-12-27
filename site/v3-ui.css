@@ -330,7 +330,8 @@
 body.v3-hud-hidden #v3QuickBar,
 body.v3-hud-hidden #v3Chat,
 body:has(#panelLayer:not(.hidden)) #v3QuickBar,
-body:has(#panelLayer:not(.hidden)) #v3Chat { display: none !important; }
+body:has(#panelLayer:not(.hidden)) #v3Chat,
+body:has(#returnTrialAct:not([hidden]), #tideWorkshopAct:not([hidden]), #tideRefineAct:not([hidden]), #chronicleAct:not([hidden])) #v3QuickBar { display: none !important; }
 body[data-tide=on] #top .player-card { overflow: visible; padding-bottom: 10px; }
 body[data-tide=on] #manaMeter { height: 7px; margin-top: 5px; border-radius: 99px; background: rgba(8, 22, 28, 0.72); }
 body[data-tide=on] #manaFill { border-radius: 99px; }
