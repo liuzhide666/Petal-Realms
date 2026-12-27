@@ -335,6 +335,11 @@ body[data-tide=on] #top .player-card { overflow: visible; padding-bottom: 10px; 
 body[data-tide=on] #manaMeter { height: 7px; margin-top: 5px; border-radius: 99px; background: rgba(8, 22, 28, 0.72); }
 body[data-tide=on] #manaFill { border-radius: 99px; }
 body[data-hud="compact"] .player-sub.v3-mana-sub { display: flex !important; }
+@media (max-width: 590px), (max-height: 570px) {
+  body[data-hud="compact"] .player-sub.v3-mana-sub { display: none !important; }
+  body[data-tide=on] #manaMeter { height: 4px; margin-top: 3px; }
+  body:has(#manaMeter) #bossHud { top: calc(116px + env(safe-area-inset-top)) !important; }
+}
 .v3-chat-head {
   display: flex;
   align-items: center;
