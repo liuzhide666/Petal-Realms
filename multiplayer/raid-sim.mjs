@@ -5,22 +5,37 @@ export function createRaid(id){
   const b=V.raidBosses.find(b=>b.id===id);
   const hp=Math.round(b.baseHp*.22);
   return {id,epoch:crypto.randomUUID(),tick:0,base:b.baseHp,maxHp:b.baseHp,hp:b.baseHp,
-    players:{},peak:1,phaseIndex:0,phases:b.phases,stagger:0,staggerMax:b.staggerMax,
+    players:{},retired:{},peak:1,phaseIndex:0,phases:b.phases,stagger:0,staggerMax:b.staggerMax,
     brokenUntil:0,parts:b.parts.map((name,idx)=>({name,idx,hp,maxHp:hp,broken:false})),
     hazards:[],nextAttack:44,enrage:b.enrageSec*20};
 }
+// A seat has a timeout. Earned credit belongs to the encounter, not the seat.
+export const SEAT_MS=90000;
+export function contributions(r){
+  return {...r.retired,...r.players};
+}
 export function join(r,id,name,now){
-  for(const [key,p] of Object.entries(r.players))if(!p.live&&now-p.left>90000)delete r.players[key];
+  r.retired??={};
+  for(const [key,p] of Object.entries(r.players)){
+    p.share??=p.damage/r.maxHp; // 3.0.1 snapshot, before rescaling
+    if(!p.live && now-p.left>SEAT_MS){
+      if(p.damage>0)r.retired[key]={damage:p.damage,share:p.share,hp:p.hp,mana:p.mana,cd:p.cd};
+      delete r.players[key];
+    }
+  }
   const old=r.players[id];
-  if(old){old.live=true;old.seq=-1;old.cmd=null;return old}
+  if(old){old.live=true;old.seq=-1;old.cmd=null;old.cast=null;return old}
   const n=Object.keys(r.players).length+1;
   if(n>16)return null;
   if(n>r.peak){
     const max=Math.min(50000000,V.raidScaledHp(r.base,n));
-    r.hp+=max-r.maxHp;r.maxHp=max;r.peak=n;
+    r.hp=Math.round(r.hp*max/r.maxHp);
+    r.maxHp=max;r.peak=n;
   }
+  const previous=r.retired[id];
+  delete r.retired[id];
   return r.players[id]={name,slot:crypto.randomUUID().slice(0,12),live:true,seq:-1,x:0,y:214,
-    hp:220,shield:0,mana:100,damage:0,angle:0,orbitR:64,posture:0,cd:{},next:0};
+    hp:220,shield:0,mana:100,damage:0,share:0,angle:0,orbitR:64,posture:0,cd:{},next:0,...previous};
 }
 export function input(p,m){
   if(!m||!Number.isSafeInteger(m.seq)||m.seq<=p.seq||![m.x,m.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=1)
@@ -33,7 +48,13 @@ export function input(p,m){
 function hit(r,p,power,force,idx){
   const stunned=r.tick<r.brokenUntil;
   const damage=Math.min(r.hp,Math.round(power*(stunned?1.65:1)));
+  // Only newly depleted health gives credit. Preserve the low-water mark across heals.
+  const floor=r.lowest??(r.hp/r.maxHp);
+  p.share??=p.damage/r.maxHp;
   r.hp-=damage;p.damage+=damage;
+  const next=r.hp/r.maxHp;
+  p.share+=Math.max(0,Math.min(damage,Math.round(floor*r.maxHp)-r.hp))/r.maxHp;
+  r.lowest=Math.min(floor,next);
   const part=r.parts[idx];
   if(part&&!part.broken){
     part.hp=Math.max(0,part.hp-damage);

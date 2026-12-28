@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Playwright Chromium visual & interactive E2E QA for Petal Realms V3.0.1."""
+"""Playwright Chromium visual & interactive E2E QA for Petal Realms V3.0.2."""
 import http.server
 import os
 import socketserver
@@ -29,7 +29,7 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            self.wfile.write(b'{"ok":true,"version":"3.0.1","provider":"local"}')
+            self.wfile.write(b'{"ok":true,"version":"3.0.2","provider":"local"}')
             return
         if self.path.startswith("/api/leaderboards"):
             self.send_response(200)
@@ -138,6 +138,32 @@ def main():
             page.wait_for_timeout(400)
             page.screenshot(path=str(OUT / "06_mobile_hud.png"))
 
+            # Isolated presentation test. The real gateway and DO are tested separately.
+            posted = []
+            def inbox(route):
+                route.fulfill(json={
+                    'totals': {'essence': 260 if posted else 0, 'oracleShards': len(posted)},
+                    'pending': [] if posted else [{'receiptId':'ui-test','roomCode':'public1'}],
+                    'recent': [{'claimedAt': 1798416000, 'share': .017, 'rewards': {'essence':260}}] if posted else []
+                })
+            def claim(route):
+                posted.append(route.request.post_data_json['receiptId'])
+                route.fulfill(json={'ok':True})
+            page.route('**/api/raids/inbox*',inbox)
+            page.route('**/api/raids/claim',claim)
+            page.evaluate("PetalV3UI.open('raid')")
+            page.get_by_role('button',name='战果匣').first.click()
+            page.get_by_role('button',name='补领本批 1 场').click()
+            page.get_by_text('已核对 1 场战果').wait_for()
+            assert posted==['ui-test']
+            panel=page.locator('.v3-ledger').first
+            assert '精华 260' in panel.inner_text() and '贡献 1.70%' in panel.inner_text()
+            for w,h in [(390,844),(360,800),(844,390),(1366,768)]:
+                page.set_viewport_size({'width':w,'height':h})
+                panel.scroll_into_view_if_needed()
+                assert page.locator('#v3ModalTabs').evaluate('(e)=>e.clientHeight >= 36 && e.scrollHeight<=e.clientHeight+1')
+                assert panel.evaluate('(p)=>p.scrollWidth<=p.clientWidth+1 && p.getBoundingClientRect().right<=innerWidth')
+                page.screenshot(path=str(OUT/f'inbox-{w}.png'))
             browser.close()
     finally:
         httpd.shutdown()

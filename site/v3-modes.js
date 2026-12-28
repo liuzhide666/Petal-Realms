@@ -178,7 +178,7 @@
     connectRaidWs(bossId, roomCode) {
       const st = this.state;
       st.network = '正在连接';
-      const ws = this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/api/raid/${bossId}/${roomCode}`, 'petal-raid-v1');
+      const ws = this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/api/raid/${bossId}/${roomCode}${st.epoch?'?resume='+encodeURIComponent(st.epoch):''}`, 'petal-raid-v1');
       const current = () => this.active && this.ws === ws && st === this.state && !st.ended;
       let seq = 0;
       st.send = (spell) => {
@@ -201,6 +201,8 @@
         if(m.event==='raid-wipe'){st.ended=true;st.victory=false;st.player.hp=0;clearInterval(this.inputTimer);return}
         if (!m.me || !['raid-state','raid-victory'].includes(m.event)) return;
         st.connected = true;
+        st.retrySince = 0;
+        st.epoch=m.epoch;
         st.network = '联机 · ' + m.peers.length + ' 人';
         const b = st.boss, p = st.player;
         Object.assign(b, {x:innerWidth/2,y:innerHeight/2,hp:m.hp,maxHp:m.maxHp,stagger:m.stagger,
@@ -221,21 +223,40 @@
             st.claim='正在登记战果…';
             g.PetalV3Social.api('raids/claim',{method:'POST',body:{...m.receipt,roomCode}}).then(({rewards})=>{
               st.claim='已登记 · 精华 '+rewards.essence+' · 神谕碎片 '+rewards.oracleShards+'（独立账本）';
-            }).catch(()=>{st.claim='战果登记未确认'});
+            }).catch(()=>{st.claim='登记未确认，请返回战果匣核对'});
           }
         }
       });
-      ws.addEventListener('close', () => {
+      ws.addEventListener('close', ev => {
         if (!current()) return;
+        if(ev.code===4003){
+          this.stop();
+          g.PetalV3UI?.toast?.('原场次已结束或席位已释放，请到战果匣核对结果。');
+          return;
+        }
         clearInterval(this.inputTimer);
         st.network = '连接中断';
-        if (!st.connected) {
+        if (!st.connected && !st.retrySince) {
           this.stop();
           g.PetalV3UI?.toast?.('连接失败，请确认已登录、席位可用，或选择演练');
           return;
         }
         st.connected=false;
-        this.retry=setTimeout(()=>{if(current())this.connectRaidWs(bossId,roomCode)},1200);
+        st.retrySince ||= Date.now();
+        const elapsed = Date.now()-st.retrySince;
+        if(elapsed>=90000){
+          this.stop();
+          g.PetalV3UI?.toast?.('席位保护已结束，可在原分线的战果匣核对结果。');
+          return;
+        }
+        st.network = '重连中 · '+Math.ceil((90000-elapsed)/1000)+'秒';
+        this.retry=setTimeout(()=>{
+          if(!current())return;
+          if(Date.now()-st.retrySince>=90000){
+            this.stop();
+            g.PetalV3UI?.toast?.('请在战果匣核对离线战果。');
+          }else this.connectRaidWs(bossId,roomCode);
+        },Math.min(5000,1200+elapsed/8));
       });
     }
 
@@ -794,7 +815,7 @@
         ctx.font = '600 16px sans-serif';
         if (this.mode === 'raid') {
           if(st.claim)ctx.fillText(st.claim,w/2,h/2+56,w-16);
-          ctx.fillText(`你的总输出：${p.damageDealt.toLocaleString()}（占比 ${(p.damageDealt / st.boss.maxHp * 100).toFixed(1)}%）`, w / 2, h / 2 + 24);
+          ctx.fillText(`你的总输出：${p.damageDealt.toLocaleString()}（贡献 ${((p.share ?? p.damageDealt / st.boss.maxHp) * 100).toFixed(2)}%）`, w / 2, h / 2 + 24,w-16);
         } else if (this.mode === 'spire') {
           ctx.fillText(`抵达第 ${st.floor} 层 · 挑战积分 ${st.score}`, w / 2, h / 2 + 24);
         } else {
