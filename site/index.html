@@ -486,6 +486,10 @@ body[data-visual="field"] .item-card small[style]{background:#183a2b;padding:2px
 #panelLayer #panelBody .pref-links{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 15px}
 #panelLayer #panelBody .pref-links button{flex:1;min-width:70px}
 #panelLayer #panelBody .forge-all{display:grid;align-items:center;grid-template-columns:auto minmax(90px,1fr) auto;gap:8px 14px;padding:14px;margin-bottom:12px;background:#203f37;border:1px solid #627760;border-radius:10px}
+.forge-all .sweep-guards{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px}
+.forge-all .sweep-guards label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.forge-all #sweepKeep{width:4.5em;min-width:0;padding:5px;color:#193b34;background:#fffaeb;border:1px solid #cfbf93;border-radius:6px}
+.forge-all .sweep-guards input[type=checkbox]{width:18px;height:18px;accent-color:#a9d9ba}
 .forge-all label{font-weight:700;color:#f4daaa}
 .forge-all small{grid-column:1/-1;line-height:1.6;color:#d2dfcf}
 #panelLayer #panelBody .craft-intro{display:none}
@@ -8419,7 +8423,7 @@ function loop(now){
  requestAnimationFrame(loop);
 }
 let panelPositions=new Map(),panelOrigin=null;
-function resetInterfaceState(){sweepRank=0;codexChoice=null;codexFilter='all';codexSearch='';codexRank=null;questListFilter='all';cancelCraftPresentation();craftSession++;craftOperation=null;lastCraftReceipt=null;document.body.classList.remove('tools-open','skills-open');for(const id of ['toolsMenuBtn','skillMenuBtn'])$(id).setAttribute('aria-expanded','false');panelPositions.clear();$('panelBody').scrollTop=0;selectedSlot=0;selectedDeck=0;bagPreviewKey=null;craftSelect=null;bagPage=0;bagSearch='';bagRarity='all';bagSort='rarity';craftSearch='';craftRarity='all';craftReadyOnly=false;workshopPolicy='balanced'}
+function resetInterfaceState(){sweepRank=0;sweepOptions={keep:0,skipEquipped:false,cascade:false};codexChoice=null;codexFilter='all';codexSearch='';codexRank=null;questListFilter='all';cancelCraftPresentation();craftSession++;craftOperation=null;lastCraftReceipt=null;document.body.classList.remove('tools-open','skills-open');for(const id of ['toolsMenuBtn','skillMenuBtn'])$(id).setAttribute('aria-expanded','false');panelPositions.clear();$('panelBody').scrollTop=0;selectedSlot=0;selectedDeck=0;bagPreviewKey=null;craftSelect=null;bagPage=0;bagSearch='';bagRarity='all';bagSort='rarity';craftSearch='';craftRarity='all';craftReadyOnly=false;workshopPolicy='balanced'}
 function showModal(type){
  if(!modal)panelOrigin=$('ui').contains(document.activeElement)?document.activeElement:null;
  if(legacyProgress)type='legacyMigration';
@@ -8574,33 +8578,66 @@ function inventoryControls(mode){
 // V5.9.1 bounded crafting: each attempt preserves original per-rank probability and failure cost.
 // Bulk and all crafting target one source stack; new products never become inputs in this operation.
 let craftOperation=null,craftAnimation=null,lastCraftReceipt=null,craftSession=0;
-let sweepRank=0;
-function sweepPlan(limit){
+let sweepRank=0,sweepOptions={keep:0,skipEquipped:false,cascade:false};
+function sweepGear(){
+ return [game.slots,game.backupSlots,game.thirdSlots].map(deck=>(deck||[]).map(s=>s?.t?inventoryKey(s.t,s.r):null));
+}
+function sweepSnapshot(options){
+ return JSON.stringify([game.user,game.deck,game.bags,game.protectedPetals,sweepGear(),options,sweepRank]);
+}
+// The ceiling is the last allowed input rank. Equipped items are already outside bags.
+function sweepPlan(limit,options={}){
  if(!Number.isInteger(limit)||limit<0||limit>=rarity.length-1||game.trial)return [];
- const rows=[];
- for(const key of Object.keys(game.bags)){
-  const pair=itemOf(key);if(!pair||pair[1]>limit)continue;
-  const [type,rank]=pair,bound=craftPreview(key,'all');
-  if(bound.attempts)rows.push({key,type,rank,stock:game.bags[key],out:game.bags[inventoryKey(type,rank+1)]||0,...bound});
+ const keep=options.keep??0;
+ if(!Number.isInteger(keep)||keep<0||keep>99)return [];
+ const rows=[],equipped=new Set(options.skipEquipped?sweepGear().flat():[]);
+ const types=new Set(Object.keys(game.bags).map(k=>itemOf(k)?.[0]).filter(Boolean));
+ for(const type of types){
+  const reserve=[];let need=keep;
+  const skip=key=>isPetalProtected(key)||equipped.has(key);
+  for(let i=rarity.length-1;i>=0;i--){
+   const key=inventoryKey(type,i);
+   reserve[i]=skip(key)?0:Math.min(need,game.bags[key]||0);
+   need-=reserve[i];
+  }
+  let carry=0;
+  for(let rank=0;rank<=limit;rank++){
+   const key=inventoryKey(type,rank),stock=game.bags[key]||0,reserved=reserve[rank];
+   const out=game.bags[inventoryKey(type,rank+1)]||0;
+   const bound=PetalJourney.craftBounds(stock+carry-reserved,PetalJourney.stackLimit-out,rarity[rank].chance,'all');
+   if(skip(key)||!bound.attempts){carry=0;continue}
+   rows.push({key,type,rank,stock,out,reserved,carry,...bound});
+   carry=options.cascade?bound.products:0;
+  }
  }
- // Higher inputs settle first. Later products can never re-enter this batch.
- return rows.sort((a,b)=>b.rank-a.rank||a.key.localeCompare(b.key));
+ return rows.sort((a,b)=>(options.cascade?1:-1)*(a.rank-b.rank)||a.key.localeCompare(b.key));
 }
 function sweepSummary(plan){
  return plan.length+' 组 · 最多消耗 '+plan.reduce((n,r)=>n+r.spent,0)+' 片';
 }
-async function sweepCraft(limit){
+async function sweepCraft(limit,options={}){
  if(craftOperation||modal!=='craft'||!game.active||game.dead)return;
- const plan=sweepPlan(limit);if(!plan.length)return;
+ const plan=sweepPlan(limit,options);if(!plan.length)return;
+ const before=sweepSnapshot(options),player=game.p;
  const op={session:craftSession};craftOperation=op;
  try{
-  if(!await askGame('全背包合成 · '+rarity[limit].name+'及以下（含本级）\n'+sweepSummary(plan)+'。忽略搜索筛选，新产物不再合成。成功消耗 5 片，失败消耗 1–4 片，无法撤销。\n'+plan.map(r=>rarity[r.rank].name+' '+pets[r.type].name+' × '+r.stock+'　成功率 '+Number((rarity[r.rank].chance*100).toFixed(3))+'%').join('\n')))return;
-  if(op.session!==craftSession||modal!=='craft'||!game.active||game.dead||JSON.stringify(plan)!==JSON.stringify(sweepPlan(limit))){toast('材料或保护状态已变化，请重新核对');return}
+  if(!await askGame('全背包合到'+rarity[limit+1].name+' · 目标及以上不消耗\n'+sweepSummary(plan)+'（含中间产物）。忽略搜索筛选，'+(options.cascade?'新产物可继续合成':'新产物保留')+'。每种预留最高可用 '+(options.keep||0)+' 片。成功耗 5 片，失败耗 1–4 片，无法撤销。\n'+plan.map(r=>rarity[r.rank].name+' '+pets[r.type].name+' × '+r.stock+' · 留 '+r.reserved+(r.carry?' · 可转入至多 '+r.carry:'')+' · 最多耗 '+r.spent+' · 成功率 '+Number((rarity[r.rank].chance*100).toFixed(3))+'%').join('\n')))return;
+  if(op.session!==craftSession||modal!=='craft'||!game.active||game.dead||player!==game.p||before!==sweepSnapshot(options)||JSON.stringify(plan)!==JSON.stringify(sweepPlan(limit,options))){toast('材料、配装或保护状态已变化，请重新核对');return}
   const bag=game.bags,history=game.chronicle;
   let localSaved=null,readyTasks=[],rows;
   try{
    game.bags={...bag};
-   rows=plan.map(r=>({...r,label:rarity[r.rank].name+' '+pets[r.type].name,product:rarity[r.rank+1].name,...craftBatch(r.key,'all')}));
+   rows=[];
+   for(const r of plan){
+    const available=game.bags[r.key]||0;
+    const result=craftBatch(r.key,'all',r.reserved,r.products);
+    if(!result.attempts)continue;
+    const remaining=game.bags[r.key]||0;
+    if(remaining<r.reserved||available-remaining!==result.spent||result.spent>r.spent)throw Error('sweep bounds');
+    rows.push({...r,label:rarity[r.rank].name+' '+pets[r.type].name,product:rarity[r.rank+1].name,
+     ...result,remaining,returned:5*result.attempts-result.spent});
+   }
+   if(!rows.length)throw Error('empty sweep');
    if(history&&chronicleAvailable()){
     game.chronicle=CH.copy(history);
     readyTasks=CH.apply(game.chronicle,{type:'forge',zone:game.zone}).filter(chronicleReady);
@@ -8627,17 +8664,22 @@ async function sweepCraft(limit){
 function mountSweep(body){
  if(game.trial)return;
  const row=document.createElement('section');row.className='forge-all';
- row.innerHTML='<label for="sweepLimit">背包全合</label><select id="sweepLimit">'+rarity.slice(0,-1).map((r,i)=>'<option value="'+i+'">'+r.name+'及以下</option>').join('')+'</select><button type="button" id="sweepCraft">一键全合</button><small id="sweepPreview" aria-live="polite"></small>';
+ row.innerHTML='<label for="sweepLimit">背包合到</label><select id="sweepLimit">'+rarity.slice(1).map((r,i)=>'<option value="'+i+'">'+r.name+'</option>').join('')+'</select><button type="button" id="sweepCraft">一键全合</button>'+
+ '<div class="sweep-guards"><label>每种留 <input id="sweepKeep" type="number" min="0" max="99" step="1" inputmode="numeric"> 片</label><label><input type="checkbox" id="sweepSkip">跳过各套装备同款同阶</label><label><input type="checkbox" id="sweepCascade">连续升阶</label></div><small id="sweepPreview" aria-live="polite"></small>';
  body.prepend(row);
- const picker=$('sweepLimit'),button=$('sweepCraft');
- picker.value=String(sweepRank);
- picker.onchange=()=>{
+ const picker=$('sweepLimit'),button=$('sweepCraft'),keep=$('sweepKeep'),skip=$('sweepSkip'),cascade=$('sweepCascade');
+ picker.value=String(sweepRank);keep.value=String(sweepOptions.keep);
+ skip.checked=sweepOptions.skipEquipped;cascade.checked=sweepOptions.cascade;
+ function refresh(){
   sweepRank=Number(picker.value);
-  const plan=sweepPlan(sweepRank);
+  const valid=keep.value!==''&&keep.validity.valid;
+  sweepOptions.keep=keep.valueAsNumber;sweepOptions.skipEquipped=skip.checked;sweepOptions.cascade=cascade.checked;
+  const plan=valid?sweepPlan(sweepRank,sweepOptions):[];
   button.disabled=!!craftOperation||!plan.length;
-  $('sweepPreview').textContent=(plan.length?sweepSummary(plan):'没有符合条件的材料')+'。全背包范围，跳过锁定、已装备和满仓组，新产物保留。';
- };
- picker.onchange();button.onclick=()=>void sweepCraft(sweepRank);
+  $('sweepPreview').textContent=valid?(plan.length?sweepSummary(plan):'没有符合条件的材料')+'。目标及以上不消耗，跳过锁定和满仓组。'+(sweepOptions.keep?'优先留存可用的高阶备件。':'')+(cascade.checked?'上限含中间产物，按实际产出继续。':'新产物保留。'):'留存量请输入 0 到 99 的整数。';
+ }
+ picker.onchange=keep.oninput=skip.onchange=cascade.onchange=refresh;
+ refresh();button.onclick=()=>void sweepCraft(sweepRank,sweepOptions);
 }
 function cancelCraftPresentation(){craftAnimation?.finish();craftAnimation=null}
 function craftPreview(key,requested){
@@ -8679,15 +8721,15 @@ async function performCraft(key,requested=1){
   await craftAnimation.finished;return lastCraftReceipt;
  }finally{if(craftOperation===operation){const keepResult=document.activeElement?.id==='craftReceipt';craftOperation=null;craftAnimation=null;if(modal==='craft'&&operation.session===craftSession){renderModal();if(keepResult)$('craftReceipt')?.scrollIntoView({block:'nearest'})}}}
 }
-function craftBatch(key,requested=1){
+function craftBatch(key,requested=1,reserved=0,productLimit=Infinity){
  const item=itemOf(key),numeric=Number(requested),stock=Math.max(0,Math.min(99999,Math.floor(Number(game.bags[key])||0)));
- const limit=requested==='all'?Math.max(0,stock-4):Number.isFinite(numeric)&&numeric>0?Math.min(5,Math.trunc(numeric)):0;
+ const limit=requested==='all'?Math.max(0,stock-reserved-4):Number.isFinite(numeric)&&numeric>0?Math.min(5,Math.trunc(numeric)):0;
  const result={attempts:0,success:0,failed:0,spent:0,requested:limit};
  if(!item||!limit||isPetalProtected(key))return result;
  const [type,rank]=item;
  if(rank>=rarity.length-1||!rarity[rank].chance)return result;
  for(let i=0;i<limit;i++){
-  if((game.bags[key]||0)<5||(game.bags[type+'@'+(rank+1)]||0)>=99999)break;
+  if(result.success>=productLimit||(game.bags[key]||0)<5+reserved||(game.bags[type+'@'+(rank+1)]||0)>=99999)break;
   const win=rank===7||(game.random?.craft||Math.random)()<rarity[rank].chance;
   const consumed=win?5:1+Math.floor((game.random?.craft||Math.random)()*4);
   if(!takeBag(type,rank,consumed))break;

@@ -24,7 +24,7 @@ function renderCraft(host,receipt,{color,motion='auto'}={}){
   output.textContent='';
   for(const r of receipt.rows){
    const line=document.createElement('span');
-   line.style.display='block';line.textContent=r.label+'　−'+r.spent+' → '+r.product+' +'+r.success+'　失败 '+r.failed+' 次';
+   line.style.display='block';line.textContent=r.label+'　−'+r.spent+' → '+r.product+' +'+r.success+'　失败 '+r.failed+' 次 · 返料 '+r.returned+' · 结算时剩 '+r.remaining+'（预留 '+r.reserved+'）';
    output.append(line);
   }
  }

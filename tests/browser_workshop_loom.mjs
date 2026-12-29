@@ -5,13 +5,16 @@ const probe=`window.qaWorkshop=(view)=>{
  if(!game.active){game.user='loom';game.guest=true;initGame(baseSave());game.guest=true;
  game.bags={'basic@0':10,'rose@0':10,'basic@1':5,'leaf@0':5};game.protectedPetals={'leaf@0':true};game.random.craft=()=>0;}
  showModal(view);
-};window.stock=()=>({...game.bags});`;
+};window.stock=()=>({...game.bags});window.restock=()=>{
+ game.bags={'basic@0':32,'basic@2':1,'leaf@0':100};
+ game.slots[0].t='basic';game.slots[0].r=0;renderModal();
+};`;
 const html=fs.readFileSync(root+'/index.html','utf8').replaceAll('requestAnimationFrame(loop);','').replace('})();</script>',probe+'\n})();</script>');
 const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost');if(u.pathname.startsWith('/api/')){res.setHeader('Content-Type','application/json');res.end('{"account":null}');return}const f=u.pathname==='/'?null:path.join(root,path.basename(u.pathname));if(f&&!fs.existsSync(f)){res.writeHead(404);res.end();return}res.setHeader('Content-Type',u.pathname.endsWith('.js')?'text/javascript':u.pathname.endsWith('.css')?'text/css':u.pathname.endsWith('.json')?'application/json':'text/html;charset=utf-8');res.end(f?fs.readFileSync(f):html)});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const engine=process.env.PETAL_PANEL_ENGINE||'chromium';
 const browser=await engines[engine].launch({headless:true,...(engine==='chromium'?{executablePath:process.env.PETAL_CHROMIUM,args:['--no-sandbox','--disable-dev-shm-usage']}:{})});const checks=[],rows=[];
 try{
- for(const [width,height] of [[1280,800],[390,844]]){
+ for(const [width,height] of [[1280,800],[390,844],[360,800],[844,390]]){
  const page=await browser.newPage({viewport:{width,height},hasTouch:width<500,isMobile:width<500});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:'+server.address().port);
@@ -29,6 +32,16 @@ try{
  await page.waitForSelector('#craftReceipt[data-phase=settled]');
  const bag=await page.evaluate(()=>stock());
  assert.equal(bag['basic@1'],7);assert.equal(bag['rose@1'],2);assert.equal(bag['leaf@0'],5);
+ await page.evaluate(()=>restock());
+ await page.selectOption('#sweepLimit','1');
+ await page.fill('#sweepKeep','-1');assert.ok(await page.isDisabled('#sweepCraft'));
+ await page.fill('#sweepKeep','3');await page.check('#sweepCascade');await page.check('#sweepSkip');
+ assert.ok(await page.isDisabled('#sweepCraft'));await page.uncheck('#sweepSkip');
+ await page.click('#sweepCraft');await page.click('#confirmAccept');
+ await page.waitForFunction(()=>stock()['basic@2']===2);
+ const final=await page.evaluate(()=>stock());
+ assert.equal(final['basic@0'],2);assert.equal(final['basic@1'],1);assert.equal(final['leaf@0'],100);
+ assert.match(await page.innerText('#craftReceipt'),/预留 2/);
  assert.deepEqual(errors,[]);await page.close();
  }
 }finally{await browser.close();server.close()}
