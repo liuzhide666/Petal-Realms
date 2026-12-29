@@ -655,7 +655,7 @@ body[data-hud="compact"] .player-sub.v3-mana-sub { display: flex !important; }
 }
 .v3-card.v3-tide p {color:#345355;font-size:13px;line-height:1.55}
 .v3-tide-account:not(:empty) {border-top:1px solid #baac87;padding-top:10px;display:grid;gap:8px}
-.v3-tide-account summary{cursor:pointer;font-size:13px}
+#v3ModalBody .v3-tide-account summary{cursor:pointer;font-size:13px;color:#174456;font-weight:700;min-height:36px;line-height:36px}
 .v3-card.v3-tide .v3-reply {font-weight:700;color:#205a3e}
 .v3-card.v3-tide .v3-btn.ghost {background:#1c4b50;color:#fff8dd}
 .v3-tabs button:focus-visible, .v3-card .v3-btn:focus-visible {outline:2px solid #dc9734;outline-offset:-3px}

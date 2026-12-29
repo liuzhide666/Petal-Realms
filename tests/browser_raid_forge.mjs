@@ -119,6 +119,7 @@ try{
    assert.ok(await card.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().right<=innerWidth));
    await a.waitForFunction(()=>{const e=document.querySelector('#v3ModalTabs [aria-selected="true"]').getBoundingClientRect(),p=document.getElementById('v3ModalTabs').getBoundingClientRect();return e.left>=p.left-1&&e.right<=p.right+1},null,{timeout:3000});
    await a.locator('#v3ModalBody').evaluate(el=>el.scrollTop=0);
+   assert.equal(await card.locator('summary').evaluate(e=>getComputedStyle(e).color),'rgb(23, 68, 86)');
    await a.screenshot({path:'artifacts/qa/v3/forge-'+width+'.png'});
  }
  await click(other,'前往携带');
