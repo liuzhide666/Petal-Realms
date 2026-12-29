@@ -138,12 +138,48 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
     }));
   }
 
+  if(method==='GET' && path==='raids/inbox'){
+    if(!account)fail(401,'请先登录查看战果。');
+    await limit(db,'rinbox:'+account.id,30,60);
+    const bossId=url.searchParams.get('bossId');
+    const roomCode=url.searchParams.get('roomCode')||'public1';
+    if(!V3.raidBosses.some(b=>b.id===bossId)||!/^[a-zA-Z0-9_-]{3,40}$/.test(roomCode))
+      fail(400,'请选择有效的首领与分线。');
+    // Posted receipts are the immutable earnings ledger, never a client save field.
+    const totals=await db.prepare(`SELECT
+      COALESCE(SUM(json_extract(rewards_json,'$.essence')),0) AS essence,
+      COALESCE(SUM(json_extract(rewards_json,'$.oracleShards')),0) AS oracleShards
+      FROM raid_receipts WHERE player_id=? AND boss_id!='pvp' AND claimed_at IS NOT NULL`).bind(account.id).first();
+    const {results}=await db.prepare(`SELECT boss_id,team_share,damage_dealt,claimed_at,rewards_json
+      FROM raid_receipts WHERE player_id=? AND boss_id=? AND claimed_at IS NOT NULL
+      ORDER BY claimed_at DESC,receipt_id DESC LIMIT 5`).bind(account.id,bossId).all();
+    const recent=results.map(row=>({damage:row.damage_dealt,share:row.team_share,
+      claimedAt:row.claimed_at,rewards:JSON.parse(row.rewards_json)}));
+    let pending=null;
+    if(env.RAIDS){
+      try{
+        const scope=env.RAIDS.idFromName(`${url.hostname}:raid:${bossId}:${roomCode}`);
+        const response=await env.RAIDS.get(scope).fetch(new Request('https://internal/raid/pending',{
+          method:'POST',body:JSON.stringify({playerId:account.id})
+        }));
+        if(response.ok){
+          const {receipts}=await response.json();
+          pending=receipts.filter(r=>r.playerId===account.id&&r.bossId===bossId)
+            .map(({playerId,...r})=>({...r,roomCode}));
+        }
+      }catch{ /* the ledger remains readable during room maintenance */ }
+    }
+    return reply({ok:true,totals,recent,pending});
+  }
+
   const raidMatch = method === 'GET' && /^raid\/([a-zA-Z0-9._-]+)\/([a-zA-Z0-9_-]{3,40})$/.exec(path);
   if (raidMatch) {
     if (!env.RAIDS || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') fail(426, '需要实时连接');
     if (request.headers.get('Origin') !== url.origin || request.headers.get('Sec-WebSocket-Protocol') !== 'petal-raid-v1') fail(403, '来源不匹配');
     if (!account) fail(401, '请登录后加入多人团本');
     const [, bossId, roomCode] = raidMatch;
+    const resume=url.searchParams.get('resume');
+    if(resume!==null&&!/^[a-f0-9-]{36}$/.test(resume))fail(400,'场次标记无效。');
     if (!V3.raidBosses.some(b => b.id === bossId)) fail(400, '未知首领');
     const profile = await ensureProfile(db, account, V3);
     const scope = `${url.hostname}:raid:${bossId}:${roomCode}`;
@@ -158,6 +194,7 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
         'x-public-tag': encodeURIComponent(profile.public_tag),
         'x-display-name': encodeURIComponent(profile.nickname),
         'x-raid-boss': bossId,
+        ...(resume?{'x-raid-resume':resume}:{}),
         ...(squadId ? { 'x-squad-id': squadId } : {}),
       },
     }));
@@ -554,20 +591,20 @@ export async function handleV3PostExtra({ path, url, env, db, account, body, lim
     if (!Number.isFinite(share) || share < 0 || share > 1 || damage > totalHp) fail(400, '讨伐贡献数值无效。');
     if (!qualified) fail(403, '输出或协同贡献未达到战利品门槛。');
 
-    const already = await db.prepare('SELECT claimed_at FROM raid_receipts WHERE receipt_id=?').bind(receiptId).first();
-    if (already && already.claimed_at != null) fail(409, '该讨伐战利品已领取。');
-
+    let room=null;
     let verified = false;
     let authDamage = damage, authTotalHp = totalHp, authShare = share, authBossId = bossId, authRoomId = roomInstanceId;
     if (env.RECEIPT_SECRET && env.RECEIPT_SECRET.length >= 16) {
       const base = `${receiptId}|${roomInstanceId}|${bossId}|${account.id}|${damage}|${totalHp}|${share}|${qualified ? 1 : 0}`;
       const expected = createHmac('sha256', env.RECEIPT_SECRET).update(base).digest('hex');
       verified = sameHexSig(expected, signature);
-    } else if (env.RAIDS && body.roomCode) {
+    }
+    if (!verified && env.RAIDS && body.roomCode) {
       const roomCode = clean(body.roomCode, 40);
       if (!/^[a-zA-Z0-9_-]{3,40}$/.test(roomCode)) fail(400, '房间码无效。');
       const scope = `${url.hostname}:raid:${bossId}:${roomCode}`;
-      const res = await env.RAIDS.get(env.RAIDS.idFromName(scope)).fetch(new Request('https://internal/raid/verify', {
+      room=env.RAIDS.get(env.RAIDS.idFromName(scope));
+      const res = await room.fetch(new Request('https://internal/raid/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ receiptId, playerId: account.id, signature }),
@@ -575,7 +612,7 @@ export async function handleV3PostExtra({ path, url, env, db, account, body, lim
       if (res.ok) {
         const data = await res.json().catch(() => null);
         const r = data?.receipt;
-        if (r && r.qualified && r.bossId === bossId && r.playerId === account.id) {
+        if (r && r.qualified && r.receiptId===receiptId && r.bossId === bossId && r.playerId === account.id) {
           verified = true;
           authDamage = Math.max(0, Math.floor(Number(r.damage) || 0));
           authTotalHp = Math.max(1, Math.floor(Number(r.totalHp) || 1));
@@ -597,8 +634,22 @@ export async function handleV3PostExtra({ path, url, env, db, account, body, lim
       `INSERT INTO raid_receipts(receipt_id,boss_id,room_id,player_id,damage_dealt,total_hp,team_share,rewards_json,signature,issued_at,claimed_at)
        VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(receipt_id) DO NOTHING`
     ).bind(receiptId, authBossId, authRoomId, account.id, authDamage, authTotalHp, authShare, JSON.stringify(rewards), signature, tSec, tSec).run();
-    if (ins.meta?.changes !== 1) fail(409, '该讨伐战利品已领取。');
-    return reply({ ok: true, receiptId, rewards });
+    const replayed=ins.meta?.changes!==1;
+    let posted=rewards;
+    if(replayed){
+      const old=await db.prepare(`SELECT rewards_json FROM raid_receipts
+        WHERE receipt_id=? AND player_id=? AND boss_id=? AND room_id=? AND signature=? AND claimed_at IS NOT NULL`)
+        .bind(receiptId,account.id,authBossId,authRoomId,signature).first();
+      if(!old)fail(409,'战果记录冲突，请稍后复核。');
+      posted=JSON.parse(old.rewards_json);
+    }
+    if(room){
+      // A failed acknowledgement leaves the receipt available for safe re-delivery.
+      try{await room.fetch(new Request('https://internal/raid/ack',{
+        method:'POST',body:JSON.stringify({playerId:account.id,receiptId})
+      }));}catch{}
+    }
+    return reply({ok:true,receiptId,replayed,rewards:posted});
   }
 
   if (path === 'challenges/submit') {

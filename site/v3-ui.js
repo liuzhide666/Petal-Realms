@@ -49,7 +49,7 @@
       const sub = el('div', 'player-sub v3-mana-sub');
       const mpText = el('span', '', '100 / 100 MP');
       mpText.id = 'manaText';
-      const buildChip = el('span', '', 'V3.0 万花同辉');
+      const buildChip = el('span', '', `V${V3.version} 万花同辉`);
       buildChip.style.color = '#a6d8ff';
       sub.append(mpText, buildChip);
       card.append(m, sub);
@@ -95,7 +95,7 @@
 
       const head = el('div', 'v3-modal-head');
       const hWrap = el('div');
-      const eyebrow = el('small', '', 'PETAL REALMS V3.0 · 万花同辉');
+      const eyebrow = el('small', '', `PETAL REALMS V${V3.version} · 万花同辉`);
       const h2 = el('h2', '', '远征中枢');
       h2.id = 'v3ModalTitle';
       hWrap.append(eyebrow, h2);
@@ -192,6 +192,7 @@
       };
       const titleEl = document.getElementById('v3ModalTitle');
       if (titleEl) titleEl.textContent = titles[hub] || '远征中枢';
+      document.querySelector('#v3ModalTabs [aria-selected="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
       this.renderHub(hub);
     }
 
@@ -206,6 +207,7 @@
       const body = document.getElementById('v3ModalBody');
       if (!body) return;
       body.textContent = '';
+      body.scrollTop = 0;
 
       if (hub === 'raid') this.renderRaidHub(body);
       else if (hub === 'challenge') this.renderChallengeHub(body);
@@ -220,11 +222,11 @@
       const intro = el('div', 'v3-card');
       const row = el('div', 'v3-row');
       const roomInput = el('input', 'v3-input');
-      roomInput.placeholder = '联机房间码（如 raid01）';
+      roomInput.setAttribute('aria-label','讨伐分线码，留空使用公共线');
       roomInput.value = ''; roomInput.placeholder='留空自动加入公开讨伐';
       roomInput.style.width = '180px';
-      const note = el('p', '', '8 大百万至千万血量世界巨兽：支持弹性人数血量缩放、可破坏部位、白条破韧（×1.65 易伤）、个人贡献满 1% 登记战果，断线保留 90 秒。登录后默认加入公开讨伐，触屏按住战场向该方向移动，松手停步。游客可本地演练。');
-      row.append(el('span', 'v3-chip danger', '1M–10M HP'), el('span', 'v3-chip ok', '20Hz 权威校验'), roomInput);
+      const note = el('p', '', '登录后选择同一只巨兽即可相遇。补位保留首领剩余比例，贡献按各阶段累加。达到 1% 后，胜利可登记战果。断线保留席位 90 秒，漏领可查战果匣。演练不发奖励。');
+      row.append(el('span', 'v3-chip danger', '基础 100–1000 万'), el('span', 'v3-chip ok', '20Hz 权威校验'), roomInput);
       intro.append(note, row);
       body.appendChild(intro);
 
@@ -247,11 +249,63 @@
           this.close();
           g.PetalV3Arena.startRaid(boss.id, { online: true, roomCode: roomInput.value.trim() || 'public1' });
         });
-        btns.append(soloBtn, coopBtn);
-        card.append(partsRow, btns);
+        const ledger = el('button', 'v3-btn ghost', '战果匣');
+        ledger.type = 'button';
+        const panel = el('section', 'v3-ledger');
+        panel.hidden = true;
+        panel.setAttribute('aria-live','polite');
+        ledger.setAttribute('aria-expanded','false');
+        ledger.onclick = () => {
+          panel.hidden = !panel.hidden;
+          ledger.setAttribute('aria-expanded',String(!panel.hidden));
+          if(!panel.hidden)this.loadRaidLedger(panel,boss,roomInput.value.trim()||'public1');
+        };
+        btns.append(soloBtn, coopBtn, ledger);
+        card.append(partsRow, btns, panel);
         grid.appendChild(card);
       }
       body.appendChild(grid);
+    }
+
+    async loadRaidLedger(panel,boss,roomCode,message='') {
+      const marker=el('p','','正在核对战果…');
+      panel.replaceChildren(marker);
+      try {
+        const params=new URLSearchParams({bossId:boss.id,roomCode});
+        const {totals,recent,pending}=await g.PetalV3Social.api('raids/inbox?'+params);
+        if(!panel.contains(marker))return;
+        panel.replaceChildren(el('strong','','全首领累计登记'),
+          el('p','',`精华 ${totals.essence} · 神谕碎片 ${totals.oracleShards}`),
+          el('p','','独立战果记录，未计入探索背包。'));
+        if(message)panel.append(el('p','',message));
+        panel.append(el('strong','',roomCode==='public1'?'公共线补领':'分线补领 · '+roomCode));
+        if(pending===null)panel.append(el('p','','暂时无法查询待领战果，请稍后重试。'));
+        else if(!pending.length)panel.append(el('p','','这条分线暂无待领战果。'));
+        else {
+          const take=el('button','v3-btn',`补领本批 ${pending.length} 场`);
+          take.type='button';
+          take.onclick=async()=>{
+            take.disabled=true;
+            let done=0;
+            for(const receipt of pending){
+              try{
+                await g.PetalV3Social.api('raids/claim',{method:'POST',body:receipt});
+                done++;
+              }catch{break}
+            }
+            if(panel.contains(take))this.loadRaidLedger(panel,boss,roomCode,
+              done===pending.length?`已核对 ${done} 场战果`:`已确认 ${done} 场，未确认的战果可稍后重试`);
+          };
+          panel.append(take);
+        }
+        if(recent.length)panel.append(el('strong','','本首领最近登记 · 全分线'));
+        for(const row of recent){
+          const date=new Date(row.claimedAt*1000).toLocaleDateString('zh-CN');
+          panel.append(el('p','',`${date} · 贡献 ${(row.share*100).toFixed(2)}% · 精华 +${row.rewards.essence}`));
+        }
+      }catch(err){
+        if(panel.contains(marker))marker.textContent=err.message;
+      }
     }
 
     renderChallengeHub(body) {
@@ -556,7 +610,7 @@
         document.body.classList.toggle('v3-hud-hidden', gateVisible || welcomeOpen);
         const t = document.getElementById('v3Telemetry');
         if (t && this.telemetryOn) {
-          t.textContent = `FPS ${this.fps} | FX ${g.PetalV3Fx?.active || 0}/2048 | MODE ${g.PetalV3Arena?.active ? g.PetalV3Arena.mode : 'world'} | V3.0.0`;
+          t.textContent = `FPS ${this.fps} | FX ${g.PetalV3Fx?.active || 0}/2048 | MODE ${g.PetalV3Arena?.active ? g.PetalV3Arena.mode : 'world'} | V${V3.version}`;
         }
       }
       requestAnimationFrame(this.tickLoop);

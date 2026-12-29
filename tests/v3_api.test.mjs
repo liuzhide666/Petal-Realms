@@ -145,7 +145,7 @@ test('guilds lifecycle and idempotent raid receipt claim', async () => {
   const gState = await (await f.call('guilds', { cookie: b.cookie })).json();
   assert.equal(gState.guild.members.length, 2);
 
-  // Raid receipt claim — HMAC valid (with totalHp) succeeds once, double claim returns 409, tampered returns 403, share>1 rejected
+  // Raid receipt claim — HMAC valid (with totalHp) succeeds once, retries return the same result, tampered returns 403, share>1 rejected
   const receiptId = 'rcpt_test1234567890abcd';
   const roomInstanceId = 'room_abc';
   const bossId = 'raid.sunlitBeetle';
@@ -167,7 +167,9 @@ test('guilds lifecycle and idempotent raid receipt claim', async () => {
   assert.ok(okData.rewards && okData.rewards.essence > 0);
 
   const dup = await f.call('raids/claim', { method: 'POST', cookie: a.cookie, body: { receiptId, roomInstanceId, bossId, damage, totalHp, share, qualified: true, signature: sig } });
-  assert.equal(dup.status, 409, 'Double-claim of raid receipt must return 409');
+  assert.equal(dup.status,200);
+  assert.deepEqual(await dup.json(),{...okData,replayed:true});
+  assert.equal(f.db.prepare('SELECT count(*) AS n FROM raid_receipts WHERE receipt_id=?').get(receiptId).n,1);
 
   // Security guards: system channel blocked, guild/whisper IDOR blocked, unverified PvP win rejected
   const sysChat = await f.call('chat', { method: 'POST', cookie: a.cookie, body: { channel: 'system', scope: 'global', body: 'fake sys' } });
@@ -204,4 +206,45 @@ test('challenge leaderboards and friend-scoped filter without leaking emails', a
 
   const friendBoardAfter = await (await f.call('leaderboards?modeId=spire&seasonId=s3&scope=friends', { cookie: a.cookie })).json();
   assert.equal(friendBoardAfter.rows.length, 2);
+});
+
+test('raid inbox is private and ten concurrent retries credit exactly once', async () => {
+  const f=fixture();
+  const a=await reg(f,'iris@example.com','10.2.6.1');
+  const b=await reg(f,'fern@example.com','10.2.6.2');
+  const rc={bossId:'raid.sunlitBeetle',roomInstanceId:'match-a',playerId:a.account.id,
+    receiptId:'test-pending-1',damage:14000,totalHp:2016000,share:14000/1200000,
+    qualified:true,signature:'a'.repeat(64)};
+  let pending=true;
+  delete f.env.RECEIPT_SECRET;
+  f.env.RAIDS={idFromName:x=>x,get:key=>({fetch:async req=>{
+    assert.equal(key,'petal.test:raid:raid.sunlitBeetle:public1');
+    const body=await req.json();
+    const owned=body.playerId===rc.playerId;
+    const path=new URL(req.url).pathname;
+    if(path==='/raid/pending')return Response.json({receipts:pending&&owned?[rc]:[]});
+    if(!owned||body.receiptId!==rc.receiptId)return new Response(null,{status:403});
+    if(path==='/raid/ack'){pending=false;return Response.json({ok:true});}
+    if(body.signature!==rc.signature)return new Response(null,{status:403});
+    return Response.json({ok:true,receipt:rc});
+  }})};
+  const inbox='raids/inbox?bossId='+rc.bossId;
+  assert.equal((await f.call(inbox)).status,401);
+  const read=async cookie=>(await f.call(inbox,{cookie})).json();
+  assert.deepEqual((await read(b.cookie)).pending,[]);
+  const before=await read(a.cookie);
+  assert.equal(before.pending.length,1);
+  const claim=cookie=>f.call('raids/claim',{method:'POST',cookie,body:before.pending[0]});
+  assert.equal((await claim(b.cookie)).status,403);
+  const responses=await Promise.all(Array.from({length:10},()=>claim(a.cookie)));
+  const results=await Promise.all(responses.map(r=>r.json()));
+  assert.equal(results.filter(x=>x.ok&&!x.replayed).length,1);
+  assert.ok(results.every(x=>x.ok&&x.rewards.essence===254));
+  assert.equal((await claim(b.cookie)).status,403);
+  const after=await read(a.cookie);
+  assert.equal(after.pending.length,0);
+  assert.equal(after.recent.length,1);
+  assert.deepEqual(after.totals,{essence:254,oracleShards:1});
+  assert.equal((await read(b.cookie)).totals.essence,0);
+  assert.equal(JSON.stringify(after).includes(rc.signature),false);
 });
