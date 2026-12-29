@@ -1,25 +1,25 @@
 {
-  "version": "3.0.3",
-  "date": "2026-12-29",
+  "version": "3.0.4",
+  "date": "2026-12-30",
   "historicalPages": 354,
   "guidePages": 26,
   "engineeringPages": 12,
   "completePages": 393,
   "retainedHistoricalTextAndDrawingStreams": true,
   "baselineSha256": "d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4",
-  "catalogSha256": "f18e5bdf366be2727db8206549348ad1d85511302204fc80097ec1175493cdf1",
-  "runtimeBundleSha256": "6f9f84231845ce8e6e5dfc953edd08b1f9f0e268cd884892c2d352b11788b698",
+  "catalogSha256": "ef08ce57d790b77f157aef2114e5919a012fa491b51e65e9da7fdc34a05114fb",
+  "runtimeBundleSha256": "1522714a5a46f644c8adcedc656f260a7973158e84abfe9b124c4b71015dfa6c",
   "runtimeFiles": {
     "docs/standard/V5.22_JOURNEY.md": "8b9c769e60cf703af8c7bcfd434fd4679ba3bacbcce41970153c1c2f4d0338d8",
     "docs/standard/V5.23_FRONTIER.md": "c27d6b0ad449522fbabf61874952bfb19b66568498b2db65e6aaeddcd12c0c41",
     "docs/standard/V5.24_CHRONICLE.md": "0c744760b9d527c0123529d5c7a3e9b9fe932ab702c5e4de7da7f0147880a24b",
-    "docs/standard/mechanisms.json": "1355591f6f83b35a407fafce60b417a24a3eb351a8bb9b0802ce05fa06645b67",
-    "docs/standard/ruleset.json": "a675d54ed29ffbe5360a34d96813e9331197ff5dce10a1cdc497c35f26e07d69",
-    "functions/api/[[path]].js": "0a935e16d3754b0c3e07e9fe984c96d95d4b1aecb5baa8a6408b6507db5cb16c",
+    "docs/standard/mechanisms.json": "24d1c13651cd74c307aee26c0a1d4cbf5b23389e519d2e137fefb7105cd62676",
+    "docs/standard/ruleset.json": "20ff87e77d9c041ce4f1cf6997f77fdd482bf79a41deaa0465c2e878ff66d551",
+    "functions/api/[[path]].js": "375aa5e93779762067c23e8212218f8cbb3e38c05e7fc36c3b2a6124ac2d648b",
     "functions/api/_raid-materials.js": "ab0bc49f29033c60a62f7c687cc43c6454ba62ede6a1d35071bec55a2b56e5d1",
     "functions/api/_v3.js": "5241eeeb8d3ffaa90e5b8251805dc56f89b2f2e8b65be44f5a693a4147d77a13",
-    "package-lock.json": "746fd437106b815e5baea8624399920e2c207a34562fc400655eb61d904b6f52",
-    "package.json": "abbc7e50b61c95e8f01088666b93d76604bb2884f52208e49606c415d8d3fa39",
+    "package-lock.json": "2317ed49cb7308d4247a5a4246a8eb14e4706935199b03f8a4fc17c740301087",
+    "package.json": "d5e6c39620fd9042c3caa7eefa24634cf5a8205fca1d96e9df677f674ce867b3",
     "site/_headers": "a1c6a4405ce9e7c6fe9a749573fee9c0534c73118b89bcef091787751ae7b357",
     "site/action-budget.js": "e4a71569a0c9e10d205efa7f6e40b4d6772897e9dc5584f2c9034e4815beeabd",
     "site/air-pockets.js": "797b5de085919a4586ed50638b77c5778c575f622531c11283387c01b18c9581",
@@ -87,7 +87,7 @@
     "site/hot-slot.js": "ebb09fd841f75981b78f6f35ebd433df5afc5f3398e3f7cd9926123710ce307a",
     "site/ice-probe.js": "54f0477b7a00011aa456bd3f7c0e03e1b5e830b4154bbc3c2a494f5d51afad3b",
     "site/ice-shelf.js": "51c02065e3eec575f22e2c259777b620536df2f3482b635ec55e250a0c7da095",
-    "site/index.html": "70beb861b49f95fb028ac9400f9872c671f6981612b346ce655530b0897e116d",
+    "site/index.html": "548fe580b36ed1206b6c20f661d1c5261e04339d97f5273be74f7b8b92777d28",
     "site/interface.js": "def988efa45fd3d1594ab9e3dc31feca1b8d09f9555fa864c40bad1c39d6f48b",
     "site/journey.js": "b5c244d03b8934024204ba5c716fbc67350513d9d43f284a651b374ec9ff8a15",
     "site/lamp-screen.js": "68d7e1208ea8197816c8622e7d81b082ded25df25b5af804f84069a2c1416619",
@@ -125,7 +125,7 @@
     "site/refuge-shelters.js": "21d64e070a2b16539597c4947ead70d94cd74ab258a09b4f147c70ad239d3ca6",
     "site/relation-study.css": "36a448dd265201a9c9649a3dab8579dcb9c712dce06b8a78da9b7b67c4b4c775",
     "site/relation-study.js": "e0de68c6fd75c3ed427032f7c5c53fb3262d6e3b8a75e4a49765ec0f319a4a11",
-    "site/release.json": "1c37dcd330d1575d7a12fa90a24e34b4f99c802860db5b7d1bdfa01bc595bf1c",
+    "site/release.json": "7b1dd47be3c9eeca3e52666d589e664099f12d9a37718a1c02de02e0463cfba0",
     "site/replant-slope.js": "606547d5ce4e2c979d1df5e086db6e719501cce1bd7d66db85407e990c37c26e",
     "site/return-beacon.js": "6c5e7e131083a1dce793376a7e22112a2322088d959d3163f69113f92eb4cbde",
     "site/return-trial.js": "1e3d954f92af7c6381aca94a6a8d06076fadd4d12fe4a2b90a2638ffc2ae1568",
@@ -136,7 +136,7 @@
     "site/route-desk.css": "593a221caf31be619e7afdefb2756e650b0651eb75be8b8e1359f984e015b66d",
     "site/route-echo.js": "e9d19fb96eafc77d2b942402861f8e97ff49447c892f41161c40b004bc3db0ec",
     "site/route-rest.js": "0847bf4d59f952ae1a0a3613e6cd7526214ae1b07d79c084ebb71f4ff70c2949",
-    "site/rules.js": "d4b17a89491448cf8f0ddc4d2e189cb083968693ecdb795da959669ff6f7a84c",
+    "site/rules.js": "194915b1267df50eff96b5a51897eb324aa9304888422d582cdd0721e770e4c4",
     "site/sample-loan.js": "c7dc2de375b54d9bd13f30da496f17c3a7caae33746adc3857bc0bdf7cb1a0fc",
     "site/sand-ridge.js": "b6f5f9b5c5c7bd7225c01fe1caf983cad3b78848873f5274d6ce74a7e9453d54",
     "site/sand-rotor.js": "4ed35fe5279f9dec94dd5ea7e95c30317e3e72c1a9d075978350df7874057657",
@@ -181,7 +181,7 @@
     "site/training-shelf.js": "ab4b1d039afc7384a8d62ccd75d1f30d51404fb086767bf2bd40f18afe1c23e6",
     "site/trial-trajectory.js": "2e0cdc52c5a34a1eb6b99f5e710174a66e9560ef364175d2ac55696cc7a50680",
     "site/trials.js": "e2a4ad48350272568aefc40bba55b81a7172449e8f374049cd32461f51495aed",
-    "site/v3-core.js": "eb2c185ba8a7e6c67ea7c6cb95b6aa13fefe62a9e37089fefeae1106984d1567",
+    "site/v3-core.js": "0fd4041a650139fd1ccc401ed42e19e33e58304d60245bbd8f620e3eaf2d1357",
     "site/v3-fx.js": "e49648028ee2b4542b5cad34c7ad2a3673ace2bb7b783ecb3db2833f39109cd7",
     "site/v3-models.js": "5514fe0b8c5e323d8553a8decdba62fc6de04fd9795857dbe7cc2075dfa9b5a7",
     "site/v3-modes.js": "b608010308fbf60807f4962a969821b875a7d329e1244fc4948c489b0b6484e2",
@@ -210,12 +210,12 @@
   "latinFontSha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
   "pdfs": {
     "Petal_Realms_Handbook.pdf": {
-      "bytes": 3698566,
-      "sha256": "cae63040e02367a80840eba98d6b1c54d605ea55cc82cc79b6375394c10943e9"
+      "bytes": 3696210,
+      "sha256": "2d439d3588ae2f610bb80399a4502c2439ab081ddfdaddcf0cc294b8c5a7608c"
     },
     "Petal_Realms_Player_Guide.pdf": {
-      "bytes": 1605484,
-      "sha256": "ebacfdaf1a99a4615444dde2343b1ee019ec32cd9395aaec8156a25cf17ce26c"
+      "bytes": 1603128,
+      "sha256": "6954f80fe1e2e9a09cc9de8334396d08f055903a690a96e9c6a5005ad283fede"
     }
   }
 }

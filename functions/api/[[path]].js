@@ -167,8 +167,9 @@ async function putSave(db,id,expected,payload) {
        AND COALESCE(json_extract(payload,'$.frontier.cooldowns.blacktide'),0)<=?
        AND COALESCE(json_extract(payload,'$.frontier.cooldowns.eclipse'),0)<=?))
        AND (json_extract(payload,'$.chronicle.format') IS NULL OR ?=1)
-     RETURNING revision`,text,t,id,expected,f?1:0,f?.growth?1:0,f?.eventSlot||0,c?.canopy||0,c?.blacktide||0,c?.eclipse||0,payload.chronicle?1:0).first();
-  if(!row) fail(409,'云存档已经更新。已保留本机进度，请先导出备份并核对版本。');
+       AND (json_type(payload,'$.v3.thirdSlots') IS NULL OR ?=1)
+     RETURNING revision`,text,t,id,expected,f?1:0,f?.growth?1:0,f?.eventSlot||0,c?.canopy||0,c?.blacktide||0,c?.eclipse||0,payload.chronicle?1:0,payload.v3?.thirdSlots?1:0).first();
+  if(!row) fail(409,'云存档已更新或包含新版构筑。已保留本机进度，请先导出备份并核对版本。');
   return row;
 }
 export async function onRequest({request,env}) {
@@ -213,7 +214,7 @@ export async function onRequest({request,env}) {
     }
     if(path==='migrate')fail(410,'旧角色迁移已关闭，请注册新的邮箱云账号。');
     if(method==='GET'&&path==='session') {const a=await accountFor(db,request);return reply({account:a?publicAccount(a):null});}
-    if(method==='GET'&&path==='health') {await db.prepare('SELECT id FROM players LIMIT 1').first();await verifyPasswordRuntime();return reply({ok:true,version:'3.0.3',provider:'cloudflare',passwordHash:'scrypt'});}
+    if(method==='GET'&&path==='health') {await db.prepare('SELECT id FROM players LIMIT 1').first();await verifyPasswordRuntime();return reply({ok:true,version:'3.0.4',provider:'cloudflare',passwordHash:'scrypt'});}
     const account=await accountFor(db,request);
     if(account&&['save','auth/password','auth/logout','raids/orders'].includes(path)&&request.headers.get('X-Petal-Account')!==account.id)
       fail(409,'此浏览器已切换到其他账号。已停止操作，请在当前标签页重新登录。');

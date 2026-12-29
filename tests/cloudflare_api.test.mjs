@@ -280,4 +280,9 @@ test('a third loadout requires three real equal-sized sets and preserves the ina
  assert.equal((await put(slots)).status,200);
  const {payload}=await (await f.call('save',{cookie:a.cookie})).json();
  assert.deepEqual(payload.v3.thirdSlots,slots);assert.equal(payload.deck,2);
+ const replace=payload=>f.call('save',{method:'PUT',cookie:a.cookie,body:{expectedRevision:1,payload}});
+ assert.equal((await replace({...save(),slots,backupSlots:slots,deck:0})).status,409);
+ const retained=await (await f.call('save',{cookie:a.cookie})).json();
+ assert.equal(retained.revision,1);assert.deepEqual(retained.payload,payload);
+ assert.equal((await replace({...payload,deck:1})).status,200);
 });

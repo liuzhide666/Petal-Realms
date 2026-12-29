@@ -426,30 +426,30 @@ body[data-visual="field"] .item-card small[style]{background:#183a2b;padding:2px
  .atlas-trial-trajectory button{margin-top:6px;min-height:44px}
 .vitality-cue{color:#f0e3c6;background:#633629;border:1px solid #e0ad91;border-radius:9px;padding:2px 5px;font-size:10px;white-space:nowrap}.vitality-cue[hidden]{display:none}.health-meter[data-health-state="watch"] i{background:linear-gradient(90deg,#ad8550,#f3d59f)}.health-meter[data-health-state="urgent"] i{background:linear-gradient(90deg,#a9434b,#ef927f)}.health-meter[data-guard="defend"]{outline:1px solid #a9d9d0;outline-offset:1px}@media(max-width:380px){.vitality-cue{font-size:9px;padding-inline:3px}}
 </style>
-<link rel="stylesheet" href="feedback.css?v=3.0.3">
-<link rel="stylesheet" href="chronicle.css?v=3.0.3">
-<link rel="stylesheet" href="route-challenges.css?v=3.0.3">
-<link rel="stylesheet" href="tide.css?v=3.0.3">
-<link rel="stylesheet" href="field-journal.css?v=3.0.3">
-<link rel="stylesheet" href="v3-ui.css?v=3.0.3">
-<link rel="stylesheet" href="growth-panel.css?v=3.0.3">
-<link rel="stylesheet" href="training-shelf.css?v=3.0.3">
-<link rel="stylesheet" href="fallen-panel.css?v=3.0.3">
-<link rel="stylesheet" href="field-guide.css?v=3.0.3">
-<link rel="stylesheet" href="entry-atlas.css?v=3.0.3">
-<link rel="stylesheet" href="training-desk.css?v=3.0.3">
-<link rel="stylesheet" href="codex-desk.css?v=3.0.3">
-<link rel="stylesheet" href="stats-desk.css?v=3.0.3">
-<link rel="stylesheet" href="skill-ui.css?v=3.0.3">
-<link rel="stylesheet" href="build-desk.css?v=3.0.3">
-<link rel="stylesheet" href="legacy-desk.css?v=3.0.3">
-<link rel="stylesheet" href="route-desk.css?v=3.0.3">
-<link rel="stylesheet" href="field-booklet.css?v=3.0.3">
-<link rel="stylesheet" href="bag-window.css?v=3.0.3">
-<link rel="stylesheet" href="expedition-desk.css?v=3.0.3">
-<link rel="stylesheet" href="probability-desk.css?v=3.0.3">
-<link rel="stylesheet" href="local-waymarks.css?v=3.0.3">
-<link rel="stylesheet" href="relation-study.css?v=3.0.3">
+<link rel="stylesheet" href="feedback.css?v=3.0.4">
+<link rel="stylesheet" href="chronicle.css?v=3.0.4">
+<link rel="stylesheet" href="route-challenges.css?v=3.0.4">
+<link rel="stylesheet" href="tide.css?v=3.0.4">
+<link rel="stylesheet" href="field-journal.css?v=3.0.4">
+<link rel="stylesheet" href="v3-ui.css?v=3.0.4">
+<link rel="stylesheet" href="growth-panel.css?v=3.0.4">
+<link rel="stylesheet" href="training-shelf.css?v=3.0.4">
+<link rel="stylesheet" href="fallen-panel.css?v=3.0.4">
+<link rel="stylesheet" href="field-guide.css?v=3.0.4">
+<link rel="stylesheet" href="entry-atlas.css?v=3.0.4">
+<link rel="stylesheet" href="training-desk.css?v=3.0.4">
+<link rel="stylesheet" href="codex-desk.css?v=3.0.4">
+<link rel="stylesheet" href="stats-desk.css?v=3.0.4">
+<link rel="stylesheet" href="skill-ui.css?v=3.0.4">
+<link rel="stylesheet" href="build-desk.css?v=3.0.4">
+<link rel="stylesheet" href="legacy-desk.css?v=3.0.4">
+<link rel="stylesheet" href="route-desk.css?v=3.0.4">
+<link rel="stylesheet" href="field-booklet.css?v=3.0.4">
+<link rel="stylesheet" href="bag-window.css?v=3.0.4">
+<link rel="stylesheet" href="expedition-desk.css?v=3.0.4">
+<link rel="stylesheet" href="probability-desk.css?v=3.0.4">
+<link rel="stylesheet" href="local-waymarks.css?v=3.0.4">
+<link rel="stylesheet" href="relation-study.css?v=3.0.4">
 <style>
 /* Pine ink and stitched paper */
 #panelLayer[data-panel]{background:#081714aa;--pine:#142f2c;--line:#466055;--paper:#fff4dc;--brass:#edca8a}
@@ -490,6 +490,13 @@ body[data-visual="field"] .item-card small[style]{background:#183a2b;padding:2px
 .forge-all .sweep-guards label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
 .forge-all #sweepKeep{width:4.5em;min-width:0;padding:5px;color:#193b34;background:#fffaeb;border:1px solid #cfbf93;border-radius:6px}
 .forge-all .sweep-guards input[type=checkbox]{width:18px;height:18px;accent-color:#a9d9ba}
+.deck-matrix{display:grid;gap:8px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.deck-line{font-size:13px;line-height:1.7;border-top:1px solid #8d94775c;padding:8px 0}
+.deck-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(43px,1fr));gap:6px;margin:5px 0}
+#panelBody .deck-cells button{position:relative;touch-action:none;cursor:grab;border:1px solid #799987;border-radius:8px;min-width:0;min-height:45px;padding:3px;background:#fffae9;color:#194937}
+#panelBody .deck-cells button[aria-pressed="true"]{outline:3px solid #cb943a;outline-offset:1px;background:#ffe6a9}
+.deck-cells canvas{display:block;width:32px;height:32px;margin:auto;pointer-events:none}
+.deck-cells small{position:absolute;bottom:0;right:2px;font-size:10px;pointer-events:none}
 .third-setup{padding:8px 12px;margin:8px 0;border-block:1px solid #8f987688}.third-setup summary{cursor:pointer;font-weight:700;line-height:2}.third-setup p{margin:6px 0;line-height:1.65}
 .oracle-offer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #90a69a66;margin-top:8px}
 .oracle-offer label{display:flex;align-items:center;gap:5px;font-weight:700;min-height:38px}
@@ -544,76 +551,76 @@ body[data-visual="field"] .item-card small[style]{background:#183a2b;padding:2px
 <div id="death" class="hidden fallen-overlay" role="dialog" aria-modal="true" aria-labelledby="fallenTitle" aria-describedby="deathDesc"><div class="deathbox fallen-panel"><div id="fallenScroll" class="fallen-scroll"><header class="fallen-hero"><svg viewBox="0 0 76 82" aria-hidden="true"><path d="M19 66C32 65 35 55 39 37M39 41C25 31 20 23 27 17C32 12 35 19 39 25C41 16 48 11 52 17C58 25 49 35 39 41Z" fill="#b87a78" stroke="#edc1a8" stroke-width="2"/><path d="M24 66c6-17-12-19-16-23 1 13 6 20 16 23Zm16-15c15-9 22-4 25 0-8 5-17 7-25 0Z" fill="#789786" stroke="#bbcba9"/><path d="M11 71h54" stroke="#ba9976" stroke-width="2" stroke-linecap="round"/></svg><div><small class="fallen-kicker">本次生命 · 已结束</small><h2 id="fallenTitle" tabindex="-1">花朵凋零</h2><p class="fallen-rule">战斗已暂停。查看回执，或从安全点再出发。</p></div></header><div class="fallen-grid"><section class="fallen-card"><b>发生了什么</b><p id="deathCause" class="death-cause"></p></section><section class="fallen-card"><b>下一次起点</b><p id="deathSafety"></p></section></div><p id="deathDesc"></p><div id="deathReview"></div></div><footer class="fallen-foot"><small>已经入库的花瓣和装备仍保留</small><button id="respawnBtn" class="primary" type="button">回安全点</button></footer></div></div>
 <dialog id="welcomeDialog" class="botanical-dialog" aria-labelledby="welcomeTitle" data-entry-loading="false"><div class="dialog-scroll"><div class="welcome-masthead"><div class="welcome-emblem" aria-hidden="true">✿</div><div><span class="welcome-kicker">A LETTER FROM THE GARDEN</span><h2 id="welcomeTitle">欢迎来到花瓣之境</h2></div><button id="welcomeClose" type="button" class="close" aria-label="关闭开发者公告" style="margin-left:auto">×</button></div><section class="welcome-developer"><h3 id="developerName"></h3><p id="developerIntro"></p></section><div class="release-heading"><h3 id="releaseTitle"></h3><span id="releaseVersion" class="release-version"></span></div><ol id="releaseHighlights" aria-busy="false"></ol><p id="releaseBuild" hidden></p><p id="releaseDate"></p><p id="releaseState" role="status" aria-live="polite"></p></div><footer class="dialog-footer"><button id="refreshRelease" class="ghost" type="button">刷新公告</button><button id="welcomeContinue" class="primary" type="button">进入花瓣之境</button></footer></dialog>
 <dialog id="confirmDialog" class="botanical-dialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage"><div class="dialog-scroll"><div class="panel-eyebrow">先核对，再决定</div><h2 id="confirmTitle">请确认本次操作</h2><p id="confirmMessage"></p></div><footer class="dialog-footer"><button id="confirmCancel" class="ghost" type="button">取消</button><button id="confirmAccept" class="primary" type="button">确认操作</button></footer></dialog>
-<script src="workshop.js?v=3.0.3"></script>
-<script src="interface.js?v=3.0.3"></script>
-<script src="feedback.js?v=3.0.3"></script>
-<script src="encounter-record.js?v=3.0.3"></script>
-<script src="save-store.js?v=3.0.3"></script>
-<script src="rules.js?v=3.0.3"></script>
-<script src="art.js?v=3.0.3"></script>
-<script src="effects.js?v=3.0.3"></script>
-<script src="trials.js?v=3.0.3"></script>
-<script src="tide-workshop.js?v=3.0.3"></script>
-<script src="trial-trajectory.js?v=3.0.3"></script>
-<script src="tide-facing.js?v=3.0.3"></script>
-<script src="open-shoal.js?v=3.0.3"></script>
-<script src="foam-survey.js?v=3.0.3"></script>
-<script src="new-models.js?v=3.0.3"></script>
-<script src="slot-resonance.js?v=3.0.3"></script>
-<script src="crowd-separation.js?v=3.0.3"></script>
-<script src="scout-inscription.js?v=3.0.3"></script>
-<script src="slot-oath.js?v=3.0.3"></script>
-<script src="skill-cadence.js?v=3.0.3"></script>
-<script src="ecology-specimen.js?v=3.0.3"></script>
-<script src="desert-riposte.js?v=3.0.3"></script>
-<script src="tide-phase-choice.js?v=3.0.3"></script>
-<template id="fieldGuideManuals"><a href="Petal_Realms_Player_Guide.pdf?v=3.0.3" target="_blank" rel="noopener">玩家手册 PDF</a><a href="Petal_Realms_Handbook.pdf?v=3.0.3" target="_blank" rel="noopener">完整规则与工程手册 PDF</a></template>
-<script src="courier-route.js?v=3.0.3"></script>
-<script src="relation-study.js?v=3.0.3"></script>
-<script src="camp-warning.js?v=3.0.3"></script>
+<script src="workshop.js?v=3.0.4"></script>
+<script src="interface.js?v=3.0.4"></script>
+<script src="feedback.js?v=3.0.4"></script>
+<script src="encounter-record.js?v=3.0.4"></script>
+<script src="save-store.js?v=3.0.4"></script>
+<script src="rules.js?v=3.0.4"></script>
+<script src="art.js?v=3.0.4"></script>
+<script src="effects.js?v=3.0.4"></script>
+<script src="trials.js?v=3.0.4"></script>
+<script src="tide-workshop.js?v=3.0.4"></script>
+<script src="trial-trajectory.js?v=3.0.4"></script>
+<script src="tide-facing.js?v=3.0.4"></script>
+<script src="open-shoal.js?v=3.0.4"></script>
+<script src="foam-survey.js?v=3.0.4"></script>
+<script src="new-models.js?v=3.0.4"></script>
+<script src="slot-resonance.js?v=3.0.4"></script>
+<script src="crowd-separation.js?v=3.0.4"></script>
+<script src="scout-inscription.js?v=3.0.4"></script>
+<script src="slot-oath.js?v=3.0.4"></script>
+<script src="skill-cadence.js?v=3.0.4"></script>
+<script src="ecology-specimen.js?v=3.0.4"></script>
+<script src="desert-riposte.js?v=3.0.4"></script>
+<script src="tide-phase-choice.js?v=3.0.4"></script>
+<template id="fieldGuideManuals"><a href="Petal_Realms_Player_Guide.pdf?v=3.0.4" target="_blank" rel="noopener">玩家手册 PDF</a><a href="Petal_Realms_Handbook.pdf?v=3.0.4" target="_blank" rel="noopener">完整规则与工程手册 PDF</a></template>
+<script src="courier-route.js?v=3.0.4"></script>
+<script src="relation-study.js?v=3.0.4"></script>
+<script src="camp-warning.js?v=3.0.4"></script>
 <script src="role-link.js"></script>
-<script src="public-world.js?v=3.0.3"></script>
-<script src="peer-client.js?v=3.0.3"></script>
+<script src="public-world.js?v=3.0.4"></script>
+<script src="peer-client.js?v=3.0.4"></script>
 <script src="ticket-receipt.js"></script>
 <script src="evac-stage.js"></script>
 <script src="atlas-hunt.js"></script>
-<script src="local-waymarks.js?v=3.0.3"></script>
-<script src="field-guide.js?v=3.0.3"></script>
-<script src="fallen-panel.js?v=3.0.3"></script>
-<script src="panel-atlas.js?v=3.0.3"></script>
-<script src="growth-panel.js?v=3.0.3"></script>
-<script src="training-shelf.js?v=3.0.3"></script>
-<script src="training-loader.js?v=3.0.3"></script>
-<script src="training-desk.js?v=3.0.3"></script>
-<script defer src="codex-desk.js?v=3.0.3"></script>
-<script defer src="stats-desk.js?v=3.0.3"></script>
-<script defer src="main-sand-flags.js?v=3.0.3"></script>
-<script defer src="field-booklet.js?v=3.0.3"></script>
-<script defer src="field-booklet-ui.js?v=3.0.3"></script>
-<script defer src="bag-window.js?v=3.0.3"></script>
-<script defer src="expedition-desk.js?v=3.0.3"></script>
-<script defer src="probability-desk.js?v=3.0.3"></script>
-<script src="landmark-echo.js?v=3.0.3"></script>
-<script src="field-restyle.js?v=3.0.3"></script>
-<script src="journey.js?v=3.0.3"></script>
-<script src="frontier.js?v=3.0.3"></script>
-<script src="frontier-world.js?v=3.0.3"></script>
-<script src="chronicle-content.js?v=3.0.3"></script>
-<script src="chronicle.js?v=3.0.3"></script>
-<script src="chronicle-ui.js?v=3.0.3"></script>
-<script src="combat-visuals.js?v=3.0.3"></script>
-<script src="expansion.js?v=3.0.3"></script>
-<script src="route-challenges.js?v=3.0.3"></script>
-<script src="return-trial.js?v=3.0.3"></script>
-<script src="tide.js?v=3.0.3"></script>
-<script src="field-journal.js?v=3.0.3"></script>
-<script src="score.js?v=3.0.3"></script>
-<script defer src="v3-core.js?v=3.0.3"></script>
-<script defer src="v3-models.js?v=3.0.3"></script>
-<script defer src="v3-fx.js?v=3.0.3"></script>
-<script defer src="v3-social.js?v=3.0.3"></script>
-<script defer src="v3-modes.js?v=3.0.3"></script>
-<script defer src="v3-ui.js?v=3.0.3"></script>
+<script src="local-waymarks.js?v=3.0.4"></script>
+<script src="field-guide.js?v=3.0.4"></script>
+<script src="fallen-panel.js?v=3.0.4"></script>
+<script src="panel-atlas.js?v=3.0.4"></script>
+<script src="growth-panel.js?v=3.0.4"></script>
+<script src="training-shelf.js?v=3.0.4"></script>
+<script src="training-loader.js?v=3.0.4"></script>
+<script src="training-desk.js?v=3.0.4"></script>
+<script defer src="codex-desk.js?v=3.0.4"></script>
+<script defer src="stats-desk.js?v=3.0.4"></script>
+<script defer src="main-sand-flags.js?v=3.0.4"></script>
+<script defer src="field-booklet.js?v=3.0.4"></script>
+<script defer src="field-booklet-ui.js?v=3.0.4"></script>
+<script defer src="bag-window.js?v=3.0.4"></script>
+<script defer src="expedition-desk.js?v=3.0.4"></script>
+<script defer src="probability-desk.js?v=3.0.4"></script>
+<script src="landmark-echo.js?v=3.0.4"></script>
+<script src="field-restyle.js?v=3.0.4"></script>
+<script src="journey.js?v=3.0.4"></script>
+<script src="frontier.js?v=3.0.4"></script>
+<script src="frontier-world.js?v=3.0.4"></script>
+<script src="chronicle-content.js?v=3.0.4"></script>
+<script src="chronicle.js?v=3.0.4"></script>
+<script src="chronicle-ui.js?v=3.0.4"></script>
+<script src="combat-visuals.js?v=3.0.4"></script>
+<script src="expansion.js?v=3.0.4"></script>
+<script src="route-challenges.js?v=3.0.4"></script>
+<script src="return-trial.js?v=3.0.4"></script>
+<script src="tide.js?v=3.0.4"></script>
+<script src="field-journal.js?v=3.0.4"></script>
+<script src="score.js?v=3.0.4"></script>
+<script defer src="v3-core.js?v=3.0.4"></script>
+<script defer src="v3-models.js?v=3.0.4"></script>
+<script defer src="v3-fx.js?v=3.0.4"></script>
+<script defer src="v3-social.js?v=3.0.4"></script>
+<script defer src="v3-modes.js?v=3.0.4"></script>
+<script defer src="v3-ui.js?v=3.0.4"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), canvas=$('game'),ctx=canvas.getContext('2d',{alpha:false}),mini=$('minimap'),mctx=mini.getContext('2d');
@@ -8981,13 +8988,81 @@ function buildWorkshopPlan(){
  return globalThis.PetalWorkshop.plan(game.bags,game.slots.map(s=>inventoryKey(s.t,s.r)),defs,workshopPolicy);
 }
 function workshopIdentity(){return JSON.stringify({user:game.user,deck:game.deck,slots:game.slots,bag:game.bags,backup:game.backupSlots,third:game.thirdSlots})}
+function deckProjection(slots){
+ const sets=computeSynergies(slots);
+ let damage=0,heal=.6*(sets.nature||0);
+ for(const {t,r} of slots){
+  damage+=pets[t].dmg*rarity[r].scale*variantDamage(t,r)/(t==='glass'?1:.24);
+  if(t==='leaf')heal+=1.9*rarity[r].scale;
+ }
+ return {hp:maxHP(game.p.level,slots),damage:Math.round(damage*petalDamageMultiplier()*(1+.09*(sets.assault||0))),heal:heal.toFixed(1)};
+}
+function projectionText(items){
+ const p=deckProjection(items);
+ return '生命 '+p.hp+' · 接触/秒 '+p.damage+' · 常驻回复/秒 '+p.heal;
+}
+function wireDeckExchange(root){
+ if(game.trial)return;
+ const live=workshopIdentity(),owner=game.p,buttons=[...root.querySelectorAll('[data-cross]')];
+ const hint=root.querySelector('[data-exchange-hint]');
+ let source=null,drag=null,busy=false,press=null;
+ const locate=node=>node.dataset.cross.split('-').map(Number);
+ const valid=()=>owner===game.p&&modal==='workshop'&&game.active&&!game.dead&&!game.trial&&live===workshopIdentity()&&hint.isConnected;
+ function pick(node){
+  source=node;
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b===source));
+  hint.textContent=node?node.title+'，请选择另一槽。再次点选可取消。':'点选两个槽位或拖动花瓣，确认后交换。';
+ }
+ async function exchange(from,to){
+  if(!from||!to||busy||!valid())return;
+  pick(null);if(from===to)return;
+  const [a,i]=locate(from),[b,j]=locate(to);
+  const before=Array.from({length:game.thirdSlots?3:2},(_,id)=>PetalJourney.rotateDecks(game,id).slots);
+  const left=before[a][i],right=before[b][j];
+  if(left.t===right.t&&left.r===right.r){hint.textContent='两枚花瓣相同，无需调换。';return}
+  const touched=new Set([a,b]);
+  const after=before.map((deck,id)=>touched.has(id)?deck.slice():deck);
+  after[a][i]=right;after[b][j]=left;
+  const diff=[...touched].map(id=>'构筑 '+'ABC'[id]+' · 原 '+projectionText(before[id])+'\n换后 '+projectionText(after[id])).join('\n');
+  const note=touched.has(game.deck)?'当前套需重新装填，生命最多降至 '+Math.min(game.p.hp,maxHP(game.p.level,after[game.deck]))+'。':'只调整备用套，不触发当前装填。';
+  busy=true;
+  try{
+   if(!await askGame(from.title+' ⇄ '+to.title+'\n'+diff+'\n'+note+'背包数量不变。')||!valid())return;
+   const get=index=>after[(game.deck+index)%after.length];
+   commitLoadout(game.bags,get(0),get(1),{action:'edit',deck:deckName()},after.length===3?get(2):null);
+  }finally{busy=false}
+ }
+ for(const node of buttons){
+  node.onclick=()=>source?void exchange(source,node):pick(node);
+  node.ondragstart=e=>{drag=node;e.dataTransfer.setData('text/plain',node.dataset.cross);e.dataTransfer.effectAllowed='move'};
+  node.ondragover=e=>{if(drag)e.preventDefault()};
+  node.ondrop=e=>{if(!drag)return;e.preventDefault();void exchange(drag,node);drag=null};
+  node.ondragend=()=>{drag=null};
+  node.onpointerdown=e=>{
+   if(e.pointerType!=='touch'||!e.isPrimary||busy)return;
+   press={x:e.clientX,y:e.clientY,id:e.pointerId};node.setPointerCapture(e.pointerId);
+  };
+  node.onpointercancel=()=>{press=null};
+  node.onpointerup=e=>{
+   if(!press||press.id!==e.pointerId)return;
+   const moved=Math.hypot(press.x-e.clientX,press.y-e.clientY)>9;press=null;
+   if(!moved)return;
+   const to=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-cross]');
+   if(buttons.includes(to))void exchange(node,to);
+   node.addEventListener('click',event=>{event.stopImmediatePropagation();event.preventDefault()},{once:true,capture:true,signal:AbortSignal.timeout(400)});
+  };
+ }
+}
 function renderDeckOverview(){
  const decks=Array.from({length:game.thirdSlots?3:2},(_,i)=>PetalJourney.rotateDecks(game,i).slots);
- return '<section class="journey-notice"><strong>'+(game.thirdSlots?'三构筑':'双构筑')+'总览</strong><div class="inspection-grid">'+decks.map((slots,id)=>{
+ return '<section class="journey-notice"><strong>'+(game.thirdSlots?'三构筑':'双构筑')+'总览</strong><p data-exchange-hint aria-live="polite">点选两个槽位或拖动花瓣，确认后交换。</p><div class="deck-matrix">'+decks.map((slots,id)=>{
   const sets=computeSynergies(slots),names=Object.entries(sets).map(([k,tier])=>SET_FAMILIES[k].name+' '+tier+' 阶');
-  return '<div class="inspect-box"><strong>构筑 '+'ABC'[id]+(game.deck===id?' · 当前':' · 备用')+'</strong>最大生命 '+
-   maxHP(game.p.level,slots)+'<br>'+ (names.length?names.join(' · '):'未激活套装')+'</div>';
- }).join('')+'</div><button id="deckPractice" type="button">用同一试炼比较 A / B</button></section>';
+  const cells=slots.map(({t,r},i)=>{
+   const title='ABC'[id]+' 第 '+(i+1)+' 格 · '+petalName(t,r);
+   return '<button type="button" draggable="true" data-cross="'+id+'-'+i+'" title="'+title+'" aria-label="'+title+'" aria-pressed="false"><canvas data-petal-icon="'+inventoryKey(t,r)+'"></canvas><small>'+(i+1)+'</small></button>';
+  }).join('');
+  return '<div class="deck-line"><strong>构筑 '+'ABC'[id]+(game.deck===id?' · 当前':' · 备用')+'</strong> '+projectionText(slots)+'<div class="deck-cells">'+cells+'</div><small>'+(names.length?names.join(' · '):'未激活套装')+'</small></div>';
+ }).join('')+'</div><p>接触按满耐久、单目标连续命中估算，不含暴击、重装、弹道与技能。常驻回复计绿叶和共生套装。</p><button id="deckPractice" type="button">用同一试炼比较 A / B</button></section>';
 }
 function renderBuildWorkshop(){
  $('panelTitle').textContent='构筑工作台';const b=$('panelBody');let plan;
@@ -9009,7 +9084,7 @@ function renderBuildWorkshop(){
  }).join('')+'</ul>':'<p>此预览不会改变背包。</p>')+'</details>';
  html+='<p class="notice">这是偏好分，不是 DPS，不含命中、特殊效果或套装。应用后花瓣需重装 2.5 秒。</p><div class="build-confirm"><button id="applyWorkshop" type="button" class="small-primary" '+(changed?'':'disabled')+'>确认并应用当前构筑</button>'+(changed?'':'<small role="status">没有可应用的槽位变化。</small>')+'</div></section><details><summary>评分依据与约束</summary><p class="notice">权重：伤害 '+Math.round(plan.weights[0]*100)+'% · 重装耐久 '+Math.round(plan.weights[1]*100)+'% · 辅助标签 '+Math.round(plan.weights[2]*100)+'%。各项以当前可用物品的最大值归一化，再按库存填满槽位；同分按物品键排序。</p></details><div class="route-list"><button id="workshopBag" type="button">手动配装</button><button id="workshopSkills" type="button">查看技能与套装</button></div></section>';
 
- b.innerHTML=html;$('deckPractice').onclick=()=>showModal('trials');b.querySelectorAll('[data-policy]').forEach(x=>x.onclick=()=>{workshopPolicy=x.dataset.policy;renderModal()});$('workshopBag').onclick=()=>showModal('bag');$('workshopSkills').onclick=()=>showModal('skills');
+ b.innerHTML=html;wireDeckExchange(b);$('deckPractice').onclick=()=>showModal('trials');b.querySelectorAll('[data-policy]').forEach(x=>x.onclick=()=>{workshopPolicy=x.dataset.policy;renderModal()});$('workshopBag').onclick=()=>showModal('bag');$('workshopSkills').onclick=()=>showModal('skills');
  const identity=workshopIdentity();$('applyWorkshop').onclick=async()=>{
   if(!await askGame('将预览方案应用到当前构筑？替换花瓣返回背包，花瓣总量保持不变。应用后需重装 2.5 秒。'))return;
   if(identity!==workshopIdentity()){toast('库存或构筑已变化，请重新预览。');renderModal();return}
@@ -9759,7 +9834,7 @@ function renderPartyPanel(){
  const localBtn=makeFieldEl('button','','打开独立训练');localBtn.type='button';localBtn.id='partyLocalPractice';localBtn.onclick=()=>showModal('trials');local.append(localBtn);b.append(local);
  i.addEventListener('input',refreshPartyPanel);refreshPartyPanel();
 }
-window.PetalRealmsInfo=Object.freeze({spireKey:()=>game.active&&!game.guest&&cfAccount?.id?'petal-spire-v1:'+cfAccount.id:null,version:globalThis.PetalRules.version,edition:'chronicle',ruleset:globalThis.PetalRules.version,randomState:()=>game.random?.snapshot()||null,snapshot:()=>game.active?{zone:game.zone,position:{x:game.p.x,y:game.p.y},mode:game.mode,movement:game.settings.movement,goal:game.goal?{...game.goal,owned:collectionOwned()}:null,level:game.p.level,hp:game.p.hp,slots:game.slots.length,deck:game.deck,backup:game.backupSlots.length,mobs:game.mapData[game.zone].living.length,rarities:rarity.length,bands:ZONE_BANDS.length,shots:game.friendlyShots.length,guardians:Object.keys(GUARDIANS).length,petals:Object.keys(pets).length,armor:game.p.armorLayers,orbitDirection:game.p.orbitDirection,petalState:game.equipped.map(e=>({hp:e.hp,cd:e.cd})),magnetRadius:magnetRadius(),bodyRadius:game.p.r,seen:Object.values(game.codex).filter(x=>x.seen).length,dashCooldown:game.p.dashCooldown,quality:game.settings.quality,talents:{...game.talents},talentPoints:talentPoints(),boon:game.boon?{type:game.boon.type,remaining:Math.max(0,game.boon.until-game.time)}:null,shrines:game.mapData[game.zone].shrines.length,skills:Object.fromEntries(Object.keys(SKILL_CONFIG).map(k=>[k,Math.round(skillRemaining(k)*10)/10])),synergies:{...game.synergies},event:game.worldEvent?.type||null,partyPeers:Object.keys(party.peers).length,partyState:party.state,quest:{...game.journal[game.zone]},combo:{count:game.combo.count,bonus:Math.min(.5,Math.max(0,game.combo.count-1)*.05)},bossVisible:!$('bossHud').classList.contains('hidden'),paused:game.paused}:null});window.addEventListener('pagehide',()=>{if(game.active&&!game.guest)saveGame();resetInputs()});window.addEventListener('online',()=>{if(cloudPending!==null&&!cloudConflict)cloudSchedule(300)});clearRetiredAccountCallback();cfConfigure();setInterval(refreshMailControls,1000);resize();requestAnimationFrame(loop);cloudRestoring=true;refreshEntryPanelStatus();$('authSubmit').disabled=true;$('cfModeBtn').disabled=true;void globalThis.PetalUI.install({"schema":1,"version":"3.0.3","buildId":"petal-realms-3.0.3-tide","title":"万花同辉 · 裂境远征","developer":"Petal Realms 开发者","introduction":"沧溟印记与潮鸣盾，收拢蓄潮，外扩反击。","updatedAt":"2026-12-29T00:00:00Z","highlights":["打开灵砧可免费试盾。联机讨伐巨蟹皇胜利后登记战果，获得巨蟹印记。已登记的历史巨蟹战果也算数。","一面潮鸣盾消耗 240 精华、1 神谕碎片和 1 枚巨蟹印记。每人限持一面。退火拆解只返还 192 精华。","在讨伐页勾选携带。收拢格挡最多蓄三层，距首领 210 以内外扩可反击。重新连接同场沿用入场装备。","联机材料独立记账。下方十张探索配方与神谕仍为估算，竞技仍为本地陪练。"]})().then(async()=>{if(game.active)return;await cfResume()}).finally(()=>{cloudRestoring=false;$('authSubmit').disabled=false;$('cfModeBtn').disabled=false;refreshEntryPanelStatus()});window.addEventListener('offline',refreshEntryPanelStatus);window.addEventListener('online',refreshEntryPanelStatus);window.addEventListener('online',()=>{if(cfPending&&!cfConflict){cfRetry=0;cfSchedule(300)}});
+window.PetalRealmsInfo=Object.freeze({spireKey:()=>game.active&&!game.guest&&cfAccount?.id?'petal-spire-v1:'+cfAccount.id:null,version:globalThis.PetalRules.version,edition:'chronicle',ruleset:globalThis.PetalRules.version,randomState:()=>game.random?.snapshot()||null,snapshot:()=>game.active?{zone:game.zone,position:{x:game.p.x,y:game.p.y},mode:game.mode,movement:game.settings.movement,goal:game.goal?{...game.goal,owned:collectionOwned()}:null,level:game.p.level,hp:game.p.hp,slots:game.slots.length,deck:game.deck,backup:game.backupSlots.length,mobs:game.mapData[game.zone].living.length,rarities:rarity.length,bands:ZONE_BANDS.length,shots:game.friendlyShots.length,guardians:Object.keys(GUARDIANS).length,petals:Object.keys(pets).length,armor:game.p.armorLayers,orbitDirection:game.p.orbitDirection,petalState:game.equipped.map(e=>({hp:e.hp,cd:e.cd})),magnetRadius:magnetRadius(),bodyRadius:game.p.r,seen:Object.values(game.codex).filter(x=>x.seen).length,dashCooldown:game.p.dashCooldown,quality:game.settings.quality,talents:{...game.talents},talentPoints:talentPoints(),boon:game.boon?{type:game.boon.type,remaining:Math.max(0,game.boon.until-game.time)}:null,shrines:game.mapData[game.zone].shrines.length,skills:Object.fromEntries(Object.keys(SKILL_CONFIG).map(k=>[k,Math.round(skillRemaining(k)*10)/10])),synergies:{...game.synergies},event:game.worldEvent?.type||null,partyPeers:Object.keys(party.peers).length,partyState:party.state,quest:{...game.journal[game.zone]},combo:{count:game.combo.count,bonus:Math.min(.5,Math.max(0,game.combo.count-1)*.05)},bossVisible:!$('bossHud').classList.contains('hidden'),paused:game.paused}:null});window.addEventListener('pagehide',()=>{if(game.active&&!game.guest)saveGame();resetInputs()});window.addEventListener('online',()=>{if(cloudPending!==null&&!cloudConflict)cloudSchedule(300)});clearRetiredAccountCallback();cfConfigure();setInterval(refreshMailControls,1000);resize();requestAnimationFrame(loop);cloudRestoring=true;refreshEntryPanelStatus();$('authSubmit').disabled=true;$('cfModeBtn').disabled=true;void globalThis.PetalUI.install({"schema":1,"version":"3.0.4","buildId":"petal-realms-3.0.4-workshop","title":"万花同辉 · 裂境远征","developer":"Petal Realms 开发者","introduction":"从背包配出第三套花瓣，随时切换巡航、攻坚和急救。","updatedAt":"2026-12-30T00:00:00Z","highlights":["在背包里用现有花瓣组建 C 套。按 R 顺切、Shift + R 逆切，或用 Alt + 1 / 2 / 3 直切。切换需要重新装填。","在构筑工作台点选或拖动两个槽位，先比较两套属性，再确认交换。","全合可保留每种花瓣的高阶备件，也可跳过已装备的同款。开启逐阶合成后，产物可继续合到目标品质。","普通合成可开启连败加成，或按神谕定额兑换。联机潮鸣盾仍单独记账，灵砧其余探索配方仅供预览，竞技仍为本地陪练。"]})().then(async()=>{if(game.active)return;await cfResume()}).finally(()=>{cloudRestoring=false;$('authSubmit').disabled=false;$('cfModeBtn').disabled=false;refreshEntryPanelStatus()});window.addEventListener('offline',refreshEntryPanelStatus);window.addEventListener('online',refreshEntryPanelStatus);window.addEventListener('online',()=>{if(cfPending&&!cfConflict){cfRetry=0;cfSchedule(300)}});
 window.PetalAccountStatus=Object.freeze({accountId:()=>cfAccount?.id||null});window.addEventListener('pageshow',e=>{if(e.persisted&&cfAccount)location.reload()});
 })();</script>
 </body>

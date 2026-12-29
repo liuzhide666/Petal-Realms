@@ -1,8 +1,8 @@
 {
   "standard": "PR-STD-003",
   "edition": "3.5",
-  "ruleset": "3.0.3",
-  "scope": "3.0.3 million-HP raids, 100-floor spire, fair PvP arena, 18-spell spellbook, Assemble forge, social graph & live presence; preserves v5 save schema",
+  "ruleset": "3.0.4",
+  "scope": "3.0.4 co-op raids, loadout exchange, workshop, spire and local arena practice, spellbook and social features; preserves v5 save schema",
   "records": [
     {
       "id": "M001",
