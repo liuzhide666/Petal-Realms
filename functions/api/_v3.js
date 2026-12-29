@@ -1,3 +1,4 @@
+import { readMaterials, placeOrder } from './_raid-materials.js';
 import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 
 const clean = (raw, maxLen = 40) => String(raw ?? '')
@@ -138,6 +139,11 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
     }));
   }
 
+  if(method==='GET' && path==='raids/materials'){
+    if(!account)fail(401,'请先登录查看材料。');
+    await limit(db,'rmat:'+account.id,60,60);
+    return readMaterials(db,account.id,reply);
+  }
   if(method==='GET' && path==='raids/inbox'){
     if(!account)fail(401,'请先登录查看战果。');
     await limit(db,'rinbox:'+account.id,30,60);
@@ -182,6 +188,11 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
     if(resume!==null&&!/^[a-f0-9-]{36}$/.test(resume))fail(400,'场次标记无效。');
     if (!V3.raidBosses.some(b => b.id === bossId)) fail(400, '未知首领');
     const profile = await ensureProfile(db, account, V3);
+    const equipped=url.searchParams.get('shield')==='tide'&&!resume;
+    if(equipped){
+      const own=await db.prepare('SELECT SUM(shields) AS n FROM raid_orders WHERE player_id=?').bind(account.id).first();
+      if(own?.n!==1)fail(409,'请先铸成潮鸣盾，或取消携带。');
+    }
     const scope = `${url.hostname}:raid:${bossId}:${roomCode}`;
     const id = env.RAIDS.idFromName(scope);
     const squadId = clean(url.searchParams.get('squad') || '', 40);
@@ -194,6 +205,7 @@ export async function handleV3Route({ path, method, url, request, env, db, accou
         'x-public-tag': encodeURIComponent(profile.public_tag),
         'x-display-name': encodeURIComponent(profile.nickname),
         'x-raid-boss': bossId,
+        ...(equipped?{'x-tide-shield':'1'}:{}),
         ...(resume?{'x-raid-resume':resume}:{}),
         ...(squadId ? { 'x-squad-id': squadId } : {}),
       },
@@ -576,6 +588,10 @@ export async function handleV3PostExtra({ path, url, env, db, account, body, lim
     return reply({ message: { id, channel, scope, sender_id: account.id, sender_name: myProfile.nickname, sender_tag: myProfile.public_tag, body: text, created_at: tSec } }, 201);
   }
 
+  if(path==='raids/orders'){
+    await limit(db,'rorder:'+account.id,30,60);
+    return placeOrder(db,account.id,body,reply,fail);
+  }
   if (path === 'raids/claim') {
     await limit(db, 'rclaim:' + account.id, 20, 60);
     const receiptId = clean(body.receiptId || '', 48);
@@ -613,6 +629,8 @@ export async function handleV3PostExtra({ path, url, env, db, account, body, lim
         const data = await res.json().catch(() => null);
         const r = data?.receipt;
         if (r && r.qualified && r.receiptId===receiptId && r.bossId === bossId && r.playerId === account.id) {
+          // Unversioned receipts use the original raid.v1 payout.
+          if(r.rules!=null&&r.rules!=='raid.v1')fail(409,'此战果需使用对应版本核对。');
           verified = true;
           authDamage = Math.max(0, Math.floor(Number(r.damage) || 0));
           authTotalHp = Math.max(1, Math.floor(Number(r.totalHp) || 1));
@@ -624,7 +642,9 @@ export async function handleV3PostExtra({ path, url, env, db, account, body, lim
     }
     if (!verified) fail(403, '讨伐凭据签名校验失败。');
 
+    if(authShare<.01)fail(403,'未达到战利品门槛。');
     const rewards = {
+      rules:'raid.v1',
       essence: Math.max(120, Math.round(authShare * 1200 + 240)),
       oracleShards: authShare >= 0.08 ? 3 : (authShare >= 0.03 ? 2 : 1),
       bossTrophy: authBossId,

@@ -14,12 +14,12 @@ export const SEAT_MS=90000;
 export function contributions(r){
   return {...r.retired,...r.players};
 }
-export function join(r,id,name,now){
+export function join(r,id,name,now,tideShield=false){
   r.retired??={};
   for(const [key,p] of Object.entries(r.players)){
     p.share??=p.damage/r.maxHp; // 3.0.1 snapshot, before rescaling
     if(!p.live && now-p.left>SEAT_MS){
-      if(p.damage>0)r.retired[key]={damage:p.damage,share:p.share,hp:p.hp,mana:p.mana,cd:p.cd};
+      if(p.damage>0)r.retired[key]={damage:p.damage,share:p.share,hp:p.hp,mana:p.mana,cd:p.cd,tideShield:p.tideShield,tideCharges:p.tideCharges};
       delete r.players[key];
     }
   }
@@ -35,7 +35,7 @@ export function join(r,id,name,now){
   const previous=r.retired[id];
   delete r.retired[id];
   return r.players[id]={name,slot:crypto.randomUUID().slice(0,12),live:true,seq:-1,x:0,y:214,
-    hp:220,shield:0,mana:100,damage:0,share:0,angle:0,orbitR:64,posture:0,cd:{},next:0,...previous};
+    hp:220,shield:0,tideShield,tideCharges:0,mana:100,damage:0,share:0,angle:0,orbitR:64,posture:0,cd:{},next:0,...previous};
 }
 export function input(p,m){
   if(!m||!Number.isSafeInteger(m.seq)||m.seq<=p.seq||![m.x,m.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=1)
@@ -73,6 +73,11 @@ export function step(r){
     p.x+=m.x*speed;p.y+=m.y*speed;
     const dist=Math.hypot(p.x,p.y);
     if(dist>300){p.x*=300/dist;p.y*=300/dist}
+    if(p.tideShield&&p.tideCharges&&m.stance===1&&dist<=210){
+      hit(r,p,9000*p.tideCharges,110*p.tideCharges,null);
+      p.tideCharges=0;
+      if(!r.hp)return;
+    }
     p.posture=m.stance;p.orbitR+=([64,116,36][m.stance]-p.orbitR)*.5;
     p.angle=(p.angle+(m.stance===1?.22:.14))%(2*Math.PI);
     p.mana=Math.min(100,p.mana+.6);
@@ -106,7 +111,9 @@ export function step(r){
   }
   for(const h of r.hazards)if(h.at===r.tick)for(const p of live){
     if(Math.hypot(p.x-h.x,p.y-h.y)>=h.r)continue;
-    const d=Math.round((p.posture===2?16:36)*(1+.12*Math.max(0,Math.floor((r.tick-r.enrage)/300))));
+    const guarding=p.tideShield&&p.posture===2&&p.cmd&&p.cmd.ttl>=0;
+    if(guarding)p.tideCharges=Math.min(3,(p.tideCharges||0)+1);
+    const d=Math.round((guarding?8:p.posture===2?16:36)*(1+.12*Math.max(0,Math.floor((r.tick-r.enrage)/300))));
     p.hp=Math.max(0,p.hp-Math.max(0,d-p.shield));p.shield=Math.max(0,p.shield-d);
   }
   r.hazards=r.hazards.filter(h=>h.at>r.tick);

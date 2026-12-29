@@ -129,7 +129,7 @@
       bar.appendChild(hint);
     }
 
-    startRaid(bossId, { online = false, roomCode = 'public1' } = {}) {
+    startRaid(bossId, { online = false,tideShield=false, roomCode = 'public1' } = {}) {
       this.ensureDOM();
       const V3 = g.PetalV3;
       const spec = V3.raidBosses.find(b => b.id === bossId) || V3.raidBosses[0];
@@ -171,6 +171,8 @@
         roomCode,
       };
 
+      this.state.player.tideShield=tideShield;
+      this.state.player.tideCharges=0;
       if (online) this.connectRaidWs(spec.id, roomCode);
       this.openOverlay();
     }
@@ -178,7 +180,7 @@
     connectRaidWs(bossId, roomCode) {
       const st = this.state;
       st.network = '正在连接';
-      const ws = this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/api/raid/${bossId}/${roomCode}${st.epoch?'?resume='+encodeURIComponent(st.epoch):''}`, 'petal-raid-v1');
+      const ws = this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/api/raid/${bossId}/${roomCode}${st.epoch?'?resume='+encodeURIComponent(st.epoch):st.player.tideShield?'?shield=tide':''}`, 'petal-raid-v1');
       const current = () => this.active && this.ws === ws && st === this.state && !st.ended;
       let seq = 0;
       st.send = (spell) => {
@@ -557,6 +559,11 @@
       const petalCount = 8;
       if (this.mode === 'raid') {
         const b = st.boss;
+        if(p.tideShield&&p.tideCharges&&attacking&&Math.hypot(p.x-b.x,p.y-b.y)<=210){
+          this.applyRaidHit(9000*p.tideCharges,110*p.tideCharges,null);
+          p.tideCharges=0;
+          Fx?.ripple?.(p.x,p.y,210,'#86dafa',0.35);
+        }
         // Orbit petal hits against boss
         for (let i = 0; i < petalCount; i++) {
           const a = p.angle + (i / petalCount) * TAU;
@@ -603,7 +610,9 @@
             Fx?.ripple?.(hz.x, hz.y, hz.r * 1.2, hz.color, 0.4);
             Fx?.shake?.(4);
             if (Math.hypot(p.x - hz.x, p.y - hz.y) < hz.r && p.invuln <= 0) {
-              const hit = defending ? 16 : 36;
+              const guard=p.tideShield&&p.posture===2;
+              if(guard)p.tideCharges=Math.min(3,p.tideCharges+1);
+              const hit = guard?8:p.posture===2?16:36;
               if (p.shield > 0) { const abs = Math.min(p.shield, hit); p.shield -= abs; p.hp -= (hit - abs); }
               else p.hp -= hit;
               p.invuln = 0.5;
@@ -801,6 +810,22 @@
         manaRatio: p.mana / p.maxMana, hpRatio: p.hp / p.maxHp, posture: p.posture, aura: true,
       });
 
+      if(p.tideShield){
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        ctx.lineCap='round';
+        for(let i=0;i<3;i++){
+          const start=(i-1)*.49+Math.PI/2-.18;
+          ctx.beginPath();ctx.arc(0,0,34,start,start+.36);
+          ctx.lineWidth=7;ctx.strokeStyle='#123d4b';ctx.stroke();
+          ctx.lineWidth=4;ctx.strokeStyle=i<p.tideCharges?'#d4ffff':'#4b8caa';ctx.stroke();
+        }
+        if(p.posture===2){
+          ctx.beginPath();ctx.arc(0,0,44,0,TAU);
+          ctx.lineWidth=2;ctx.strokeStyle='#ade6ee';ctx.stroke();
+        }
+        ctx.restore();
+      }
       Fx?.render?.(ctx);
 
       if (st.online) ctx.setTransform(1,0,0,1,0,0);
