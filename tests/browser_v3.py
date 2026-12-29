@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Playwright Chromium visual & interactive E2E QA for Petal Realms V3.0.2."""
+"""Playwright Chromium visual & interactive E2E QA for Petal Realms V3.0.3."""
 import http.server
 import os
 import socketserver
@@ -29,7 +29,7 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            self.wfile.write(b'{"ok":true,"version":"3.0.2","provider":"local"}')
+            self.wfile.write(b'{"ok":true,"version":"3.0.3","provider":"local"}')
             return
         if self.path.startswith("/api/leaderboards"):
             self.send_response(200)
