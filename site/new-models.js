@@ -196,7 +196,7 @@ function avatar(c,s){
  c.globalAlpha=s.dead?.5:s.hurt?.72:1;c.drawImage(canvas,-d/2,-d/2+bob,d,d);c.globalAlpha=1;
  const hp=Math.max(0,Math.min(1,s.hpRatio));
  c.fillStyle='#193a3f';c.fillRect(-r,-r-15,r*2,5);c.fillStyle=hp>.35?'#c9f3a7':'#ffd0a2';c.fillRect(-r,-r-15,r*2*hp,5);
- c.fillStyle='#163a3a';c.fillRect(-7,r+4,14,14);c.fillStyle='#fff3ca';c.font='700 11px system-ui';c.textAlign='center';c.fillText(s.deck?'B':'A',0,r+15);
+ c.fillStyle='#163a3a';c.fillRect(-7,r+4,14,14);c.fillStyle='#fff3ca';c.font='700 11px system-ui';c.textAlign='center';c.fillText('ABC'[s.deck]||'A',0,r+15);
  c.restore();return true;
 }
 globalThis.PetalNewModels=Object.freeze({gait,creature,avatar,types:Object.freeze(Object.keys(poses)),cacheCount:()=>cache.size,cap,maxDecodedBytes:cap*HIGH*HIGH*4});

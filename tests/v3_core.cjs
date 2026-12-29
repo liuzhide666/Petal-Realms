@@ -139,3 +139,11 @@ assert.equal(V3.expressions.length, 12);
 assert.equal(V3.radarAxes.length, 6);
 
 console.log('PASS tests/v3_core.cjs — all V3 core assertions passed');
+for(let r=0;r<=8;r++){
+ const p=r===7?1:.64/2**r;
+ assert.equal(V3.oracleCost(r),Math.ceil(5+2.5*(1-p)/p));
+ let survival=1,expected=5;
+ for(let k=0;survival>1e-15;k++){survival*=1-Math.min(1,p*(1+.08*k));expected+=2.5*survival}
+ assert.equal(V3.oracleCost(r,0,true),Math.ceil(expected));
+ assert.equal(V3.oracleCost(r,5000,true),5);
+}

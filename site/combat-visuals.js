@@ -258,8 +258,8 @@
   const speed = Math.hypot(vx, vy);
   const fastMove = speed > 180;
   const isDeckB = deck === 1;
-  const deckAccent = isDeckB ? '#7ee4ef' : '#f7d683';
-  const deckStroke = isDeckB ? '#266877' : '#7b6136';
+  const deckAccent = deck===2?'#e2adf6':isDeckB ? '#7ee4ef' : '#f7d683';
+  const deckStroke = deck===2?'#74477f':isDeckB ? '#266877' : '#7b6136';
 
   c.save();
   c.translate(x, y);
@@ -442,7 +442,7 @@
    c.fillStyle = deckAccent;
    c.font = '700 10px system-ui';
    c.textAlign = 'center';
-   c.fillText(isDeckB ? 'B' : 'A', 0, r + 16.5);
+   c.fillText(deck===2?'C':isDeckB ? 'B' : 'A', 0, r + 16.5);
   }
 
   // Health bar above player
