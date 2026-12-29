@@ -40,6 +40,7 @@ const bossId=version==='3.0.2'?'raid.sunlitBeetle':'raid.tidalCrab';
 const users=[0,1].map(()=>({username:'raid-'+randomBytes(9).toString('hex')+'@example.invalid',password:randomBytes(18).toString('hex')}));
 async function session(i){
  const ctx=await browser.newContext({ignoreHTTPSErrors:true,viewport:i?{width:1280,height:780}:{width:390,height:844}});
+ await ctx.grantPermissions(["local-network-access"],{origin:site});
  await ctx.route('**/*',async route=>{
    const u=new URL(route.request().url());
    if(u.origin!==site)return route.abort();
