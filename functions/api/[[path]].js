@@ -111,6 +111,20 @@ function validateSave(payload) {
   const item=x=>x&&typeof x==='object'&&PETALS.has(x.t)&&Number.isInteger(x.r)&&x.r>=0&&x.r<10;
   if(!Array.isArray(payload.slots)||payload.slots.length>10||!payload.slots.every(item)) fail(400,'装备数据无效。');
   if(payload.backupSlots!==undefined&&(!Array.isArray(payload.backupSlots)||payload.backupSlots.length>10||!payload.backupSlots.every(item))) fail(400,'备用装备数据无效。');
+  if(payload.v3!==undefined){
+    const state=payload.v3;
+    if(!state||typeof state!=='object'||Array.isArray(state)||
+       (state.pityMode!==undefined&&typeof state.pityMode!=='boolean'))fail(400,'工坊选项无效。');
+    if(state.pity!==undefined){
+      if(!state.pity||typeof state.pity!=='object'||Array.isArray(state.pity)||
+         Object.keys(state.pity).length>PETALS.size*8)fail(400,'工坊记录无效。');
+      for(const [key,count] of Object.entries(state.pity)){
+        const m=/^([a-zA-Z]+)@([0-68])$/.exec(key);
+        if(!m||!PETALS.has(m[1])||!Number.isInteger(count)||count<1||
+           count>Math.ceil((2**Number(m[2])/.64-1)/.08))fail(400,'工坊连败记录无效。');
+      }
+    }
+  }
   const bag=payload.bag;
   if(!bag||typeof bag!=='object'||Array.isArray(bag)||Object.keys(bag).length>PETALS.size*10) fail(400,'背包数据无效。');
   for(const [k,n]of Object.entries(bag)){const m=/^([a-zA-Z]+)@(0|[1-9])$/.exec(k);if(!m||!PETALS.has(m[1])||!Number.isInteger(n)||n<0||n>99999)fail(400,'背包物品无效。')}

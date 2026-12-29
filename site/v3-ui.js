@@ -517,7 +517,7 @@
       const oracle = el('div', 'v3-card');
       const row = el('div', 'v3-row');
       const sel = el('select', 'v3-select');
-      ['普通→稀有', '稀有→罕见', '罕见→史诗', '史诗→传说', '传说→神话', '神话→至臻', '至臻→超凡', '超凡→星蚀', '星蚀→源初'].forEach((lbl, idx) => {
+      ['普通→优秀', '优秀→稀有', '稀有→史诗', '史诗→传说', '传说→神话', '神话→究极', '究极→超凡', '超凡→独一', '独一→永恒'].forEach((lbl, idx) => {
         const opt = el('option', '', lbl);
         opt.value = String(idx);
         sel.appendChild(opt);
@@ -525,7 +525,7 @@
       const out = el('span', 'v3-chip ok', `神谕定额：${V3.oracleCost(0)} 枚（零方差必成）`);
       sel.addEventListener('change', () => { out.textContent = `神谕定额：${V3.oracleCost(Number(sel.value))} 枚（零方差必成）`; });
       row.append(sel, out);
-      oracle.append(el('h3', '', '神谕确定性兑换 & 合成保底公示'), el('p', '', '下方十张配方供查阅，神谕仅估算，不会消耗背包材料。'), row);
+      oracle.append(el('h3', '', '神谕确定性兑换 & 合成保底公示'), el('p', '', '下方十张配方供查阅。这里显示常规净耗向上取整的定额。请到合成页选中材料兑换，连败加成开启后按当前败次重算。'), row);
       body.appendChild(oracle);
 
       const grid = el('div', 'v3-grid');

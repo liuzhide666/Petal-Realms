@@ -490,6 +490,10 @@ body[data-visual="field"] .item-card small[style]{background:#183a2b;padding:2px
 .forge-all .sweep-guards label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
 .forge-all #sweepKeep{width:4.5em;min-width:0;padding:5px;color:#193b34;background:#fffaeb;border:1px solid #cfbf93;border-radius:6px}
 .forge-all .sweep-guards input[type=checkbox]{width:18px;height:18px;accent-color:#a9d9ba}
+.oracle-offer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #90a69a66;margin-top:8px}
+.oracle-offer label{display:flex;align-items:center;gap:5px;font-weight:700;min-height:38px}
+.oracle-offer input{width:18px;height:18px;accent-color:#548b74}
+.oracle-offer small{width:100%;font-size:12px;line-height:1.65}
 .forge-all label{font-weight:700;color:#f4daaa}
 .forge-all small{grid-column:1/-1;line-height:1.6;color:#d2dfcf}
 #panelLayer #panelBody .craft-intro{display:none}
@@ -4638,7 +4642,7 @@ function readSave(){
  const result=globalThis.PetalSaveStore.read(localStorage,'petal_realms_save_'+game.user,validateLocalProgress);
  game.saveRecovered=result.recovered;return result.payload;
 }
-function currentSaveSnapshot(){return {version:5,zone:game.frontier?F.anchor(game.zone):game.zone,...(game.frontier?{frontier:{...game.frontier,site:isFrontier()?game.zone:null}}:{}),...(game.chronicle?{chronicle:game.chronicle}:{}),p:{level:game.p.level,xp:game.p.xp,kills:game.p.kills,hp:game.p.hp},bag:game.bags,protectedPetals:game.protectedPetals,slots:game.slots,codex:game.codex,backupSlots:game.backupSlots,deck:game.deck,journal:game.journal,guardians:game.guardians,settings:game.settings,talents:game.talents,goal:game.goal}}
+function currentSaveSnapshot(){return {version:5,zone:game.frontier?F.anchor(game.zone):game.zone,...(game.frontier?{frontier:{...game.frontier,site:isFrontier()?game.zone:null}}:{}),...(game.chronicle?{chronicle:game.chronicle}:{}),p:{level:game.p.level,xp:game.p.xp,kills:game.p.kills,hp:game.p.hp},bag:game.bags,...(game.v3&&Object.keys(game.v3).length?{v3:game.v3}:{}),protectedPetals:game.protectedPetals,slots:game.slots,codex:game.codex,backupSlots:game.backupSlots,deck:game.deck,journal:game.journal,guardians:game.guardians,settings:game.settings,talents:game.talents,goal:game.goal}}
 function saveGame(){return commitSave(game.active&&game.p?currentSaveSnapshot():null)}
 function commitSave(snapshot){
  if(!snapshot||game.trial||!game.active||game.guest||legacyProgress)return false;
@@ -4669,6 +4673,16 @@ game.chronicleElapsed=0;game.chronicleHolds={};globalThis.PetalChronicleUI.reset
 game.zone=classicZones.has(a.zone)?a.zone:'garden';game.mapData={};game.p=newPlayer();
 game.frontier=null;game.frontierEvent=null;game.frontierLog='';game.nextFrontierAt=45;game.combo.count=0;game.combo.until=0;game.p.level=clamp(Math.floor(+a.p?.level||1),1,999);game.p.xp=clamp(Math.floor(+a.p?.xp||0),0,1e9);game.p.kills=clamp(Math.floor(+a.p?.kills||0),0,1e9);game.talents=sanitizeTalents(a.talents,game.p.level);game.boon=null;game.skills={};game.skillBuffs={};game.worldEvent=null;game.nextEventAt=65+(game.random?.world||Math.random)()*45;game.bags={};for(const [k,v] of Object.entries(a.bag||{}))if(itemOf(k)&&Number.isFinite(v)&&v>0)game.bags[k]=clamp(Math.floor(v),0,99999);
 game.protectedPetals=sanitizeProtectedPetals(a.protectedPetals);
+game.v3=a.v3&&typeof a.v3==='object'&&!Array.isArray(a.v3)?{...a.v3}:{};
+if(game.v3.pityMode!==true)delete game.v3.pityMode;
+if(game.v3.pity!==undefined){
+ const safe={};
+ for(const [key,n] of Object.entries(game.v3.pity||{})){
+  const pair=itemOf(key),p=pair&&rarity[pair[1]].chance;
+  if(pair&&pair[1]<9&&Number.isInteger(n)&&n>0&&n<=Math.ceil((1/p-1)/.08))safe[key]=n;
+ }
+ game.v3.pity=safe;
+}
 const cap=slotCapacity(game.p.level);game.slots=Array.from({length:cap},(_,i)=>{const s=a.slots?.[i];return s&&pets[s.t]&&rarity[s.r]?{t:s.t,r:s.r}:{t:'basic',r:0}});
 game.backupSlots=Array.from({length:cap},(_,i)=>{const q=a.backupSlots?.[i];return q&&pets[q.t]&&rarity[q.r]?{t:q.t,r:q.r}:{t:'basic',r:0}});
 if(saved&&trainingSeed===null){
@@ -8579,11 +8593,27 @@ function inventoryControls(mode){
 // Bulk and all crafting target one source stack; new products never become inputs in this operation.
 let craftOperation=null,craftAnimation=null,lastCraftReceipt=null,craftSession=0;
 let sweepRank=0,sweepOptions={keep:0,skipEquipped:false,cascade:false};
+function assistedCraft(){return !game.trial&&game.v3?.pityMode===true}
+function failedCrafts(key){return game.v3?.pity?.[key]||0}
+function nextCraftRate(key,base){
+ return assistedCraft()?PetalV3.pityChance(base,failedCrafts(key)):base;
+}
+function oracleQuote(key,rank){
+ return PetalV3.oracleCost(rank,failedCrafts(key),assistedCraft(),rarity[rank].chance);
+}
+function startCraftLedger(){
+ if(!game.trial)game.v3={...game.v3,pity:{...game.v3?.pity}};
+}
+function settleOracle(key,type,rank,cost){
+ if(!takeBag(type,rank,cost))return {attempts:0};
+ addBag(type,rank+1);delete game.v3.pity[key];
+ return {attempts:1,success:1,failed:0,spent:cost,requested:1};
+}
 function sweepGear(){
  return [game.slots,game.backupSlots,game.thirdSlots].map(deck=>(deck||[]).map(s=>s?.t?inventoryKey(s.t,s.r):null));
 }
 function sweepSnapshot(options){
- return JSON.stringify([game.user,game.deck,game.bags,game.protectedPetals,sweepGear(),options,sweepRank]);
+ return JSON.stringify([game.user,game.deck,game.bags,game.v3,game.protectedPetals,sweepGear(),options,sweepRank]);
 }
 // The ceiling is the last allowed input rank. Equipped items are already outside bags.
 function sweepPlan(limit,options={}){
@@ -8621,12 +8651,12 @@ async function sweepCraft(limit,options={}){
  const before=sweepSnapshot(options),player=game.p;
  const op={session:craftSession};craftOperation=op;
  try{
-  if(!await askGame('全背包合到'+rarity[limit+1].name+' · 目标及以上不消耗\n'+sweepSummary(plan)+'（含中间产物）。忽略搜索筛选，'+(options.cascade?'新产物可继续合成':'新产物保留')+'。每种预留最高可用 '+(options.keep||0)+' 片。成功耗 5 片，失败耗 1–4 片，无法撤销。\n'+plan.map(r=>rarity[r.rank].name+' '+pets[r.type].name+' × '+r.stock+' · 留 '+r.reserved+(r.carry?' · 可转入至多 '+r.carry:'')+' · 最多耗 '+r.spent+' · 成功率 '+Number((rarity[r.rank].chance*100).toFixed(3))+'%').join('\n')))return;
+  if(!await askGame('全背包合到'+rarity[limit+1].name+' · 目标及以上不消耗\n'+sweepSummary(plan)+'（含中间产物）。忽略搜索筛选，'+(options.cascade?'新产物可继续合成':'新产物保留')+'。每种预留最高可用 '+(options.keep||0)+' 片。成功耗 5 片，失败耗 1–4 片，无法撤销。\n'+plan.map(r=>rarity[r.rank].name+' '+pets[r.type].name+' × '+r.stock+' · 留 '+r.reserved+(r.carry?' · 可转入至多 '+r.carry:'')+' · 最多耗 '+r.spent+' · 成功率 '+Number((nextCraftRate(r.key,rarity[r.rank].chance)*100).toFixed(3))+'%').join('\n')))return;
   if(op.session!==craftSession||modal!=='craft'||!game.active||game.dead||player!==game.p||before!==sweepSnapshot(options)||JSON.stringify(plan)!==JSON.stringify(sweepPlan(limit,options))){toast('材料、配装或保护状态已变化，请重新核对');return}
-  const bag=game.bags,history=game.chronicle;
+  const bag=game.bags,history=game.chronicle,oldLedger=game.v3;
   let localSaved=null,readyTasks=[],rows;
   try{
-   game.bags={...bag};
+   game.bags={...bag};startCraftLedger();
    rows=[];
    for(const r of plan){
     const available=game.bags[r.key]||0;
@@ -8645,7 +8675,7 @@ async function sweepCraft(limit,options={}){
    if(!game.guest)localSaved=saveGame();
    if(localSaved===false)throw Error('save');
   }catch(err){
-   game.bags=bag;game.chronicle=history;toast('结算未保存，已恢复原库存');return;
+   game.bags=bag;game.v3=oldLedger;game.chronicle=history;toast('结算未保存，已恢复原库存');return;
   }
   const lead=rows.find(r=>r.success)||rows[0];
   const sum=k=>rows.reduce((n,r)=>n+r[k],0);
@@ -8697,15 +8727,22 @@ async function performCraft(key,requested=1){
   const [t,r]=item,preview=craftPreview(key,requested),output=inventoryKey(t,r+1);
   const stock=game.bags[key]||0,produced=game.bags[output]||0;
   if(!preview.attempts){toast('当前材料不可合成');return null}
+  const oracle=requested==='oracle',state=sweepSnapshot(sweepOptions);
+  let cost=0;
+  if(oracle){
+   if(game.trial||r>=rarity.length-1||!preview.attempts)return null;
+   cost=oracleQuote(key,r);
+   if(stock<cost||!await askGame('神谕兑换 · '+pets[t].name+'\n消耗 '+cost+' 片'+rarity[r].name+'，获得 1 片'+rarity[r+1].name+'。不抽取随机数，本组连败清零。确认后无法撤销。'))return null;
+  }
   if((requested==='all'||requested>1)&&!await askGame(
    (requested==='all'?'全合仅处理当前组，不连续升级产物。':'批量合成。')+
    '材料：'+rarity[r].name+' '+pets[t].name+' × '+game.bags[key]+'。'+
    '本次最多尝试 '+preview.attempts+' 次、消耗 '+preview.spent+' 张、产出 '+preview.products+' 张。'+
-   (r===7?'每次必成并消耗 5 张。':'每次成功扣 5 张，失败扣 1–4 张；无保底。')+'继续？'))return null;
+   (r===7?'每次必成并消耗 5 张。':assistedCraft()?'每次成功扣 5 张、连败归零。每次失败扣 1–4 张，概率增加基础值的 8%。':'每次成功扣 5 张，失败扣 1–4 张，按固定概率。')+'继续？'))return null;
   if(operation.session!==craftSession||operation.user!==game.user||operation.player!==game.p||!game.active||game.dead||modal!=='craft')return null;
-  if((game.bags[key]||0)!==stock||(game.bags[output]||0)!==produced||isPetalProtected(key)){toast('材料或空位已变化，请核对后重试。');renderModal();return null}
-  const originalBag=game.bags;game.bags={...originalBag};
-  const result=craftBatch(key,requested);if(!result.attempts){game.bags=originalBag;}if(!result.attempts){toast('材料不足、已保护或产物库存已满，未进行合成');return null}
+  if(state!==sweepSnapshot(sweepOptions)||(game.bags[key]||0)!==stock||(game.bags[output]||0)!==produced||isPetalProtected(key)){toast('材料或空位已变化，请核对后重试。');renderModal();return null}
+  const originalBag=game.bags,oldLedger=game.v3;game.bags={...originalBag};startCraftLedger();
+  const result=oracle?settleOracle(key,t,r,cost):craftBatch(key,requested);if(!result.attempts){game.bags=originalBag;game.v3=oldLedger;}if(!result.attempts){toast('材料不足、已保护或产物库存已满，未进行合成');return null}
   // Capture this real settlement in the same snapshot as the inventory change.
   const beforeChronicle=game.chronicle;
   let readyTasks=[];
@@ -8714,8 +8751,8 @@ async function performCraft(key,requested=1){
    readyTasks=CH.apply(game.chronicle,{type:'forge',zone:game.zone}).filter(chronicleReady);
   }
   const localSaved=game.guest||game.trial?.publicCraft?null:saveGame();
-  if(localSaved===false){game.bags=originalBag;game.chronicle=beforeChronicle;toast('保存失败，合成已撤销，材料与产物保持原样；请导出进度后重试。');return null}
-  lastCraftReceipt={...result,mode:requested==='all'?'all':requested>1?'batch':'single',key,type:t,rank:r,name:pets[t].name,rarity:rarity[r+1].en,remaining:game.bags[key]||0,localSaved,readyTasks};
+  if(localSaved===false){game.bags=originalBag;game.v3=oldLedger;game.chronicle=beforeChronicle;toast('保存失败，合成已撤销，材料与产物保持原样；请导出进度后重试。');return null}
+  lastCraftReceipt={...result,mode:oracle?'oracle':requested==='all'?'all':requested>1?'batch':'single',key,type:t,rank:r,name:pets[t].name,rarity:rarity[r+1].en,remaining:game.bags[key]||0,localSaved,readyTasks};
   if(game.trial?.publicCraft)PetalPublicCraft.capture(game.trial.publicCraft,lastCraftReceipt,stock,produced,game.bags[key]||0,game.bags[output]||0);
   renderModal();$('craftReceipt')?.scrollIntoView?.({block:'center'});craftAnimation=globalThis.PetalFeedback.animateCraft($('craftReceipt'),{reduced:motionReduced()});
   await craftAnimation.finished;return lastCraftReceipt;
@@ -8730,9 +8767,14 @@ function craftBatch(key,requested=1,reserved=0,productLimit=Infinity){
  if(rank>=rarity.length-1||!rarity[rank].chance)return result;
  for(let i=0;i<limit;i++){
   if(result.success>=productLimit||(game.bags[key]||0)<5+reserved||(game.bags[type+'@'+(rank+1)]||0)>=99999)break;
-  const win=rank===7||(game.random?.craft||Math.random)()<rarity[rank].chance;
+  const chance=nextCraftRate(key,rarity[rank].chance);
+  const win=chance===1||(game.random?.craft||Math.random)()<chance;
   const consumed=win?5:1+Math.floor((game.random?.craft||Math.random)()*4);
   if(!takeBag(type,rank,consumed))break;
+  if(!game.trial&&game.v3?.pity){
+   if(win)delete game.v3.pity[key];
+   else if(assistedCraft())game.v3.pity[key]=failedCrafts(key)+1;
+  }
   result.attempts++;result.spent+=consumed;
   if(win){addBag(type,rank+1);result.success++}
   else result.failed++;
@@ -8981,6 +9023,35 @@ function renderSkillAtlas(){
 
 }
 
+function mountOracle(body,selected,base,stock,capacity){
+ if(game.trial||!globalThis.PetalV3)return;
+ const key=craftSelect,active=assistedCraft();
+ const box=document.createElement('section');box.className='oracle-offer';
+ const label=document.createElement('label'),toggle=document.createElement('input');
+ toggle.type='checkbox';toggle.id='pityMode';toggle.checked=active;toggle.disabled=!!craftOperation;
+ label.append(toggle,' 连败加成');box.append(label);
+ toggle.onchange=()=>{
+  if(craftOperation)return;
+  const old=game.v3;
+  game.v3={...old,pityMode:toggle.checked};
+  if(!game.guest&&saveGame()===false){game.v3=old;toast('未能保存，已恢复原选择')}
+  renderModal();$('pityMode')?.focus();
+ };
+ if(selected&&base){
+  const cost=oracleQuote(key,selected[1]),rate=nextCraftRate(key,base);
+  const button=document.createElement('button'),info=document.createElement('small');
+  button.id='oracleExchange';button.type='button';button.className='small-primary';
+  button.disabled=!!craftOperation||stock<cost||!capacity||isPetalProtected(key);
+  button.textContent='神谕 · '+cost+' 换 1'+(stock<cost?'（缺 '+(cost-stock)+'）':'');
+  button.onclick=()=>void performCraft(key,'oracle');
+  const pct=v=>Number((100*v).toFixed(4))+'%';
+  info.textContent='基础 '+pct(base)+' · 已记 '+failedCrafts(key)+' 败 · 下一次 '+pct(rate)+'。'+
+   (active?'每败增加基础值的 8%，最高必成。':'固定概率，暂停累积。')+
+   '同款同阶单独累计，升阶或兑换后归零。神谕按首次成功的平均净耗向上取整。';
+  box.append(button,info);
+ }
+ body.querySelector('#craftReceiptMount').before(box);
+}
 function renderCraftPanel(){
  $('panelTitle').textContent='花瓣合成';const b=$('panelBody'),entries=sortedBag();
  if(!itemOf(craftSelect))craftSelect=entries.find(([k,n])=>n>=5&&!isPetalProtected(k)&&itemOf(k)[1]<rarity.length-1)?.[0]||entries[0]?.[0]||null;
@@ -9008,9 +9079,16 @@ function renderCraftPanel(){
  html+='</div></section><section class="craft-workbench" aria-label="合成确认与结果"><div class="craftbar craft-summary"><div><h3>02　预览与确认</h3><strong id="craftSelectedName">'+(selected?rarity[selected[1]].name+' · '+pets[selected[0]].name:'请选择材料')+'</strong><span id="craftSelectedStock">库存 '+available+' 张</span>'+
   '<span id="craftAttempts">现有材料 · 最多尝试 '+batchBound+' 次</span>';
  if(selected)html+='<div class="craft-recipe" aria-label="五张同品质材料合成一张下一品质花瓣"><canvas data-petal-icon="'+craftSelect+'"></canvas><b>× 5 →</b><canvas data-petal-icon="'+selected[0]+'@'+Math.min(rarity.length-1,selected[1]+1)+'"></canvas><b>× 1</b></div>';
- html+='<span class="craft-rate">'+(!selected?'先选择左侧卡片':isPetalProtected(craftSelect)?'已保护，不可合成':!rate?'已达最高品质':!outputCapacity?'产物库存已满':forge?'成功率 100% · 必成锻造':'单次成功率 '+(rate*100).toFixed(rate<.01?3:2)+'%')+'</span><span class="craft-risk">'+(forge?'每次消耗 5 张，获得 1 张下一品质。':'需 5 张起合；成功扣 5 张，失败扣 1–4 张。')+'</span></div><div class="craft-actions">'+action('doCraft','单合',1)+action('batchCraft','批量合',5)+action('allCraft','全合 · 此组','all')+'</div><span class="craft-all-note">按钮显示本次尝试与消耗上限。全合到不足 5 张或产物满仓，只合此组，不连升产物。</span><button id="toggleCraftLock" type="button" '+(craftOperation||!selected?'disabled':'')+'>'+(selected&&isPetalProtected(craftSelect)?'解除材料保护':'保护这组材料')+'</button></div><div id="craftReceiptMount"></div>';
- if(selected&&rate>0)html+='<details class="craft-probability-details"><summary>批量概率 · 本批最多 '+batchBound+' 次</summary>'+renderCraftAnalysis(rate,available,isPetalProtected(craftSelect),outputCapacity)+'</details>';
- html+='</section></div>';b.innerHTML=html;bindInventoryFilters('craft',b);mountSweep(b);
+ html+='<span class="craft-rate">'+(!selected?'先选择左侧卡片':isPetalProtected(craftSelect)?'已保护，不可合成':!rate?'已达最高品质':!outputCapacity?'产物库存已满':forge?'成功率 100% · 必成锻造':'单次成功率 '+Number((nextCraftRate(craftSelect,rate)*100).toFixed(4))+'%')+'</span><span class="craft-risk">'+(forge?'每次消耗 5 张，获得 1 张下一品质。':'需 5 张起合；成功扣 5 张，失败扣 1–4 张。')+'</span></div><div class="craft-actions">'+action('doCraft','单合',1)+action('batchCraft','批量合',5)+action('allCraft','全合 · 此组','all')+'</div><span class="craft-all-note">按钮显示本次尝试与消耗上限。全合到不足 5 张或产物满仓，只合此组，不连升产物。</span><button id="toggleCraftLock" type="button" '+(craftOperation||!selected?'disabled':'')+'>'+(selected&&isPetalProtected(craftSelect)?'解除材料保护':'保护这组材料')+'</button></div><div id="craftReceiptMount"></div>';
+ if(selected&&rate>0&&assistedCraft()){
+  const a=PetalV3.pityBatch(rate,failedCrafts(craftSelect),available,outputCapacity);
+  html+='<details class="craft-probability-details"><summary>连败加成 · 本批最多 '+batchBound+' 次</summary>'+
+   '<section class="probability-panel" id="craftProbability">'+(isPetalProtected(craftSelect)?'<p>解除保护后的概率</p>':'')+
+   '<p>至少成功一次 '+(a.success*100).toFixed(2)+'% · 期望产出 '+a.outputs.toFixed(3)+' 片。已计入失败返料、成功清零与满仓停止。</p>'+
+   renderCraftDistribution(a.outputMass)+'</section></details>';
+ }
+ if(selected&&rate>0&&!assistedCraft())html+='<details class="craft-probability-details"><summary>批量概率 · 本批最多 '+batchBound+' 次</summary>'+renderCraftAnalysis(rate,available,isPetalProtected(craftSelect),outputCapacity)+'</details>';
+ html+='</section></div>';b.innerHTML=html;bindInventoryFilters('craft',b);mountSweep(b);mountOracle(b,selected,rate,available,outputCapacity);
  b.querySelectorAll('[data-craft]').forEach(x=>x.onclick=()=>{craftSelect=x.dataset.craft;renderModal()});
  const lockBtn=$('toggleCraftLock');lockBtn.onclick=()=>{if(craftSelect)togglePetalProtection(craftSelect)};
  $('doCraft').onclick=()=>{void performCraft(craftSelect,1)};

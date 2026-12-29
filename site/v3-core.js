@@ -18,16 +18,46 @@
     };
   }
 
-  // Exact crafting expectation means (Florr-aligned transparent baseline)
-  const ORACLE_MEANS = Object.freeze([6.40625, 10.3125, 18.125, 33.75, 65, 127.5, 252.5, 512, 2502.5]);
-  function oracleCost(fromRank) {
-    const idx = Math.max(0, Math.min(ORACLE_MEANS.length - 1, Math.floor(fromRank)));
-    return Math.ceil(ORACLE_MEANS[idx]);
+  // A failure returns 1–4 of the five committed petals. Net loss is uniform on 1..4. A success always costs five.
+  function oracleCost(rank, failures=0, assisted=false, base=rank===7?1:.64/2**rank) {
+    if(!Number.isInteger(rank)||rank<0||rank>8||!Number.isFinite(base)||base<.0025||base>1)
+      throw new RangeError('Invalid craft tier or base rate');
+    if(!assisted)return Math.ceil(5+2.5*(1-base)/base);
+    let expected=5;
+    for(let k=Math.ceil((1/base-1)/.08);k>=Math.max(0,Math.floor(failures));--k){
+      const p=pityChance(base,k);
+      expected=5*p+(1-p)*(2.5+expected);
+    }
+    return Math.ceil(expected);
   }
   function pityChance(baseChance, failedAttempts, alpha = 0.08) {
     const base = clamp(Number(baseChance) || 0, 0, 1);
     const k = Math.max(0, Math.floor(Number(failedAttempts) || 0));
     return Math.min(1, base + base * alpha * k);
+  }
+
+  // Exact five-attempt distribution with refunds, output capacity and streak resets.
+  function pityBatch(base, failures, stock, space) {
+    const outputMass = Array(6).fill(0);
+    let states = new Map([[stock+','+failures+',0',1]]);
+    for(let attempt=0;attempt<=5;attempt++){
+      const next=new Map();
+      function add(n,k,w,mass){
+        if(!mass)return;
+        const key=n+','+k+','+w;
+        next.set(key,(next.get(key)||0)+mass);
+      }
+      for(const [key,mass] of states){
+        const [n,k,w]=key.split(',').map(Number);
+        if(n<5||w>=space||attempt===5){outputMass[w]+=mass;continue}
+        const p=pityChance(base,k);
+        add(n-5,0,w+1,mass*p);
+        for(let loss=1;loss<=4;loss++)add(n-loss,k+1,w,mass*(1-p)/4);
+      }
+      states=next;
+    }
+    return {outputMass,success:clamp(1-outputMass[0],0,1),
+      outputs:outputMass.reduce((sum,mass,w)=>sum+w*mass,0)};
   }
 
   // 28 V3 mechanism, topology, magic & assembled petals (orthogonal speed/armor/mana fields)
@@ -442,6 +472,7 @@
     assembleRecipes,
     oracleCost,
     pityChance,
+    pityBatch,
     computeSpeedAxes,
     evaluateTopology,
     spells,

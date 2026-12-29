@@ -13,6 +13,7 @@ function setup(){
   askGame:()=>new Promise(r=>confirm=r),$:()=>({}),toast:()=>{},document:{activeElement:null},
   PetalFeedback:{animateCraft:()=>{assert.equal(stored,JSON.stringify(c.game.bags),'persist before presentation');return {finished:new Promise(r=>release=r),finish:()=>release?.()}}}};
  vm.runInNewContext(fs.readFileSync('site/journey.js','utf8'),c);
+ vm.runInNewContext(fs.readFileSync('site/v3-core.js','utf8'),c);
  vm.runInNewContext(html.slice(start,end)+'\nglobalThis.craftState=()=>({busy:!!craftOperation,receipt:lastCraftReceipt});globalThis.newSession=()=>{craftSession++};',c);
  return{c,stored:()=>stored,release:()=>release(),accept:()=>confirm(true),reads:()=>reads};
 }
@@ -100,4 +101,21 @@ test('capacity freed by higher tiers never increases consumption beyond signed-o
  const run=c.sweepCraft(8);t.accept();await new Promise(resolve=>setImmediate(resolve));
  assert.equal(c.game.bags['basic@7'],15);assert.equal(c.game.bags['basic@8'],99994);
  assert.equal(c.game.bags['basic@9'],99999);t.release();await run;
+});
+test('oracle is confirmed, stack specific and spends no RNG; rollback restores pity',async()=>{
+ const t=setup(),c=t.c;c.game.bags={'basic@0':60};c.game.v3={pity:{'basic@0':2,'basic@2':4},pityMode:true};
+ const cost=c.PetalV3.oracleCost(0,2,true,.5);const run=c.performCraft('basic@0','oracle');t.accept();
+ await new Promise(resolve=>setImmediate(resolve));assert.equal(c.game.bags['basic@0'],60-cost);
+ assert.equal(c.game.bags['basic@1'],1);assert.equal(t.reads(),0);assert.deepEqual({...c.game.v3.pity},{'basic@2':4});
+ t.release();await run;
+ const before=JSON.stringify([c.game.bags,c.game.v3]);c.askGame=async()=>true;c.saveGame=()=>false;
+ await c.performCraft('basic@0',1);assert.equal(JSON.stringify([c.game.bags,c.game.v3]),before);
+});
+test('failures carry from single to sweep and success clears only its own stack',async()=>{
+ const t=setup(),c=t.c;c.game.bags={'basic@0':10};c.game.v3={pityMode:true,pity:{'basic@3':8}};
+ let rolls=[.52,.90,.52];c.game.random.craft=()=>rolls.shift();
+ let run=c.performCraft('basic@0');assert.equal(c.game.v3.pity['basic@0'],1);t.release();await run;
+ run=c.sweepCraft(0);t.accept();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(c.game.bags['basic@1'],1);assert.equal(c.game.bags['basic@0'],1);
+ assert.deepEqual({...c.game.v3.pity},{'basic@3':8});t.release();await run;
 });

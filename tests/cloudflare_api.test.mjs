@@ -258,3 +258,14 @@ test('cloud save clock is fresh for empty and existing roles and follows the Wor
   assert.equal((await clock(await f.call('save',{method:'PUT',cookie:a.cookie,body:{expectedRevision:null,payload:save()}}))).revision,1);
   assert.equal((await clock(await get())).revision,1);
 });
+test('optional v3 crafting fields preserve extensions and reject malformed pity without revision change',async()=>{
+ const f=fixture(),a=await register(f);
+ const put=(v3,expectedRevision=null)=>f.call('save',{method:'PUT',cookie:a.cookie,body:{payload:{...save(),v3},expectedRevision}});
+ const data={pityMode:true,pity:{'basic@0':2,'rose@8':23},journey:{page:12}};
+ assert.equal((await put(data)).status,200);
+ for(const bad of [null,[],{pityMode:1},{pity:[]},{pity:{'basic@9':1}},{pity:{'basic@7':1}},{pity:{'rose@1':-2}},{pity:{'basic@0':5001}},{pity:{'ghost@0':1}}]){
+  assert.equal((await put(bad,1)).status,400);
+ }
+ const result=await (await f.call('save',{cookie:a.cookie})).json();
+ assert.deepEqual(result.payload.v3,data);assert.equal(result.revision,1);
+});

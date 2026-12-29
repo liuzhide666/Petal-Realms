@@ -7,15 +7,15 @@
   "completePages": 393,
   "retainedHistoricalTextAndDrawingStreams": true,
   "baselineSha256": "d46fafd9d5067d1999bf4cd077797d06ff7c530c2da3169b6321ece1e085a8b4",
-  "catalogSha256": "77741711a200e5f128043e1a7d6de39a833d27f3b798995e7cee62352df1c7be",
-  "runtimeBundleSha256": "b64237acb170be86ac1b21452366f9a5dfcabbccfe6e2c3039476fce5e13a29e",
+  "catalogSha256": "b9ca59b61dfcc78a0044e2c9025ff4440d0e26b02fb82c93c188fafe7c98cdc7",
+  "runtimeBundleSha256": "4de42e35f7cea64c6683d8ef3de7a2cd2fde158f596b5be195817c25c5181301",
   "runtimeFiles": {
     "docs/standard/V5.22_JOURNEY.md": "8b9c769e60cf703af8c7bcfd434fd4679ba3bacbcce41970153c1c2f4d0338d8",
     "docs/standard/V5.23_FRONTIER.md": "c27d6b0ad449522fbabf61874952bfb19b66568498b2db65e6aaeddcd12c0c41",
     "docs/standard/V5.24_CHRONICLE.md": "0c744760b9d527c0123529d5c7a3e9b9fe932ab702c5e4de7da7f0147880a24b",
     "docs/standard/mechanisms.json": "1355591f6f83b35a407fafce60b417a24a3eb351a8bb9b0802ce05fa06645b67",
     "docs/standard/ruleset.json": "a675d54ed29ffbe5360a34d96813e9331197ff5dce10a1cdc497c35f26e07d69",
-    "functions/api/[[path]].js": "9372f7d6341c29f5045bc38d4494d1651cbcb45a827190b59ec09f34a7081905",
+    "functions/api/[[path]].js": "b54cf9711dd9a11423458465811cc0ef182dbb0e6330f8bf0129ac2edd8be2c2",
     "functions/api/_raid-materials.js": "ab0bc49f29033c60a62f7c687cc43c6454ba62ede6a1d35071bec55a2b56e5d1",
     "functions/api/_v3.js": "5241eeeb8d3ffaa90e5b8251805dc56f89b2f2e8b65be44f5a693a4147d77a13",
     "package-lock.json": "746fd437106b815e5baea8624399920e2c207a34562fc400655eb61d904b6f52",
@@ -66,7 +66,7 @@
     "site/fallen-panel.css": "2ca80a757f93a1da25781c67bbc191fa98337c7d74510e270b0207555edb00ec",
     "site/fallen-panel.js": "7c2307485bb1eef1098b788a1ad3d8b56150f545be0c645a1f66f81931b51462",
     "site/feedback.css": "bc91bfca27659a94b6c6c9c2c1a282751e1cd10e2fa48c05af1ebcb0fb91cdb1",
-    "site/feedback.js": "81fa363a5b943ffa3f6a4622c2a3b71a4fcae60d2bfee989da7f1c815c06db9e",
+    "site/feedback.js": "2be87bb5857ac00cb56431b9b5b18527a9161b4c86e941095b8ca759db83981a",
     "site/feint-reversal.js": "4d80fd7f06b3452da3bb1f131a51f8f01c2e2cb89d41c50c6967feb1825bdbf3",
     "site/field-booklet-ui.js": "cd51d74e893173039c389b6fb3238f46afb30b65d6f3b324466ec808fa7736b8",
     "site/field-booklet.css": "223c4099d99c68fcdb1634b8624964aa902505050b72e86f35eec866f3b9b8a6",
@@ -87,7 +87,7 @@
     "site/hot-slot.js": "ebb09fd841f75981b78f6f35ebd433df5afc5f3398e3f7cd9926123710ce307a",
     "site/ice-probe.js": "54f0477b7a00011aa456bd3f7c0e03e1b5e830b4154bbc3c2a494f5d51afad3b",
     "site/ice-shelf.js": "51c02065e3eec575f22e2c259777b620536df2f3482b635ec55e250a0c7da095",
-    "site/index.html": "3377ddad7daf21644d031b7e075d2b9078fdefa8867b782862dff55ed45b1d73",
+    "site/index.html": "1ca4ade7ef7829bfc1edfcaad4ce771ef31f0d78fcff23a3a92a220e7e1e3bea",
     "site/interface.js": "def988efa45fd3d1594ab9e3dc31feca1b8d09f9555fa864c40bad1c39d6f48b",
     "site/journey.js": "8d2bd0c69e025c970a9f76cba2d785b0109fb66a197b28f606d61493a003dd4b",
     "site/lamp-screen.js": "68d7e1208ea8197816c8622e7d81b082ded25df25b5af804f84069a2c1416619",
@@ -181,13 +181,13 @@
     "site/training-shelf.js": "ab4b1d039afc7384a8d62ccd75d1f30d51404fb086767bf2bd40f18afe1c23e6",
     "site/trial-trajectory.js": "2e0cdc52c5a34a1eb6b99f5e710174a66e9560ef364175d2ac55696cc7a50680",
     "site/trials.js": "e2a4ad48350272568aefc40bba55b81a7172449e8f374049cd32461f51495aed",
-    "site/v3-core.js": "b65ce4ee6c5c94698b5b58fb8d4c4df9a302b83ddeca8e9df78a105aa42e695f",
+    "site/v3-core.js": "eb2c185ba8a7e6c67ea7c6cb95b6aa13fefe62a9e37089fefeae1106984d1567",
     "site/v3-fx.js": "e49648028ee2b4542b5cad34c7ad2a3673ace2bb7b783ecb3db2833f39109cd7",
     "site/v3-models.js": "5514fe0b8c5e323d8553a8decdba62fc6de04fd9795857dbe7cc2075dfa9b5a7",
     "site/v3-modes.js": "b608010308fbf60807f4962a969821b875a7d329e1244fc4948c489b0b6484e2",
     "site/v3-social.js": "401d716e4a4f884d16d6bff9f94ab18b219925fcf40a4b0e93a431f29cb12f38",
     "site/v3-ui.css": "a94abe98efb8b77b4afd8aeb00b4b1e4ff347cc6f7958f5e77c6bfed64c67d08",
-    "site/v3-ui.js": "00d89d7f24774d08b266cad9e013bbfbd63fad15da9f5ecf463f228c31e4622b",
+    "site/v3-ui.js": "e051d1886c0522d81606c599702b82cf30073695a660462caa7f505d20b0ef34",
     "site/weather-link.js": "36e1c2534570d9cc50f8ba47179634fd6937d6582b33c40d8faad82eaa8b10cf",
     "site/weekly-limits.js": "31e43db66229050c55196067fde18b926873a01c087a19b15fb1f00432c4e1d2",
     "site/wind-vane.js": "5a24e040a2437b526f6680b1bf0ef43b20e60c715b98218e85e06e155be62cef",
@@ -210,12 +210,12 @@
   "latinFontSha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
   "pdfs": {
     "Petal_Realms_Handbook.pdf": {
-      "bytes": 3698307,
-      "sha256": "f5651d12fb4c7b076777957bbfd2b4db7fa470b0495c37395f57e2c6955d3a79"
+      "bytes": 3698553,
+      "sha256": "97b4493ca68237d545450b6fbdbcc757769cddb94ab358976f9f8a9839809870"
     },
     "Petal_Realms_Player_Guide.pdf": {
-      "bytes": 1605219,
-      "sha256": "b977378a3153153c86904f23300ce16ddc30b37b7901e1041ce135dd4d349526"
+      "bytes": 1605484,
+      "sha256": "ebacfdaf1a99a4615444dde2343b1ee019ec32cd9395aaec8156a25cf17ce26c"
     }
   }
 }

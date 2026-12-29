@@ -5,7 +5,10 @@ const probe=`window.qaWorkshop=(view)=>{
  if(!game.active){game.user='loom';game.guest=true;initGame(baseSave());game.guest=true;
  game.bags={'basic@0':10,'rose@0':10,'basic@1':5,'leaf@0':5};game.protectedPetals={'leaf@0':true};game.random.craft=()=>0;}
  showModal(view);
-};window.stock=()=>({...game.bags});window.restock=()=>{
+};window.stock=()=>({...game.bags});window.oracleStock=()=>{
+ game.bags={'basic@0':16};game.v3={pity:{'basic@0':1},journey:{page:12}};craftSelect='basic@0';renderModal();
+};window.snapshotLedger=()=>currentSaveSnapshot().v3;
+window.restock=()=>{
  game.bags={'basic@0':32,'basic@2':1,'leaf@0':100};
  game.slots[0].t='basic';game.slots[0].r=0;renderModal();
 };`;
@@ -42,6 +45,14 @@ try{
  const final=await page.evaluate(()=>stock());
  assert.equal(final['basic@0'],2);assert.equal(final['basic@1'],1);assert.equal(final['leaf@0'],100);
  assert.match(await page.innerText('#craftReceipt'),/预留 2/);
+ await page.evaluate(()=>oracleStock());
+ await page.check('#pityMode');assert.ok(await page.isChecked('#pityMode'));
+ assert.match(await page.locator('.oracle-offer small').innerText(),/69.12%/);
+ await page.click('#oracleExchange');await page.click('#confirmCancel');assert.equal((await page.evaluate(()=>stock()))['basic@0'],16);
+ await page.click('#oracleExchange');await page.click('#confirmAccept');
+ await page.waitForFunction(()=>stock()['basic@1']===1);
+ assert.equal((await page.evaluate(()=>stock()))['basic@0'],9);
+ assert.deepEqual(await page.evaluate(()=>snapshotLedger()),{pityMode:true,pity:{},journey:{page:12}});
  assert.deepEqual(errors,[]);await page.close();
  }
 }finally{await browser.close();server.close()}
