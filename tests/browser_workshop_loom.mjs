@@ -5,7 +5,13 @@ const probe=`window.qaWorkshop=(view)=>{
  if(!game.active){game.user='loom';game.guest=true;initGame(baseSave());game.guest=true;
  game.bags={'basic@0':10,'rose@0':10,'basic@1':5,'leaf@0':5};game.protectedPetals={'leaf@0':true};game.random.craft=()=>0;}
  showModal(view);
-};window.stock=()=>({...game.bags});window.oracleStock=()=>{
+};window.startDeckTest=()=>{
+ closeModal();initGame(baseSave());game.guest=true;game.v3={pityMode:true,pity:{'basic@0':3}};
+ showModal('bag');
+};window.deckState=()=>({state:currentSaveSnapshot(),cd:game.equipped.map(x=>x.cd),paused:game.paused});
+window.resetWait=()=>{game.deckCooldown=0};
+window.checkReload=()=>{const old=JSON.parse(JSON.stringify(currentSaveSnapshot()));validateLocalProgress(old);initGame(old);game.guest=true};
+window.stock=()=>({...game.bags});window.oracleStock=()=>{
  game.bags={'basic@0':16};game.v3={pity:{'basic@0':1},journey:{page:12}};craftSelect='basic@0';renderModal();
 };window.snapshotLedger=()=>currentSaveSnapshot().v3;
 window.restock=()=>{
@@ -53,6 +59,30 @@ try{
  await page.waitForFunction(()=>stock()['basic@1']===1);
  assert.equal((await page.evaluate(()=>stock()))['basic@0'],9);
  assert.deepEqual(await page.evaluate(()=>snapshotLedger()),{pityMode:true,pity:{},journey:{page:12}});
+ await page.evaluate(()=>startDeckTest());
+ const state=()=>page.evaluate(()=>deckState());
+ const before=(await state()).state;
+ assert.equal(before.deck,0);assert.equal(before.v3.thirdSlots,undefined);
+ await page.click('.third-setup summary');await page.click('#thirdBasic');await page.click('#confirmCancel');
+ assert.deepEqual((await state()).state,before);
+ await page.click('#thirdBasic');await page.click('#confirmAccept');
+ await page.waitForSelector('[data-deck="2"]');
+ assert.equal((await state()).state.bag['basic@0'],2);
+ assert.equal((await state()).state.v3.thirdSlots.length,6);
+ await page.click('[data-equip="rose@0"]');await page.click('#equipPreview');
+ assert.equal((await state()).state.v3.thirdSlots[0].t,'rose');
+ await page.keyboard.press('Escape');
+ for(const [key,index] of [['Shift+r',2],['r',0],['Alt+Digit2',1],['r',2]]){
+  await page.evaluate(()=>resetWait());await page.keyboard.press(key);
+  const snap=await state();assert.equal(snap.state.deck,index,key);assert.ok(snap.cd.every(t=>t>=2.5));
+  await page.keyboard.press('r');assert.equal((await state()).state.deck,index,'no cooldown bypass');
+ }
+ const saved=(await state()).state;
+ await page.evaluate(()=>checkReload());
+ const after=(await state()).state;
+ assert.equal(after.deck,2);assert.equal(after.slots[0].t,'rose');assert.equal(after.bag['rose@0'],1);
+ assert.deepEqual(after.v3,saved.v3);assert.deepEqual(after.backupSlots,before.slots);
+ assert.deepEqual(after.v3.thirdSlots,before.backupSlots);
  assert.deepEqual(errors,[]);await page.close();
  }
 }finally{await browser.close();server.close()}

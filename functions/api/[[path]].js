@@ -111,6 +111,14 @@ function validateSave(payload) {
   const item=x=>x&&typeof x==='object'&&PETALS.has(x.t)&&Number.isInteger(x.r)&&x.r>=0&&x.r<10;
   if(!Array.isArray(payload.slots)||payload.slots.length>10||!payload.slots.every(item)) fail(400,'装备数据无效。');
   if(payload.backupSlots!==undefined&&(!Array.isArray(payload.backupSlots)||payload.backupSlots.length>10||!payload.backupSlots.every(item))) fail(400,'备用装备数据无效。');
+  if(payload.deck!==undefined&&![0,1,2].includes(payload.deck))fail(400,'构筑编号无效。');
+  const spare=payload.v3?.thirdSlots;
+  if(payload.deck===2||spare!==undefined){
+    const capacity=p.level>=30?10:p.level>=20?9:p.level>=12?8:p.level>=5?7:6;
+    if(!Array.isArray(spare)||spare.length!==capacity||!spare.every(item)||
+       payload.slots.length!==capacity||payload.backupSlots?.length!==capacity)
+      fail(400,'三套构筑的槽位或花瓣无效。');
+  }
   if(payload.v3!==undefined){
     const state=payload.v3;
     if(!state||typeof state!=='object'||Array.isArray(state)||
@@ -132,7 +140,7 @@ function validateSave(payload) {
   if(payload.chronicle!==undefined&&!CH.valid(payload.chronicle,CH.day(Date.now())+1))fail(400,'任务簿存档格式或进度无效。');
   const frontier=payload.frontier;
   if(frontier!==undefined&&!globalThis.PetalFrontier.validRecord(payload))fail(400,'边境存档无效：请检查版本、专精点数与安全落点。');
-  if(frontier===undefined&&([...(payload.backupSlots||[]),...payload.slots].some(o=>FRONTIER_PETALS.has(o.t))||
+  if(frontier===undefined&&([...(payload.backupSlots||[]),...(spare||[]),...payload.slots].some(o=>FRONTIER_PETALS.has(o.t))||
     Object.keys(bag).some(k=>FRONTIER_PETALS.has(k.split('@')[0]))))fail(400,'新花瓣需要边境存档。');
   const text=JSON.stringify(payload);
   if(new TextEncoder().encode(text).length>MAX_BODY) fail(413,'存档超过大小限制。');

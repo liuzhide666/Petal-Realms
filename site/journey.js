@@ -82,6 +82,27 @@
   }
   return { close:null,near,gap };
  }
- globalThis.PetalJourney=Object.freeze({maxLevel,stackLimit,batchLimit,awardExperience,craftBounds,shortestRoute,shortestRoutes,
+ // A deck rotation permutes whole physical arrays. No item is copied or minted.
+ function rotateDecks(state,target){
+  const sets=[state.slots,state.backupSlots];
+  if(state.thirdSlots?.length)sets.push(state.thirdSlots);
+  const size=sets.length;
+  if(![target,state.deck].every(i=>Number.isInteger(i)&&i>=0&&i<size))return null;
+  const index=(target-state.deck+size)%size;
+  return {deck:target,slots:sets[index],backupSlots:sets[(index+1)%size],
+   thirdSlots:size===3?sets[(index+2)%size]:null};
+ }
+ function prepareThird(source,items){
+  if(!Array.isArray(items)||items.length<6||items.length>10)return null;
+  const bag={...source},slots=[];
+  for(const {t,r} of items){
+   const key=t+'@'+r;
+   if(!Number.isInteger(bag[key])||bag[key]<1)return null;
+   if(--bag[key]===0)delete bag[key];
+   slots.push({t,r});
+  }
+  return {bag,slots};
+ }
+ globalThis.PetalJourney=Object.freeze({rotateDecks,prepareThird,maxLevel,stackLimit,batchLimit,awardExperience,craftBounds,shortestRoute,shortestRoutes,
   passageRadius,passageLineClear,passageJoin,portalHold,portalRadius,portalProximity});
 })();

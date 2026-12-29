@@ -269,3 +269,15 @@ test('optional v3 crafting fields preserve extensions and reject malformed pity 
  const result=await (await f.call('save',{cookie:a.cookie})).json();
  assert.deepEqual(result.payload.v3,data);assert.equal(result.revision,1);
 });
+test('a third loadout requires three real equal-sized sets and preserves the inactive one',async()=>{
+ const f=fixture(),a=await register(f);
+ const slots=Array.from({length:6},()=>({t:'basic',r:0}));
+ const put=(thirdSlots,deck=2)=>f.call('save',{method:'PUT',cookie:a.cookie,body:{expectedRevision:null,payload:{...save(),slots,backupSlots:slots,deck,v3:{thirdSlots}}}});
+ for(const bad of [undefined,[],slots.slice(1),[...slots.slice(1),{t:'basic',r:-1}],[...slots.slice(1),{t:'no',r:0}]]){
+  assert.equal((await put(bad)).status,400);
+ }
+ assert.equal((await put(slots,3)).status,400);
+ assert.equal((await put(slots)).status,200);
+ const {payload}=await (await f.call('save',{cookie:a.cookie})).json();
+ assert.deepEqual(payload.v3.thirdSlots,slots);assert.equal(payload.deck,2);
+});
