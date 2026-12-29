@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "version": "3.0.2",
+  "version": "3.0.3",
   "scope": "Active executable assets, versions, rules and named declarations; lexical anchors omit anonymous callbacks.",
-  "fileCount": 183,
+  "fileCount": 184,
   "files": [
     {
       "path": "docs/standard/V5.22_JOURNEY.md",
@@ -22,32 +22,37 @@
     {
       "path": "docs/standard/mechanisms.json",
       "bytes": 205434,
-      "sha256": "df0f992482ac86783dc28f17c1ed9ab520808b6cfb3d1aac117ef07412d60551"
+      "sha256": "1355591f6f83b35a407fafce60b417a24a3eb351a8bb9b0802ce05fa06645b67"
     },
     {
       "path": "docs/standard/ruleset.json",
       "bytes": 760,
-      "sha256": "ffb813d9e9826fbb9797dcb8296730ec728c5041b39fb53fd3ef3d75a9765e50"
+      "sha256": "a675d54ed29ffbe5360a34d96813e9331197ff5dce10a1cdc497c35f26e07d69"
     },
     {
       "path": "functions/api/[[path]].js",
-      "bytes": 20023,
-      "sha256": "76a9829607b3a470e48d6cbb4185104506270082c9d4279b0633d1a5d28130b9"
+      "bytes": 20061,
+      "sha256": "9372f7d6341c29f5045bc38d4494d1651cbcb45a827190b59ec09f34a7081905"
+    },
+    {
+      "path": "functions/api/_raid-materials.js",
+      "bytes": 3111,
+      "sha256": "ab0bc49f29033c60a62f7c687cc43c6454ba62ede6a1d35071bec55a2b56e5d1"
     },
     {
       "path": "functions/api/_v3.js",
-      "bytes": 38661,
-      "sha256": "c15ef4314489330e57c437d091a112e1be363118d71120a1e3c0f3b36f975468"
+      "bytes": 39658,
+      "sha256": "5241eeeb8d3ffaa90e5b8251805dc56f89b2f2e8b65be44f5a693a4147d77a13"
     },
     {
       "path": "package-lock.json",
       "bytes": 49447,
-      "sha256": "d9b8e07f2c7d46817415fc98b95abfb8c7c134991d07afa8eff5886a867c0be4"
+      "sha256": "746fd437106b815e5baea8624399920e2c207a34562fc400655eb61d904b6f52"
     },
     {
       "path": "package.json",
-      "bytes": 588,
-      "sha256": "059f3e8957b5b681201b04bbab475f1cbcecfff8a743d7bec143f163aa02bfdd"
+      "bytes": 694,
+      "sha256": "abbc7e50b61c95e8f01088666b93d76604bb2884f52208e49606c415d8d3fa39"
     },
     {
       "path": "site/_headers",
@@ -386,8 +391,8 @@
     },
     {
       "path": "site/index.html",
-      "bytes": 927807,
-      "sha256": "7a8cbdcf75835aa85c4803069954bdd67d23e78cc69fbb5b06b7a711689ee3ce"
+      "bytes": 927835,
+      "sha256": "f4ec07fad492b8848dfb79fa70350407de73c554206dc1b36de54a68bb447f65"
     },
     {
       "path": "site/interface.js",
@@ -576,8 +581,8 @@
     },
     {
       "path": "site/release.json",
-      "bytes": 811,
-      "sha256": "1d0f1552fd942a7fe5c631925e138b320159f6c9e71863ffb97424351fa538ec"
+      "bytes": 839,
+      "sha256": "1c37dcd330d1575d7a12fa90a24e34b4f99c802860db5b7d1bdfa01bc595bf1c"
     },
     {
       "path": "site/replant-slope.js",
@@ -632,7 +637,7 @@
     {
       "path": "site/rules.js",
       "bytes": 12053,
-      "sha256": "1958579bd18a0dfdb96d6edf6b226cc6aebb5015b56fa21d1ce5fad381e95fba"
+      "sha256": "d4b17a89491448cf8f0ddc4d2e189cb083968693ecdb795da959669ff6f7a84c"
     },
     {
       "path": "site/sample-loan.js",
@@ -857,7 +862,7 @@
     {
       "path": "site/v3-core.js",
       "bytes": 34780,
-      "sha256": "e529191a5fc3cd1e619f85a1dc558bbe5891245df8c24d8f7b3109d9c449d8fd"
+      "sha256": "b65ce4ee6c5c94698b5b58fb8d4c4df9a302b83ddeca8e9df78a105aa42e695f"
     },
     {
       "path": "site/v3-fx.js",
@@ -871,8 +876,8 @@
     },
     {
       "path": "site/v3-modes.js",
-      "bytes": 39828,
-      "sha256": "866d94acf10312cba4cd847d3156e356c888b606fa28aacfdac335a7148a47ef"
+      "bytes": 40935,
+      "sha256": "b608010308fbf60807f4962a969821b875a7d329e1244fc4948c489b0b6484e2"
     },
     {
       "path": "site/v3-social.js",
@@ -881,13 +886,13 @@
     },
     {
       "path": "site/v3-ui.css",
-      "bytes": 17294,
-      "sha256": "303fa031f2e3c2ec3e7a08a8e7a73c07556bb8bcc7d4773b6e072b16980d1555"
+      "bytes": 18783,
+      "sha256": "a94abe98efb8b77b4afd8aeb00b4b1e4ff347cc6f7958f5e77c6bfed64c67d08"
     },
     {
       "path": "site/v3-ui.js",
-      "bytes": 28927,
-      "sha256": "13d0bc6283dc43a75aaa41eca1c532c0efa1ec07eaf2abb2e5309f19b78c88b9"
+      "bytes": 33931,
+      "sha256": "00d89d7f24774d08b266cad9e013bbfbd63fad15da9f5ecf463f228c31e4622b"
     },
     {
       "path": "site/weather-link.js",
@@ -1002,49 +1007,59 @@
       "line": 152
     },
     {
+      "path": "functions/api/_raid-materials.js",
+      "name": "readMaterials",
+      "line": 23
+    },
+    {
+      "path": "functions/api/_raid-materials.js",
+      "name": "placeOrder",
+      "line": 33
+    },
+    {
       "path": "functions/api/_v3.js",
       "name": "sanitizeNickname",
-      "line": 14
+      "line": 15
     },
     {
       "path": "functions/api/_v3.js",
       "name": "defaultNickname",
-      "line": 20
+      "line": 21
     },
     {
       "path": "functions/api/_v3.js",
       "name": "ensureProfile",
-      "line": 27
+      "line": 28
     },
     {
       "path": "functions/api/_v3.js",
       "name": "formatProfile",
-      "line": 50
+      "line": 51
     },
     {
       "path": "functions/api/_v3.js",
       "name": "sameHexSig",
-      "line": 76
+      "line": 77
     },
     {
       "path": "functions/api/_v3.js",
       "name": "authorizeChatScope",
-      "line": 82
+      "line": 83
     },
     {
       "path": "functions/api/_v3.js",
       "name": "handleV3Route",
-      "line": 109
+      "line": 110
     },
     {
       "path": "functions/api/_v3.js",
       "name": "handleV3GetOnly",
-      "line": 512
+      "line": 524
     },
     {
       "path": "functions/api/_v3.js",
       "name": "handleV3PostExtra",
-      "line": 561
+      "line": 573
     },
     {
       "path": "site/action-budget.js",
@@ -12749,7 +12764,7 @@
     ]
   },
   "rules": {
-    "version": "3.0.2",
+    "version": "3.0.3",
     "critical": {
       "perCopy": 0.15,
       "cap": 0.6,
@@ -12793,8 +12808,8 @@
   "mechanismContracts": {
     "standard": "PR-STD-003",
     "edition": "3.5",
-    "ruleset": "3.0.2",
-    "scope": "3.0.2 million-HP raids, 100-floor spire, fair PvP arena, 18-spell spellbook, Assemble forge, social graph & live presence; preserves v5 save schema",
+    "ruleset": "3.0.3",
+    "scope": "3.0.3 million-HP raids, 100-floor spire, fair PvP arena, 18-spell spellbook, Assemble forge, social graph & live presence; preserves v5 save schema",
     "records": [
       {
         "id": "M001",

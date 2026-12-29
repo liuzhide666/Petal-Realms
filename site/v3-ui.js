@@ -65,7 +65,7 @@
         { id: 'challenge', label: '高塔' },
         { id: 'pvp', label: '竞技' },
         { id: 'spells', label: '魔典', badge: '18' },
-        { id: 'forge', label: '灵砧', badge: '10' },
+        { id: 'forge', label: '灵砧' },
         { id: 'social', label: '社交' },
         { id: 'style', label: '外观' },
       ];
@@ -81,10 +81,20 @@
       document.body.appendChild(bar);
     }
 
+    centerTab() {
+      const tabs=document.getElementById('v3ModalTabs');
+      const active=tabs?.querySelector('[aria-selected="true"]');
+      if(active&&tabs.clientWidth){
+        const box=active.getBoundingClientRect();
+        tabs.scrollLeft+=box.left-tabs.getBoundingClientRect().left+(box.width-tabs.clientWidth)/2;
+      }
+    }
+
     mountModal() {
       if (document.getElementById('v3ModalBackdrop')) return;
       const bd = el('div');
       bd.id = 'v3ModalBackdrop';
+      g.addEventListener('resize',()=>{if(!bd.hidden)this.centerTab()});
       bd.hidden = true;
       bd.addEventListener('click', (e) => { if (e.target === bd) this.close(); });
 
@@ -186,13 +196,13 @@
         challenge: '百层试炼塔与赛季挑战 · SPIRE',
         pvp: '公平花瓣竞技场 · ARENA',
         spells: '奥术魔典与元素反应 · SPELLS',
-        forge: '灵砧异构锻造与神谕兑换 · FORGE',
+        forge: '灵砧与潮鸣盾',
         social: '花灵好友与花社 · SOCIAL',
         style: '植物外观与六维雷达 · STUDIO',
       };
       const titleEl = document.getElementById('v3ModalTitle');
       if (titleEl) titleEl.textContent = titles[hub] || '远征中枢';
-      document.querySelector('#v3ModalTabs [aria-selected="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+      this.centerTab();
       this.renderHub(hub);
     }
 
@@ -227,12 +237,17 @@
       roomInput.style.width = '180px';
       const note = el('p', '', '登录后选择同一只巨兽即可相遇。补位保留首领剩余比例，贡献按各阶段累加。达到 1% 后，胜利可登记战果。断线保留席位 90 秒，漏领可查战果匣。演练不发奖励。');
       row.append(el('span', 'v3-chip danger', '基础 100–1000 万'), el('span', 'v3-chip ok', '20Hz 权威校验'), roomInput);
-      intro.append(note, row);
+      const gear=el('label','v3-row');
+      const shield=el('input');
+      shield.type='checkbox';
+      gear.append(shield,el('span','','携带潮鸣盾 · 联机需已铸成，演练可借用。本场装备以入场时为准。'));
+      intro.append(note,row,gear);
       body.appendChild(intro);
 
       const grid = el('div', 'v3-grid');
       for (const boss of V3.raidBosses) {
         const card = el('div', 'v3-card');
+        card.dataset.boss=boss.id;
         const h = el('h3', '', boss.name);
         h.appendChild(el('span', 'v3-chip danger', `${(boss.baseHp / 1e6).toFixed(1)}M HP`));
         card.append(h, el('p', '', boss.title));
@@ -241,13 +256,13 @@
         const btns = el('div', 'v3-row');
         const soloBtn = el('button', 'v3-btn', '演练讨伐');
         soloBtn.type = 'button';
-        soloBtn.addEventListener('click', () => { this.close(); g.PetalV3Arena.startRaid(boss.id, { online: false }); });
+        soloBtn.addEventListener('click', () => { this.close(); g.PetalV3Arena.startRaid(boss.id, { online: false,tideShield:shield.checked }); });
         const coopBtn = el('button', 'v3-btn ghost', '联机集结');
         coopBtn.type = 'button';
         coopBtn.addEventListener('click', () => {
           if(roomInput.value.trim()&&!/^[a-zA-Z0-9_-]{3,40}$/.test(roomInput.value.trim()))return this.toast('房间码需 3–40 位英文、数字、横线或下划线');
           this.close();
-          g.PetalV3Arena.startRaid(boss.id, { online: true, roomCode: roomInput.value.trim() || 'public1' });
+          g.PetalV3Arena.startRaid(boss.id, { online: true,tideShield:shield.checked, roomCode: roomInput.value.trim() || 'public1' });
         });
         const ledger = el('button', 'v3-btn ghost', '战果匣');
         ledger.type = 'button';
@@ -417,7 +432,87 @@
       body.appendChild(grid);
     }
 
+    renderTideWorkshop(body) {
+      const card=el('section','v3-card v3-tide');
+      const account=el('div','v3-tide-account');
+      account.setAttribute('aria-live','polite');
+      const row=el('div','v3-row');
+      const button=(label,fn,cls='ghost')=>{
+        const b=el('button','v3-btn '+cls,label);
+        b.type='button';b.onclick=fn;return b;
+      };
+      const trial=button('免费试盾',()=>{
+        this.close();
+        g.PetalV3Arena.startRaid('raid.tidalCrab',{tideShield:true});
+      });
+      const lookup=button('查看材料',()=>read(),'');
+      const read=async(message='')=>{
+        const waiting=el('p','','核对讨伐记录…');
+        account.replaceChildren(waiting);
+        lookup.disabled=true;
+        try{
+          const data=await g.PetalV3Social.api('raids/materials');
+          if(!account.contains(waiting))return;
+          const {available:m,revision,orders,recipe,prices}=data;
+          const has=m.tideShield===1;
+          const action=has?'anneal':'forge';
+          const [e,s,t]=prices[action];
+          const sufficient=has||(m.essence>=-e&&m.oracleShards>=-s&&m.crabTrophies>=-t);
+          const cost=has?'退火销毁潮鸣盾，返还 '+e+' 精华。碎片与巨蟹印记不返还。':
+            '铸成一面潮鸣盾，消耗 '+(-e)+' 精华、'+(-s)+' 神谕碎片和 '+(-t)+' 枚巨蟹印记。';
+          account.replaceChildren(el('strong','',has?'已持有 · 讨伐时可勾选携带':'未铸成 · 每人限持一面'),
+            el('p','',`可用精华 ${m.essence} · 神谕碎片 ${m.oracleShards} · 巨蟹印记 ${m.crabTrophies}`),
+            el('p','',cost));
+          if(message)account.prepend(el('p','v3-reply',message));
+          const controls=el('div','v3-row');
+          const start=button(has?'退火拆解':'铸造潮鸣盾',()=>{
+            const orderId=crypto.randomUUID();
+            const cancel=button('取消',()=>{controls.replaceChildren(start);start.focus()});
+            const submit=button(has?'确认拆解':'确认铸造',async()=>{
+              cancel.disabled=submit.disabled=lookup.disabled=true;
+              const order={action,recipe,orderId,expectedRevision:revision};
+              try{
+                const posted=await g.PetalV3Social.api('raids/orders',{method:'POST',
+                  headers:{'X-Petal-Account':data.accountId},body:order});
+                if(!posted.ok||posted.orderId!==orderId)throw Error('未获得制作凭证');
+                await read(has?'退火完成，已返还精华。':'潮鸣盾已入库，可在讨伐页携带。');
+              }catch(error){
+                await read('请核对最近记录后再操作。'+error.message);
+              }
+            },has?'danger':'');
+            controls.replaceChildren(el('strong','',cost),submit,cancel);cancel.focus();
+          },has?'ghost':'');
+          start.disabled=!sufficient;
+          controls.append(start);
+          if(!sufficient)controls.append(button('前往巨蟹讨伐',()=>{
+            this.open('raid');
+            document.querySelector('[data-boss="raid.tidalCrab"]')?.scrollIntoView({block:'center'});
+          }));
+          if(has)controls.append(button('前往携带',()=>this.open('raid'),''));
+          account.append(controls);
+          if(orders.length){
+            const list=el('details');
+            list.append(el('summary','',`最近制作记录 · 账本第 ${revision} 版`));
+            for(const entry of orders){
+              const what=entry.action==='forge'?'铸造':'退火';
+              list.append(el('p','',`第 ${entry.revision} 版 · ${what} · 精华 ${entry.essence} · 碎片 ${entry.oracleShards} · 印记 ${entry.crabTrophies} · 凭证 ${entry.id.slice(-8)}`));
+            }
+            account.append(list);
+          }
+        }catch(error){
+          account.replaceChildren(el('p','',message+' '+error.message));
+        }finally{lookup.disabled=false;}
+      };
+      row.append(trial,lookup);
+      card.append(el('h3','','潮鸣盾 · 黑潮锻造台'),
+        el('p','','联机击败巨蟹皇，登记个人战果可得印记。铸盾只用联机材料，保留探索背包里的花瓣。'),
+        el('p','','收拢格挡时基础伤害从 16 降为 8，最多蓄三层。距首领 210 以内外扩，每层释放 9000 基础伤害。'),
+        row,account);
+      body.append(card);
+    }
+
     renderForgeHub(body) {
+      this.renderTideWorkshop(body);
       // Oracle Deterministic Exchange calculator
       const oracle = el('div', 'v3-card');
       const row = el('div', 'v3-row');
@@ -430,14 +525,14 @@
       const out = el('span', 'v3-chip ok', `神谕定额：${V3.oracleCost(0)} 枚（零方差必成）`);
       sel.addEventListener('change', () => { out.textContent = `神谕定额：${V3.oracleCost(Number(sel.value))} 枚（零方差必成）`; });
       row.append(sel, out);
-      oracle.append(el('h3', '', '神谕确定性兑换 & 合成保底公示'), el('p', '', '此处仅供查阅配方和估算成本，尚未开放兑换与锻造，不会消耗背包材料。'), row);
+      oracle.append(el('h3', '', '神谕确定性兑换 & 合成保底公示'), el('p', '', '下方十张配方供查阅，神谕仅估算，不会消耗背包材料。'), row);
       body.appendChild(oracle);
 
       const grid = el('div', 'v3-grid');
       for (const rec of V3.assembleRecipes) {
         const c = el('div', 'v3-card');
         const h = el('h3', '', `${rec.glyph} ${rec.name}`);
-        h.appendChild(el('span', 'v3-chip ok', '异构锻造'));
+        h.appendChild(el('span', 'v3-chip', '仅查阅'));
         const req = rec.inputs.map(([k, n]) => `${k}×${n}`).join(' + ');
         c.append(h, el('p', '', rec.desc), el('div', 'v3-chip', `配方：${req}`));
         grid.appendChild(c);

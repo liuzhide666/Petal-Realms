@@ -52,7 +52,7 @@ export class RaidBossDO extends DurableObject {
     if(this.clients.has(id)||this.settling)return new Response(null,{status:409});
     if(expired)this.r=createRaid(boss);
     const r=this.r;
-    const p=join(r,id,decodeURIComponent(req.headers.get('x-display-name')||'花伴'),now);
+    const p=join(r,id,decodeURIComponent(req.headers.get('x-display-name')||'花伴'),now,req.headers.get('x-tide-shield')==='1');
     if(!p)return new Response(null,{status:409});
     const [client,ws]=Object.values(new WebSocketPair());
     ws.accept();
@@ -110,9 +110,9 @@ export class RaidBossDO extends DurableObject {
     const {tick,hp,maxHp,phaseIndex,stagger,staggerMax,brokenUntil,parts,hazards,players}=this.r;
     const peers=Object.values(players).filter(p=>p.live).map(({slot,name,x,y,hp,damage,posture})=>({slot,name,x:Math.round(x),y:Math.round(y),hp,damage,posture}));
     for(const [id,ws] of this.clients){
-      const {slot,x,y,hp:health,damage,share,shield,mana,angle,orbitR,posture,cd}=players[id];
+      const {slot,x,y,hp:health,damage,share,shield,mana,angle,orbitR,posture,cd,tideShield,tideCharges}=players[id];
       try{ws.send(JSON.stringify({event:hp?'raid-state':'raid-victory',epoch:this.r.epoch,tick,hp,maxHp,phaseIndex,stagger,staggerMax,brokenUntil,parts,hazards,peers,
-        me:{slot,x,y,hp:health,damage,share,shield,mana,angle,orbitR,posture,cd},receipt:receipts?.[id]}))}catch{}
+        me:{slot,x,y,hp:health,damage,share,shield,mana,angle,orbitR,posture,cd,tideShield,tideCharges},receipt:receipts?.[id]}))}catch{}
     }
   }
   async finish(){
@@ -121,7 +121,7 @@ export class RaidBossDO extends DurableObject {
     for(const [playerId,p] of Object.entries(contributions(r))){
       const share=Math.min(1,Number((p.share??p.damage/r.maxHp).toFixed(12)));
       if(share<.01)continue;
-      const rc={receiptId:crypto.randomUUID(),roomInstanceId:r.epoch,bossId:r.id,playerId,damage:p.damage,totalHp:r.maxHp,share,qualified:true,issuedAt:Date.now()};
+      const rc={rules:'raid.v1',receiptId:crypto.randomUUID(),roomInstanceId:r.epoch,bossId:r.id,playerId,damage:p.damage,totalHp:r.maxHp,share,qualified:true,issuedAt:Date.now()};
       const sig=await crypto.subtle.sign('HMAC',key,encode.encode(JSON.stringify(rc)));
       rc.signature=Array.from(new Uint8Array(sig),v=>v.toString(16).padStart(2,'0')).join('');
       writes['rc:'+rc.receiptId]=receipts[playerId]=rc;

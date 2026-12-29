@@ -44,6 +44,7 @@ const {setTimeout:delay}=require('node:timers/promises');
     }
     assert.ok(a.left);assert.equal(b.last?.event,'raid-victory');
     assert.equal(b.last.receipt.playerId,'bob');
+    assert.equal(b.last.receipt.rules,'raid.v1');
     const resume=await mf.dispatchFetch('http://localhost/raid/public1',{headers:{
       Upgrade:'websocket','Sec-WebSocket-Protocol':'petal-raid-v1','x-raid-boss':'raid.sunlitBeetle',
       'x-player-id':'alice','x-raid-resume':a.last.epoch

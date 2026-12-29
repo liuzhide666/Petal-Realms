@@ -191,9 +191,9 @@ export async function onRequest({request,env}) {
     }
     if(path==='migrate')fail(410,'旧角色迁移已关闭，请注册新的邮箱云账号。');
     if(method==='GET'&&path==='session') {const a=await accountFor(db,request);return reply({account:a?publicAccount(a):null});}
-    if(method==='GET'&&path==='health') {await db.prepare('SELECT id FROM players LIMIT 1').first();await verifyPasswordRuntime();return reply({ok:true,version:'3.0.2',provider:'cloudflare',passwordHash:'scrypt'});}
+    if(method==='GET'&&path==='health') {await db.prepare('SELECT id FROM players LIMIT 1').first();await verifyPasswordRuntime();return reply({ok:true,version:'3.0.3',provider:'cloudflare',passwordHash:'scrypt'});}
     const account=await accountFor(db,request);
-    if(account&&['save','auth/password','auth/logout'].includes(path)&&request.headers.get('X-Petal-Account')!==account.id)
+    if(account&&['save','auth/password','auth/logout','raids/orders'].includes(path)&&request.headers.get('X-Petal-Account')!==account.id)
       fail(409,'此浏览器已切换到其他账号。已停止操作，请在当前标签页重新登录。');
     if(path==='save'&&method==='GET') {
       if(!account)fail(401,'请重新登录游戏账号。');
@@ -217,7 +217,7 @@ export async function onRequest({request,env}) {
       return reply({...saved,serverTime:Date.now()});
     }
     if(method!=='POST')fail(405,'请求方法不支持。');
-    if(path==='chat'||path==='raids/claim'||path==='challenges/submit'||path==='pvp/record') {
+    if(path==='chat'||path==='raids/claim'||path==='raids/orders'||path==='challenges/submit'||path==='pvp/record') {
       if(!account)fail(401,'请先登录邮箱云账号。');
       const v3Post=await handleV3PostExtra({path,url,env,db,account,body,limit,reply,fail,V3});
       if(v3Post)return v3Post;

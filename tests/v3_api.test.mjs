@@ -9,6 +9,7 @@ function fixture() {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('../database/cloudflare/0001_accounts.sql', import.meta.url), 'utf8'));
   db.exec(readFileSync(new URL('../database/cloudflare/0002_social_raids_seasons.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('../database/cloudflare/0003_raid_orders.sql', import.meta.url), 'utf8'));
   const wrap = (sql, args = []) => ({
     bind: (...values) => wrap(sql, values),
     first: async () => db.prepare(sql).get(...args) ?? null,
@@ -236,6 +237,10 @@ test('raid inbox is private and ten concurrent retries credit exactly once', asy
   assert.equal(before.pending.length,1);
   const claim=cookie=>f.call('raids/claim',{method:'POST',cookie,body:before.pending[0]});
   assert.equal((await claim(b.cookie)).status,403);
+  rc.rules='future';
+  assert.equal((await claim(a.cookie)).status,409);
+  assert.equal((await read(a.cookie)).pending.length,1);
+  rc.rules='raid.v1';
   const responses=await Promise.all(Array.from({length:10},()=>claim(a.cookie)));
   const results=await Promise.all(responses.map(r=>r.json()));
   assert.equal(results.filter(x=>x.ok&&!x.replayed).length,1);
@@ -247,4 +252,49 @@ test('raid inbox is private and ten concurrent retries credit exactly once', asy
   assert.deepEqual(after.totals,{essence:254,oracleShards:1});
   assert.equal((await read(b.cookie)).totals.essence,0);
   assert.equal(JSON.stringify(after).includes(rc.signature),false);
+});
+
+test('verified raid materials survive relogin, stale revisions and concurrent forge or anneal requests', async()=>{
+  const f=fixture();
+  const a=await reg(f,'pearl@example.com','10.2.6.3');
+  const b=await reg(f,'amber@example.com','10.2.6.4');
+  const {cookie}=a;
+  const other=await f.call('auth/login',{method:'POST',body:{username:'pearl@example.com',password:'safe-password-2026'}});
+  const second=other.headers.get('Set-Cookie').split(';')[0];
+  const wallet=async (c=cookie)=>(await f.call('raids/materials',{cookie:c})).json();
+  const forge=(id,expectedRevision,action='forge',c=cookie,more={})=>f.call('raids/orders',{method:'POST',cookie:c,body:{
+    orderId:id,expectedRevision,action,recipe:'tideShield.v1',...more}});
+  assert.equal((await f.call('raids/materials')).status,401);
+  assert.equal((await forge('forge_test_000001',0)).status,409);
+  const earn=async (bossId,id)=>{
+    const data={receiptId:id,roomInstanceId:'room1',bossId,damage:12000,totalHp:1200000,share:0.01,qualified:true};
+    const signature=createHmac('sha256',f.secret).update([id,'room1',bossId,a.account.id,12000,1200000,0.01,1].join('|')).digest('hex');
+    const r=await f.call('raids/claim',{method:'POST',cookie,body:{...data,signature}});
+    assert.equal(r.status,200);
+  };
+  await earn('raid.sunlitBeetle','rc-1');
+  assert.equal((await forge('forge_test_000001',1)).status,409);
+  await earn('raid.tidalCrab','rc-2');
+  assert.equal((await forge('forge_test_000001',1)).status,409);
+  assert.equal((await forge('forge_test_000001',2,'forge',cookie,{essence:0})).status,400);
+  const id='forge_test_000002';
+  const batch=await Promise.all(Array.from({length:10},(_,i)=>forge(id,2,'forge',i%2?cookie:second)));
+  assert.ok(batch.every(r=>r.ok));
+  const result=await Promise.all(batch.map(r=>r.json()));
+  assert.equal(result.filter(x=>!x.replayed).length,1);
+  assert.equal((await forge(id,3,'anneal')).status,409);
+  const material=await wallet(second);
+  assert.equal(material.revision,3);
+  assert.deepEqual(material.available,{essence:264,oracleShards:1,crabTrophies:0,tideShield:1});
+  assert.equal((await wallet(b.cookie)).revision,0);
+  assert.equal((await forge(id,2,'forge',b.cookie)).status,409);
+  const race=await Promise.all(['a','b'].map(t=>forge('anneal_test_0000'+t,3,'anneal')));
+  assert.deepEqual(race.map(x=>x.status).sort(),[200,409]);
+  assert.equal((await forge('anneal_test_0000c',4,'anneal')).status,409);
+  const after=await wallet();
+  assert.equal(after.revision,4);
+  assert.deepEqual(after.available,{essence:456,oracleShards:1,crabTrophies:0,tideShield:0});
+  assert.equal(after.orders.length,2);
+  assert.equal((await (await forge(id,2)).json()).replayed,true);
+  assert.deepEqual(await wallet(),after);
 });
